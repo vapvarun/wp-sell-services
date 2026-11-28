@@ -73,6 +73,7 @@ module.exports = function ( grunt ) {
 					'!tests/**',
 					'!dist/**',
 					'!scripts/**',
+					'!docs/**', // docs/examples holds sample add-ons with their own text domain; docs never ship.
 					// Bundled third-party SDKs (EDD SL SDK) — they ship with
 					// their own text domains; not ours to translate or
 					// re-domain.
