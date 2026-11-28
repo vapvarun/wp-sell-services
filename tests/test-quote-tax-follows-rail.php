@@ -17,14 +17,20 @@ $check = static function ( string $label, bool $ok ) use ( &$fail ) {
 	$fail += $ok ? 0 : 1;
 };
 
-$service_id = (int) get_posts(
-	array(
-		'post_type'      => 'wpss_service',
-		'post_status'    => 'publish',
-		'posts_per_page' => 1,
-		'fields'         => 'ids',
+// A service that can be bought: a quote-priced one has no price to tax.
+$service_id = (int) current(
+	array_filter(
+		get_posts(
+			array(
+				'post_type'      => 'wpss_service',
+				'post_status'    => 'publish',
+				'posts_per_page' => 50,
+				'fields'         => 'ids',
+			)
+		),
+		static fn( $id ) => '' === wpss_service_unavailable_reason( (int) $id )
 	)
-)[0];
+);
 $orig_tax   = get_option( 'wpss_tax', null );
 $quote      = static function () use ( $service_id ) {
 	$req = new WP_REST_Request( 'GET', '/wpss/v1/services/' . $service_id . '/quote' );
