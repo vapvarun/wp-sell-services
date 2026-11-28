@@ -1,6 +1,6 @@
 # Payment Gateways Settings
 
-**Sell Services > Settings > Payment Gateways**
+**Sell Services > Settings > Payment gateways**
 Direct link: `wp-admin/admin.php?page=wpss-settings#payments`
 
 This tab is where you decide how buyers actually hand over money on the
@@ -33,6 +33,24 @@ marketplace to WooCommerce.
 
 ---
 
+## Payment methods overview
+
+The table at the top of the tab lists every payment method in one place:
+
+- **On / off switch** per method. It saves at once; the method's other settings
+  are kept.
+- **Status** says whether buyers can actually use it: *Ready*, *Test Mode*,
+  *Needs setup* (switched on but its keys are missing), *Does not take USD*
+  (the method cannot take your store currency), or *Off*.
+- **Order.** Drag a row by its handle, or use the up and down buttons, to set
+  the order buyers see the methods in at checkout. It saves at once.
+- **Manage** opens that method's card below, where its keys and options live.
+
+A method you add later (for example by activating Pro's Razorpay) appears at
+the end of the list until you move it.
+
+---
+
 ## How the cards behave
 
 - A gateway that is **disabled starts collapsed**, with a grey *Disabled*
@@ -62,10 +80,11 @@ Card payments, and the gateway most marketplaces start with.
 | Gateway Fee (%) | Number, 0-10 | `2.9` | Stripe's percentage. Only used to compute the fee, never read back from Stripe |
 | Gateway Fee (Fixed) | Number, 0-5 | `0.30` | Per-transaction fixed fee, in your currency |
 
-The card includes a three-step **Stripe Setup Guide** covering API keys, the
-webhook endpoint to register (`/wpss-payment/stripe/callback/`, listening for
-`payment_intent.succeeded`, `payment_intent.payment_failed` and
-`charge.refunded`), and the minimum permissions for a restricted key.
+The card includes a three-step **Stripe setup guide** covering API keys, the
+webhook endpoint to register (`/wpss-payment/stripe/callback/`, or
+`/?wpss_payment_callback=1&wpss_gateway=stripe` with Plain permalinks, listening for
+`payment_intent.succeeded`, `payment_intent.payment_failed`, `charge.refunded`,
+`charge.dispute.created` and `charge.dispute.closed`), and the minimum permissions for a restricted key.
 
 **Fee fields are for display and splitting, not billing.** Stripe charges what
 Stripe charges. These two numbers only tell the plugin how to show and allocate
@@ -98,7 +117,7 @@ with no gateway account. (Upgrades are never re-enabled.)
 | Field | Type | Default | Notes |
 |---|---|---|---|
 | Enable Offline Payment | Checkbox | **On** for new installs | |
-| Title | Text | "Manual / Offline Payment" | What the buyer sees at checkout |
+| Title | Text | "Manual / Offline payment" | What the buyer sees at checkout |
 | Description | Textarea | "Pay via bank transfer, cash, or other offline methods..." | Short line under the title |
 | Payment Instructions | Rich text | Seeded placeholder | Shown **after** the order is placed. Used while you have not named any methods below |
 | Auto-Cancel (Hours) | Number, 0-720 | `0` | Cancels unpaid orders after N hours. `0` disables |

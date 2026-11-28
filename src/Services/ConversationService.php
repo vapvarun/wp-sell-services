@@ -311,11 +311,12 @@ class ConversationService {
 	/**
 	 * Send message.
 	 *
-	 * @param int    $conversation_id Conversation ID.
-	 * @param int    $sender_id       Sender user ID.
-	 * @param string $content         Message content.
-	 * @param array  $attachments     Optional attachments.
-	 * @param string $type            Message type.
+	 * @param int                  $conversation_id Conversation ID.
+	 * @param int                  $sender_id       Sender user ID.
+	 * @param string               $content         Message content.
+	 * @param array                $attachments     Optional attachments.
+	 * @param string               $type            Message type.
+	 * @param array<string, mixed> $metadata        Optional structured data (an offer message names its proposal).
 	 * @return Message|null
 	 */
 	public function send_message(
@@ -323,13 +324,30 @@ class ConversationService {
 		int $sender_id,
 		string $content,
 		array $attachments = array(),
-		string $type = Message::TYPE_TEXT
+		string $type = Message::TYPE_TEXT,
+		array $metadata = array()
 	): ?Message {
 		$conversation = $this->get( $conversation_id );
 
 		if ( ! $conversation || ! $conversation->can_reply( $sender_id ) || $this->standing_block( $conversation_id, $sender_id ) ) {
 			return null;
 		}
+
+		// A bare media id must be the sender's own upload; anything else would put another
+		// member's private file URL in this thread (Basecamp 10551464950). Stored records
+		// (arrays) were built server-side by wpss_handle_message_attachments().
+		$attachments = array_values(
+			array_filter(
+				$attachments,
+				static function ( $item ) use ( $sender_id ): bool {
+					if ( is_array( $item ) ) {
+						return true;
+					}
+					$post = is_numeric( $item ) ? get_post( (int) $item ) : null;
+					return $post && 'attachment' === $post->post_type && (int) $post->post_author === $sender_id;
+				}
+			)
+		);
 
 		$message_data = array(
 			'sender_id'   => $sender_id,
@@ -364,7 +382,7 @@ class ConversationService {
 				'type'            => $message_data['type'],
 				'content'         => $message_data['content'],
 				'attachments'     => wp_json_encode( $message_data['attachments'] ),
-				'metadata'        => wp_json_encode( array() ),
+				'metadata'        => wp_json_encode( $metadata ),
 				'read_by'         => wp_json_encode( array( $message_data['sender_id'] => true ) ),
 				'is_edited'       => 0,
 				'created_at'      => current_time( 'mysql', true ),

@@ -82,7 +82,7 @@ class ServiceWizard {
 			// The render template reads ['icon'] into an <i data-lucide="…">.
 			$this->steps = array(
 				'basic'        => array(
-					'title' => __( 'Basic Info', 'wp-sell-services' ),
+					'title' => __( 'Basic info', 'wp-sell-services' ),
 					'icon'  => 'pencil',
 				),
 				'pricing'      => array(
@@ -93,6 +93,11 @@ class ServiceWizard {
 					'title' => __( 'Gallery', 'wp-sell-services' ),
 					'icon'  => 'images',
 				),
+				// Only a digital product's type lists this step (wpss_get_service_types()).
+				'file'         => array(
+					'title' => __( 'Your file', 'wp-sell-services' ),
+					'icon'  => 'file-down',
+				),
 				'requirements' => array(
 					'title' => __( 'Requirements', 'wp-sell-services' ),
 					'icon'  => 'list',
@@ -102,7 +107,7 @@ class ServiceWizard {
 					'icon'  => 'plus-circle',
 				),
 				'review'       => array(
-					'title' => __( 'Review', 'wp-sell-services' ),
+					'title' => __( 'Review & publish', 'wp-sell-services' ),
 					'icon'  => 'eye',
 				),
 			);
@@ -293,6 +298,10 @@ class ServiceWizard {
 					</div>
 
 					<!-- Step 4: Requirements -->
+					<div class="wpss-wizard__step" data-step="file" x-show="currentStep === 'file'" x-cloak>
+						<?php $this->render_step_file(); ?>
+					</div>
+
 					<div class="wpss-wizard__step" data-step="requirements" x-show="currentStep === 'requirements'" x-cloak>
 						<?php $this->render_step_requirements( $service ); ?>
 					</div>
@@ -327,7 +336,7 @@ class ServiceWizard {
 					<?php if ( ! $service_id || ! in_array( get_post_status( $service_id ), array( 'publish', 'pending' ), true ) ) : ?>
 						<button type="button" class="wpss-btn wpss-btn--ghost wpss-wizard__btn-save" @click="saveDraft()" :disabled="saving">
 							<i data-lucide="upload-cloud" class="wpss-icon" aria-hidden="true"></i>
-							<span><?php esc_html_e( 'Save Draft', 'wp-sell-services' ); ?></span>
+							<span><?php esc_html_e( 'Save draft', 'wp-sell-services' ); ?></span>
 						</button>
 					<?php endif; ?>
 					<?php
@@ -354,9 +363,9 @@ class ServiceWizard {
 						<i data-lucide="check-circle-2" class="wpss-icon" x-show="!publishing" aria-hidden="true"></i>
 						<span class="wpss-spinner" x-show="publishing" x-cloak></span>
 						<?php if ( $service_id && in_array( get_post_status( $service_id ), array( 'publish', 'pending' ), true ) ) : // A draft is published here, not updated. ?>
-						<span x-text="publishing ? '<?php esc_attr_e( 'Updating...', 'wp-sell-services' ); ?>' : '<?php esc_attr_e( 'Update Service', 'wp-sell-services' ); ?>'"></span>
+						<span x-text="publishing ? '<?php esc_attr_e( 'Updating...', 'wp-sell-services' ); ?>' : '<?php esc_attr_e( 'Update service', 'wp-sell-services' ); ?>'"></span>
 					<?php else : ?>
-						<span x-text="publishing ? '<?php esc_attr_e( 'Publishing...', 'wp-sell-services' ); ?>' : '<?php esc_attr_e( 'Publish Service', 'wp-sell-services' ); ?>'"></span>
+						<span x-text="publishing ? '<?php esc_attr_e( 'Publishing...', 'wp-sell-services' ); ?>' : '<?php esc_attr_e( 'Publish service', 'wp-sell-services' ); ?>'"></span>
 					<?php endif; ?>
 					</button>
 				</div>
@@ -378,6 +387,7 @@ class ServiceWizard {
 		<ol class="wpss-wizard__progress-list">
 			<?php foreach ( $steps as $key => $step ) : ?>
 				<li class="wpss-wizard__progress-item"
+					x-show="steps.includes('<?php echo esc_attr( $key ); ?>')"
 					:class="{
 						'wpss-wizard__progress-item--active': currentStep === '<?php echo esc_attr( $key ); ?>',
 						'wpss-wizard__progress-item--completed': isStepCompleted('<?php echo esc_attr( $key ); ?>')
@@ -444,12 +454,28 @@ class ServiceWizard {
 		</script>
 
 		<div class="wpss-wizard__step-header">
-			<h2 class="wpss-wizard__step-title"><?php esc_html_e( 'Basic Information', 'wp-sell-services' ); ?></h2>
+			<h2 class="wpss-wizard__step-title"><?php esc_html_e( 'Basic info', 'wp-sell-services' ); ?></h2>
 			<p class="wpss-wizard__step-desc"><?php esc_html_e( 'Start by giving your service a catchy title and detailed description.', 'wp-sell-services' ); ?></p>
 		</div>
 
 		<div class="wpss-wizard__step-body">
 			<?php $this->render_error_summary(); ?>
+
+			<?php
+			$wpss_types = wpss_get_service_types();
+			// One type means there is nothing to choose.
+			if ( count( $wpss_types ) > 1 ) :
+				?>
+				<fieldset class="wpss-form-group wpss-service-type-group">
+					<legend class="wpss-form-label"><?php esc_html_e( 'How do buyers pay you?', 'wp-sell-services' ); ?></legend>
+					<?php foreach ( $wpss_types as $wpss_type_id => $wpss_type ) : ?>
+						<label class="wpss-radio">
+							<input type="radio" name="service_type" value="<?php echo esc_attr( $wpss_type_id ); ?>" x-model="data.service_type">
+							<span><strong><?php echo esc_html( $wpss_type['label'] ); ?></strong> &mdash; <?php echo esc_html( $wpss_type['description'] ); ?></span>
+						</label>
+					<?php endforeach; ?>
+				</fieldset>
+			<?php endif; ?>
 
 			<div class="wpss-form-group">
 				<label for="service_title" class="wpss-form-label">
@@ -561,7 +587,7 @@ class ServiceWizard {
 		?>
 		<div class="wpss-wizard__step-header">
 			<h2 class="wpss-wizard__step-title"><?php esc_html_e( 'Pricing', 'wp-sell-services' ); ?></h2>
-			<p class="wpss-wizard__step-desc"><?php esc_html_e( 'Set your starting price. You can offer Standard and Premium tiers for buyers who need more — but they are optional.', 'wp-sell-services' ); ?></p>
+			<p class="wpss-wizard__step-desc"><?php esc_html_e( 'Set your starting price. You can offer Standard and Premium tiers for buyers who need more, but they are optional.', 'wp-sell-services' ); ?></p>
 		</div>
 
 		<div class="wpss-wizard__step-body">
@@ -680,7 +706,7 @@ class ServiceWizard {
 									<?php esc_html_e( 'Price', 'wp-sell-services' ); ?>
 									<span class="wpss-required">*</span>
 								</label>
-								<div class="wpss-input-group">
+								<div class="wpss-input-group <?php echo esc_attr( wpss_money_affix_class() ); ?>">
 									<span class="wpss-input-prefix"><?php echo esc_html( wpss_get_currency_symbol() ); ?></span>
 									<input type="number"
 										id="wpss-pkg-<?php echo esc_attr( $tier ); ?>-price"
@@ -691,7 +717,7 @@ class ServiceWizard {
 								</div>
 							</div>
 
-							<div class="wpss-form-group">
+							<div class="wpss-form-group" x-show="typeHasDelivery()">
 								<label class="wpss-form-label" for="wpss-pkg-<?php echo esc_attr( $tier ); ?>-delivery">
 									<?php esc_html_e( 'Delivery time', 'wp-sell-services' ); ?>
 									<span class="wpss-required">*</span>
@@ -710,7 +736,8 @@ class ServiceWizard {
 							</div>
 						</div>
 
-						<div class="wpss-form-row wpss-form-row--2col">
+						<?php /* A digital product is delivered when paid: no delivery time, no revisions. */ ?>
+						<div class="wpss-form-row wpss-form-row--2col" x-show="typeHasDelivery()">
 							<div class="wpss-form-group">
 								<label class="wpss-form-label" for="wpss-pkg-<?php echo esc_attr( $tier ); ?>-revisions"><?php esc_html_e( 'Revisions', 'wp-sell-services' ); ?></label>
 								<select id="wpss-pkg-<?php echo esc_attr( $tier ); ?>-revisions" class="wpss-form-select" x-model="data.packages.<?php echo esc_attr( $tier ); ?>.revisions">
@@ -731,10 +758,10 @@ class ServiceWizard {
 						 * blank price means not offered.
 						 */
 						?>
-						<div class="wpss-form-row wpss-form-row--2col">
+						<div class="wpss-form-row wpss-form-row--2col" x-show="typeHasDelivery()">
 							<div class="wpss-form-group">
 								<label class="wpss-form-label" for="wpss-pkg-<?php echo esc_attr( $tier ); ?>-express-price"><?php esc_html_e( 'Express delivery price', 'wp-sell-services' ); ?></label>
-								<div class="wpss-input-group">
+								<div class="wpss-input-group <?php echo esc_attr( wpss_money_affix_class() ); ?>">
 									<span class="wpss-input-prefix"><?php echo esc_html( wpss_get_currency_symbol() ); ?></span>
 									<input type="number"
 										id="wpss-pkg-<?php echo esc_attr( $tier ); ?>-express-price"
@@ -832,7 +859,7 @@ class ServiceWizard {
 			<?php /* Main image — the only required field on this step. */ ?>
 			<div class="wpss-form-group">
 				<label class="wpss-form-label" for="wpss-wizard-main-image">
-					<?php esc_html_e( 'Main Image', 'wp-sell-services' ); ?>
+					<?php esc_html_e( 'Main image', 'wp-sell-services' ); ?>
 					<span class="wpss-required">*</span>
 				</label>
 				<div id="wpss-wizard-main-image"
@@ -875,7 +902,7 @@ class ServiceWizard {
 
 				<div class="wpss-form-disclosure__body">
 					<div class="wpss-form-group">
-						<label class="wpss-form-label" id="wpss-gallery-images-label"><?php esc_html_e( 'Additional Images', 'wp-sell-services' ); ?></label>
+						<label class="wpss-form-label" id="wpss-gallery-images-label"><?php esc_html_e( 'Additional images', 'wp-sell-services' ); ?></label>
 						<div class="wpss-gallery-grid" role="group" aria-labelledby="wpss-gallery-images-label">
 							<template x-for="(image, index) in data.gallery.images" :key="image.id">
 								<div class="wpss-gallery-item">
@@ -897,7 +924,7 @@ class ServiceWizard {
 							?>
 							<button type="button" class="wpss-gallery-add" @click="openMediaUploader('images')" x-show="canAddGalleryImage()" aria-label="<?php esc_attr_e( 'Add a gallery image', 'wp-sell-services' ); ?>">
 								<i data-lucide="plus" class="wpss-icon" aria-hidden="true"></i>
-								<span><?php esc_html_e( 'Add Image', 'wp-sell-services' ); ?></span>
+								<span><?php esc_html_e( 'Add image', 'wp-sell-services' ); ?></span>
 							</button>
 						</div>
 						<div class="wpss-form-hint">
@@ -921,6 +948,53 @@ class ServiceWizard {
 	}
 
 	/**
+	 * Render the file step of a digital product: the file buyers download once they pay.
+	 *
+	 * @return void
+	 */
+	private function render_step_file(): void {
+		?>
+		<div class="wpss-wizard__step-header">
+			<h2 class="wpss-wizard__step-title"><?php esc_html_e( 'Your file', 'wp-sell-services' ); ?></h2>
+			<p class="wpss-wizard__step-desc"><?php esc_html_e( 'Buyers download this file the moment they pay. Upload a new version any time: buyers always get the latest.', 'wp-sell-services' ); ?></p>
+		</div>
+
+		<div class="wpss-wizard__step-body">
+			<?php $this->render_error_summary(); ?>
+
+			<div class="wpss-product-file">
+				<template x-if="data.product_file">
+					<p class="wpss-product-file__current">
+						<i data-lucide="file-check" class="wpss-icon" aria-hidden="true"></i>
+						<span>
+							<strong x-text="data.product_file.name"></strong>
+							<span class="wpss-product-file__meta" x-text="fileSizeLabel(data.product_file.size) + ' · <?php echo esc_js( __( 'version', 'wp-sell-services' ) ); ?> ' + data.product_file.version"></span>
+						</span>
+					</p>
+				</template>
+
+				<label class="wpss-btn wpss-btn--outline" :aria-busy="fileUploading ? 'true' : 'false'">
+					<i data-lucide="upload" class="wpss-icon" aria-hidden="true"></i>
+					<span x-text="fileUploading ? wpssWizard.strings.uploading : ( data.product_file ? wpssWizard.strings.replaceFile : wpssWizard.strings.chooseFile )"></span>
+					<input type="file" class="screen-reader-text" @change="uploadProductFile($event)" :disabled="fileUploading">
+				</label>
+
+				<p class="wpss-form-error" role="alert" x-show="fileError" x-text="fileError" x-cloak></p>
+				<p class="wpss-form-hint">
+					<?php
+					printf(
+						/* translators: %s: maximum file size, e.g. 10 MB. */
+						esc_html__( 'One file, up to %s. To sell several files, put them in one ZIP.', 'wp-sell-services' ),
+						esc_html( size_format( wpss_get_max_upload_size() ) )
+					);
+					?>
+				</p>
+			</div>
+		</div>
+		<?php
+	}
+
+	/**
 	 * Render Step 4: Requirements.
 	 *
 	 * @param \WP_Post|null $_service Existing service post (unused, data from Alpine.js).
@@ -929,7 +1003,7 @@ class ServiceWizard {
 	private function render_step_requirements( ?\WP_Post $_service ): void {
 		?>
 		<div class="wpss-wizard__step-header">
-			<h2 class="wpss-wizard__step-title"><?php esc_html_e( 'Buyer Requirements', 'wp-sell-services' ); ?></h2>
+			<h2 class="wpss-wizard__step-title"><?php esc_html_e( 'Requirements', 'wp-sell-services' ); ?></h2>
 			<p class="wpss-wizard__step-desc"><?php esc_html_e( 'Define what information you need from buyers before starting work.', 'wp-sell-services' ); ?></p>
 		</div>
 
@@ -955,7 +1029,7 @@ class ServiceWizard {
 							</div>
 							<div class="wpss-form-row wpss-form-row--2col">
 								<div class="wpss-form-group">
-									<label class="wpss-form-label" :for="'wpss-req-type-' + index"><?php esc_html_e( 'Answer Type', 'wp-sell-services' ); ?></label>
+									<label class="wpss-form-label" :for="'wpss-req-type-' + index"><?php esc_html_e( 'Answer type', 'wp-sell-services' ); ?></label>
 									<?php
 									/*
 									 * Rendered from the shared map, not hardcoded. This list
@@ -1006,7 +1080,7 @@ class ServiceWizard {
 
 			<button type="button" class="wpss-btn wpss-btn--outline" @click="addRequirement()" x-show="canAddRequirement()">
 				<i data-lucide="plus" class="wpss-icon" aria-hidden="true"></i>
-				<?php esc_html_e( 'Add Requirement', 'wp-sell-services' ); ?>
+				<?php esc_html_e( 'Add requirement', 'wp-sell-services' ); ?>
 			</button>
 
 			<div class="wpss-form-hint" x-show="!canAddRequirement()" x-cloak>
@@ -1042,22 +1116,22 @@ class ServiceWizard {
 		<div class="wpss-wizard__step-body">
 			<?php $this->render_error_summary(); ?>
 			<!-- Service Extras -->
-			<div class="wpss-section">
-				<h3 class="wpss-section__title"><?php esc_html_e( 'Service Extras', 'wp-sell-services' ); ?></h3>
+			<div class="wpss-section" x-show="typeHasAddons()">
+				<h3 class="wpss-section__title"><?php esc_html_e( 'Service extras', 'wp-sell-services' ); ?></h3>
 				<p class="wpss-section__desc"><?php esc_html_e( 'Offer additional services buyers can add to their order.', 'wp-sell-services' ); ?></p>
 
 				<div class="wpss-extras-list">
 					<template x-for="(extra, index) in data.extras" :key="index">
 						<div class="wpss-extra-item">
 							<div class="wpss-extra-header">
-								<span class="wpss-extra-title" x-text="extra.title || '<?php esc_attr_e( 'New Extra', 'wp-sell-services' ); ?>'"></span>
+								<span class="wpss-extra-title" x-text="extra.title || '<?php esc_attr_e( 'New extra', 'wp-sell-services' ); ?>'"></span>
 								<button type="button" aria-label="<?php esc_attr_e( 'Remove this extra', 'wp-sell-services' ); ?>" class="wpss-btn--icon" @click="removeExtra(index)">
 									<i data-lucide="trash-2" class="wpss-icon" aria-hidden="true"></i>
 								</button>
 							</div>
 							<div class="wpss-extra-fields">
 								<div class="wpss-form-group">
-									<label class="wpss-form-label" :for="'wpss-extra-title-' + index"><?php esc_html_e( 'Extra Title', 'wp-sell-services' ); ?></label>
+									<label class="wpss-form-label" :for="'wpss-extra-title-' + index"><?php esc_html_e( 'Extra title', 'wp-sell-services' ); ?></label>
 									<input type="text"
 										class="wpss-form-input"
 										x-model="extra.title"
@@ -1099,7 +1173,7 @@ class ServiceWizard {
 								<div class="wpss-form-row wpss-form-row--2col">
 									<div class="wpss-form-group">
 										<label class="wpss-form-label" :for="'wpss-extra-price-' + index"><?php esc_html_e( 'Price', 'wp-sell-services' ); ?></label>
-										<div class="wpss-input-group">
+										<div class="wpss-input-group <?php echo esc_attr( wpss_money_affix_class() ); ?>">
 											<span class="wpss-input-prefix" x-text="'percentage' === extra.price_type ? '%' : '<?php echo esc_js( wpss_get_currency_symbol() ); ?>'"><?php echo esc_html( wpss_get_currency_symbol() ); ?></span>
 											<input type="number"
 												class="wpss-form-input"
@@ -1138,7 +1212,7 @@ class ServiceWizard {
 
 				<button type="button" class="wpss-btn wpss-btn--outline" @click="addExtra()" x-show="canAddExtra()">
 					<i data-lucide="plus" class="wpss-icon" aria-hidden="true"></i>
-					<?php esc_html_e( 'Add Extra', 'wp-sell-services' ); ?>
+					<?php esc_html_e( 'Add extra', 'wp-sell-services' ); ?>
 				</button>
 
 				<div class="wpss-form-hint" x-show="!canAddExtra()" x-cloak>
@@ -1153,7 +1227,7 @@ class ServiceWizard {
 
 			<!-- FAQs -->
 			<div class="wpss-section">
-				<h3 class="wpss-section__title"><?php esc_html_e( 'Frequently Asked Questions', 'wp-sell-services' ); ?></h3>
+				<h3 class="wpss-section__title"><?php esc_html_e( 'Frequently asked questions', 'wp-sell-services' ); ?></h3>
 				<p class="wpss-section__desc"><?php esc_html_e( 'Answer common questions to help buyers make decisions.', 'wp-sell-services' ); ?></p>
 
 				<div class="wpss-faqs-list">
@@ -1215,7 +1289,7 @@ class ServiceWizard {
 		$wpss_publish_floors = wpss_service_publish_thresholds();
 		?>
 		<div class="wpss-wizard__step-header">
-			<h2 class="wpss-wizard__step-title"><?php esc_html_e( 'Review & Publish', 'wp-sell-services' ); ?></h2>
+			<h2 class="wpss-wizard__step-title"><?php esc_html_e( 'Review & publish', 'wp-sell-services' ); ?></h2>
 			<p class="wpss-wizard__step-desc"><?php esc_html_e( 'Review your service details before publishing.', 'wp-sell-services' ); ?></p>
 		</div>
 
@@ -1224,7 +1298,7 @@ class ServiceWizard {
 			<div class="wpss-review-grid">
 				<!-- Service Preview Card -->
 				<div class="wpss-review-section">
-					<h4 class="wpss-review-section__title"><?php esc_html_e( 'Service Preview', 'wp-sell-services' ); ?></h4>
+					<h4 class="wpss-review-section__title"><?php esc_html_e( 'Service preview', 'wp-sell-services' ); ?></h4>
 					<div class="wpss-service-preview-card">
 						<div class="wpss-service-preview-image">
 							<template x-if="data.gallery.main">
@@ -1237,10 +1311,10 @@ class ServiceWizard {
 							</template>
 						</div>
 						<div class="wpss-service-preview-info">
-							<h3 class="wpss-service-preview-title" x-text="data.title || '<?php esc_attr_e( 'Untitled Service', 'wp-sell-services' ); ?>'"></h3>
+							<h3 class="wpss-service-preview-title" x-text="data.title || '<?php esc_attr_e( 'Untitled service', 'wp-sell-services' ); ?>'"></h3>
 							<div class="wpss-service-preview-price">
 								<?php esc_html_e( 'Starting at', 'wp-sell-services' ); ?>
-								<strong x-text="'<?php echo esc_html( wpss_get_currency_symbol() ); ?>' + (data.packages.basic.price || '0')"></strong>
+								<strong x-text="window.wpssMoney.format(data.packages.basic.price || 0)"></strong>
 							</div>
 						</div>
 					</div>
@@ -1248,7 +1322,7 @@ class ServiceWizard {
 
 				<!-- Checklist -->
 				<div class="wpss-review-section">
-					<h4 class="wpss-review-section__title"><?php esc_html_e( 'Completion Checklist', 'wp-sell-services' ); ?></h4>
+					<h4 class="wpss-review-section__title"><?php esc_html_e( 'Completion checklist', 'wp-sell-services' ); ?></h4>
 					<?php
 					/*
 					 * Two STATIC icons per row, toggled with x-show - not one icon
@@ -1315,18 +1389,24 @@ class ServiceWizard {
 							<span class="wpss-icon" aria-hidden="true" x-show="!(data.gallery.main)"><i data-lucide="circle"></i></span>
 							<?php esc_html_e( 'Main image uploaded', 'wp-sell-services' ); ?>
 						</li>
+						<li :class="{ 'completed': data.product_file }" x-show="steps.includes('file')" x-cloak>
+							<span class="wpss-icon" aria-hidden="true" x-show="data.product_file" x-cloak><i data-lucide="check-circle-2"></i></span>
+							<span class="wpss-icon" aria-hidden="true" x-show="!data.product_file"><i data-lucide="circle"></i></span>
+							<?php esc_html_e( 'File for buyers uploaded', 'wp-sell-services' ); ?>
+						</li>
 					</ul>
 				</div>
 
 				<!-- Summary Sections -->
 				<div class="wpss-review-section wpss-review-section--full">
-					<h4 class="wpss-review-section__title"><?php esc_html_e( 'Pricing Summary', 'wp-sell-services' ); ?></h4>
+					<h4 class="wpss-review-section__title"><?php esc_html_e( 'Pricing summary', 'wp-sell-services' ); ?></h4>
 					<div class="wpss-pricing-summary">
 						<template x-for="tier in ['basic', 'standard', 'premium']" :key="tier">
 							<div class="wpss-pricing-summary-item" x-show="tier === 'basic' || data.packages[tier].enabled" x-cloak>
 								<span class="wpss-pricing-summary-name" x-text="data.packages[tier].name || tier.charAt(0).toUpperCase() + tier.slice(1)"></span>
-								<span class="wpss-pricing-summary-price" x-text="'<?php echo esc_html( wpss_get_currency_symbol() ); ?>' + (data.packages[tier].price || '0')"></span>
-								<span class="wpss-pricing-summary-delivery" x-text="(data.packages[tier].delivery_time || '?') + ' ' + (parseInt(data.packages[tier].delivery_time, 10) === 1 ? '<?php echo esc_js( __( 'day', 'wp-sell-services' ) ); ?>' : '<?php echo esc_js( __( 'days', 'wp-sell-services' ) ); ?>')"></span>
+								<span class="wpss-pricing-summary-price" x-text="window.wpssMoney.format(data.packages[tier].price || 0)"></span>
+								<span class="wpss-pricing-summary-delivery" x-show="!typeHasDelivery()"><?php esc_html_e( 'Instant download', 'wp-sell-services' ); ?></span>
+								<span class="wpss-pricing-summary-delivery" x-show="typeHasDelivery()" x-text="(data.packages[tier].delivery_time || '?') + ' ' + (parseInt(data.packages[tier].delivery_time, 10) === 1 ? '<?php echo esc_js( __( 'day', 'wp-sell-services' ) ); ?>' : '<?php echo esc_js( __( 'days', 'wp-sell-services' ) ); ?>')"></span>
 							</div>
 						</template>
 					</div>
@@ -1418,6 +1498,8 @@ class ServiceWizard {
 
 		$data = array(
 			'id'           => $service_id,
+			'service_type' => wpss_get_service_type( $service_id ),
+			'product_file' => wpss_product_file_for_client( $service_id ),
 			'title'        => $service->post_title,
 			'description'  => $service->post_content,
 			'category'     => ! empty( $categories ) ? $categories[0] : '',
@@ -1592,6 +1674,8 @@ class ServiceWizard {
 			'wpssWizard',
 			array(
 				'ajaxUrl'        => admin_url( 'admin-ajax.php' ),
+				'restUrl'        => esc_url_raw( rest_url( 'wpss/v1/' ) ),
+				'restNonce'      => wp_create_nonce( 'wp_rest' ),
 				'nonce'          => wp_create_nonce( 'wpss_service_wizard' ),
 				'dashboardUrl'   => $this->get_dashboard_url(),
 				'currencySymbol' => wpss_get_currency_symbol(),
@@ -1602,6 +1686,7 @@ class ServiceWizard {
 				'minPrice'       => $wpss_thresholds['min_price'],
 				'thresholds'     => $wpss_thresholds,
 				'limits'         => $this->get_limits(),
+				'serviceTypes'   => wpss_get_service_types(),
 				'isPro'          => $this->is_pro_active(),
 				'strings'        => array(
 					'saving'                     => __( 'Saving…', 'wp-sell-services' ),
@@ -1647,9 +1732,14 @@ class ServiceWizard {
 					'limitExtras'                => __( 'You have reached the maximum number of extras. Upgrade to Pro for unlimited extras.', 'wp-sell-services' ),
 					'limitFaq'                   => __( 'You have reached the maximum number of FAQs. Upgrade to Pro for unlimited FAQs.', 'wp-sell-services' ),
 					'limitRequirements'          => __( 'You have reached the maximum number of requirements. Upgrade to Pro for unlimited requirements.', 'wp-sell-services' ),
-					'selectMainImage'            => __( 'Select Main Image', 'wp-sell-services' ),
-					'addGalleryImage'            => __( 'Add Gallery Image', 'wp-sell-services' ),
+					'selectMainImage'            => __( 'Select main image', 'wp-sell-services' ),
+					'addGalleryImage'            => __( 'Add gallery image', 'wp-sell-services' ),
 					'delete'                     => __( 'Delete', 'wp-sell-services' ),
+					'validationFile'             => __( 'Upload the file buyers download.', 'wp-sell-services' ),
+					'chooseFile'                 => __( 'Choose a file', 'wp-sell-services' ),
+					'replaceFile'                => __( 'Upload a new version', 'wp-sell-services' ),
+					'uploading'                  => __( 'Uploading...', 'wp-sell-services' ),
+					'uploadFailed'               => __( 'The file could not be uploaded. Please try again.', 'wp-sell-services' ),
 				),
 			)
 		);
@@ -1673,7 +1763,7 @@ class ServiceWizard {
 		check_ajax_referer( 'wpss_service_wizard', 'nonce' );
 
 		if ( ! is_user_logged_in() ) {
-			wp_send_json_error( array( 'message' => __( 'Please log in to continue.', 'wp-sell-services' ) ) );
+			wp_send_json_error( array( 'message' => __( 'Please sign in to continue.', 'wp-sell-services' ) ) );
 		}
 
 		$user_id = get_current_user_id();
@@ -1816,7 +1906,7 @@ class ServiceWizard {
 		check_ajax_referer( 'wpss_service_wizard', 'nonce' );
 
 		if ( ! is_user_logged_in() ) {
-			wp_send_json_error( array( 'message' => __( 'Please log in to continue.', 'wp-sell-services' ) ) );
+			wp_send_json_error( array( 'message' => __( 'Please sign in to continue.', 'wp-sell-services' ) ) );
 		}
 
 		$user_id = get_current_user_id();
@@ -1875,7 +1965,7 @@ class ServiceWizard {
 		$this->refuse_unsupported_video( $data );
 
 		// Validate required fields.
-		$errors = $this->validate_service_data( $data );
+		$errors = $this->validate_service_data( $data, $service_id );
 		if ( ! empty( $errors ) ) {
 			wp_send_json_error(
 				array(
@@ -2089,7 +2179,9 @@ class ServiceWizard {
 	 * @return array Sanitized data.
 	 */
 	private function sanitize_service_data( array $data ): array {
+		$type      = sanitize_key( (string) ( $data['service_type'] ?? '' ) );
 		$sanitized = array(
+			'service_type' => isset( wpss_get_service_types()[ $type ] ) ? $type : 'fixed',
 			'title'        => sanitize_text_field( $data['title'] ?? '' ),
 			'description'  => wp_kses_post( $data['description'] ?? '' ),
 			'category'     => absint( $data['category'] ?? 0 ),
@@ -2099,7 +2191,7 @@ class ServiceWizard {
 			'gallery'      => $this->sanitize_gallery( $data['gallery'] ?? array() ),
 			'requirements' => $this->sanitize_requirements( $data['requirements'] ?? array() ),
 			'extras'       => $this->sanitize_extras( $data['extras'] ?? array() ),
-			'faqs'         => $this->sanitize_faqs( $data['faqs'] ?? array() ),
+			'faqs'         => wpss_sanitize_service_faqs( (array) ( $data['faqs'] ?? array() ) ),
 		);
 
 		/**
@@ -2232,35 +2324,12 @@ class ServiceWizard {
 	}
 
 	/**
-	 * Sanitize FAQs data.
-	 *
-	 * @param array $faqs Raw FAQs.
-	 * @return array Sanitized FAQs.
-	 */
-	private function sanitize_faqs( array $faqs ): array {
-		$sanitized = array();
-
-		foreach ( $faqs as $faq ) {
-			if ( empty( $faq['question'] ) || empty( $faq['answer'] ) ) {
-				continue;
-			}
-
-			$sanitized[] = array(
-				'question' => sanitize_text_field( $faq['question'] ),
-				'answer'   => wp_kses_post( $faq['answer'] ),
-			);
-		}
-
-		return $sanitized;
-	}
-
-	/**
 	 * Validate service data.
 	 *
 	 * @param array $data Service data.
 	 * @return array Validation errors.
 	 */
-	private function validate_service_data( array $data ): array {
+	private function validate_service_data( array $data, int $service_id = 0 ): array {
 		// One authority. This used to be a second, hand-written copy of the same
 		// six rules, and its parent card (#10289819803) was filed because the
 		// wizard's copy and wp-admin's had drifted apart. Fixing the drift while
@@ -2296,6 +2365,8 @@ class ServiceWizard {
 			$packages[ $tier ] = $package;
 		}
 
+		$type = (string) ( $data['service_type'] ?? '' );
+
 		return wpss_validate_service_publishable(
 			array(
 				'title'        => (string) ( $data['title'] ?? '' ),
@@ -2303,6 +2374,12 @@ class ServiceWizard {
 				'description'  => (string) ( $data['description'] ?? '' ),
 				'packages'     => $packages,
 				'thumbnail_id' => $data['gallery']['main'] ?? 0,
+				'service_type' => $type,
+			) + (
+				// A type that sells a file (a digital product) goes live only with one; the wizard uploads it to the saved draft.
+				in_array( 'file', (array) ( wpss_get_service_types()[ $type ]['steps'] ?? array() ), true )
+					? array( 'product_file' => $service_id ? wpss_get_product_file( $service_id ) : null )
+					: array()
 			)
 		);
 	}
@@ -2319,9 +2396,19 @@ class ServiceWizard {
 		// numeric-indexed array so checkout, gateways, and templates all work
 		// with consistent integer indices (0, 1, 2).
 		$numeric_packages = array();
+		// A type delivered at payment (a digital product) has no delivery time or revisions to sell.
+		$timed = false !== ( wpss_get_service_types()[ $data['service_type'] ?? 'fixed' ]['delivery'] ?? true );
 		foreach ( $data['packages'] as $pkg ) {
 			if ( empty( $pkg['enabled'] ) ) {
 				continue;
+			}
+			if ( ! $timed ) {
+				$pkg = array(
+					'delivery_days' => 1,
+					'revisions'     => 0,
+					'express_price' => 0,
+				) + $pkg;
+				unset( $pkg['delivery_time'] );
 			}
 			$numeric_packages[] = wpss_package_id_from_input( (array) $pkg ) + array(
 				'name'          => $pkg['name'] ?? '',
@@ -2374,6 +2461,8 @@ class ServiceWizard {
 		// Save FAQs.
 		update_post_meta( $service_id, '_wpss_faqs', $data['faqs'] );
 
+		wpss_set_service_type( $service_id, (string) ( $data['service_type'] ?? 'fixed' ) );
+
 		/**
 		 * Fires after the wizard persists service meta.
 		 *
@@ -2397,8 +2486,8 @@ class ServiceWizard {
 	 */
 	private function render_login_required(): string {
 		return '<div class="wpss-notice wpss-notice-warning">' .
-			esc_html__( 'Please log in to create a service.', 'wp-sell-services' ) .
-			' <a href="' . esc_url( wp_login_url( get_permalink() ) ) . '">' . esc_html__( 'Log In', 'wp-sell-services' ) . '</a></div>';
+			esc_html__( 'Please sign in to create a service.', 'wp-sell-services' ) .
+			' <a href="' . esc_url( wp_login_url( get_permalink() ) ) . '">' . esc_html__( 'Sign in', 'wp-sell-services' ) . '</a></div>';
 	}
 
 	/**
@@ -2414,7 +2503,7 @@ class ServiceWizard {
 			if ( ! $registration_url ) {
 				$registration_url = home_url();
 			}
-			$message .= ' <a href="' . esc_url( $registration_url ) . '">' . esc_html__( 'Become a Vendor', 'wp-sell-services' ) . '</a>';
+			$message .= ' <a href="' . esc_url( $registration_url ) . '">' . esc_html__( 'Become a vendor', 'wp-sell-services' ) . '</a>';
 		}
 
 		return '<div class="wpss-notice wpss-notice-info">' . $message . '</div>';

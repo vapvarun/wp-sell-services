@@ -246,6 +246,21 @@
 	border-radius: var(--wpss-radius, 8px) 0 0 var(--wpss-radius, 8px);
 }
 
+/* Symbol after the amount (Settings > General > Currency Symbol Position). */
+.wpss-input-group.wpss-money-after {
+	flex-direction: row-reverse;
+}
+
+.wpss-input-group.wpss-money-after .wpss-input-prefix {
+	border-left: 1px solid var(--wpss-border, #e5e7eb);
+	border-right: none;
+	border-radius: var(--wpss-radius, 8px) 0 0 var(--wpss-radius, 8px);
+}
+
+.wpss-input-group.wpss-money-after .wpss-form-input {
+	border-radius: 0 var(--wpss-radius, 8px) var(--wpss-radius, 8px) 0;
+}
+
 /* Toggle */
 .wpss-toggle {
 	display: flex;
@@ -895,6 +910,8 @@
 	.wpss-wizard__progress-list {
 		flex-wrap: wrap;
 		gap: 16px;
+		/* A type that skips a step leaves a short last row; centre it instead of pushing it to the edges. */
+		justify-content: center;
 	}
 
 	.wpss-wizard__progress-list::before {
@@ -1062,4 +1079,66 @@
 	margin-block: var(--wpss-space-2, 0.5rem);
 	font-size: var(--wpss-text-sm, 0.875rem);
 	cursor: pointer;
+}
+
+/* Service type choice (step 1). */
+.wpss-service-type-group {
+	border: 1px solid var(--wpss-border, #e5e7eb);
+	border-radius: var(--wpss-radius, 8px);
+	padding: var(--wpss-space-3, 12px) var(--wpss-space-4, 16px);
+	margin-block-end: var(--wpss-space-5, 20px);
+}
+
+.wpss-service-type-group legend {
+	padding-inline: var(--wpss-space-1, 4px);
+}
+
+.wpss-service-type-group .wpss-radio {
+	display: flex;
+	gap: var(--wpss-space-2, 8px);
+	align-items: flex-start;
+	padding-block: var(--wpss-space-2, 8px);
+	min-height: 40px;
+	cursor: pointer;
+	line-height: 1.45;
+	color: var(--wpss-text, #111827);
+}
+
+.wpss-service-type-group .wpss-radio input {
+	margin-block-start: 4px;
+	flex-shrink: 0;
+}
+
+/* Digital product: the file step. */
+.wpss-product-file {
+	display: flex;
+	flex-direction: column;
+	align-items: flex-start;
+	gap: var(--wpss-space-3, 12px);
+}
+
+.wpss-product-file__current {
+	display: flex;
+	gap: var(--wpss-space-2, 8px);
+	align-items: flex-start;
+	margin: 0;
+	padding: var(--wpss-space-3, 12px) var(--wpss-space-4, 16px);
+	border: 1px solid var(--wpss-border, #e5e7eb);
+	border-radius: var(--wpss-radius, 8px);
+	width: 100%;
+	box-sizing: border-box;
+	color: var(--wpss-text, #111827);
+	overflow-wrap: anywhere;
+}
+
+.wpss-product-file__meta {
+	display: block;
+	font-size: 0.875rem;
+	color: var(--wpss-text-muted, #6b7280);
+}
+
+@media (max-width: 640px) {
+	.wpss-service-type-group {
+		padding-inline: var(--wpss-space-3, 12px);
+	}
 }

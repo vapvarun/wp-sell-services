@@ -13,12 +13,12 @@ Services > Settings > Pages**. You do not have to create any of them by hand.
 |------|------|-------------|----------|
 | **Services** | `services` | The main browsing page where visitors find and explore services | Yes |
 | **Dashboard** | `dashboard` | The unified account area for buyers and vendors | Yes |
-| **Become a Vendor** | `become-vendor` | The registration page for users who want to sell | Yes |
+| **Become a vendor** | `become-vendor` | The registration page for users who want to sell | Yes |
 | **Service Checkout** | `service-checkout` | The checkout page for standalone mode purchases | Yes |
 | **Vendors** | `vendors` | A directory of every approved vendor, sorted by rating | No |
 | **Service Cart** | `service-cart` | Where buyers review selected services before checkout | No |
 | **Create Account** | `create-account` | The marketplace's own registration form. When mapped, every Register link on the site goes to it | No |
-| **Log In** | `login` | The marketplace's own sign-in form. When mapped, every Log in link on the site goes to it. Created on new installs only, see below | No |
+| **Sign in** | `login` | The marketplace's own sign-in form. When mapped, every Sign in link on the site goes to it. Created on new installs only, see below | No |
 
 "Required" means the marketplace cannot run without the page mapped, so a
 missing one raises a setup notice. The others are created for you as well;
@@ -68,7 +68,7 @@ Prefer to create pages yourself? Here is how.
 
 ### Services Page
 
-1. Go to **Pages > Add New**
+1. Go to **Pages > Add new**
 2. Give it a title like "Services" or "Browse Services"
 3. Add the Services Grid block (or the services page element)
 4. Publish the page
@@ -89,11 +89,11 @@ The dashboard automatically shows different content based on who is logged in:
 - **Vendors** see their services, sales, earnings, analytics, messages, and portfolio
 - **Users with both roles** see everything
 
-Logged-in buyers who are not yet vendors will see a "Become a Vendor" button in their dashboard.
+Logged-in buyers who are not yet vendors will see a "Become a vendor" button in their dashboard.
 
 ### Become a Vendor Page
 
-1. Create a new page titled "Become a Vendor" or "Start Selling"
+1. Create a new page titled "Become a vendor" or "Start Selling"
 2. Add the Vendor Registration block (or the vendor registration page element)
 3. Add some persuasive content above the form -- explain why someone should sell on your marketplace, highlight benefits like no listing fees and flexible pricing
 4. Publish and assign it in **Settings > Pages**
@@ -136,8 +136,8 @@ six, using a block or shortcode on any page you like:
 | Page | What to Add |
 |------|------------|
 | **Featured Services** | A curated showcase of your best services |
-| **Top Vendors** | Your highest-rated vendors |
-| **Buyer Requests** | The request board with a "Post a Request" form |
+| **Top vendors** | Your highest-rated vendors |
+| **Buyer requests** | The request board with a "Post a request" form |
 
 See [Shortcodes Reference](../marketplace-display/shortcodes-reference.md) for
 the full list, including `[wpss_vendors]` if you want a second vendor directory

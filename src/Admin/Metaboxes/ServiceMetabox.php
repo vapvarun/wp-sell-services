@@ -42,6 +42,21 @@ class ServiceMetabox {
 		$this->register_publish_guards();
 		add_action( 'admin_enqueue_scripts', array( $this, 'enqueue_assets' ) );
 		add_action( 'admin_notices', array( $this, 'limit_notice' ) );
+		add_action( 'post_edit_form_tag', array( $this, 'allow_file_upload' ) );
+	}
+
+	/**
+	 * Let the service edit form carry a digital product's file.
+	 *
+	 * @since 2.0.0
+	 *
+	 * @param \WP_Post $post Post being edited.
+	 * @return void
+	 */
+	public function allow_file_upload( $post ): void {
+		if ( $post instanceof \WP_Post && ServicePostType::POST_TYPE === $post->post_type ) {
+			echo ' enctype="multipart/form-data"';
+		}
 	}
 
 	/**
@@ -70,7 +85,7 @@ class ServiceMetabox {
 		// Single consolidated metabox with tabbed/wizard interface.
 		add_meta_box(
 			'wpss_service_data',
-			__( 'Service Data', 'wp-sell-services' ),
+			__( 'Service data', 'wp-sell-services' ),
 			array( $this, 'render_service_data_metabox' ),
 			ServicePostType::POST_TYPE,
 			'normal',
@@ -302,7 +317,7 @@ class ServiceMetabox {
 	 */
 	private function render_package_item( $index, array $package ): void {
 		$is_first     = ( 0 === $index );
-		$package_name = ! empty( $package['name'] ) ? $package['name'] : __( 'New Package', 'wp-sell-services' );
+		$package_name = ! empty( $package['name'] ) ? $package['name'] : __( 'New package', 'wp-sell-services' );
 		$price        = ! empty( $package['price'] ) ? (float) $package['price'] : 0;
 		?>
 		<div class="wpss-package-item" data-index="<?php echo esc_attr( $index ); ?>">
@@ -341,7 +356,7 @@ class ServiceMetabox {
 							<i data-lucide="banknote" class="wpss-icon" aria-hidden="true"></i>
 							<?php esc_html_e( 'Price', 'wp-sell-services' ); ?>
 						</label>
-						<div class="wpss-input-with-prefix">
+						<div class="wpss-input-with-prefix <?php echo esc_attr( wpss_money_affix_class() ); ?>">
 							<span class="wpss-input-prefix"><?php echo esc_html( wpss_get_currency_symbol() ); ?></span>
 							<input type="number" name="wpss_packages[<?php echo esc_attr( $index ); ?>][price]" aria-label="<?php esc_attr_e( 'Package price', 'wp-sell-services' ); ?>"
 									value="<?php echo esc_attr( $package['price'] ?? '' ); ?>"
@@ -358,7 +373,7 @@ class ServiceMetabox {
 								placeholder="<?php esc_attr_e( 'Describe what\'s included in this package...', 'wp-sell-services' ); ?>"><?php echo esc_textarea( $package['description'] ?? '' ); ?></textarea>
 					</div>
 				</div>
-				<div class="wpss-package-row wpss-package-row-grid">
+				<div class="wpss-package-row wpss-package-row-grid wpss-package-row--delivery">
 					<div class="wpss-package-field">
 						<label>
 							<i data-lucide="clock" class="wpss-icon" aria-hidden="true"></i>
@@ -386,13 +401,13 @@ class ServiceMetabox {
 					</div>
 				</div>
 				<?php $express = wpss_sanitize_package_express( $package ); ?>
-				<div class="wpss-package-row wpss-package-row-grid">
+				<div class="wpss-package-row wpss-package-row-grid wpss-package-row--delivery">
 					<div class="wpss-package-field">
 						<label>
 							<i data-lucide="zap" class="wpss-icon" aria-hidden="true"></i>
 							<?php esc_html_e( 'Express price', 'wp-sell-services' ); ?>
 						</label>
-						<div class="wpss-input-with-prefix">
+						<div class="wpss-input-with-prefix <?php echo esc_attr( wpss_money_affix_class() ); ?>">
 							<span class="wpss-input-prefix"><?php echo esc_html( wpss_get_currency_symbol() ); ?></span>
 							<input type="number" name="wpss_packages[<?php echo esc_attr( $index ); ?>][express_price]" aria-label="<?php esc_attr_e( 'Express delivery price', 'wp-sell-services' ); ?>"
 									value="<?php echo esc_attr( $express['express_price'] > 0 ? $express['express_price'] : '' ); ?>"
@@ -508,7 +523,7 @@ class ServiceMetabox {
 			</div>
 			<button type="button" class="button button-secondary" id="wpss-add-gallery-images">
 				<i data-lucide="images" class="wpss-icon" aria-hidden="true"></i>
-				<?php esc_html_e( 'Add Images', 'wp-sell-services' ); ?>
+				<?php esc_html_e( 'Add images', 'wp-sell-services' ); ?>
 			</button>
 			<p class="description"><?php esc_html_e( 'Drag to reorder images.', 'wp-sell-services' ); ?></p>
 		</div>
@@ -581,7 +596,7 @@ class ServiceMetabox {
 		$price_type    = $addon['price_type'] ?? 'flat';
 		$show_quantity = 'quantity' === $field_type;
 		$show_dropdown = 'dropdown' === $field_type;
-		$title         = $addon['title'] ?? __( 'New Add-on', 'wp-sell-services' );
+		$title         = $addon['title'] ?? __( 'New add-on', 'wp-sell-services' );
 		?>
 		<div class="wpss-addon-item" data-index="<?php echo esc_attr( (string) $index ); ?>">
 			<div class="wpss-addon-header">
@@ -614,7 +629,7 @@ class ServiceMetabox {
 				</div>
 				<div class="wpss-addon-row wpss-addon-row-grid">
 					<div class="wpss-addon-field">
-						<label for="wpss_addon_<?php echo esc_attr( (string) $index ); ?>_field_type"><?php esc_html_e( 'Field Type', 'wp-sell-services' ); ?></label>
+						<label for="wpss_addon_<?php echo esc_attr( (string) $index ); ?>_field_type"><?php esc_html_e( 'Field type', 'wp-sell-services' ); ?></label>
 						<select id="wpss_addon_<?php echo esc_attr( (string) $index ); ?>_field_type" name="wpss_addons[<?php echo esc_attr( (string) $index ); ?>][field_type]" class="wpss-addon-field-type">
 							<?php foreach ( $field_types as $value => $label ) : ?>
 								<option value="<?php echo esc_attr( $value ); ?>" <?php selected( $field_type, $value ); ?>><?php echo esc_html( $label ); ?></option>
@@ -622,7 +637,7 @@ class ServiceMetabox {
 						</select>
 					</div>
 					<div class="wpss-addon-field">
-						<label for="wpss_addon_<?php echo esc_attr( (string) $index ); ?>_price_type"><?php esc_html_e( 'Price Type', 'wp-sell-services' ); ?></label>
+						<label for="wpss_addon_<?php echo esc_attr( (string) $index ); ?>_price_type"><?php esc_html_e( 'Price type', 'wp-sell-services' ); ?></label>
 						<select id="wpss_addon_<?php echo esc_attr( (string) $index ); ?>_price_type" name="wpss_addons[<?php echo esc_attr( (string) $index ); ?>][price_type]" class="wpss-addon-price-type">
 							<?php foreach ( $price_types as $value => $label ) : ?>
 								<option value="<?php echo esc_attr( $value ); ?>" <?php selected( $price_type, $value ); ?>><?php echo esc_html( $label ); ?></option>
@@ -631,7 +646,7 @@ class ServiceMetabox {
 					</div>
 					<div class="wpss-addon-field">
 						<label for="wpss_addon_<?php echo esc_attr( (string) $index ); ?>_price"><?php esc_html_e( 'Price', 'wp-sell-services' ); ?></label>
-						<div class="wpss-input-with-prefix">
+						<div class="wpss-input-with-prefix <?php echo esc_attr( wpss_money_affix_class() ); ?>">
 							<span class="wpss-input-prefix"><?php echo esc_html( wpss_get_currency_symbol() ); ?></span>
 							<input type="number" id="wpss_addon_<?php echo esc_attr( (string) $index ); ?>_price" name="wpss_addons[<?php echo esc_attr( (string) $index ); ?>][price]"
 									value="<?php echo esc_attr( $addon['price'] ?? '' ); ?>"
@@ -641,12 +656,12 @@ class ServiceMetabox {
 				</div>
 				<div class="wpss-addon-row wpss-addon-row-grid wpss-addon-quantity-fields" <?php echo $show_quantity ? '' : 'style="display: none;"'; ?>>
 					<div class="wpss-addon-field">
-						<label for="wpss_addon_<?php echo esc_attr( (string) $index ); ?>_min_quantity"><?php esc_html_e( 'Min Quantity', 'wp-sell-services' ); ?></label>
+						<label for="wpss_addon_<?php echo esc_attr( (string) $index ); ?>_min_quantity"><?php esc_html_e( 'Min quantity', 'wp-sell-services' ); ?></label>
 						<input type="number" id="wpss_addon_<?php echo esc_attr( (string) $index ); ?>_min_quantity" name="wpss_addons[<?php echo esc_attr( (string) $index ); ?>][min_quantity]"
 								value="<?php echo esc_attr( $addon['min_quantity'] ?? '1' ); ?>" min="1" max="100">
 					</div>
 					<div class="wpss-addon-field">
-						<label for="wpss_addon_<?php echo esc_attr( (string) $index ); ?>_max_quantity"><?php esc_html_e( 'Max Quantity', 'wp-sell-services' ); ?></label>
+						<label for="wpss_addon_<?php echo esc_attr( (string) $index ); ?>_max_quantity"><?php esc_html_e( 'Max quantity', 'wp-sell-services' ); ?></label>
 						<input type="number" id="wpss_addon_<?php echo esc_attr( (string) $index ); ?>_max_quantity" name="wpss_addons[<?php echo esc_attr( (string) $index ); ?>][max_quantity]"
 								value="<?php echo esc_attr( $addon['max_quantity'] ?? '10' ); ?>" min="1" max="100">
 					</div>
@@ -661,7 +676,7 @@ class ServiceMetabox {
 				</div>
 				<div class="wpss-addon-row wpss-addon-row-grid">
 					<div class="wpss-addon-field">
-						<label for="wpss_addon_<?php echo esc_attr( (string) $index ); ?>_delivery_days_extra"><?php esc_html_e( 'Extra Delivery Days', 'wp-sell-services' ); ?></label>
+						<label for="wpss_addon_<?php echo esc_attr( (string) $index ); ?>_delivery_days_extra"><?php esc_html_e( 'Extra delivery days', 'wp-sell-services' ); ?></label>
 						<div class="wpss-input-with-suffix">
 							<input type="number" id="wpss_addon_<?php echo esc_attr( (string) $index ); ?>_delivery_days_extra" name="wpss_addons[<?php echo esc_attr( (string) $index ); ?>][delivery_days_extra]"
 									value="<?php echo esc_attr( $addon['delivery_days_extra'] ?? '0' ); ?>" min="0" max="30">
@@ -739,6 +754,20 @@ class ServiceMetabox {
 			wpss_set_service_paused( $post_id, 'paused' === sanitize_key( $_POST['wpss_status'] ) );
 		}
 
+		if ( isset( $_POST['wpss_service_type'] ) ) {
+			wpss_set_service_type( $post_id, sanitize_key( wp_unslash( $_POST['wpss_service_type'] ) ) );
+		}
+
+		// A digital product's file: a new upload becomes the version buyers get. The nonce was checked above.
+		if ( ! empty( $_FILES['wpss_product_file']['tmp_name'] ) ) {
+			$wpss_file    = array_map( 'wp_unslash', (array) $_FILES['wpss_product_file'] ); // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- an upload; the store checks type and size.
+			$wpss_refused = wpss_check_upload( $wpss_file, 'delivery' );
+
+			if ( $wpss_refused || ! wpss_add_product_file( $post_id, $wpss_file ) ) {
+				set_transient( 'wpss_product_file_refused_' . get_current_user_id(), $wpss_refused ? $wpss_refused->get_error_message() : __( 'The file could not be saved. Please try again.', 'wp-sell-services' ), MINUTE_IN_SECONDS );
+			}
+		}
+
 		// Save packages (indexed array format).
 		$packages_data = $capped['meta']['packages'];
 		if ( is_array( $packages_data ) && ! empty( $packages_data ) ) {
@@ -812,16 +841,7 @@ class ServiceMetabox {
 		// Save FAQs.
 		$faqs_data = $capped['meta']['faqs'];
 		if ( is_array( $faqs_data ) && ! empty( $faqs_data ) ) {
-			$faqs = array();
-			foreach ( $faqs_data as $faq ) {
-				if ( ! empty( $faq['question'] ) ) {
-					$faqs[] = array(
-						'question' => sanitize_text_field( $faq['question'] ),
-						'answer'   => sanitize_textarea_field( $faq['answer'] ?? '' ),
-					);
-				}
-			}
-			update_post_meta( $post_id, '_wpss_faqs', $faqs );
+			update_post_meta( $post_id, '_wpss_faqs', wpss_sanitize_service_faqs( $faqs_data ) );
 		} elseif ( isset( $_POST['wpss_faqs_present'] ) ) {
 			// The FAQ panel was on the form and submitted zero rows: the admin
 			// removed every FAQ, so clear the meta. Without this sentinel guard
@@ -1247,7 +1267,7 @@ class ServiceMetabox {
 		$is_new = $this->is_new_service( $post );
 		$tabs   = $this->get_service_data_tabs();
 		?>
-		<div class="wpss-service-data-wrap" data-view-mode="<?php echo $is_new ? 'wizard' : 'tabs'; ?>">
+		<div class="wpss-service-data-wrap<?php echo wpss_service_type_supports( $post->ID, 'delivery' ) ? '' : ' wpss-no-delivery'; ?>" data-view-mode="<?php echo $is_new ? 'wizard' : 'tabs'; ?>">
 			<?php if ( $is_new ) : ?>
 				<?php $this->render_wizard_mode( $post, $tabs ); ?>
 			<?php else : ?>
@@ -1400,6 +1420,69 @@ class ServiceMetabox {
 					</div>
 
 					<?php
+					$wpss_types = wpss_get_service_types();
+					if ( count( $wpss_types ) > 1 ) :
+						$wpss_type = wpss_get_service_type( $post->ID );
+						?>
+						<div class="wpss-detail-card">
+							<div class="wpss-detail-icon">
+								<i data-lucide="shopping-bag" class="wpss-icon" aria-hidden="true"></i>
+							</div>
+							<div class="wpss-detail-content">
+								<label for="wpss_service_type"><?php esc_html_e( 'Sold as', 'wp-sell-services' ); ?></label>
+								<div class="wpss-detail-input">
+									<select id="wpss_service_type" name="wpss_service_type" data-no-delivery="<?php echo esc_attr( implode( ' ', array_keys( array_filter( $wpss_types, static fn( $wpss_def ) => false === ( $wpss_def['delivery'] ?? true ) ) ) ) ); ?>">
+										<?php foreach ( $wpss_types as $wpss_type_id => $wpss_type_def ) : ?>
+											<option value="<?php echo esc_attr( $wpss_type_id ); ?>" <?php selected( $wpss_type, $wpss_type_id ); ?>><?php echo esc_html( $wpss_type_def['label'] ); ?></option>
+										<?php endforeach; ?>
+									</select>
+								</div>
+								<p class="description"><?php echo esc_html( $wpss_types[ $wpss_type ]['description'] ); ?></p>
+							</div>
+						</div>
+					<?php endif; ?>
+
+					<?php
+					// Types that sell a file (a digital product); the card follows the Sold as choice live.
+					$wpss_file_types = array_keys( array_filter( $wpss_types, static fn( $wpss_def ) => in_array( 'file', $wpss_def['steps'], true ) ) );
+					if ( $wpss_file_types ) :
+						$wpss_file         = wpss_product_file_for_client( $post->ID );
+						$wpss_file_refused = (string) get_transient( 'wpss_product_file_refused_' . get_current_user_id() );
+						delete_transient( 'wpss_product_file_refused_' . get_current_user_id() );
+						?>
+						<div class="wpss-detail-card" data-wpss-for-types="<?php echo esc_attr( implode( ' ', $wpss_file_types ) ); ?>" <?php echo wpss_service_type_supports( $post->ID, 'file' ) ? '' : 'hidden'; ?>>
+							<div class="wpss-detail-icon">
+								<i data-lucide="file-down" class="wpss-icon" aria-hidden="true"></i>
+							</div>
+							<div class="wpss-detail-content">
+								<label for="wpss_product_file"><?php esc_html_e( 'Product file', 'wp-sell-services' ); ?></label>
+								<?php if ( $wpss_file ) : ?>
+									<p class="wpss-product-file-current">
+										<a href="<?php echo esc_url( $wpss_file['url'] ); ?>"><?php echo esc_html( $wpss_file['name'] ); ?></a>
+										<span class="wpss-product-file-current__meta">
+										<?php
+										printf(
+											/* translators: 1: file size, e.g. 2 MB, 2: version number. */
+											esc_html__( '%1$s · version %2$d', 'wp-sell-services' ),
+											esc_html( size_format( $wpss_file['size'] ) ),
+											(int) $wpss_file['version']
+										);
+										?>
+										</span>
+									</p>
+								<?php endif; ?>
+								<div class="wpss-detail-input">
+									<input type="file" id="wpss_product_file" name="wpss_product_file">
+								</div>
+								<?php if ( '' !== $wpss_file_refused ) : ?>
+									<p class="description wpss-error-text" role="alert"><?php echo esc_html( $wpss_file_refused ); ?></p>
+								<?php endif; ?>
+								<p class="description"><?php esc_html_e( 'Buyers download this file the moment they pay. Upload a new version and press Update: buyers always get the latest.', 'wp-sell-services' ); ?></p>
+							</div>
+						</div>
+					<?php endif; ?>
+
+					<?php
 					/*
 					 * The only writer of _wpss_featured outside WP-CLI and the demo
 					 * seeder.
@@ -1487,7 +1570,7 @@ class ServiceMetabox {
 			</div>
 		</div>
 
-		<p class="wpss-details-note">
+		<p class="wpss-details-note wpss-package-row--delivery">
 			<i data-lucide="info" class="wpss-icon" aria-hidden="true"></i>
 			<?php esc_html_e( 'Delivery time and revisions are configured per package in the Pricing tab.', 'wp-sell-services' ); ?>
 		</p>
@@ -1526,7 +1609,7 @@ class ServiceMetabox {
 
 		$package_count = count( $packages );
 		?>
-		<h3 class="wpss-panel-title"><?php esc_html_e( 'Pricing Packages', 'wp-sell-services' ); ?></h3>
+		<h3 class="wpss-panel-title"><?php esc_html_e( 'Pricing packages', 'wp-sell-services' ); ?></h3>
 
 		<p class="description"><?php esc_html_e( 'Define your service package. Add more packages for tiered pricing (up to 3).', 'wp-sell-services' ); ?></p>
 
@@ -1539,7 +1622,7 @@ class ServiceMetabox {
 		<button type="button" class="button button-secondary" id="wpss-add-package"
 				<?php echo $package_count >= 3 ? 'style="display:none;"' : ''; ?>>
 			<i data-lucide="plus" class="wpss-icon" aria-hidden="true"></i>
-			<?php esc_html_e( 'Add Package', 'wp-sell-services' ); ?>
+			<?php esc_html_e( 'Add package', 'wp-sell-services' ); ?>
 		</button>
 
 		<script type="text/html" id="tmpl-wpss-package-item">
@@ -1577,7 +1660,7 @@ class ServiceMetabox {
 			</div>
 			<button type="button" class="button button-secondary" id="wpss-add-gallery-images">
 				<i data-lucide="images" class="wpss-icon" aria-hidden="true"></i>
-				<?php esc_html_e( 'Add Images', 'wp-sell-services' ); ?>
+				<?php esc_html_e( 'Add images', 'wp-sell-services' ); ?>
 			</button>
 		</div>
 		<?php
@@ -1595,7 +1678,7 @@ class ServiceMetabox {
 		$field_types = $this->get_addon_field_types();
 		$price_types = $this->get_addon_price_types();
 		?>
-		<h3 class="wpss-panel-title"><?php esc_html_e( 'Service Add-ons', 'wp-sell-services' ); ?></h3>
+		<h3 class="wpss-panel-title"><?php esc_html_e( 'Service add-ons', 'wp-sell-services' ); ?></h3>
 
 		<input type="hidden" name="wpss_addons_present" value="1">
 
@@ -1609,7 +1692,7 @@ class ServiceMetabox {
 
 		<button type="button" class="button button-secondary" id="wpss-add-addon">
 			<i data-lucide="plus" class="wpss-icon" aria-hidden="true"></i>
-			<?php esc_html_e( 'Add Add-on', 'wp-sell-services' ); ?>
+			<?php esc_html_e( 'Add add-on', 'wp-sell-services' ); ?>
 		</button>
 
 		<script type="text/html" id="tmpl-wpss-addon-item">
@@ -1627,7 +1710,7 @@ class ServiceMetabox {
 	private function render_requirements_content( \WP_Post $post ): void {
 		$requirements = wpss_get_service_requirements( $post->ID );
 		?>
-		<h3 class="wpss-panel-title"><?php esc_html_e( 'Buyer Requirements', 'wp-sell-services' ); ?></h3>
+		<h3 class="wpss-panel-title"><?php esc_html_e( 'Buyer requirements', 'wp-sell-services' ); ?></h3>
 
 		<p class="description"><?php esc_html_e( 'Questions to ask buyers when they place an order.', 'wp-sell-services' ); ?></p>
 
@@ -1639,7 +1722,7 @@ class ServiceMetabox {
 
 		<button type="button" class="button button-secondary" id="wpss-add-requirement">
 			<i data-lucide="plus" class="wpss-icon" aria-hidden="true"></i>
-			<?php esc_html_e( 'Add Requirement', 'wp-sell-services' ); ?>
+			<?php esc_html_e( 'Add requirement', 'wp-sell-services' ); ?>
 		</button>
 
 		<script type="text/html" id="tmpl-wpss-requirement-item">
@@ -1658,7 +1741,7 @@ class ServiceMetabox {
 		$faqs = get_post_meta( $post->ID, '_wpss_faqs', true );
 		$faqs = ! empty( $faqs ) ? $faqs : array();
 		?>
-		<h3 class="wpss-panel-title"><?php esc_html_e( 'Frequently Asked Questions', 'wp-sell-services' ); ?></h3>
+		<h3 class="wpss-panel-title"><?php esc_html_e( 'Frequently asked questions', 'wp-sell-services' ); ?></h3>
 
 		<p class="description"><?php esc_html_e( 'Add frequently asked questions about your service.', 'wp-sell-services' ); ?></p>
 
@@ -1721,7 +1804,7 @@ class ServiceMetabox {
 		<div class="wpss-addon-item" data-index="{{data.index}}">
 			<div class="wpss-addon-header">
 				<i data-lucide="grip-vertical" class="wpss-icon wpss-sortable-handle" title="<?php esc_attr_e( 'Drag to reorder', 'wp-sell-services' ); ?>" aria-hidden="true"></i>
-				<span class="wpss-addon-title"><?php esc_html_e( 'New Add-on', 'wp-sell-services' ); ?></span>
+				<span class="wpss-addon-title"><?php esc_html_e( 'New add-on', 'wp-sell-services' ); ?></span>
 				<div class="wpss-addon-actions">
 					<button type="button" class="wpss-addon-toggle" title="<?php esc_attr_e( 'Expand/Collapse', 'wp-sell-services' ); ?>">
 						<i data-lucide="chevron-down" class="wpss-icon" aria-hidden="true"></i>
@@ -1748,7 +1831,7 @@ class ServiceMetabox {
 				</div>
 				<div class="wpss-addon-row wpss-addon-row-grid">
 					<div class="wpss-addon-field">
-						<label for="wpss_addon_{{data.index}}_field_type"><?php esc_html_e( 'Field Type', 'wp-sell-services' ); ?></label>
+						<label for="wpss_addon_{{data.index}}_field_type"><?php esc_html_e( 'Field type', 'wp-sell-services' ); ?></label>
 						<select id="wpss_addon_{{data.index}}_field_type" name="wpss_addons[{{data.index}}][field_type]" class="wpss-addon-field-type">
 							<?php foreach ( $field_types as $value => $label ) : ?>
 								<option value="<?php echo esc_attr( $value ); ?>"><?php echo esc_html( $label ); ?></option>
@@ -1756,7 +1839,7 @@ class ServiceMetabox {
 						</select>
 					</div>
 					<div class="wpss-addon-field">
-						<label for="wpss_addon_{{data.index}}_price_type"><?php esc_html_e( 'Price Type', 'wp-sell-services' ); ?></label>
+						<label for="wpss_addon_{{data.index}}_price_type"><?php esc_html_e( 'Price type', 'wp-sell-services' ); ?></label>
 						<select id="wpss_addon_{{data.index}}_price_type" name="wpss_addons[{{data.index}}][price_type]" class="wpss-addon-price-type">
 							<?php foreach ( $price_types as $value => $label ) : ?>
 								<option value="<?php echo esc_attr( $value ); ?>"><?php echo esc_html( $label ); ?></option>
@@ -1765,7 +1848,7 @@ class ServiceMetabox {
 					</div>
 					<div class="wpss-addon-field">
 						<label for="wpss_addon_{{data.index}}_price"><?php esc_html_e( 'Price', 'wp-sell-services' ); ?></label>
-						<div class="wpss-input-with-prefix">
+						<div class="wpss-input-with-prefix <?php echo esc_attr( wpss_money_affix_class() ); ?>">
 							<span class="wpss-input-prefix"><?php echo esc_html( wpss_get_currency_symbol() ); ?></span>
 							<input type="number" id="wpss_addon_{{data.index}}_price" name="wpss_addons[{{data.index}}][price]"
 									min="0" step="<?php echo esc_attr( wpss_get_price_input_attrs()['step'] ); ?>" placeholder="<?php echo esc_attr( wpss_get_price_input_attrs()['placeholder'] ); ?>">
@@ -1774,12 +1857,12 @@ class ServiceMetabox {
 				</div>
 				<div class="wpss-addon-row wpss-addon-row-grid wpss-addon-quantity-fields" style="display: none;">
 					<div class="wpss-addon-field">
-						<label for="wpss_addon_{{data.index}}_min_quantity"><?php esc_html_e( 'Min Quantity', 'wp-sell-services' ); ?></label>
+						<label for="wpss_addon_{{data.index}}_min_quantity"><?php esc_html_e( 'Min quantity', 'wp-sell-services' ); ?></label>
 						<input type="number" id="wpss_addon_{{data.index}}_min_quantity" name="wpss_addons[{{data.index}}][min_quantity]"
 								value="1" min="1" max="100">
 					</div>
 					<div class="wpss-addon-field">
-						<label for="wpss_addon_{{data.index}}_max_quantity"><?php esc_html_e( 'Max Quantity', 'wp-sell-services' ); ?></label>
+						<label for="wpss_addon_{{data.index}}_max_quantity"><?php esc_html_e( 'Max quantity', 'wp-sell-services' ); ?></label>
 						<input type="number" id="wpss_addon_{{data.index}}_max_quantity" name="wpss_addons[{{data.index}}][max_quantity]"
 								value="10" min="1" max="100">
 					</div>
@@ -1793,7 +1876,7 @@ class ServiceMetabox {
 				</div>
 				<div class="wpss-addon-row wpss-addon-row-grid">
 					<div class="wpss-addon-field">
-						<label for="wpss_addon_{{data.index}}_delivery_days_extra"><?php esc_html_e( 'Extra Delivery Days', 'wp-sell-services' ); ?></label>
+						<label for="wpss_addon_{{data.index}}_delivery_days_extra"><?php esc_html_e( 'Extra delivery days', 'wp-sell-services' ); ?></label>
 						<div class="wpss-input-with-suffix">
 							<input type="number" id="wpss_addon_{{data.index}}_delivery_days_extra" name="wpss_addons[{{data.index}}][delivery_days_extra]"
 									value="0" min="0" max="30">

@@ -10,7 +10,7 @@ Your service gallery is one of the first things buyers look at. Strong images an
 |-----------|------|-----|
 | Main image | 1 (required) | 1 (required) |
 | Additional images | Up to 4 | Unlimited **[PRO]** |
-| Video embeds | 1 | Up to 3 **[PRO]** |
+| Video embeds | 1 | 1 (Pro does not raise this) |
 
 ## Main Image
 
@@ -34,7 +34,7 @@ Gallery images let vendors showcase more of their work. Think of these as a port
 
 **Supported formats:** JPG, JPEG, PNG, GIF, WebP
 
-**Maximum file size:** 5MB per image
+**Maximum file size:** the limit the site owner sets under **Settings > System > Max Upload Size** (10 MB by default; see [System Settings](../platform-settings/advanced-settings.md#max-upload-size)), or the server's own upload limit if that is lower.
 
 In the free version, you can add up to 4 additional images. With **[PRO]**, there is no limit.
 

@@ -40,7 +40,6 @@ playwright.config.ts
 .phpunit.result.cache
 run-tests.sh
 CLAUDE.md
-REST_API_MAPPING.md
 APP-COVERAGE.md
 CAPABILITIES.md
 

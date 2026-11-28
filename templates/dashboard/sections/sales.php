@@ -7,7 +7,7 @@
  *
  * @package WPSellServices\Templates
  * @since   1.1.0
- * @version 1.9.3
+ * @version 2.0.0
  *
  * @var int            $user_id        Current user ID.
  * @var VendorService  $vendor_service Vendor service instance.
@@ -81,7 +81,7 @@ if ( $order_id ) {
 	<?php
 }
 
-// VS10 (plans/ORDER-FLOW-AUDIT.md): paginated sales list with date filter.
+// VS10 (the 1.1 order-flow audit): paginated sales list with date filter.
 // Vendors couldn't see beyond their 20 most recent orders — now they page
 // through history + scope to a date range.
 $order_repo = new OrderRepository();
@@ -160,37 +160,14 @@ $total_in_period = $order_repo->count_by_vendor( $user_id, $filter_args );
 $total_pages     = max( 1, (int) ceil( $total_in_period / $per_page ) );
 $sales_filtered  = 'all' !== $sales_period || 'all' !== $sales_group || '' !== $sales_search;
 
-// Get order stats from vendor stats (lifetime totals — not affected by date filter).
-$stats           = $order_repo->get_vendor_stats( $user_id );
-$active_count    = (int) ( $stats['active_orders'] ?? 0 );
-$completed_count = (int) ( $stats['completed_orders'] ?? 0 );
-$total_count     = (int) ( $stats['total_orders'] ?? 0 );
-$total_revenue   = (float) ( $stats['total_earnings'] ?? 0 );
+// Lifetime earnings, shown beside the period picker; the chips carry the counts.
+$total_revenue = (float) ( $order_repo->get_vendor_stats( $user_id )['total_earnings'] ?? 0 );
 ?>
 
 <div class="wpss-section wpss-section--sales wpss-card">
-	<div class="wpss-stats-grid">
-		<div class="wpss-stat-card">
-			<span class="wpss-stat-card__value"><?php echo esc_html( $total_count ); ?></span>
-			<span class="wpss-stat-card__label"><?php esc_html_e( 'Total Orders', 'wp-sell-services' ); ?></span>
-		</div>
-		<div class="wpss-stat-card">
-			<span class="wpss-stat-card__value"><?php echo esc_html( $active_count ); ?></span>
-			<span class="wpss-stat-card__label"><?php esc_html_e( 'Active', 'wp-sell-services' ); ?></span>
-		</div>
-		<div class="wpss-stat-card">
-			<span class="wpss-stat-card__value"><?php echo esc_html( $completed_count ); ?></span>
-			<span class="wpss-stat-card__label"><?php esc_html_e( 'Completed', 'wp-sell-services' ); ?></span>
-		</div>
-		<div class="wpss-stat-card wpss-stat-card--highlight">
-			<span class="wpss-stat-card__value"><?php echo esc_html( wpss_format_price( $total_revenue ) ); ?></span>
-			<span class="wpss-stat-card__label"><?php esc_html_e( 'Earnings after commission, including tips', 'wp-sell-services' ); ?></span>
-		</div>
-	</div>
-
 	<?php
 	// VS10 — date-range filter (always visible if vendor has any lifetime orders).
-	if ( $total_count > 0 ) :
+	if ( array_sum( $status_counts ) > 0 ) :
 		$filter_prefix = 'sales';
 		$filter_group  = $sales_group;
 		$filter_search = $sales_search;
@@ -231,11 +208,23 @@ $total_revenue   = (float) ( $stats['total_earnings'] ?? 0 );
 					esc_html( strtolower( $valid_periods[ $sales_period ]['label'] ) )
 				);
 				?>
+				<span aria-hidden="true">&middot;</span>
+				<?php
+				printf(
+					/* translators: %s: lifetime earnings amount */
+					esc_html__( 'Lifetime earnings after commission, including tips: %s', 'wp-sell-services' ),
+					'<strong>' . esc_html( wpss_format_price( $total_revenue ) ) . '</strong>'
+				);
+				?>
 			</p>
 		</div>
 	<?php endif; ?>
 
 	<?php if ( empty( $orders ) ) : ?>
+		<?php
+		// Drafts and services awaiting review count: the Services list shows them (Basecamp 10550911651).
+		$wpss_has_services = $sales_filtered || wpss_count_vendor_services( $user_id, array( 'publish', 'draft', 'pending', 'private' ) ) > 0;
+		?>
 		<div class="wpss-empty-state">
 			<div class="wpss-empty-state__icon">
 				<i data-lucide="banknote" class="wpss-icon wpss-icon--lg" aria-hidden="true"></i>
@@ -253,8 +242,10 @@ $total_revenue   = (float) ( $stats['total_earnings'] ?? 0 );
 				<?php
 				if ( $sales_filtered ) {
 					esc_html_e( 'Try a wider date range or clear the status and search filters.', 'wp-sell-services' );
-				} else {
+				} elseif ( $wpss_has_services ) {
 					esc_html_e( 'When someone orders your service, it will appear here.', 'wp-sell-services' );
+				} else {
+					esc_html_e( 'Create a service so buyers can order from you. Their orders will appear here.', 'wp-sell-services' );
 				}
 				?>
 			</p>
@@ -262,9 +253,13 @@ $total_revenue   = (float) ( $stats['total_earnings'] ?? 0 );
 				<a href="<?php echo esc_url( remove_query_arg( array( 'sales_period', 'sales_status', 'sales_search', 'sales_page' ) ) ); ?>" class="wpss-btn wpss-btn--primary">
 					<?php esc_html_e( 'Show all orders', 'wp-sell-services' ); ?>
 				</a>
-			<?php else : ?>
+			<?php elseif ( $wpss_has_services ) : ?>
 				<a href="<?php echo esc_url( wpss_append_dashboard_section( wpss_get_page_url( 'dashboard' ), 'services' ) ); ?>" class="wpss-btn wpss-btn--primary">
-					<?php esc_html_e( 'View My Services', 'wp-sell-services' ); ?>
+					<?php esc_html_e( 'View my services', 'wp-sell-services' ); ?>
+				</a>
+			<?php else : ?>
+				<a href="<?php echo esc_url( wpss_get_service_editor_url() ); ?>" class="wpss-btn wpss-btn--primary">
+					<?php esc_html_e( 'Create your first service', 'wp-sell-services' ); ?>
 				</a>
 			<?php endif; ?>
 		</div>

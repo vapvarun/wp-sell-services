@@ -23,33 +23,17 @@ if ( ! $delete_data ) {
 
 global $wpdb;
 
-// Composer autoloader is required for uninstall routines.
-$autoloader = __DIR__ . '/vendor/autoload.php';
+// The plugin is not loaded during uninstall, so require every file this
+// routine calls into directly - no Composer autoloader needed.
+require_once __DIR__ . '/src/Database/SchemaManager.php';
+require_once __DIR__ . '/src/functions/order-files.php';
 
-if ( file_exists( $autoloader ) ) {
-	require_once $autoloader;
-}
-
-use WPSellServices\Database\SchemaManager;
-
-// Drop all tables.
-$schema = new SchemaManager();
-$schema->uninstall();
-
-// Order files live on disk, not in the tables, in whichever of the two
-// locations wpss_get_order_files_dir() chose for this host.
-if ( ! function_exists( 'wpss_rmdir_recursive' ) ) {
-	require_once __DIR__ . '/src/functions/files.php';
-}
-
+// Order files in uploads go with the plugin. The folder above WordPress
+// (wpss-order-files/ beside it) is left alone: another site on the same
+// account can share it, so removing it could delete that site's files.
+// The docs tell the owner to delete it by hand.
 $uploads = wp_upload_dir();
-
-foreach ( array(
-	trailingslashit( dirname( untrailingslashit( ABSPATH ) ) ) . 'wpss-order-files/',
-	trailingslashit( $uploads['basedir'] ) . 'wpss-order-files/',
-) as $order_files_dir ) {
-	wpss_rmdir_recursive( $order_files_dir );
-}
+wpss_rmdir_recursive( trailingslashit( $uploads['basedir'] ) . 'wpss-order-files/' );
 
 // Delete custom post types and their data.
 $post_types = array( 'wpss_service', 'wpss_request' );
@@ -116,30 +100,38 @@ $wpdb->query( "DELETE FROM {$wpdb->usermeta} WHERE meta_key LIKE 'wpss\_%'" );
 // Delete post meta.
 $wpdb->query( "DELETE FROM {$wpdb->postmeta} WHERE meta_key LIKE '_wpss\_%'" );
 
-// Remove capabilities.
-$capabilities = array(
-	'wpss_manage_services',
-	'wpss_manage_orders',
-	'wpss_view_analytics',
-	'wpss_respond_to_requests',
-	'wpss_manage_settings',
-	'wpss_manage_disputes',
-	'wpss_manage_vendors',
-);
-
-$roles = array( 'administrator', 'shop_manager', 'author', 'editor' );
-
-foreach ( $roles as $role_name ) {
-	$role = get_role( $role_name );
-	if ( $role ) {
-		foreach ( $capabilities as $cap ) {
+// Remove capabilities. Activator grants about thirty (wpss_* plus the service and
+// request post-type caps, all containing "wpss_") on several roles, so a fixed list
+// always missed some; strip by name from every role instead.
+foreach ( wp_roles()->role_objects as $role ) {
+	foreach ( array_keys( $role->capabilities ) as $cap ) {
+		if ( false !== strpos( $cap, 'wpss_' ) ) {
 			$role->remove_cap( $cap );
 		}
 	}
 }
 
-// Remove the wpss_vendor role.
+// Remove the wpss_vendor role first: core then resets a New User Default Role of
+// Vendor to subscriber, so the fallback below can never be the removed role.
 remove_role( 'wpss_vendor' );
+$fallback_role = (string) get_option( 'default_role', 'subscriber' );
+
+// Members keep the role key and any per-user cap after remove_role(). Strip them,
+// and give anyone left with no role the site's default one so they keep their account.
+$cap_key  = $wpdb->get_blog_prefix() . 'capabilities';
+$user_ids = $wpdb->get_col( $wpdb->prepare( "SELECT user_id FROM {$wpdb->usermeta} WHERE meta_key = %s AND meta_value LIKE %s", $cap_key, '%wpss\\_%' ) );
+
+foreach ( $user_ids as $user_id ) {
+	$user = new WP_User( (int) $user_id );
+	foreach ( array_keys( $user->caps ) as $cap ) {
+		if ( false !== strpos( $cap, 'wpss_' ) ) {
+			$user->remove_cap( $cap );
+		}
+	}
+	if ( ! $user->roles ) {
+		$user->set_role( $fallback_role );
+	}
+}
 
 // Clear any remaining transients.
 $wpdb->query( "DELETE FROM {$wpdb->options} WHERE option_name LIKE '_transient_wpss\_%'" );
@@ -179,6 +171,11 @@ $cron_hooks = array(
 foreach ( $cron_hooks as $hook ) {
 	wp_clear_scheduled_hook( $hook );
 }
+
+// Drop all tables last, so a failure above leaves the data recoverable
+// rather than half-deleted.
+$schema = new \WPSellServices\Database\SchemaManager();
+$schema->uninstall();
 
 // Flush rewrite rules.
 flush_rewrite_rules();

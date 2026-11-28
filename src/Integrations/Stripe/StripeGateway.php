@@ -26,6 +26,13 @@ use WP_REST_Response;
 class StripeGateway extends AbstractPaymentGateway {
 
 	/**
+	 * Features, read through supports().
+	 *
+	 * @var string[]
+	 */
+	protected array $supports = array( 'redirect_return', 'verified_confirmation' );
+
+	/**
 	 * Gateway ID.
 	 */
 	private const GATEWAY_ID = 'stripe';
@@ -100,29 +107,12 @@ class StripeGateway extends AbstractPaymentGateway {
 	 * @return bool
 	 */
 	public function supports_currency( string $currency ): bool {
-		// Stripe supports most major currencies.
-		$supported = array(
-			'USD',
-			'EUR',
-			'GBP',
-			'AUD',
-			'CAD',
-			'CHF',
-			'CNY',
-			'DKK',
-			'HKD',
-			'INR',
-			'JPY',
-			'MXN',
-			'NOK',
-			'NZD',
-			'PLN',
-			'SEK',
-			'SGD',
-			'BRL',
-		);
+		// Stripe charges in almost every currency; these are the ones it refuses (docs.stripe.com/currencies).
+		// shortcut: a denylist from Stripe's published list, re-check it there when Stripe adds a currency.
+		$unsupported = array( 'BTN', 'CUP', 'ERN', 'HRK', 'IQD', 'IRR', 'KPW', 'LYD', 'SDG', 'SSP', 'SVC', 'SYP', 'TMT', 'VES', 'ZWL' );
+		$currency    = strtoupper( $currency );
 
-		return in_array( strtoupper( $currency ), $supported, true );
+		return 3 === strlen( $currency ) && ! in_array( $currency, $unsupported, true );
 	}
 
 	/**
@@ -574,7 +564,7 @@ class StripeGateway extends AbstractPaymentGateway {
 		);
 
 		if ( null !== $amount ) {
-			$currency       = $payment_intent['currency'] ?? 'usd';
+			$currency       = $payment_intent['currency'] ?? wpss_get_currency();
 			$args['amount'] = $this->format_amount( $amount, $currency );
 		}
 
@@ -671,12 +661,50 @@ class StripeGateway extends AbstractPaymentGateway {
 			case 'charge.refunded':
 				return $this->handle_refund( $data );
 
+			// Opened: the owner is told and the order marked; no money moves.
+			case 'charge.dispute.created':
+				return $this->report_opened_dispute(
+					(string) ( $data['payment_intent'] ?? '' ),
+					wpss_amount_from_minor_units( (int) ( $data['amount'] ?? 0 ), strtoupper( (string) ( $data['currency'] ?? '' ) ) ),
+					(string) ( $data['currency'] ?? '' ),
+					(string) ( $data['id'] ?? '' ),
+					(int) ( $data['evidence_details']['due_by'] ?? 0 )
+				);
+
+			// Closed: the mark clears. A lost one is also a refund on the ledger; won or warning moves nothing.
+			case 'charge.dispute.closed':
+				$this->report_closed_dispute( (string) ( $data['payment_intent'] ?? '' ), (string) ( $data['id'] ?? '' ), (string) ( $data['status'] ?? '' ) );
+
+				return 'lost' === ( $data['status'] ?? '' )
+					? $this->report_lost_dispute(
+						(string) ( $data['payment_intent'] ?? '' ),
+						wpss_amount_from_minor_units( (int) ( $data['amount'] ?? 0 ), strtoupper( (string) ( $data['currency'] ?? '' ) ) ),
+						(string) ( $data['currency'] ?? '' ),
+						(string) ( $data['id'] ?? '' )
+					)
+					: array(
+						'success' => true,
+						'message' => 'Dispute not lost; nothing to record.',
+					);
+
 			default:
 				return array(
 					'success' => true,
 					'message' => 'Event type not handled.',
 				);
 		}
+	}
+
+	/**
+	 * Give back a Stripe charge that could not become an order (the base's hook for webhooks).
+	 *
+	 * @since 1.9.4
+	 *
+	 * @param string $transaction_id Stripe PaymentIntent ID.
+	 * @return bool Whether it is given back, or there was nothing to give back.
+	 */
+	protected function give_back_unsettled( string $transaction_id ): bool {
+		return $this->refund_unsettled_charge( $transaction_id );
 	}
 
 	/**
@@ -687,7 +715,7 @@ class StripeGateway extends AbstractPaymentGateway {
 	 * @since 1.8.0
 	 *
 	 * @param string $payment_intent_id Stripe PaymentIntent ID.
-	 * @return bool Whether Stripe accepted the refund.
+	 * @return bool Whether Stripe accepted the refund, or there was nothing to refund.
 	 */
 	private function refund_unsettled_charge( string $payment_intent_id ): bool {
 		$refund = array();
@@ -773,24 +801,8 @@ class StripeGateway extends AbstractPaymentGateway {
 			exit;
 		}
 
-		$result = $this->handle_webhook( $event );
-
-		// A charge we could neither settle nor refund: answer non-2xx and leave
-		// the event unmarked, so Stripe delivers it again.
-		if ( ! empty( $result['retry'] ) ) {
-			status_header( 500 );
-			echo wp_json_encode( $result );
-			exit;
-		}
-
-		// Mark event as processed (48-hour dedup window).
-		if ( $event_id ) {
-			set_transient( 'wpss_stripe_event_' . $event_id, true, 48 * HOUR_IN_SECONDS );
-		}
-
-		status_header( 200 );
-		echo wp_json_encode( $result );
-		exit;
+		// A charge we could neither settle nor refund answers 500 and stays unmarked, so Stripe sends it again.
+		$this->respond_to_webhook( $this->handle_webhook( $event ), $event_id ? 'wpss_stripe_event_' . $event_id : '' );
 	}
 
 	/**
@@ -851,42 +863,42 @@ class StripeGateway extends AbstractPaymentGateway {
 			),
 			'test_mode'            => array(
 				'type'        => 'checkbox',
-				'label'       => __( 'Test Mode', 'wp-sell-services' ),
+				'label'       => __( 'Test mode', 'wp-sell-services' ),
 				'description' => __( 'Use Stripe test environment.', 'wp-sell-services' ),
 			),
 			'test_secret_key'      => array(
 				'type'        => 'password',
-				'label'       => __( 'Test Secret Key', 'wp-sell-services' ),
+				'label'       => __( 'Test secret key', 'wp-sell-services' ),
 				'description' => __( 'Your Stripe test secret key (starts with sk_test_).', 'wp-sell-services' ),
 			),
 			'test_publishable_key' => array(
 				'type'        => 'text',
-				'label'       => __( 'Test Publishable Key', 'wp-sell-services' ),
+				'label'       => __( 'Test publishable key', 'wp-sell-services' ),
 				'description' => __( 'Your Stripe test publishable key (starts with pk_test_).', 'wp-sell-services' ),
 			),
 			'live_secret_key'      => array(
 				'type'        => 'password',
-				'label'       => __( 'Live Secret Key', 'wp-sell-services' ),
+				'label'       => __( 'Live secret key', 'wp-sell-services' ),
 				'description' => __( 'Your Stripe live secret key (starts with sk_live_).', 'wp-sell-services' ),
 			),
 			'live_publishable_key' => array(
 				'type'        => 'text',
-				'label'       => __( 'Live Publishable Key', 'wp-sell-services' ),
+				'label'       => __( 'Live publishable key', 'wp-sell-services' ),
 				'description' => __( 'Your Stripe live publishable key (starts with pk_live_).', 'wp-sell-services' ),
 			),
 			'webhook_secret'       => array(
 				'type'        => 'password',
-				'label'       => __( 'Webhook Secret', 'wp-sell-services' ),
+				'label'       => __( 'Webhook secret', 'wp-sell-services' ),
 				'description' => __( 'Webhook signing secret for verifying events.', 'wp-sell-services' ),
 			),
 			'pass_fees_to_buyer'   => array(
 				'type'        => 'checkbox',
-				'label'       => __( 'Pass Gateway Fees to Buyer', 'wp-sell-services' ),
+				'label'       => __( 'Pass gateway fees to buyer', 'wp-sell-services' ),
 				'description' => __( 'Add gateway processing fees to the buyer\'s total instead of deducting from vendor earnings.', 'wp-sell-services' ),
 			),
 			'gateway_fee_percent'  => array(
 				'type'        => 'number',
-				'label'       => __( 'Gateway Fee (%)', 'wp-sell-services' ),
+				'label'       => __( 'Gateway fee (%)', 'wp-sell-services' ),
 				'description' => __( 'Percentage fee charged by Stripe (default: 2.9% for US cards).', 'wp-sell-services' ),
 				'default'     => '2.9',
 				'step'        => '0.01',
@@ -895,7 +907,7 @@ class StripeGateway extends AbstractPaymentGateway {
 			),
 			'gateway_fee_fixed'    => array(
 				'type'        => 'number',
-				'label'       => __( 'Gateway Fee (Fixed)', 'wp-sell-services' ),
+				'label'       => __( 'Gateway fee (fixed)', 'wp-sell-services' ),
 				'description' => __( 'Fixed fee per transaction in your currency (default: $0.30 for US).', 'wp-sell-services' ),
 				'default'     => '0.30',
 				'step'        => '0.01',
@@ -993,7 +1005,13 @@ class StripeGateway extends AbstractPaymentGateway {
 				// exists, on Pay (stripe.js, deferred mode).
 				'isGuest'        => ! is_user_logged_in(),
 				'decimals'       => wpss_get_currency_decimals(),
-				'returnUrl'      => add_query_arg( 'step', 'complete', wpss_get_page_url( 'checkout' ) ),
+				'returnUrl'      => add_query_arg(
+					array(
+						'step'        => 'complete',
+						'wpss_return' => 'stripe',
+					),
+					wpss_get_page_url( 'checkout' )
+				),
 				// Prefill the Address Element from the buyer's saved profile so
 				// a returning customer enters card details and nothing else.
 				// Guest checkout is not allowed on a services marketplace (the
@@ -1062,13 +1080,11 @@ class StripeGateway extends AbstractPaymentGateway {
 	/**
 	 * REST: Confirm payment and create order (called by PaymentController).
 	 *
-	 * @param array $params Validated request params (payment_intent_id, service_id, package_id).
+	 * @param array $params Validated request params (payment_intent_id). What it buys is read from the intent itself.
 	 * @return array Result array.
 	 */
 	public function confirm_payment( array $params ): array {
 		$payment_intent_id = sanitize_text_field( $params['payment_intent_id'] ?? '' );
-		$service_id        = (int) ( $params['service_id'] ?? 0 );
-		$package_id        = (int) ( $params['package_id'] ?? 0 );
 
 		if ( ! $payment_intent_id ) {
 			return array(
@@ -1098,48 +1114,31 @@ class StripeGateway extends AbstractPaymentGateway {
 		 * vendor was asked to deliver premium work against it
 		 * (Basecamp 10321653352).
 		 *
-		 * resolve() prices the intent on the server from the requested service
-		 * and package, and settle() refuses unless the charge matches it - so
+		 * settle_from_metadata() prices the intent on the server from what this
+		 * site stored on the charge, and settle() refuses unless the charge
+		 * matches it and belongs to the caller - so
 		 * the mismatch is caught by the same guard that closed the AJAX rail,
 		 * rather than by a second copy of the check written here. settle() also
 		 * carries the one-charge-one-order dedupe (Basecamp 10321653385).
 		 */
-		$checkout = new \WPSellServices\Checkout\CheckoutIntentService();
-		$meta     = (array) ( $payment['metadata'] ?? array() );
-		$intent   = $checkout->resolve(
-			array(
-				'service_id' => $service_id,
-				'package_id' => $package_id,
-				// Quantity and add-ons as charged, from the intent's own metadata:
-				// without them a purchase with add-ons never matched its charge.
-				'quantity'   => max( 1, (int) ( $meta['quantity'] ?? 1 ) ),
-				'addon_sel'  => (string) ( $meta['addon_sel'] ?? '' ),
-				'addon_ids'  => (string) ( $meta['addon_ids'] ?? '' ),
-			)
-		);
-
-		if ( is_wp_error( $intent ) ) {
-			$this->refund_unsettled_charge( $payment_intent_id );
-
-			return array(
-				'success' => false,
-				'error'   => $intent->get_error_message(),
-			);
-		}
-
-		$settle = $checkout->settle(
-			$intent,
+		$settle = ( new \WPSellServices\Checkout\CheckoutIntentService() )->settle_from_metadata(
 			'stripe',
 			$payment_intent_id,
 			(float) $payment['amount'],
-			(string) $payment['currency']
+			(string) $payment['currency'],
+			(array) ( $payment['metadata'] ?? array() ),
+			get_current_user_id()
 		);
 
 		if ( empty( $settle['success'] ) ) {
-			$this->refund_unsettled_charge( $payment_intent_id );
+			// Another member's payment is refused, never given back by this caller.
+			if ( \WPSellServices\Checkout\CheckoutIntentService::PAYMENT_NOT_YOURS !== ( $settle['code'] ?? '' ) ) {
+				$this->refund_unsettled_charge( $payment_intent_id );
+			}
 
 			return array(
 				'success' => false,
+				'code'    => $settle['code'] ?? '',
 				'error'   => $settle['error'] ?? __( 'Failed to create order.', 'wp-sell-services' ),
 			);
 		}
@@ -1170,13 +1169,13 @@ class StripeGateway extends AbstractPaymentGateway {
 		wpss_gateway_require_enabled( $this );
 
 		if ( ! is_user_logged_in() ) {
-			wp_send_json_error( array( 'message' => __( 'Please log in to continue.', 'wp-sell-services' ) ) );
+			wp_send_json_error( array( 'message' => __( 'Please sign in to continue.', 'wp-sell-services' ) ) );
 			return; // Explicit return for defensive coding.
 		}
 
 		// Pricing + routing (single / multi-cart / pay-order) is resolved once,
 		// server-side, by the gateway-agnostic CheckoutIntentService — the client
-		// amount is never trusted. See audit/PAYMENT-ARCHITECTURE-RND.md.
+		// amount is never trusted. See docs/architecture/MONEY-FLOW.md.
 		$request = \WPSellServices\Checkout\CheckoutIntentService::request_from_post( $_POST ); // phpcs:ignore WordPress.Security.NonceVerification.Missing -- nonce checked above.
 
 		$intent = ( new \WPSellServices\Checkout\CheckoutIntentService() )->resolve( $request );
@@ -1207,12 +1206,11 @@ class StripeGateway extends AbstractPaymentGateway {
 			return;
 		}
 
-		// A disabled gateway does not start new money. Refunds and webhooks
-		// stay registered for historical orders; this does not.
-		wpss_gateway_require_enabled( $this );
+		// No enabled check: the buyer has already paid, so finishing must work even if the
+		// owner switched the gateway off mid-payment (Basecamp 10550988413).
 
 		if ( ! is_user_logged_in() ) {
-			wp_send_json_error( array( 'message' => __( 'Please log in to continue.', 'wp-sell-services' ) ) );
+			wp_send_json_error( array( 'message' => __( 'Please sign in to continue.', 'wp-sell-services' ) ) );
 			return; // Explicit return for defensive coding.
 		}
 
@@ -1242,20 +1240,21 @@ class StripeGateway extends AbstractPaymentGateway {
 		// phpcs:ignore WordPress.Security.NonceVerification.Missing
 		wpss_save_billing_from_request( $_POST );
 
-		$checkout = new \WPSellServices\Checkout\CheckoutIntentService();
-		$intent   = $checkout->resolve( \WPSellServices\Checkout\CheckoutIntentService::request_from_post( $_POST ) ); // phpcs:ignore WordPress.Security.NonceVerification.Missing -- nonce checked above.
-
-		// Resolve failed after a successful charge — refund and bail.
-		if ( is_wp_error( $intent ) ) {
-			$this->refund_unsettled_charge( $payment_intent_id );
-			wp_send_json_error( array( 'message' => $intent->get_error_message() ) );
-			return;
-		}
-
-		$settle = $checkout->settle( $intent, 'stripe', $payment_intent_id, (float) $payment['amount'], (string) $payment['currency'] );
+		// Re-priced from what this site stored on the charge, for the member
+		// who started it - the posted service, package and add-ons are not read.
+		$settle = ( new \WPSellServices\Checkout\CheckoutIntentService() )->settle_from_metadata(
+			'stripe',
+			$payment_intent_id,
+			(float) $payment['amount'],
+			(string) $payment['currency'],
+			(array) ( $payment['metadata'] ?? array() ),
+			get_current_user_id()
+		);
 
 		if ( empty( $settle['success'] ) ) {
-			$this->refund_unsettled_charge( $payment_intent_id );
+			if ( \WPSellServices\Checkout\CheckoutIntentService::PAYMENT_NOT_YOURS !== ( $settle['code'] ?? '' ) ) {
+				$this->refund_unsettled_charge( $payment_intent_id );
+			}
 			wp_send_json_error( array( 'message' => $settle['error'] ?? __( 'Failed to create order.', 'wp-sell-services' ) ) );
 			return;
 		}
@@ -1333,10 +1332,14 @@ class StripeGateway extends AbstractPaymentGateway {
 	 *
 	 * @since 1.4.0
 	 *
-	 * @param string $payment_intent_id PaymentIntent id from the return URL.
+	 * @since 2.0.0 Takes the return URL's query; Stripe adds payment_intent to it.
+	 *
+	 * @param array<string, string> $query The return URL's query arguments.
 	 * @return array{status: string, order_id: int, message: string}
 	 */
-	public function reconcile_redirect_return( string $payment_intent_id ): array {
+	public function reconcile_redirect_return( array $query ): array {
+		$payment_intent_id = (string) ( $query['payment_intent'] ?? '' );
+
 		$fail = static function ( string $status, string $message, int $order_id = 0 ): array {
 			return array(
 				'status'   => $status,
@@ -1462,25 +1465,12 @@ class StripeGateway extends AbstractPaymentGateway {
 
 		// Path 1: Order already created via AJAX — just confirm payment.
 		if ( ! empty( $metadata['order_id'] ) ) {
-			$refusal = '';
-			$settled = ( new \WPSellServices\Checkout\CheckoutIntentService() )->settle_webhook_order(
+			// A wrong amount is given back, as browser confirm does; a write that failed is sent again.
+			return $this->settle_webhook_payment(
 				(int) $metadata['order_id'],
-				'stripe',
 				(string) $payment_intent['id'],
-				$this->parse_amount( (int) ( $payment_intent['amount_received'] ?? $payment_intent['amount'] ?? 0 ), (string) ( $payment_intent['currency'] ?? 'usd' ) ),
-				(string) ( $payment_intent['currency'] ?? '' ),
-				$refusal
-			);
-
-			// A charge the order's own total refuses is given back, as browser confirm does. Any other
-			// refusal (spent elsewhere, already refunded, a write that failed) is left to the owner.
-			if ( ! $settled && 'mismatch' === $refusal ) {
-				$this->refund_unsettled_charge( (string) $payment_intent['id'] );
-			}
-
-			return array(
-				'success' => true,
-				'message' => 'Order confirmed.',
+				$this->parse_amount( (int) ( $payment_intent['amount_received'] ?? $payment_intent['amount'] ?? 0 ), (string) ( $payment_intent['currency'] ?? wpss_get_order( (int) $metadata['order_id'] )->currency ?? wpss_get_currency() ) ),
+				(string) ( $payment_intent['currency'] ?? '' )
 			);
 		}
 
@@ -1492,28 +1482,14 @@ class StripeGateway extends AbstractPaymentGateway {
 		// added twice and add-ons and Express were lost - whenever the webhook
 		// won the race with the browser.
 		if ( ! empty( $metadata['customer_id'] ) ) {
-			$checkout = new \WPSellServices\Checkout\CheckoutIntentService();
-			$intent   = $checkout->resolve(
-				array(
-					'is_multi_checkout' => ! empty( $metadata['is_multi_checkout'] ),
-					'service_id'        => (int) ( $metadata['service_id'] ?? 0 ),
-					'package_id'        => (int) ( $metadata['package_id'] ?? 0 ),
-					'quantity'          => max( 1, (int) ( $metadata['quantity'] ?? 1 ) ),
-					'addon_sel'         => (string) ( $metadata['addon_sel'] ?? '' ),
-					'addon_ids'         => (string) ( $metadata['addon_ids'] ?? '' ),
-				),
+			$settle = ( new \WPSellServices\Checkout\CheckoutIntentService() )->settle_from_metadata(
+				'stripe',
+				(string) $payment_intent['id'],
+				$this->parse_amount( (int) ( $payment_intent['amount_received'] ?? $payment_intent['amount'] ), $payment_intent['currency'] ?? wpss_get_currency() ),
+				strtoupper( $payment_intent['currency'] ?? wpss_get_currency() ),
+				(array) $metadata,
 				(int) $metadata['customer_id']
 			);
-
-			$settle = is_wp_error( $intent )
-				? array( 'error' => $intent->get_error_message() )
-				: $checkout->settle(
-					$intent,
-					'stripe',
-					(string) $payment_intent['id'],
-					$this->parse_amount( (int) ( $payment_intent['amount_received'] ?? $payment_intent['amount'] ), $payment_intent['currency'] ?? 'usd' ),
-					strtoupper( $payment_intent['currency'] ?? 'usd' )
-				);
 
 			if ( ! empty( $settle['success'] ) ) {
 				$ids = ! empty( $settle['order_ids'] ) ? array_map( 'intval', (array) $settle['order_ids'] ) : array( (int) ( $settle['order_id'] ?? 0 ) );
@@ -1742,26 +1718,28 @@ class StripeGateway extends AbstractPaymentGateway {
 		</table>
 
 		<div class="wpss-gateway-setup-guide" style="margin-top: 20px; padding: 15px; background: #f0f6fc; border: 1px solid #c8d8e6; border-radius: 4px;">
-			<h3 style="margin-top: 0;"><?php esc_html_e( 'Stripe Setup Guide', 'wp-sell-services' ); ?></h3>
+			<h3 style="margin-top: 0;"><?php esc_html_e( 'Stripe setup guide', 'wp-sell-services' ); ?></h3>
 
 			<p><strong><?php esc_html_e( 'Step 1: Get your API keys', 'wp-sell-services' ); ?></strong></p>
 			<ol style="margin-left: 20px;">
 				<li><?php esc_html_e( 'Go to your Stripe Dashboard → Developers → API keys', 'wp-sell-services' ); ?></li>
-				<li><?php esc_html_e( 'Copy your Publishable key and Secret key', 'wp-sell-services' ); ?></li>
+				<li><?php esc_html_e( 'Copy your publishable key and secret key', 'wp-sell-services' ); ?></li>
 				<li><?php esc_html_e( 'For testing, use the Test mode keys (starting with pk_test_ and sk_test_)', 'wp-sell-services' ); ?></li>
 			</ol>
 
-			<p><strong><?php esc_html_e( 'Step 2: Configure Webhook', 'wp-sell-services' ); ?></strong></p>
+			<p><strong><?php esc_html_e( 'Step 2: Configure webhook', 'wp-sell-services' ); ?></strong></p>
 			<ol style="margin-left: 20px;">
 				<li><?php esc_html_e( 'Go to your Stripe Dashboard → Developers → Webhooks', 'wp-sell-services' ); ?></li>
 				<li><?php esc_html_e( 'Click "Add endpoint" and enter this URL:', 'wp-sell-services' ); ?>
-					<br><code style="display: inline-block; margin: 5px 0; padding: 4px 8px; background: #fff;"><?php echo esc_html( home_url( '/wpss-payment/stripe/callback/' ) ); ?></code>
+					<br><code style="display: inline-block; margin: 5px 0; padding: 4px 8px; background: #fff;"><?php echo esc_html( wpss_get_payment_callback_url( 'stripe' ) ); ?></code>
 				</li>
 				<li><?php esc_html_e( 'Select the following events to listen for:', 'wp-sell-services' ); ?>
 					<ul style="margin: 5px 0 5px 20px; list-style: disc;">
 						<li><code>payment_intent.succeeded</code></li>
 						<li><code>payment_intent.payment_failed</code></li>
 						<li><code>charge.refunded</code></li>
+						<li><code>charge.dispute.created</code></li>
+						<li><code>charge.dispute.closed</code></li>
 					</ul>
 				</li>
 				<li><?php esc_html_e( 'After creating the endpoint, copy the "Signing secret" (starts with whsec_) and paste it in the Webhook Secret field above.', 'wp-sell-services' ); ?></li>
@@ -1789,7 +1767,7 @@ class StripeGateway extends AbstractPaymentGateway {
 				<?php echo esc_html( $wpss_health['message'] ); ?>
 			</p>
 
-			<p><strong><?php esc_html_e( 'Step 3: Required Permissions (for Restricted API Keys)', 'wp-sell-services' ); ?></strong></p>
+			<p><strong><?php esc_html_e( 'Step 3: Required permissions (for restricted API keys)', 'wp-sell-services' ); ?></strong></p>
 			<p style="margin-left: 20px; margin-bottom: 5px;">
 				<?php esc_html_e( 'If you use a restricted API key instead of a standard (unrestricted) key, enable these Core resource permissions in your Stripe Dashboard:', 'wp-sell-services' ); ?>
 			</p>
@@ -1799,7 +1777,7 @@ class StripeGateway extends AbstractPaymentGateway {
 						<th style="text-align: left; padding: 6px 12px; border: 1px solid #ddd; background: #f6f7f7;"><?php esc_html_e( 'Resource', 'wp-sell-services' ); ?></th>
 						<th style="text-align: center; padding: 6px 12px; border: 1px solid #ddd; background: #f6f7f7;"><?php esc_html_e( 'Read', 'wp-sell-services' ); ?></th>
 						<th style="text-align: center; padding: 6px 12px; border: 1px solid #ddd; background: #f6f7f7;"><?php esc_html_e( 'Write', 'wp-sell-services' ); ?></th>
-						<th style="text-align: left; padding: 6px 12px; border: 1px solid #ddd; background: #f6f7f7;"><?php esc_html_e( 'Used For', 'wp-sell-services' ); ?></th>
+						<th style="text-align: left; padding: 6px 12px; border: 1px solid #ddd; background: #f6f7f7;"><?php esc_html_e( 'Used for', 'wp-sell-services' ); ?></th>
 					</tr>
 				</thead>
 				<tbody>
@@ -1810,13 +1788,13 @@ class StripeGateway extends AbstractPaymentGateway {
 						<td style="padding: 6px 12px; border: 1px solid #ddd;"><?php esc_html_e( 'Create and retrieve payment intents', 'wp-sell-services' ); ?></td>
 					</tr>
 					<tr>
-						<td style="padding: 6px 12px; border: 1px solid #ddd;"><strong><?php esc_html_e( 'Charges and Refunds', 'wp-sell-services' ); ?></strong></td>
+						<td style="padding: 6px 12px; border: 1px solid #ddd;"><strong><?php esc_html_e( 'Charges and refunds', 'wp-sell-services' ); ?></strong></td>
 						<td style="padding: 6px 12px; border: 1px solid #ddd; text-align: center;">&#10003;</td>
 						<td style="padding: 6px 12px; border: 1px solid #ddd; text-align: center;">&#10003;</td>
 						<td style="padding: 6px 12px; border: 1px solid #ddd;"><?php esc_html_e( 'Process charge webhooks and create refunds', 'wp-sell-services' ); ?></td>
 					</tr>
 					<tr>
-						<td style="padding: 6px 12px; border: 1px solid #ddd;"><strong><?php esc_html_e( 'Payment Methods', 'wp-sell-services' ); ?></strong></td>
+						<td style="padding: 6px 12px; border: 1px solid #ddd;"><strong><?php esc_html_e( 'Payment methods', 'wp-sell-services' ); ?></strong></td>
 						<td style="padding: 6px 12px; border: 1px solid #ddd; text-align: center;">&#10003;</td>
 						<td style="padding: 6px 12px; border: 1px solid #ddd; text-align: center;"></td>
 						<td style="padding: 6px 12px; border: 1px solid #ddd;"><?php esc_html_e( 'Required by automatic payment methods', 'wp-sell-services' ); ?></td>
@@ -2135,8 +2113,6 @@ class StripeGateway extends AbstractPaymentGateway {
 	 */
 	public function rest_confirm_payment( array $params ) {
 		$payment_id = (string) ( $params['payment_id'] ?? '' );
-		$service_id = (int) ( $params['service_id'] ?? 0 );
-		$package_id = (int) ( $params['package_id'] ?? 0 );
 		$pay_order  = (int) ( $params['pay_order'] ?? 0 );
 
 		// For existing orders (pay_order), verify the payment without creating a new
@@ -2145,16 +2121,10 @@ class StripeGateway extends AbstractPaymentGateway {
 		if ( $pay_order ) {
 			$order = wpss_get_order( $pay_order );
 
-			// The order must exist, belong to the caller, and still be awaiting
-			// payment — none of which was checked before. Without these guards a
-			// buyer could confirm a small payment intent (e.g. a $5 capture)
-			// against someone else's $500 order and have it marked paid.
+			// Who may pay is PaymentController::confirm_payment()'s one rule; here only the
+			// order's own checks: it exists, is unpaid, and the payment's metadata names it.
 			if ( ! $order ) {
 				return new WP_Error( 'rest_order_not_found', __( 'Order not found.', 'wp-sell-services' ), array( 'status' => 404 ) );
-			}
-
-			if ( get_current_user_id() !== (int) $order->customer_id && ! current_user_can( 'manage_options' ) ) {
-				return new WP_Error( 'wpss_not_owner', __( 'You can only pay for your own order.', 'wp-sell-services' ), array( 'status' => 403 ) );
 			}
 
 			// Idempotency: never re-process an order that is already paid.
@@ -2185,14 +2155,16 @@ class StripeGateway extends AbstractPaymentGateway {
 				return new WP_Error( 'wpss_payment_not_for_order', __( 'This payment was not made for this order.', 'wp-sell-services' ), array( 'status' => 409 ) );
 			}
 
-			$settled = $this->settle_pay_order( $order, 'stripe', $payment_id, (float) ( $payment['amount'] ?? 0 ), (string) ( $payment['currency'] ?? '' ) );
+			$settled = $this->settle_pay_order( $order, 'stripe', $payment_id, (float) ( $payment['amount'] ?? 0 ), (string) ( $payment['currency'] ?? '' ), (int) ( $meta['customer_id'] ?? 0 ) );
 
 			// The charge is captured and cannot pay this order (cancelled or repriced since
 			// the intent, phase locked, spent elsewhere): give it back. The payment was
 			// proved to be this member's for this order above, so it is theirs to refund;
 			// a charge that already paid an order is left alone by refund_unsettled().
 			if ( is_wp_error( $settled ) ) {
-				$this->refund_unsettled_charge( $payment_id );
+				if ( \WPSellServices\Checkout\CheckoutIntentService::PAYMENT_NOT_YOURS !== $settled->get_error_code() ) {
+					$this->refund_unsettled_charge( $payment_id );
+				}
 
 				return $settled;
 			}
@@ -2213,13 +2185,13 @@ class StripeGateway extends AbstractPaymentGateway {
 		$result = $this->confirm_payment(
 			array(
 				'payment_intent_id' => $payment_id,
-				'service_id'        => $service_id,
-				'package_id'        => $package_id,
 			)
 		);
 
 		if ( empty( $result['success'] ) ) {
-			return new WP_Error( 'stripe_confirm_error', $result['error'] ?? __( 'Payment confirmation failed.', 'wp-sell-services' ), array( 'status' => 400 ) );
+			$not_yours = \WPSellServices\Checkout\CheckoutIntentService::PAYMENT_NOT_YOURS === ( $result['code'] ?? '' );
+
+			return new WP_Error( $not_yours ? $result['code'] : 'stripe_confirm_error', $result['error'] ?? __( 'Payment confirmation failed.', 'wp-sell-services' ), array( 'status' => $not_yours ? 403 : 400 ) );
 		}
 
 		return new WP_REST_Response(
@@ -2241,6 +2213,7 @@ class StripeGateway extends AbstractPaymentGateway {
 			'description'  => __( 'Accept credit card payments via Stripe.', 'wp-sell-services' ),
 			'option_group' => 'wpss_stripe_settings',
 			'order'        => 10,
+			'test_mode'    => $this->is_test_mode(),
 		);
 	}
 }

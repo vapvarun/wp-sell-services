@@ -220,26 +220,25 @@ class Frontend {
 			'wpss-frontend',
 			'wpssData',
 			array(
-				'ajaxUrl'          => admin_url( 'admin-ajax.php' ),
-				'apiUrl'           => rest_url( 'wpss/v1/' ),
+				'ajaxUrl'               => admin_url( 'admin-ajax.php' ),
+				'apiUrl'                => rest_url( 'wpss/v1/' ),
 				// The site's own sign-in address. frontend.js reads this for a
 				// logged-out click on the favourite heart; it was never sent,
 				// so the script fell back to /wp-login.php (Basecamp 10352980066).
-				'loginUrl'         => wp_login_url(),
-				'nonce'            => wp_create_nonce( 'wpss_proposal_action' ),
-				'proposalNonce'    => wp_create_nonce( 'wpss_proposal_action' ),
-				'orderNonce'       => wp_create_nonce( 'wpss_order_action' ),
-				'contactNonce'     => wp_create_nonce( 'wpss_service_nonce' ),
-				'serviceNonce'     => wp_create_nonce( 'wpss_service_nonce' ),
-				'messageNonce'     => wp_create_nonce( 'wpss_message_nonce' ),
-				'sendMessageNonce' => wp_create_nonce( 'wpss_send_message' ),
-				'restNonce'        => wp_create_nonce( 'wp_rest' ),
-				'pollingInterval'  => 10000,
-				'currencyFormat'   => wpss_get_currency_format(),
-				'currencyDecimals' => wpss_get_decimal_places(),
-				'cartCount'        => $cart_count,
-				'checkoutUrl'      => wpss_get_checkout_base_url(),
-				'cartNonce'        => wp_create_nonce( 'wpss_cart_nonce' ),
+				'loginUrl'              => wp_login_url(),
+				'nonce'                 => wp_create_nonce( 'wpss_proposal_action' ),
+				'proposalNonce'         => wp_create_nonce( 'wpss_proposal_action' ),
+				'orderNonce'            => wp_create_nonce( 'wpss_order_action' ),
+				'contactNonce'          => wp_create_nonce( 'wpss_service_nonce' ),
+				'serviceNonce'          => wp_create_nonce( 'wpss_service_nonce' ),
+				'messageNonce'          => wp_create_nonce( 'wpss_message_nonce' ),
+				'sendMessageNonce'      => wp_create_nonce( 'wpss_send_message' ),
+				'restNonce'             => wp_create_nonce( 'wp_rest' ),
+				'pollingInterval'       => 10000,
+				'cartCount'             => $cart_count,
+				'checkoutUrl'           => wpss_get_checkout_base_url(),
+				'cartNonce'             => wp_create_nonce( 'wpss_cart_nonce' ),
+				'declineExtensionNonce' => wp_create_nonce( 'wpss_decline_extension' ),
 				/**
 				 * Extra pixels to add above every sticky WPSS surface.
 				 *
@@ -257,8 +256,8 @@ class Frontend {
 				 *
 				 * @param int $offset Extra offset in pixels. Default 0.
 				 */
-				'stickyTopOffset'  => (int) apply_filters( 'wpss_sticky_top_offset', 0 ),
-				'i18n'             => array(
+				'stickyTopOffset'       => (int) apply_filters( 'wpss_sticky_top_offset', 0 ),
+				'i18n'                  => array(
 					'loading'                        => __( 'Loading...', 'wp-sell-services' ),
 					'error'                          => __( 'An error occurred. Please try again.', 'wp-sell-services' ),
 					'tipAmountRequired'              => __( 'Enter a tip amount greater than zero.', 'wp-sell-services' ),
@@ -270,11 +269,11 @@ class Frontend {
 					'confirmAcceptFixedProposal'     => __( 'Accept this fixed-price proposal ({total})?', 'wp-sell-services' ),
 					/* translators: {phases} is the number of milestone phases, {total} the formatted price; both are filled by the script. */
 					'confirmAcceptMilestoneProposal' => __( 'Accept this {phases}-phase milestone plan ({total} total)?', 'wp-sell-services' ),
-					'milestoneLockstepNote'          => __( 'You pay each phase as the vendor finishes the one before it. No parent payment — every phase is its own payment.', 'wp-sell-services' ),
+					'milestoneLockstepNote'          => __( 'You pay each phase as the vendor finishes the one before it. No parent payment: every phase is its own payment.', 'wp-sell-services' ),
 					'milestonePhaseRequired'         => __( 'Add at least one milestone phase.', 'wp-sell-services' ),
 					'milestonePhaseInvalid'          => __( 'Each phase needs a title and an amount greater than zero.', 'wp-sell-services' ),
 					'sendMessage'                    => __( 'Send', 'wp-sell-services' ),
-					'uploadFile'                     => __( 'Upload File', 'wp-sell-services' ),
+					'uploadFile'                     => __( 'Upload file', 'wp-sell-services' ),
 					'confirmTitle'                   => __( 'Are you sure?', 'wp-sell-services' ),
 					'submitting'                     => __( 'Submitting...', 'wp-sell-services' ),
 					'saved'                          => __( 'Saved', 'wp-sell-services' ),
@@ -305,7 +304,7 @@ class Frontend {
 					'promptDispute'                  => __( 'Please describe your issue:', 'wp-sell-services' ),
 					'promptDefault'                  => __( 'Please provide details:', 'wp-sell-services' ),
 					'actionFailed'                   => __( 'Action failed. Please try again.', 'wp-sell-services' ),
-					'loadMoreReviews'                => __( 'Load More Reviews', 'wp-sell-services' ),
+					'loadMoreReviews'                => __( 'Load more reviews', 'wp-sell-services' ),
 					'reviewsFailed'                  => __( 'Failed to load reviews.', 'wp-sell-services' ),
 					'addedToCart'                    => __( 'Added to cart!', 'wp-sell-services' ),
 					'cartFailed'                     => __( 'Failed to add to cart.', 'wp-sell-services' ),
@@ -319,9 +318,12 @@ class Frontend {
 					'revisionSubmitted'              => __( 'Revision requested successfully!', 'wp-sell-services' ),
 					'revisionFailed'                 => __( 'Failed to request revision.', 'wp-sell-services' ),
 					'vendorRegistered'               => __( 'Application submitted successfully!', 'wp-sell-services' ),
-					'sellerResponse'                 => __( 'Vendor Response:', 'wp-sell-services' ),
+					'sellerResponse'                 => __( 'Vendor response:', 'wp-sell-services' ),
 					'justNow'                        => __( 'Just now', 'wp-sell-services' ),
 					'confirm'                        => __( 'Confirm', 'wp-sell-services' ),
+					'decline'                        => __( 'Decline', 'wp-sell-services' ),
+					'confirmDeclineExtension'        => __( 'Decline this extra-work quote?', 'wp-sell-services' ),
+					'declineFailed'                  => __( 'Could not decline.', 'wp-sell-services' ),
 					'cancel'                         => __( 'Cancel', 'wp-sell-services' ),
 					'submit'                         => __( 'Submit', 'wp-sell-services' ),
 					'promptRequired'                 => __( 'Please provide a response.', 'wp-sell-services' ),
@@ -439,7 +441,7 @@ class Frontend {
 		$checkout_url = wpss_get_cart_url();
 		?>
 		<div id="wpss-mini-cart" class="wpss-mini-cart"<?php echo $hidden; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?>>
-			<a href="<?php echo esc_url( $checkout_url ); ?>" class="wpss-mini-cart-link" title="<?php esc_attr_e( 'View Cart', 'wp-sell-services' ); ?>">
+			<a href="<?php echo esc_url( $checkout_url ); ?>" class="wpss-mini-cart-link" title="<?php esc_attr_e( 'View cart', 'wp-sell-services' ); ?>">
 				<i data-lucide="shopping-cart" class="wpss-icon wpss-icon--lg wpss-mini-cart-icon" aria-hidden="true"></i>
 				<span class="screen-reader-text"><?php esc_html_e( 'View cart, items:', 'wp-sell-services' ); ?></span>
 				<span class="wpss-cart-count"><?php echo esc_html( (string) $cart_count ); ?></span>

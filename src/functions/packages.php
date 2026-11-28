@@ -285,7 +285,7 @@ function wpss_save_service_addons( int $service_id, array $addons ): void {
  * package fallbacks alike. Meta-query filters cannot use this helper —
  * for those, every write site syncs BOTH keys instead. A full meta-key
  * consolidation is parked for 1.2 — see
- * plans/future-features/from-1.1.0-audit.md.
+ * the 1.1.0 audit.
  *
  * @since 1.2.0
  *
@@ -293,6 +293,11 @@ function wpss_save_service_addons( int $service_id, array $addons ): void {
  * @return int Delivery days, 0 when neither key is set.
  */
 function wpss_get_service_delivery_days( int $service_id ): int {
+	// A type delivered at payment (a digital product) has no delivery time, whatever its packages store.
+	if ( ! wpss_service_type_supports( $service_id, 'delivery' ) ) {
+		return 0;
+	}
+
 	$delivery_days = (int) get_post_meta( $service_id, '_wpss_delivery_days', true );
 
 	if ( $delivery_days <= 0 ) {
@@ -313,7 +318,7 @@ function wpss_get_service_delivery_days( int $service_id ): int {
  * Unlike the delivery-days helper, 0 ("No revisions") and -1 ("Unlimited")
  * are both valid stored values, so the fallback only triggers when the
  * primary key is truly absent. A full meta-key consolidation is parked
- * for 1.2 - see plans/future-features/from-1.1.0-audit.md.
+ * for 1.2 - see the 1.1.0 audit.
  *
  * @since 1.2.0
  *
@@ -339,10 +344,10 @@ function wpss_get_service_revisions( int $service_id ): int {
  */
 function wpss_get_addon_field_types(): array {
 	return array(
-		'checkbox' => __( 'Checkbox (Yes/No)', 'wp-sell-services' ),
-		'quantity' => __( 'Quantity Selector', 'wp-sell-services' ),
-		'dropdown' => __( 'Dropdown Select', 'wp-sell-services' ),
-		'text'     => __( 'Text Input', 'wp-sell-services' ),
+		'checkbox' => __( 'Checkbox (yes/no)', 'wp-sell-services' ),
+		'quantity' => __( 'Quantity selector', 'wp-sell-services' ),
+		'dropdown' => __( 'Dropdown select', 'wp-sell-services' ),
+		'text'     => __( 'Text input', 'wp-sell-services' ),
 	);
 }
 
@@ -355,9 +360,9 @@ function wpss_get_addon_field_types(): array {
  */
 function wpss_get_addon_price_types(): array {
 	return array(
-		'flat'           => __( 'Flat Price', 'wp-sell-services' ),
-		'percentage'     => __( 'Percentage of Order', 'wp-sell-services' ),
-		'quantity_based' => __( 'Per Quantity', 'wp-sell-services' ),
+		'flat'           => __( 'Flat price', 'wp-sell-services' ),
+		'percentage'     => __( 'Percentage of order', 'wp-sell-services' ),
+		'quantity_based' => __( 'Per quantity', 'wp-sell-services' ),
 	);
 }
 

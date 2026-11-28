@@ -6,7 +6,7 @@ Buyers can show appreciation with a tip after an order is completed, and vendors
 
 ## Tipping **[PRO]**
 
-Tipping needs WP Sell Services Pro. It is on by default once Pro is active, and the marketplace owner can switch it off under **Sell Services > Settings > Commission & Tax > Buyer Tips**.
+Tipping needs WP Sell Services Pro. It is on by default once Pro is active, and the marketplace owner can switch it off under **Sell Services > Settings > Features > Buyer tips**.
 
 Without Pro, or with Buyer Tips switched off, buyers see no tip option and past tips are hidden from order pages. A tip a buyer has already paid for is still credited to the vendor, and it still appears in the vendor's wallet history so the balance adds up.
 
@@ -14,7 +14,7 @@ Without Pro, or with Buyer Tips switched off, buyers see no tip option and past 
 
 After an order is completed, the buyer can send a tip to the vendor as a thank-you for great work. The tip is paid like any other order and credited to the vendor's wallet.
 
-**Tips are commissioned at your normal rate by default.** Marketplace owners can change this with the **Tip commission rate** setting under **Sell Services > Settings > Commission & Tax**, which appears directly below the Buyer Tips switch while tipping is on: leave it empty to use the regular rate, or set it to `0` so vendors keep 100% of every tip.
+**Tips are commissioned at your normal rate by default.** Marketplace owners can change this with the **Tip commission rate** setting under **Sell Services > Settings > Commission & tax**, which appears directly below the Buyer Tips switch while tipping is on: leave it empty to use the regular rate, or set it to `0` so vendors keep 100% of every tip.
 
 To send a tip:
 
@@ -60,7 +60,7 @@ Sometimes a project takes longer than expected. Instead of delivering late, vend
 
 The buyer receives a notification and can either approve or deny the request. If the buyer does not respond within 48 hours, the request is automatically denied.
 
-- **Approved** -- The delivery deadline is extended by the requested number of days. If the order was already marked as late, it moves back to "In Progress" with the new deadline.
+- **Approved** -- The delivery deadline is extended by the requested number of days. If the order was already marked as late, it moves back to "In progress" with the new deadline.
 - **Denied** -- The original deadline stays in place. The vendor should deliver as soon as possible.
 
 ### Extension Rules
@@ -78,7 +78,7 @@ The buyer receives a notification and can either approve or deny the request. If
 
 ### How Extension Approval Helps Late Orders
 
-If an order is already marked as late and the buyer approves an extension, the late status is removed. The order goes back to "In Progress" with a new deadline, giving the vendor a clean slate to finish the work.
+If an order is already marked as late and the buyer approves an extension, the late status is removed. The order goes back to "In progress" with a new deadline, giving the vendor a clean slate to finish the work.
 
 ## Related Documentation
 

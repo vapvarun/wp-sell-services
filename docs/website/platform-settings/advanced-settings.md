@@ -28,6 +28,7 @@ Even with this option enabled, some things are not removed:
 - WordPress user accounts (buyers and vendors remain as WP users)
 - The pages mapped under **Settings > Pages** (Services, Dashboard, Become a Vendor and the rest), because the plugin adopts any page you already had that carries the shortcode and cannot tell those apart from the ones it published; delete them by hand if you no longer want them
 - Uploaded media files (images, documents in your media library)
+- Order files in the `wpss-order-files/` folder beside your WordPress folder, when the host let the plugin use it. Another site on the same hosting account can share that folder, so the plugin never deletes it; remove it by hand once no site uses it. Order files kept in `wp-content/uploads/wpss-order-files/` are deleted.
 - Payment records held by your payment processor (Stripe, PayPal, etc.)
 
 **Important:** This is irreversible. Always export your data and create a database backup before uninstalling with this option enabled.
@@ -52,7 +53,7 @@ Enable detailed logging when you need to troubleshoot issues. When active, the p
 
 **Where to view logs:**
 - **Free version:** Check the WordPress debug log at `wp-content/debug.log`
-- Go to **Sell Services > Audit Log** for a filterable record of admin and marketplace actions
+- Go to **Sell Services > Audit log** for a filterable record of admin and marketplace actions
 
 **Tip:** Enable debug mode only when troubleshooting. Disable it in normal operation to keep your logs clean and avoid any (minor) overhead.
 
@@ -86,20 +87,13 @@ Behind such a proxy, every request seems to come from the proxy's address, so al
 
 ## Currency Symbol Position
 
-Choose where the currency symbol appears relative to the amount. Options include:
-
-- **Left** -- $100 (default)
-- **Right** -- 100$
-- **Left with space** -- $ 100
-- **Right with space** -- 100 $
-
-Configure this at **Sell Services > Settings > General**.
+This moved to **Sell Services > Settings > General**, next to the currency it formats. See [How prices look](general-settings.md#how-prices-look).
 
 ---
 
 ## Menu Visibility
 
-Hide dashboard sections from specific roles. The **Menu Visibility** card is a
+Hide dashboard sections from specific roles. The **Menu visibility** card is a
 grid: dashboard sections down the side, every role on your site across the top.
 **A ticked box means that role can see that section.**
 
@@ -155,7 +149,7 @@ WP Sell Services runs three scheduled tasks automatically to keep your marketpla
 
 **Runs every hour.** If a buyer does not accept or request revisions on a delivered order within the configured time limit (default: 3 days), the order is automatically marked as complete and payment is released to the vendor.
 
-Configure the auto-complete delay at **Settings > Orders & Disputes**.
+Configure the auto-complete delay at **Settings > Orders & disputes**.
 
 ### Expire Old Buyer Requests
 
@@ -187,4 +181,4 @@ Install the free WP Crontrol plugin to check if scheduled tasks are registered. 
 Make sure WordPress debugging is also enabled in your `wp-config.php` file, and that the `wp-content` directory is writable.
 
 **Data still present after uninstall?**
-The "Delete Data on Uninstall" option must be enabled before you uninstall. Also, use the proper WordPress uninstall process (Plugins page) rather than deleting files via FTP.
+The "Delete data on uninstall" option must be enabled before you uninstall. Also, use the proper WordPress uninstall process (Plugins page) rather than deleting files via FTP.

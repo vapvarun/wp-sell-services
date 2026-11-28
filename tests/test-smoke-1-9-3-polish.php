@@ -41,9 +41,9 @@ $after = static function () use ( $wpdb, $notes, $vendor, &$since ): array {
 // 1. Reactivation is not a new approval.
 $service = new NotificationService();
 $service->notify_vendor_approved( $vendor, true );
-$check( 'reactivated vendor: the notice says reactivated', in_array( 'Vendor Account Reactivated', $after(), true ) );
+$check( 'reactivated vendor: the notice says reactivated', in_array( 'Vendor account reactivated', $after(), true ) );
 $service->notify_vendor_approved( $vendor );
-$check( 'new approval: the notice still says application approved', in_array( 'Vendor Application Approved', $after(), true ) );
+$check( 'new approval: the notice still says application approved', in_array( 'Vendor application approved', $after(), true ) );
 
 // 2. Approved and paid are different news.
 $earnings = new EarningsService();
@@ -60,13 +60,16 @@ $check( 'withdrawal approved and paid carry different titles', $approved && $pai
 $root = dirname( __DIR__ );
 $src  = static fn( string $f ): string => (string) file_get_contents( "$root/$f" );
 $check( 'request page does not offer Become a Vendor to a suspended vendor', str_contains( $src( 'templates/single-request.php' ), "'suspended' !== wpss_get_vendor_status" ) );
-$check( 'the become-vendor section does not offer Start selling to a suspended vendor', str_contains( $src( 'src/Frontend/UnifiedDashboard.php' ), "'suspended' !== wpss_get_vendor_status( \$user_id )" ) );
-$check( 'a logged-out pay link asks for a sign-in', str_contains( $src( 'src/Integrations/Standalone/StandaloneCheckoutProvider.php' ), 'Please log in to pay for this order.' ) );
+// Since 2.0.0 one helper answers for rejected and suspended members; rendered behaviour is in test-suspended-vendor-doors.php.
+$check( 'the become-vendor section does not offer Start selling to a suspended vendor', str_contains( $src( 'src/Frontend/UnifiedDashboard.php' ), 'wpss_vendor_closed_notice( $user_id )' ) );
+$check( 'a logged-out pay link asks for a sign-in', str_contains( $src( 'src/Integrations/Standalone/StandaloneCheckoutProvider.php' ), 'Please sign in to pay for this order.' ) );
 $check( 'a proposal order goes back to the order, not the home page', str_contains( $src( 'src/Integrations/Standalone/StandaloneCheckoutProvider.php' ), "'Back to order'" ) );
 $check( 'the withdrawal form is replaced by the in-progress notice while one is open', str_contains( $src( 'templates/dashboard/sections/earnings.php' ), "(float) \$earnings['pending_withdrawal'] <= 0" ) );
-$check( 'the proposal-order back link uses the order id, the parent id only for sub-orders', str_contains( $src( 'src/Integrations/Standalone/StandaloneCheckoutProvider.php' ), 'wpss_get_order_url( $is_sub_order && ! empty( $pay_order->platform_order_id )' ) );
-$check( 'the request card does not invite a suspended vendor to send a proposal', str_contains( $src( 'templates/content-request-card.php' ), "'suspended' === wpss_get_vendor_status" ) );
-$check( 'the become-a-vendor page does not offer registration to a suspended vendor', str_contains( $src( 'src/Frontend/Shortcodes.php' ), "A suspended vendor is not offered registration" ) );
+// One helper since 1.9.4 (Basecamp 10511340927); its behaviour per order type is in test-pay-page-back-link.php.
+$check( 'the proposal-order back link uses the order id, the parent id only for sub-orders', str_contains( $src( 'src/Integrations/Standalone/StandaloneCheckoutProvider.php' ), 'in_array( (string) ( $order->platform ?? \'\' ), wpss_get_sub_order_platforms(), true ) ? (int) ( $order->platform_order_id ?? 0 ) : 0' ) );
+// Since 1.9.4 (cd9fba2c) the card offers Send Proposal only when $wpss_can_propose, which excludes a suspended vendor.
+$check( 'the request card does not invite a suspended vendor to send a proposal', str_contains( $src( 'templates/content-request-card.php' ), "&& 'suspended' !== wpss_get_vendor_status( \$wpss_viewer );" ) && str_contains( $src( 'templates/content-request-card.php' ), "\$wpss_can_propose ? esc_html__( 'Send proposal'" ) );
+$check( 'the become-a-vendor page does not offer registration to a suspended vendor', str_contains( $src( 'src/Frontend/Shortcodes.php' ), '$closed_notice = wpss_vendor_closed_notice( $user_id );' ) );
 $check( 'the moderation badge and dashboard queue count nothing while moderation is off', str_contains( $src( 'src/Admin/Pages/ServiceModerationPage.php' ), 'ModerationService::is_enabled() ? wpss_count_pending_services() : 0' ) && str_contains( $src( 'src/Admin/Admin.php' ), 'ModerationService::is_enabled() ? wpss_count_pending_services() : 0' ) );
 $checkout = $src( 'src/Integrations/Standalone/StandaloneCheckoutProvider.php' );
 $check( 'an extension or tip pay page goes back to the order, not the service', str_contains( $checkout, '$is_pay_order && ( $service->id <= 0 || $is_sub_order )' ) );
@@ -74,7 +77,7 @@ $check( 'the checkout sidebar is sticky only on a viewport tall enough to show i
 $check( 'the order page looks for a not-yet-created conversation without a 404', str_contains( $src( 'src/API/ConversationsController.php' ), "get_param( 'soft' )" ) && str_contains( $src( 'templates/order/conversation.php' ), 'data: { soft: 1 }' ) );
 $check( 'upgrade and docs links come from one helper each', 0 === preg_match( '#https://(wpsellservices\.com|store\.wbcomdesigns\.com)#', $src( 'src/Admin/Settings.php' ) . $src( 'src/Frontend/ServiceWizard.php' ) . $src( 'src/Admin/Pages/UpgradePage.php' ) . $src( 'src/Admin/ProTeaser.php' ) ) && function_exists( 'wpss_pro_upgrade_url' ) && function_exists( 'wpss_docs_url' ) );
 $check( 'a review of a request order is titled with the project', str_contains( $src( 'templates/dashboard/sections/reviews.php' ), 'wpss_get_order_title' ) );
-$check( 'a request shows no delivery time the buyer never entered', ! str_contains( $src( 'templates/single-request.php' ), "'Expected Delivery'" ) );
+$check( 'a request shows no delivery time the buyer never entered', ! str_contains( $src( 'templates/single-request.php' ), "'Expected delivery'" ) );
 $check( 'a phased contract parent does not read Paid beside a Paid so far of zero', str_contains( $src( 'templates/order/payment.php' ), 'Paid phase by phase' ) );
 $check( 'the extension modal submit matches its opener', ! str_contains( $src( 'templates/order/order-view.php' ), 'Send Payment Link' ) );
 $check( 'a request order requirements form starts from the stored brief', str_contains( $src( 'templates/order/requirements-form.php' ), "'wpss_request' === \$wpss_brief->post_type" ) );

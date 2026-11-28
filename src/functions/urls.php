@@ -257,6 +257,7 @@ function wpss_get_known_dashboard_sections(): array {
 	$sections = array(
 		// Buying.
 		'orders',
+		'downloads',
 		'favorites',
 		'requests',
 		// Selling.
@@ -490,7 +491,7 @@ function wpss_get_page_definitions(): array {
 		// depending on when the site was installed (Basecamp 10235849842).
 		// wpss_redirect_legacy_vendor_slug() sends the other form here.
 		'become_vendor' => array(
-			'title'     => __( 'Become a Vendor', 'wp-sell-services' ),
+			'title'     => __( 'Become a vendor', 'wp-sell-services' ),
 			'shortcode' => '[wpss_vendor_registration]',
 			'slug'      => 'become-a-vendor',
 			'required'  => true,
@@ -500,13 +501,13 @@ function wpss_get_page_definitions(): array {
 		// owns /cart/ and /checkout/. Taking the generic slug is what produced
 		// the /cart-2/ … /cart-16/ trail on sites running both.
 		'cart'          => array(
-			'title'     => __( 'Service Cart', 'wp-sell-services' ),
+			'title'     => __( 'Service cart', 'wp-sell-services' ),
 			'shortcode' => '[wpss_cart]',
 			'slug'      => 'service-cart',
 			'required'  => false,
 		),
 		'checkout'      => array(
-			'title'     => __( 'Service Checkout', 'wp-sell-services' ),
+			'title'     => __( 'Service checkout', 'wp-sell-services' ),
 			'shortcode' => '[wpss_checkout]',
 			'slug'      => 'service-checkout',
 			'required'  => true,
@@ -531,7 +532,7 @@ function wpss_get_page_definitions(): array {
 		// or adopts one, and the owner maps or unmaps it in Settings > Pages
 		// (owner decision, Basecamp 10352980066).
 		'login'         => array(
-			'title'      => __( 'Log In', 'wp-sell-services' ),
+			'title'      => __( 'Sign in', 'wp-sell-services' ),
 			'shortcode'  => '[wpss_login]',
 			'slug'       => 'login',
 			'required'   => false,
@@ -733,19 +734,18 @@ function wpss_is_page( string $page_key ): bool {
  * @return string Become vendor URL.
  */
 function wpss_get_become_vendor_url(): string {
-	// First check for a dedicated vendor registration page.
-	$vendor_page_url = wpss_get_page_url( 'vendor_registration' );
+	// The mapped Become a Vendor page first: it signs a visitor up as a seller, where the dashboard
+	// section only asks them to log in. The key was 'vendor_registration', which no page carries,
+	// so every link fell through to the dashboard (Basecamp 10550848421).
+	$vendor_page_url = wpss_get_page_url( 'become_vendor' );
 	if ( $vendor_page_url ) {
 		return $vendor_page_url;
 	}
 
 	// Fall back to dashboard with become-vendor section.
 	$dashboard_url = wpss_get_page_url( 'dashboard' );
-	if ( $dashboard_url ) {
-		return wpss_append_dashboard_section( $dashboard_url, 'become-vendor' );
-	}
 
-	return wpss_get_page_url( 'become_vendor' );
+	return $dashboard_url ? wpss_append_dashboard_section( $dashboard_url, 'become-vendor' ) : '';
 }
 
 /**
@@ -934,6 +934,45 @@ function wpss_login_failed_redirect(): void {
 	exit;
 }
 add_action( 'wp_login_failed', 'wpss_login_failed_redirect' );
+
+/**
+ * URL of a plugin route, in the form the site's permalink setting can serve.
+ *
+ * Every rewrite rule the plugin adds maps a pretty path to query vars. With Plain permalinks
+ * WordPress never reads those rules, so a pretty path lands on the blog home; the same route
+ * as query vars on the home URL works under every setting (Basecamp 10550842296).
+ *
+ * @since 1.9.4
+ *
+ * @param string                $path  Pretty path, relative to the home URL (e.g. 'checkout/12/').
+ * @param array<string, scalar> $query The query vars that path's rewrite rule maps to.
+ * @return string
+ */
+function wpss_route_url( string $path, array $query ): string {
+	if ( get_option( 'permalink_structure' ) ) {
+		return home_url( '/' . ltrim( $path, '/' ) );
+	}
+
+	return add_query_arg( $query, home_url( '/' ) );
+}
+
+/**
+ * The URL a payment gateway posts its webhooks to - the one owners paste into the provider's dashboard.
+ *
+ * @since 1.9.4
+ *
+ * @param string $gateway_id Gateway ID (stripe, paypal, razorpay).
+ * @return string
+ */
+function wpss_get_payment_callback_url( string $gateway_id ): string {
+	return wpss_route_url(
+		'wpss-payment/' . $gateway_id . '/callback/',
+		array(
+			'wpss_payment_callback' => 1,
+			'wpss_gateway'          => $gateway_id,
+		)
+	);
+}
 
 /**
  * Get the base checkout URL (without service ID).
@@ -1166,6 +1205,7 @@ function wpss_get_settings_sections(): array {
 		'general',
 		'checkout',
 		'pages',
+		'features',
 		'payments',
 		'commission',
 		'payouts',

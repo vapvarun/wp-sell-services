@@ -195,6 +195,11 @@ class ExtensionOrderService {
 			return $fail( __( 'Extensions are for fixed-price service orders. For custom-project orders, propose a phase instead.', 'wp-sell-services' ) );
 		}
 
+		// A digital product is a file the buyer downloaded, not work: there is nothing to extend.
+		if ( 'digital' === wpss_get_order_kind( $parent ) ) {
+			return $fail( __( 'A digital product is downloaded, not worked on, so it cannot be extended.', 'wp-sell-services' ) );
+		}
+
 		// Only ongoing orders can be extended.
 		if ( ! in_array( $parent->status, self::ACTIVE_PARENT_STATUSES, true ) ) {
 			return $fail( __( 'Extensions can only be requested on active orders.', 'wp-sell-services' ) );
@@ -210,7 +215,7 @@ class ExtensionOrderService {
 		$orders_table     = $wpdb->prefix . 'wpss_orders';
 		$extensions_table = $wpdb->prefix . 'wpss_extension_requests';
 		$order_number     = 'EXT-' . strtoupper( wp_generate_password( 8, false, false ) );
-		$currency         = $parent->currency ?? 'USD';
+		$currency         = ( $parent->currency ?: wpss_get_currency() );
 
 		$priced = \WPSellServices\Checkout\CheckoutIntentService::price_sub_order( 'extension', $amount, (int) $parent->service_id, (int) $parent->vendor_id );
 
@@ -396,7 +401,7 @@ class ExtensionOrderService {
 				'type'           => self::TYPE_EXTENSION,
 				'amount'         => $vendor_earnings,
 				'balance_after'  => $new_balance,
-				'currency'       => $sub->currency ?? 'USD',
+				'currency'       => ( $sub->currency ?: wpss_get_currency() ),
 				'description'    => $description,
 				'reference_type' => 'order',
 				'reference_id'   => $pay_order_id,
@@ -629,6 +634,8 @@ class ExtensionOrderService {
 	 */
 	public function cleanup_abandoned_extensions(): int {
 		global $wpdb;
+		// Manual payments wait for the owner, so they are never abandoned. phpcs:ignore below: built from esc_sql()'d ids.
+		$manual = wpss_manual_payment_sql();
 
 		$orders_table     = $wpdb->prefix . 'wpss_orders';
 		$extensions_table = $wpdb->prefix . 'wpss_extension_requests';
@@ -639,7 +646,7 @@ class ExtensionOrderService {
 			$wpdb->prepare(
 				"SELECT id FROM {$orders_table}
 				WHERE platform = %s AND status = %s AND created_at < %s
-				AND ( payment_method IS NULL OR payment_method <> 'offline' )",
+				AND NOT {$manual}",
 				self::ORDER_TYPE,
 				'pending_payment',
 				$threshold
@@ -720,7 +727,7 @@ class ExtensionOrderService {
 	 * @param int $pay_order_id Sub-order ID on wpss_orders.
 	 * @return object|null Raw DB row or null.
 	 */
-	private function get_request_by_pay_order( int $pay_order_id ): ?object {
+	public function get_request_by_pay_order( int $pay_order_id ): ?object {
 		global $wpdb;
 		$extensions_table = $wpdb->prefix . 'wpss_extension_requests';
 

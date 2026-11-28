@@ -10,9 +10,9 @@ Every hook fired by WP Sell Services and WP Sell Services Pro, taken from
 source rather than maintained by hand. `hooks-filters.md` is the readable
 guide; this is the complete index.
 
-**586 hooks** across **808** firing sites.
+**609 hooks** across **833** firing sites.
 
-## Actions (302)
+## Actions (312)
 
 | Hook | Args | Fired from | Description |
 |---|---|---|---|
@@ -91,6 +91,8 @@ guide; this is the complete index.
 | `wpss_buyer_request_status_changed` | 3 | `src/Services/BuyerRequestService.php` | Fires when request status changes. |
 | `wpss_buyer_request_updated` | 2 | `src/Services/BuyerRequestService.php` | Fires when a buyer request is updated. |
 | `wpss_cancellation_requested` | 4 | `src/Services/OrderService.php` *(+1 more)* | Fires when a buyer requests order cancellation. |
+| `wpss_chargeback_closed` | 3 | `src/Services/ChargebackService.php` | Fires once when an open bank chargeback is closed. |
+| `wpss_chargeback_opened` | 3 | `src/Services/ChargebackService.php` | Fires once when a bank chargeback is opened on a payment. |
 | `wpss_commission_recorded` | 3 | `src/Services/CommissionService.php` *(+3 more)* | Fires when commission is recorded for an order. |
 | `wpss_contract_phases_proposed` | 3 | `src/Services/BuyerRequestService.php` | Fires once when an accepted phased proposal has created all of its phases. |
 | `wpss_conversation_form` | 1 | `templates/order/conversation.php` | Hook: wpss_conversation_form |
@@ -99,7 +101,7 @@ guide; this is the complete index.
 | `wpss_dashboard_assets_enqueued` | 0 | `src/Frontend/UnifiedDashboard.php` | Fires once the dashboard's own assets are enqueued, wherever it renders. |
 | `wpss_dashboard_header` | 0 | `src/Frontend/UnifiedDashboard.php` *(+1 more)* | Fires at the start of the unified dashboard header. |
 | `wpss_dashboard_section_after` | 2 | `templates/dashboard/sections/create-request.php` *(+13 more)* | Fires after the create request dashboard section content. |
-| `wpss_dashboard_section_before` | 2 | `templates/dashboard/sections/create-request.php` *(+15 more)* | Fires before the create request dashboard section content. |
+| `wpss_dashboard_section_before` | 2 | `templates/dashboard/sections/create-request.php` *(+16 more)* | Fires before the create request dashboard section content. |
 | `wpss_dashboard_section_before_content` | 2 | `src/Frontend/UnifiedDashboard.php` | Fires before the dashboard section content is rendered. |
 | `wpss_delivery_accepted` | 1 | `src/Services/DeliveryService.php` | Fires when delivery is accepted. |
 | `wpss_delivery_submitted` | 2 | `src/Services/DeliveryService.php` | Fires when a delivery is submitted. |
@@ -129,13 +131,15 @@ guide; this is the complete index.
 | `wpss_extension_approved` | 7 | `src/Services/ExtensionOrderService.php` | Fires after a paid extension has been credited and the parent order extended. |
 | `wpss_extension_rejected` | 4 | `src/Services/ExtensionOrderService.php` | Fires when a buyer declines a pending extension request. |
 | `wpss_extension_request_created` | 4 | `src/Services/ExtensionOrderService.php` | Fires after an extension sub-order has been created and is awaiting the buyer's payment. |
+| `wpss_file_downloaded` | 4 | `src/API/OrdersController.php` *(+1 more)* | Fires when a stored file is handed to the person allowed to read it, on the web link or this route. |
 | `wpss_fluentcart_adapter_init` | 1 | `src/Integrations/FluentCart/FluentCartAdapter.php` **[PRO]** | Fires after Fluent Cart adapter is initialized. |
 | `wpss_fluentcart_order_created` | 3 | `src/Integrations/FluentCart/FluentCartOrderProvider.php` **[PRO]** | Fires when a WPSS order is created from Fluent Cart. |
 | `wpss_fluentcart_order_detail` | 1 | `src/Integrations/FluentCart/FluentCartAccountProvider.php` **[PRO]** | Fires after order detail content. |
 | `wpss_gateway_cards` | 1 | `src/Admin/Settings.php` | Fires after the registered gateway cards, before Offline. |
-| `wpss_gateway_refund_received` | 4 | `src/Integrations/PayPal/PayPalGateway.php` *(+7 more)* | Fires when a refund happened at the payment rail. |
+| `wpss_gateway_refund_received` | 4 | `src/Integrations/PayPal/PayPalGateway.php` *(+8 more)* | Fires when a refund happened at the payment rail. |
 | `wpss_gateway_refund_unallocated` | 1 | `src/Services/PendingRefundService.php` | Fires when a rail refund cannot be tied to one gig and waits for an admin. |
 | `wpss_gateway_settings_owned_by_rail` | 1 | `src/Admin/Settings.php` | Fires instead of the gateway cards when a cart rail owns payment. |
+| `wpss_instant_delivery_created` | 3 | `src/functions/downloads.php` | Fires after a paid digital order is delivered automatically. |
 | `wpss_ledger_row_inserted` | 4 | `src/functions/ledger.php` | Fires after a wallet ledger row is written (never for an ignored duplicate). |
 | `wpss_loaded` | 1 | `src/Core/Plugin.php` | Fires after the plugin is fully loaded. |
 | `wpss_message_sent` | 2 | `src/Services/ConversationService.php` | Fires when a message is sent. |
@@ -146,14 +150,15 @@ guide; this is the complete index.
 | `wpss_milestone_proposed` | 3 | `src/Services/BuyerRequestService.php` *(+1 more)* |  |
 | `wpss_milestone_revision_requested` | 5 | `src/Services/MilestoneService.php` | Fires when a buyer sends a milestone phase back for changes. |
 | `wpss_milestone_submitted` | 4 | `src/Services/MilestoneService.php` |  |
+| `wpss_modules_changed` | 1 | `src/functions/modules.php` | Fires after feature modules are switched on or off. |
 | `wpss_mycred_balance_changed` | 3 | `src/Integrations/Wallets/MyCredProvider.php` **[PRO]** | Fires after MyCred balance changes for WPSS. |
 | `wpss_new_order_message` | 3 | `src/Services/ConversationService.php` | Fires for email notification on a new order chat message. |
 | `wpss_no_requests_content` | 0 | `templates/content-no-requests.php` | Hook: wpss_no_requests_content |
 | `wpss_no_services_content` | 0 | `templates/content-no-services.php` | Hook: wpss_no_services_content |
 | `wpss_notification_created` | 4 | `src/Services/NotificationService.php` | Fires when notification is created. |
 | `wpss_offline_multi_orders_created` | 2 | `src/Integrations/Gateways/OfflineGateway.php` | Fires after multi-service offline orders are created. |
-| `wpss_offline_order_created` | 2 | `src/Integrations/Gateways/OfflineGateway.php` *(+1 more)* | Fires when an existing order is put on the offline rail. |
-| `wpss_offline_order_paid` | 2 | `src/Integrations/Gateways/OfflineGateway.php` | Fires when an offline order is marked as paid. |
+| `wpss_offline_order_created` | 2 | `src/Integrations/Gateways/OfflineGateway.php` | Fires when an order is put on the offline rail, new or existing. |
+| `wpss_offline_order_paid` | 3 | `src/Services/ManualPaymentService.php` | Fires when an order paid outside the site is marked paid. |
 | `wpss_order_auto_refunded` | 3 | `src/Services/OrderWorkflowManager.php` | Fires when an auto-refund is processed successfully. |
 | `wpss_order_cancelled` | 2 | `src/Services/OrderWorkflowManager.php` | Fires when order is cancelled. |
 | `wpss_order_completed` | 2 | `src/Services/OrderWorkflowManager.php` | Fires when order is completed. |
@@ -181,12 +186,12 @@ guide; this is the complete index.
 | `wpss_orders_filters` | 1 | `templates/dashboard/sections/orders.php` | Fires in the orders filter area. |
 | `wpss_package_features` | 3 | `templates/partials/service-packages.php` | Fires inside the package features list. |
 | `wpss_payable_total_after` | 2 | `templates/checkout/summary.php` *(+1 more)* | Fires after the payable total, before the Pay button. |
-| `wpss_payment_callback` | 1 | `src/Integrations/Standalone/StandaloneAdapter.php` | Fires when a payment callback is received. |
+| `wpss_payment_callback` | 1 | `src/Core/Plugin.php` | Fires when a payment callback is received. |
 | `wpss_payment_for_closed_order` | 3 | `src/Integrations/Standalone/StandaloneOrderProvider.php` | Fires when a payment arrives for an order that is already closed. |
 | `wpss_payment_receipt_rejected` | 4 | `src/Services/PaymentReceiptService.php` | Fires when an admin rejects proof of an offline payment. |
 | `wpss_payment_receipt_submitted` | 3 | `src/Services/PaymentReceiptService.php` | Fires when a buyer submits proof of an offline payment. |
 | `wpss_payment_receipt_verified` | 3 | `src/Services/PaymentReceiptService.php` | Fires when an admin verifies proof of an offline payment. |
-| `wpss_payout_methods` | 2 | `templates/dashboard/sections/earnings.php` *(+1 more)* |  |
+| `wpss_payout_methods` | 2 | `templates/dashboard/sections/earnings.php` |  |
 | `wpss_payout_profile_saved` | 3 | `src/Services/EarningsService.php` | Fires after a vendor's payout profile is saved. |
 | `wpss_paypal_refund_processed` | 2 | `src/Integrations/PayPal/PayPalGateway.php` | Fires when a PayPal refund is processed. |
 | `wpss_pending_refund_assigned` | 3 | `src/Services/PendingRefundService.php` | Fires when part of a rail refund that named no gig is assigned to an order. |
@@ -194,6 +199,10 @@ guide; this is the complete index.
 | `wpss_portfolio_item_deleted` | 2 | `src/Services/PortfolioService.php` | Fires when portfolio item is deleted. |
 | `wpss_portfolio_item_moderated` | 3 | `src/Admin/Pages/VendorsPage.php` | Fires after an admin moderates a vendor portfolio item from the drawer. |
 | `wpss_portfolio_item_updated` | 2 | `src/Services/PortfolioService.php` | Fires when portfolio item is updated. |
+| `wpss_private_offer_accepted` | 2 | `src/functions/private-offers.php` | Fires after a buyer accepts a private offer (the order now waits for payment). |
+| `wpss_private_offer_declined` | 2 | `src/functions/private-offers.php` | Fires after a buyer declines a private offer. |
+| `wpss_private_offer_expired` | 2 | `src/Services/BuyerRequestService.php` | Fires when a private offer expires unanswered. |
+| `wpss_private_offer_sent` | 5 | `src/functions/private-offers.php` | Fires after a vendor sends a private offer. |
 | `wpss_pro_commission_rule_changed` | 3 | `src/TieredCommission/CommissionRuleRepository.php` **[PRO]** | Fires after a commission rule is created, updated or deleted. |
 | `wpss_pro_connect_payout_failed` | 4 | `src/StripeConnect/ConnectWebhookHandler.php` **[PRO]** | Fires when a payout to a connected vendor account fails. |
 | `wpss_pro_connect_payout_paid` | 4 | `src/StripeConnect/ConnectWebhookHandler.php` **[PRO]** | Fires when a payout to a connected vendor account succeeds. |
@@ -201,6 +210,7 @@ guide; this is the complete index.
 | `wpss_pro_connect_transfer_reversed` | 3 | `src/StripeConnect/ConnectWebhookHandler.php` **[PRO]** | Fires when a Connect transfer reversal is confirmed by Stripe. |
 | `wpss_pro_loaded` | 1 | `wp-sell-services-pro.php` **[PRO]** | Fires after WP Sell Services Pro is fully loaded. |
 | `wpss_pro_payout_batch_created` | 5 | `src/PayPalPayouts/PayoutsBatchService.php` **[PRO]** | Fires after a payout batch is accepted by PayPal. |
+| `wpss_product_file_added` | 2 | `src/functions/downloads.php` | Fires after a digital product gets a new version of its file. |
 | `wpss_profile_form_fields` | 1 | `templates/dashboard/sections/profile.php` | Fires in the profile form before the submit button. |
 | `wpss_proposal_accepted` | 3 | `src/Services/BuyerRequestService.php` | Fires when a proposal is accepted via order conversion. |
 | `wpss_proposal_deleted` | 2 | `src/Services/ProposalService.php` | Fires when a proposal is deleted. |
@@ -227,7 +237,7 @@ guide; this is the complete index.
 | `wpss_requirements_form_fields` | 1 | `templates/order/requirements-form.php` | Fires after the configured requirement fields, before the notes field. |
 | `wpss_requirements_submitted` | 3 | `src/Services/RequirementsService.php` | Fires after requirements are submitted. |
 | `wpss_requirements_timeout` | 2 | `src/Services/OrderWorkflowManager.php` | Fires when a requirements timeout action is taken. |
-| `wpss_rest_offline_order_created` | 3 | `src/Integrations/Gateways/AbstractPaymentGateway.php` *(+1 more)* | Fires when an offline order is created via REST API. |
+| `wpss_rest_offline_order_created` | 3 | `src/Integrations/Gateways/AbstractPaymentGateway.php` | Fires when an offline order is created via REST API. |
 | `wpss_rest_service_created` | 2 | `src/API/ServicesController.php` | Fires after a service is created via REST API. |
 | `wpss_rest_service_deleted` | 2 | `src/API/ServicesController.php` | Fires after a service is deleted via REST API. |
 | `wpss_rest_service_updated` | 2 | `src/API/ServicesController.php` | Fires after a service is updated via REST API. |
@@ -319,14 +329,14 @@ guide; this is the complete index.
 | `wpss_wizard_pricing_after` | 1 | `src/Frontend/ServiceWizard.php` | Fires after the pricing tiers in the wizard's Pricing step. |
 | `wpss_wizard_save_service_meta` | 2 | `src/Frontend/ServiceWizard.php` | Fires after the wizard persists service meta. |
 
-## Filters (284)
+## Filters (297)
 
 | Hook | Args | Fired from | Description |
 |---|---|---|---|
 | `wpss_account_page_section` | 2 | `src/Integrations/Standalone/StandaloneAccountProvider.php` | Filters the dashboard section a legacy [wpss_account] page maps to. |
 | `wpss_account_status` | 2 | `src/functions/moderation.php` | Filter a member's account standing. |
 | `wpss_add_service_to_cart` | 3 | `src/Checkout/ServiceCart.php` | Filter to let e-commerce adapters handle cart addition natively. |
-| `wpss_admin_filing_recipient` | 3 | `src/Services/EmailService.php` *(+1 more)* | Tell the site owner a member filed a report or a dispute. |
+| `wpss_admin_filing_recipient` | 3 | `src/Services/EmailService.php` *(+2 more)* | Tell the site owner a bank chargeback was opened on a payment. |
 | `wpss_admin_menu_label` | 1 | `src/Admin/Admin.php` | Filter the admin menu label for white-labelling. |
 | `wpss_admin_notification_email` | 1 | `src/Services/EmailService.php` *(+1 more)* |  |
 | `wpss_admin_vendor_notification_content` | 2 | `src/Services/NotificationService.php` | Filter admin vendor notification email content. |
@@ -358,6 +368,7 @@ guide; this is the complete index.
 | `wpss_buyer_request_post_type_args` | 1 | `src/PostTypes/BuyerRequestPostType.php` | Filter buyer request post type arguments. |
 | `wpss_buyer_request_slug` | 1 | `src/PostTypes/BuyerRequestPostType.php` | Filter the buyer request post type slug. |
 | `wpss_can_access_dashboard_section` | 3 | `src/Frontend/UnifiedDashboard.php` | Filter whether user can access a dashboard section. |
+| `wpss_can_download_product` | 3 | `src/functions/downloads.php` | Filter whether a user may download a digital product's file. |
 | `wpss_can_refund_order` | 4 | `src/functions/orders.php` | Filters whether a user may refund an order. |
 | `wpss_can_view_request_attachments` | 2 | `src/functions/request-files.php` | Filter who may see a buyer request's attachments. |
 | `wpss_cart_checkout` | 4 | `src/API/CartController.php` | Filter to create order from cart during standalone checkout. |
@@ -371,8 +382,10 @@ guide; this is the complete index.
 | `wpss_check_order_limits` | 3 | `src/functions/money.php` | Filter the order-limit decision. |
 | `wpss_checkout_badges` | 2 | `src/functions/payments.php` | Filter the checkout reassurance badges. |
 | `wpss_checkout_creates_accounts` | 1 | `src/functions/billing.php` | Filter whether checkout creates an account for a logged-out buyer. |
+| `wpss_checkout_gateways` | 2 | `src/functions/payments.php` | Filter the payment methods a new checkout offers. |
 | `wpss_checkout_slug` | 1 | `src/Integrations/Standalone/StandaloneAdapter.php` | Filter the checkout URL slug. |
 | `wpss_checkout_tax_rate` | 3 | `src/functions/money.php` |  |
+| `wpss_cloud_upload_max_bytes` | 1 | `src/functions/order-files.php` | Filter the largest file uploaded to a storage bucket. |
 | `wpss_cloudflare_ip_ranges` | 1 | `src/functions/security.php` | Filters Cloudflare's address ranges. Update when Cloudflare publishes new ones. |
 | `wpss_commission_base_amount` | 3 | `src/Services/CommissionService.php` | Filters the base amount used for commission calculation. |
 | `wpss_commission_fee` | 4 | `src/Services/CommissionService.php` | Filters the platform fee AMOUNT for an order. |
@@ -382,6 +395,9 @@ guide; this is the complete index.
 | `wpss_currency` | 1 | `src/functions/money.php` | Filter the default currency. |
 | `wpss_currency_decimals` | 2 | `src/functions/money.php` | Filter the number of decimal places for a currency. |
 | `wpss_currency_format` | 3 | `src/functions/money.php` | Filter the currency format string. |
+| `wpss_currency_locked` | 1 | `src/functions/money.php` | Filter whether the store currency is locked. Return false to allow a deliberate change. |
+| `wpss_currency_owner` | 1 | `src/functions/money.php` | Filter which shop plugin owns the currency and its formatting. A shop adapter sets its name. |
+| `wpss_currency_position` | 1 | `src/functions/money.php` | Filter where the currency symbol goes. |
 | `wpss_currency_registry` | 1 | `src/functions/money.php` | Filter the canonical currency registry. |
 | `wpss_currency_symbols` | 1 | `src/functions/money.php` | Filter currency symbols. |
 | `wpss_dashboard_asset_shortcodes` | 1 | `src/Frontend/UnifiedDashboard.php` | Filters the shortcodes that make a page load the dashboard assets. |
@@ -390,6 +406,7 @@ guide; this is the complete index.
 | `wpss_dashboard_section_template` | 2 | `src/functions/urls.php` | Filter the template path for a dashboard section. |
 | `wpss_dashboard_section_titles` | 1 | `src/Frontend/UnifiedDashboard.php` | Filter dashboard section titles. |
 | `wpss_dashboard_sections` | 3 | `src/Frontend/UnifiedDashboard.php` | Filter dashboard sections. |
+| `wpss_decimal_places` | 2 | `src/functions/money.php` | Filter the decimal places a price is shown with. |
 | `wpss_default_page_slugs` | 1 | `src/functions/urls.php` | Filter default page slugs. |
 | `wpss_default_service_categories` | 1 | `src/PostTypes/ServicePostType.php` | The category names a fresh marketplace starts with. |
 | `wpss_delivery_allowed_file_types` | 1 | `src/functions/files.php` | Filter the file extensions allowed for order deliveries. |
@@ -413,6 +430,8 @@ guide; this is the complete index.
 | `wpss_email_preference_categories` | 3 | `src/functions/notifications.php` | Filters the email preference categories offered to a user. |
 | `wpss_email_subject` | 3 | `src/Services/EmailService.php` | Filters the email subject line before sending. |
 | `wpss_ensure_pay_order` | 2 | `src/functions/urls.php` | Filter the pay URL after the rail has made sure its store order exists. |
+| `wpss_file_download_method` | 2 | `src/functions/order-files.php` | Filter how a file download is sent: readfile, xsendfile or xaccel. |
+| `wpss_file_xaccel_path` | 2 | `src/functions/order-files.php` | Filter the nginx internal location an X-Accel-Redirect download points at. |
 | `wpss_foreign_page_map` | 1 | `src/Admin/PageDropdownWalker.php` | Filter the pages shown as belonging to another plugin. |
 | `wpss_format_price` | 3 | `src/functions/money.php` |  |
 | `wpss_fullwidth_page_keys` | 1 | `src/Frontend/TemplateLoader.php` | Filter which mapped plugin pages render full-width. |
@@ -429,15 +448,16 @@ guide; this is the complete index.
 | `wpss_ledger_non_earning_types` | 1 | `src/functions/ledger.php` | Filter the ledger credit types that are not earnings. |
 | `wpss_locate_template` | 3 | `src/Frontend/TemplateLoader.php` |  |
 | `wpss_locked_billing_fields` | 1 | `src/functions/billing.php` | Filters the billing fields that cannot be disabled. |
-| `wpss_manual_order_currencies` | 1 | `src/Admin/Pages/ManualOrderPage.php` | Filter the currencies available on the Manual Order page dropdown. |
+| `wpss_manual_order_payment_methods` | 1 | `src/functions/payments.php` | Filter the payment methods a manual order can record. Each counts as manual: Mark as paid, the to-confirm queue, and never swept as abandoned. |
 | `wpss_max_order_quantity` | 2 | `src/Frontend/SingleServiceView.php` *(+2 more)* | Filters the maximum order quantity for a service. |
-| `wpss_max_upload_size` | 1 | `src/functions/files.php` | Filter the max upload size for requirements files. |
+| `wpss_max_upload_size` | 1 | `src/functions/files.php` | Filter the largest upload size shown to members. |
 | `wpss_max_upload_size_mb` | 3 | `src/functions/files.php` | Filter the maximum upload size, in megabytes. |
 | `wpss_member_bypasses_limits` | 2 | `src/functions/vendors.php` | Filter whether a member is exempt from vendor selling limits. |
 | `wpss_member_display_name` | 3 | `src/functions/vendors.php` *(+1 more)* | This filter is documented below. |
 | `wpss_message_email_delay_minutes` | 1 | `src/Services/EmailService.php` | Filter the message-email delay. |
 | `wpss_messages_per_page` | 2 | `templates/dashboard/sections/messages.php` | Filter how many conversations one page of the messages list shows. |
 | `wpss_min_service_price` | 1 | `src/Frontend/ServiceWizard.php` *(+1 more)* |  |
+| `wpss_modules` | 1 | `src/functions/modules.php` | Register feature modules. |
 | `wpss_no_requests_message` | 1 | `templates/content-no-requests.php` | Template: No Requests Found |
 | `wpss_no_services_message` | 1 | `templates/content-no-services.php` |  |
 | `wpss_notification_email_content` | 4 | `src/Services/NotificationService.php` | Filter email content before sending. |
@@ -452,6 +472,7 @@ guide; this is the complete index.
 | `wpss_order_is_refundable` | 2 | `src/functions/ledger.php` | Filter whether an order may be refunded. |
 | `wpss_order_modal_skip` | 2 | `src/Frontend/SingleServiceView.php` | Whether Continue goes straight to checkout, skipping the Order Options dialog. |
 | `wpss_order_money_rail` | 2 | `src/functions/orders.php` | Filters the platform that owns an order's money. |
+| `wpss_order_needs_requirements` | 2 | `src/functions/requirements.php` | Filter whether a paid order waits for the buyer's requirements. |
 | `wpss_order_number_prefix` | 1 | `src/Database/Repositories/OrderRepository.php` *(+2 more)* | Generate a unique order number. |
 | `wpss_order_payment_reference` | 2 | `src/functions/orders.php` | Filter the payment-rail receipt reference shown on an order. |
 | `wpss_order_status_groups` | 1 | `src/functions/order-status.php` | Filter the order status groups used by the dashboard filter chips. |
@@ -485,14 +506,18 @@ guide; this is the complete index.
 | `wpss_pre_update_service` | 2 | `src/Services/ServiceManager.php` | Filters service data before update. |
 | `wpss_pre_vendor_register` | 2 | `src/Services/VendorService.php` | Filter vendor profile data before creating the vendor profile. |
 | `wpss_presence_window` | 2 | `src/functions/notifications.php` | Filters the presence window, in seconds. |
+| `wpss_price_separators` | 1 | `src/functions/money.php` | Filter the price separators. |
+| `wpss_private_offer_fields` | 1 | `src/functions/private-offers.php` | Filter the fields of a private offer: labels, defaults and limits. |
 | `wpss_pro_beta_rails` | 1 | `wp-sell-services-pro.php` **[PRO]** | Filter whether the beta EDD and FluentCart rails are registered. |
 | `wpss_pro_fcm_payload` | 3 | `src/Push/FcmProvider.php` **[PRO]** | Filter the FCM message body before it is sent. |
 | `wpss_pro_pause_license_recheck` | 2 | `src/License/Manager.php` **[PRO]** | Filter whether automatic license re-checks are paused. |
 | `wpss_pro_push_provider` | 2 | `src/Push/PushNotificationService.php` **[PRO]** | Filter the push provider. |
 | `wpss_pro_push_should_send` | 5 | `src/Push/PushNotificationService.php` **[PRO]** | Filter whether a push is sent for this notification. |
+| `wpss_pro_recurring_billing_providers` | 1 | `src/RecurringServices/RecurringServiceManager.php` **[PRO]** | Filter the recurring billing providers, by payment gateway id. |
 | `wpss_pro_recurring_feature_available` | 1 | `src/RecurringServices/RecurringSettingsRenderer.php` **[PRO]** | Whether the recurring-services feature is available in this version. |
 | `wpss_pro_upgrade_url` | 1 | `src/functions/urls.php` |  |
 | `wpss_product_types` | 1 | `src/Core/Plugin.php` | Filter the registered product types. |
+| `wpss_profile_portfolio_limit` | 2 | `templates/vendor/profile.php` | Filters how many portfolio items the public vendor profile shows. |
 | `wpss_proposal_order_revisions` | 3 | `src/Services/BuyerRequestService.php` |  |
 | `wpss_rail_status_map` | 2 | `src/functions/order-status.php` | Filters the rail status map. |
 | `wpss_rate_limits` | 2 | `src/Core/RateLimiter.php` | Filter rate limits for a specific action. |
@@ -517,9 +542,6 @@ guide; this is the complete index.
 | `wpss_review_window_days` | 1 | `src/Services/ReviewService.php` | Filter the review time window in days. |
 | `wpss_reviews_per_page` | 2 | `src/Frontend/AjaxHandlers.php` *(+1 more)* | Filters the number of reviews to display per page. |
 | `wpss_search_categories_limit` | 1 | `src/Blocks/ServiceSearch.php` |  |
-| `wpss_search_query_args` | 2 | `src/Services/SearchService.php` | Filter the WP_Query arguments for service search. |
-| `wpss_search_results` | 3 | `src/Services/SearchService.php` | Filter search results. |
-| `wpss_search_suggestions` | 2 | `src/Services/SearchService.php` | Filter search suggestions. |
 | `wpss_secret_constants` | 1 | `src/functions/security.php` | Filters the secret fields that wp-config.php constants can supply. |
 | `wpss_seller_levels` | 1 | `src/API/SellerLevelsController.php` | Filter seller level definitions. |
 | `wpss_seo_integrations` | 1 | `src/SEO/SEO.php` | Filter the SEO plugin integrations. |
@@ -547,6 +569,7 @@ guide; this is the complete index.
 | `wpss_service_slug` | 1 | `src/PostTypes/ServicePostType.php` | Filter the service post type slug. |
 | `wpss_service_tag_args` | 1 | `src/PostTypes/ServicePostType.php` | Filter service tag taxonomy arguments. |
 | `wpss_service_tag_taxonomy_args` | 1 | `src/Taxonomies/ServiceTagTaxonomy.php` | Filter service tag taxonomy arguments. |
+| `wpss_service_types` | 1 | `src/functions/services.php` | Filter the service types vendors can choose from. |
 | `wpss_service_unavailable_reason` | 2 | `src/functions/services.php` | Let an integration refuse a service for its own reason. |
 | `wpss_services_per_page` | 1 | `src/Frontend/ServiceArchiveView.php` *(+1 more)* |  |
 | `wpss_settings_currencies` | 1 | `src/Admin/Settings.php` | Filter the currencies available in the Settings currency dropdown. |
@@ -594,7 +617,7 @@ guide; this is the complete index.
 | `wpss_vendor_profile_allowed_fields` | 1 | `src/Services/VendorService.php` | Filter the list of allowed vendor profile fields for update. |
 | `wpss_vendor_profile_fields` | 2 | `templates/vendor/profile.php` | Filter additional vendor profile fields. |
 | `wpss_vendor_registration_open` | 1 | `src/API/VendorsController.php` |  |
-| `wpss_vendor_reserved_payouts` | 2 | `src/Services/EarningsService.php` | Money a payout rail has sent or committed but not yet debited to the ledger. |
+| `wpss_vendor_reserved_payouts` | 2 | `src/Services/EarningsService.php` *(+1 more)* | Money a payout rail has sent or committed but not yet debited to the ledger. |
 | `wpss_vendor_slug` | 1 | `src/Core/Plugin.php` *(+1 more)* | Filter the vendor profile URL slug. |
 | `wpss_vendor_vacation_notice` | 2 | `src/functions/vendors.php` | Filter the vendor vacation notice before it renders. |
 | `wpss_vendor_welcome_email_content` | 3 | `src/Services/NotificationService.php` | Filter vendor welcome email content. |

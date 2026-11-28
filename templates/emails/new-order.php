@@ -8,7 +8,7 @@
  *
  * @package WPSellServices\Templates\Emails
  * @since   1.0.0
- * @version 1.9.3
+ * @version 2.0.0
  *
  * @var WPSellServices\Models\ServiceOrder $order Service order object.
  * @var WP_User $recipient     Recipient user object (vendor).
@@ -24,7 +24,7 @@ if ( isset( $email ) && function_exists( 'WC' ) ) {
 	do_action( 'woocommerce_email_header', $email_heading, $email );
 }
 
-$base_color    = $base_color ?? '#7f54b3';
+$base_color    = $base_color ?? '#4f46e5';
 $customer      = get_user_by( 'id', $order->customer_id );
 $customer_name = wpss_get_member_display_name( (int) ( $customer->ID ?? 0 ), __( 'A buyer', 'wp-sell-services' ) );
 $recipient     = ( $recipient ?? null ) ?: get_user_by( 'id', $order->vendor_id );
@@ -54,6 +54,8 @@ do_action( 'wpss_email_content_before', 'new_order', $order, $recipient );
 <p style="margin: 0 0 20px 0; font-size: 16px; color: #3c3c3c; line-height: 1.6;">
 	<?php if ( ! empty( $is_customer ) ) : ?>
 		<?php esc_html_e( 'Your order has been placed successfully! Here are the details.', 'wp-sell-services' ); ?>
+	<?php elseif ( ! empty( $is_digital ) ) : ?>
+		<?php esc_html_e( 'Great news! You have made a new sale.', 'wp-sell-services' ); ?>
 	<?php else : ?>
 		<?php esc_html_e( 'Great news! You have received a new service order.', 'wp-sell-services' ); ?>
 	<?php endif; ?>
@@ -97,13 +99,17 @@ do_action( 'wpss_email_content_before', 'new_order', $order, $recipient );
 		</tr>
 		<tr>
 			<th style="padding: 12px; text-align: left; font-weight: 600;"><?php esc_html_e( 'Total', 'wp-sell-services' ); ?></th>
-			<td style="padding: 12px; font-weight: 600; color: <?php echo esc_attr( $base_color ); ?>;"><?php echo wp_kses_post( wpss_format_price( $order->total ) ); ?></td>
+			<td style="padding: 12px; font-weight: 600; color: <?php echo esc_attr( $base_color ); ?>;"><?php echo wp_kses_post( wpss_format_price( (float) $order->total, (string) $order->currency ) ); ?></td>
 		</tr>
 	</tbody>
 </table>
 
 <p style="margin: 0 0 20px 0; font-size: 16px; color: #3c3c3c; line-height: 1.6;">
-	<?php if ( ! empty( $is_customer ) ) : ?>
+	<?php if ( ! empty( $is_digital ) && ! empty( $is_customer ) ) : ?>
+		<?php esc_html_e( 'Your download is ready. Download it from this order or from Downloads in your dashboard, any time. You always get the latest version.', 'wp-sell-services' ); ?>
+	<?php elseif ( ! empty( $is_digital ) ) : ?>
+		<?php esc_html_e( 'The buyer has their download, so there is nothing to deliver.', 'wp-sell-services' ); ?>
+	<?php elseif ( ! empty( $is_customer ) ) : ?>
 		<?php esc_html_e( 'Please submit your requirements so the vendor can start working on your order. Click the button below to get started.', 'wp-sell-services' ); ?>
 	<?php else : ?>
 		<?php esc_html_e( 'The buyer will submit their requirements shortly. You\'ll receive another notification when they do.', 'wp-sell-services' ); ?>
@@ -120,7 +126,10 @@ do_action( 'wpss_email_content_before', 'new_order', $order, $recipient );
 	 * @param string                             $button_url Default button URL.
 	 * @param WPSellServices\Models\ServiceOrder $order Service order object.
 	 */
-	if ( ! empty( $is_customer ) ) {
+	if ( ! empty( $is_customer ) && ! empty( $is_digital ) ) {
+		$default_url  = wpss_get_order_url( $order->id );
+		$default_text = __( 'Download', 'wp-sell-services' );
+	} elseif ( ! empty( $is_customer ) ) {
 		$default_url  = wpss_get_order_requirements_url( $order->id );
 		$default_text = __( 'Submit requirements', 'wp-sell-services' );
 	} else {

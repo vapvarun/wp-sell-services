@@ -80,8 +80,8 @@ class AuditLogPage {
 	public function add_menu_page(): void {
 		$hook = add_submenu_page(
 			'wp-sell-services',
-			__( 'Audit Log', 'wp-sell-services' ),
-			__( 'Audit Log', 'wp-sell-services' ),
+			__( 'Audit log', 'wp-sell-services' ),
+			__( 'Audit log', 'wp-sell-services' ),
 			'manage_options',
 			'wpss-audit-log',
 			array( $this, 'render_page' )
@@ -181,21 +181,21 @@ class AuditLogPage {
 		$forced      = $this->count_forced();
 		?>
 		<div class="wrap wpss-listing-page wpss-audit-log-page">
-			<h1 class="wp-heading-inline"><?php esc_html_e( 'Audit Log', 'wp-sell-services' ); ?></h1>
+			<h1 class="wp-heading-inline"><?php esc_html_e( 'Audit log', 'wp-sell-services' ); ?></h1>
 			<hr class="wp-header-end">
 
 			<p class="description wpss-audit-intro">
 				<?php esc_html_e( 'A record of sensitive marketplace events. This view is read-only.', 'wp-sell-services' ); ?>
 			</p>
 
-			<div class="wpss-listing-stats wpss-audit-stats">
-				<div class="wpss-admin-stat-card wpss-stat-total">
-					<span class="wpss-stat-number"><?php echo esc_html( number_format_i18n( $total ) ); ?></span>
-					<span class="wpss-stat-label"><?php esc_html_e( 'Matching events', 'wp-sell-services' ); ?></span>
+			<div class="wpss-stats-grid wpss-audit-stats">
+				<div class="wpss-stat-card">
+					<span class="wpss-stat-card__value"><?php echo esc_html( number_format_i18n( $total ) ); ?></span>
+					<span class="wpss-stat-card__label"><?php esc_html_e( 'Matching events', 'wp-sell-services' ); ?></span>
 				</div>
-				<div class="wpss-admin-stat-card wpss-stat-forced">
-					<span class="wpss-stat-number"><?php echo esc_html( number_format_i18n( $forced ) ); ?></span>
-					<span class="wpss-stat-label"><?php esc_html_e( 'Forced overrides (all time)', 'wp-sell-services' ); ?></span>
+				<div class="wpss-stat-card">
+					<span class="wpss-stat-card__value"><?php echo esc_html( number_format_i18n( $forced ) ); ?></span>
+					<span class="wpss-stat-card__label"><?php esc_html_e( 'Forced overrides (all time)', 'wp-sell-services' ); ?></span>
 				</div>
 			</div>
 
@@ -330,7 +330,7 @@ class AuditLogPage {
 		if ( '' !== $created_at ) {
 			$timestamp = strtotime( $created_at );
 			if ( false !== $timestamp ) {
-				$when = wpss_date_label( $timestamp, '—', 'M j, Y g:i a' );
+				$when = wpss_datetime_label( $timestamp, '—' );
 			}
 		}
 

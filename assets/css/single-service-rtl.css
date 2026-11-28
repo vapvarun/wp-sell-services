@@ -1156,36 +1156,6 @@
 	margin-bottom: 1rem;
 }
 
-.wpss-contact-seller {
-	text-align: center;
-	padding-top: 1rem;
-	border-top: 1px solid var(--wpss-border);
-}
-
-/*
- * This is a <button>, so it needs its chrome reset explicitly. Without the
- * background it kept the browser's default buttonface grey, which stays light
- * when the theme goes dark - light-grey text on a light-grey button, measured
- * at 2.21:1 on Reign dark mode.
- */
-.wpss-contact-link {
-	display: inline-flex;
-	align-items: center;
-	min-height: 40px;
-	color: var(--wpss-text-muted);
-	text-decoration: none;
-	font-size: 0.875rem;
-	background: none;
-	border: 0;
-	padding: 0;
-	font-family: inherit;
-	cursor: pointer;
-}
-
-.wpss-contact-link:hover {
-	color: var(--wpss-primary-accent);
-}
-
 /* Sidebar order actions: favourite toggle + contact seller, below the packages. */
 .wpss-package-actions {
 	display: flex;
@@ -1210,13 +1180,6 @@
 	align-items: center;
 	justify-content: center;
 	gap: 0.4rem;
-}
-
-/* Divider is owned by the actions wrapper now, so the nested contact block
-   drops its own border/padding to avoid a double rule. */
-.wpss-package-actions .wpss-contact-seller {
-	padding-top: 0;
-	border-top: 0;
 }
 
 /* ==========================================================================
@@ -1783,6 +1746,31 @@
 	font-size: var(--wpss-text-sm, 0.875rem);
 	color: var(--wpss-warning-dark, #92400e);
 	text-align: center;
+}
+
+/* Priced by quote: information, not a warning. */
+.wpss-package-quote-note {
+	margin: var(--wpss-space-2, 8px) 0 0;
+	font-size: var(--wpss-text-sm, 0.875rem);
+	color: var(--wpss-text-light, #6b7280);
+	text-align: center;
+}
+
+.wpss-request-quote-link,
+.wpss-package-owned ~ .wpss-order-btn {
+	margin-block-start: var(--wpss-space-2, 8px);
+}
+
+/* Already bought: the download leads, buying again follows. */
+.wpss-package-owned {
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	gap: var(--wpss-space-2, 8px);
+	margin: 0 0 var(--wpss-space-2, 8px);
+	font-size: var(--wpss-text-sm, 0.875rem);
+	font-weight: 600;
+	color: var(--wpss-success-dark, #065f46);
 }
 
 @media (max-width: 991px) {

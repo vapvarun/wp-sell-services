@@ -40,6 +40,7 @@ These keep your customers updated on their purchases and activity.
 |-------|----------------|
 | **Order In Progress** | The vendor starts working on the buyer's order |
 | **Delivery Ready** | The vendor submits completed work for review |
+| **Auto-complete Reminder** | A delivery is still waiting for the buyer and the order completes automatically within 24 hours. Sent once per delivery, so a revision delivery sends a new one. Not sent when auto-completion is off |
 | **Order Completed** | The order is marked complete (manual or automatic) |
 | **Order Cancelled** | An order is cancelled by any party |
 | **Proposal Submitted** | A vendor submits a proposal on the buyer's request |
@@ -67,7 +68,7 @@ Every email type can be turned on or off individually.
 1. Go to **Sell Services > Settings > Emails**
 2. You will see a list of all notification types with checkboxes
 3. Uncheck any email you do not want sent
-4. Click **Save Changes**
+4. Click **Save changes**
 
 When you disable an email type, no emails of that type are sent to anyone. In-app notifications are still created regardless of email settings, so users will still see alerts in their dashboard.
 
@@ -84,10 +85,10 @@ bold is the label you will see.
 | **Order Completed** | An order is marked complete |
 | **Order Cancelled** | An order is cancelled |
 | **Cancellation Requested** | A buyer asks to cancel an order in progress |
-| **Delivery Submitted** | A vendor delivers work |
+| **Delivery Submitted** | A vendor delivers work. Also gates the auto-complete reminder buyers get the day before a delivery completes on its own. |
 | **Revision Requested** | A buyer asks for a revision |
 | **New Message** | A message is sent on an order |
-| **Vendor Direct Message** | A buyer contacts a vendor outside an order |
+| **Vendor direct message** | A buyer contacts a vendor outside an order |
 | **New Review** | A buyer leaves a review |
 | **Dispute Opened** | A dispute is opened on an order |
 | **Withdrawal Requested** | A vendor requests a payout |
@@ -104,7 +105,7 @@ bold is the label you will see.
 | **Extension Proposed** | A vendor quotes a paid extension |
 | **Extension Approved** | A buyer accepts an extension |
 | **Extension Declined** | A buyer declines an extension |
-| **Service Moderation** | A service is approved, rejected, or queued for review |
+| **Service moderation** | A service is approved, rejected, or queued for review |
 | **Review Reply** | A vendor replies to a buyer's review |
 | **Request Expired** | A buyer request reaches its closing date |
 | **Dispute Escalated** | A dispute goes to the marketplace team (buyer, vendor and admin) |
@@ -139,7 +140,7 @@ Emails are responsive and display well on both desktop and mobile email clients.
 
 ### Throttling, failures and retries
 
-Only conversational mail (**New Message**, **Vendor Direct Message**) is
+Only conversational mail (**New Message**, **Vendor direct message**) is
 throttled to one per recipient per five minutes. Order, payment, moderation,
 dispute and withdrawal mail is never throttled: two orders placed a minute
 apart send two New Order emails.

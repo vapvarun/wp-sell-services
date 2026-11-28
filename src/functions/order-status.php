@@ -58,16 +58,16 @@ function wpss_get_order_status_label( string $status ): string {
  */
 function wpss_get_order_statuses(): array {
 	$statuses = array(
-		'pending_payment'        => __( 'Pending Payment', 'wp-sell-services' ),
-		'pending_requirements'   => __( 'Pending Requirements', 'wp-sell-services' ),
-		'pending_approval'       => __( 'Pending Approval', 'wp-sell-services' ),
+		'pending_payment'        => __( 'Awaiting payment', 'wp-sell-services' ),
+		'pending_requirements'   => __( 'Awaiting requirements', 'wp-sell-services' ),
+		'pending_approval'       => __( 'Awaiting approval', 'wp-sell-services' ),
 		'pending'                => __( 'Pending', 'wp-sell-services' ),
 		'accepted'               => __( 'Accepted', 'wp-sell-services' ),
 		'rejected'               => __( 'Rejected', 'wp-sell-services' ),
 		'requirements_submitted' => __( 'Requirements submitted', 'wp-sell-services' ),
-		'in_progress'            => __( 'In Progress', 'wp-sell-services' ),
+		'in_progress'            => __( 'In progress', 'wp-sell-services' ),
 		'delivered'              => __( 'Delivered', 'wp-sell-services' ),
-		'on_hold'                => __( 'On Hold', 'wp-sell-services' ),
+		'on_hold'                => __( 'On hold', 'wp-sell-services' ),
 		'late'                   => __( 'Late', 'wp-sell-services' ),
 		'cancellation_requested' => __( 'Cancellation requested', 'wp-sell-services' ),
 		'revision_requested'     => __( 'Revision requested', 'wp-sell-services' ),
@@ -75,7 +75,7 @@ function wpss_get_order_statuses(): array {
 		'cancelled'              => __( 'Cancelled', 'wp-sell-services' ),
 		'disputed'               => __( 'Disputed', 'wp-sell-services' ),
 		'refunded'               => __( 'Refunded', 'wp-sell-services' ),
-		'partially_refunded'     => __( 'Partially Refunded', 'wp-sell-services' ),
+		'partially_refunded'     => __( 'Partially refunded', 'wp-sell-services' ),
 	);
 
 	/**
@@ -211,6 +211,37 @@ function wpss_get_order_filter_groups( array $status_counts ): array {
 		$groups['other'] = array(
 			'label'    => __( 'Other', 'wp-sell-services' ),
 			'statuses' => $ungrouped,
+		);
+	}
+
+	return $groups;
+}
+
+/**
+ * Filter chips for a dashboard list whose statuses are its own (requests, proposals, services, disputes).
+ *
+ * One chip per status that has rows, in the order of $labels, plus All. Built from the counts
+ * rather than from $labels, so a status with no label still gets a chip and the chips always
+ * add up to the list.
+ *
+ * @since 2.0.0
+ *
+ * @param array<string, int>    $status_counts Status => count.
+ * @param array<string, string> $labels        Status => label, in display order.
+ * @return array<string, array{label: string, statuses: string[]}> Groups keyed by chip.
+ */
+function wpss_status_filter_groups( array $status_counts, array $labels ): array {
+	$groups = array(
+		'all' => array(
+			'label'    => __( 'All', 'wp-sell-services' ),
+			'statuses' => array(),
+		),
+	);
+
+	foreach ( array_keys( $labels + $status_counts ) as $status ) {
+		$groups[ (string) $status ] = array(
+			'label'    => $labels[ $status ] ?? ucfirst( str_replace( '_', ' ', (string) $status ) ),
+			'statuses' => array( (string) $status ),
 		);
 	}
 

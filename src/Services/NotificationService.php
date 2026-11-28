@@ -383,15 +383,19 @@ class NotificationService {
 		$vendor_name  = wpss_get_member_display_name( (int) ( $vendor->ID ?? 0 ), __( 'Vendor', 'wp-sell-services' ) );
 		$order_number = (string) ( $order->order_number ?? '' );
 		$amount       = wpss_format_price( (float) ( $order->total ?? 0 ) );
+		$is_digital   = wpss_order_delivers_instantly( $order );
 
 		// Notify vendor with detailed message.
 		$vendor_message = NotificationMessage::make()
 			->line(
-				/* translators: %s: buyer name */
-				__( 'Great news! %s has placed an order for your service.', 'wp-sell-services' ),
+				$is_digital
+					/* translators: %s: buyer name */
+					? __( 'Great news! %s has bought your product.', 'wp-sell-services' )
+					/* translators: %s: buyer name */
+					: __( 'Great news! %s has placed an order for your service.', 'wp-sell-services' ),
 				$buyer_name
 			)
-			->heading( __( 'Order Details:', 'wp-sell-services' ) )
+			->heading( __( 'Order details:', 'wp-sell-services' ) )
 			->line(
 				/* translators: %s: service name */
 				__( 'Service: %s', 'wp-sell-services' ),
@@ -399,7 +403,7 @@ class NotificationService {
 			)
 			->line(
 				/* translators: %s: order number */
-				__( 'Order Number: #%s', 'wp-sell-services' ),
+				__( 'Order number: #%s', 'wp-sell-services' ),
 				$order_number
 			)
 			->line(
@@ -407,12 +411,16 @@ class NotificationService {
 				__( 'Amount: %s', 'wp-sell-services' ),
 				$amount
 			)
-			->paragraph( __( 'The buyer will submit their requirements shortly. You\'ll be notified when they do so you can start working on the order.', 'wp-sell-services' ) );
+			->paragraph(
+				$is_digital
+					? __( 'The buyer has their download, so there is nothing to deliver.', 'wp-sell-services' )
+					: __( 'The buyer will submit their requirements shortly. You\'ll be notified when they do so you can start working on the order.', 'wp-sell-services' )
+			);
 
 		$this->create(
 			$order->vendor_id,
 			self::TYPE_ORDER_CREATED,
-			__( 'New Order Received', 'wp-sell-services' ),
+			$is_digital ? __( 'New sale', 'wp-sell-services' ) : __( 'New order received', 'wp-sell-services' ),
 			$vendor_message,
 			array(
 				'order_id'     => $order_id,
@@ -425,7 +433,7 @@ class NotificationService {
 		// Notify buyer with confirmation.
 		$buyer_message = NotificationMessage::make()
 			->line( __( 'Thank you for your order!', 'wp-sell-services' ) )
-			->heading( __( 'Order Confirmation:', 'wp-sell-services' ) )
+			->heading( __( 'Order confirmation:', 'wp-sell-services' ) )
 			->line(
 				/* translators: %s: service name */
 				__( 'Service: %s', 'wp-sell-services' ),
@@ -438,7 +446,7 @@ class NotificationService {
 			)
 			->line(
 				/* translators: %s: order number */
-				__( 'Order Number: #%s', 'wp-sell-services' ),
+				__( 'Order number: #%s', 'wp-sell-services' ),
 				$order_number
 			)
 			->line(
@@ -448,14 +456,16 @@ class NotificationService {
 			)
 			->block()
 			->field(
-				__( 'Next Step:', 'wp-sell-services' ),
-				__( 'Please submit your requirements so the vendor can start working on your order.', 'wp-sell-services' )
+				__( 'Next step:', 'wp-sell-services' ),
+				$is_digital
+					? __( 'Your download is ready. Download it from this order or from Downloads in your dashboard.', 'wp-sell-services' )
+					: __( 'Please submit your requirements so the vendor can start working on your order.', 'wp-sell-services' )
 			);
 
 		$this->create(
 			$order->customer_id,
 			'order_confirmation',
-			__( 'Order Confirmed', 'wp-sell-services' ),
+			$is_digital ? __( 'Your download is ready', 'wp-sell-services' ) : __( 'Order confirmed', 'wp-sell-services' ),
 			$buyer_message,
 			array(
 				'order_id'     => $order_id,
@@ -568,20 +578,25 @@ class NotificationService {
 				$this->create(
 					(int) $order->vendor_id,
 					'order_late',
-					__( 'Order Overdue', 'wp-sell-services' ),
+					__( 'Order overdue', 'wp-sell-services' ),
 					__( 'Your order is past the delivery deadline. Please deliver as soon as possible.', 'wp-sell-services' ),
 					array( 'order_id' => $order_id )
 				);
 				$this->create(
 					(int) $order->customer_id,
 					'order_late',
-					__( 'Order Delayed', 'wp-sell-services' ),
+					__( 'Order delayed', 'wp-sell-services' ),
 					__( 'Your order is past the expected delivery date. We have notified the vendor.', 'wp-sell-services' ),
 					array( 'order_id' => $order_id )
 				);
 				break;
 
 			case 'in_progress':
+				// A paid digital product is handed over at once: the new-order pair, worded as a download.
+				if ( in_array( $old_status, array( 'pending_payment', '' ), true ) && wpss_order_delivers_instantly( $order ) ) {
+					$this->notify_order_created( $order_id );
+					break;
+				}
 				// No requirement questions, or the buyer skipped them: nothing was "submitted" to name.
 				$has_brief = wpss_order_needs_requirements( $order ) && ! get_post_meta( $order_id, '_wpss_requirements_skipped', true );
 				$this->create(
@@ -594,7 +609,7 @@ class NotificationService {
 								/* translators: 1: buyer name, 2: order number */
 								? __( '%1$s has submitted the requirements for Order #%2$s.', 'wp-sell-services' )
 								/* translators: 1: buyer name, 2: order number */
-								: __( '%1$s has paid for Order #%2$s.', 'wp-sell-services' ),
+								: __( '%1$s has paid for order #%2$s.', 'wp-sell-services' ),
 							$buyer_name,
 							$order_number
 						)
@@ -610,7 +625,7 @@ class NotificationService {
 				$this->create(
 					$order->customer_id,
 					'order_in_progress',
-					__( 'Your Order is In Progress', 'wp-sell-services' ),
+					__( 'Your order is in progress', 'wp-sell-services' ),
 					NotificationMessage::make()
 						->line(
 							$has_brief
@@ -632,11 +647,15 @@ class NotificationService {
 				break;
 
 			case 'pending_approval':
+				// The automatic hand-over of a digital product: the receipt already said the download is ready.
+				if ( wpss_is_instant_delivery( $order_id ) ) {
+					break;
+				}
 				// Notify buyer that delivery is ready.
 				$this->create(
 					$order->customer_id,
 					self::TYPE_DELIVERY_SUBMITTED,
-					__( 'Delivery Ready for Review', 'wp-sell-services' ),
+					__( 'Delivery ready for review', 'wp-sell-services' ),
 					NotificationMessage::make()
 						->line(
 							/* translators: 1: vendor name, 2: order number */
@@ -683,7 +702,7 @@ class NotificationService {
 				$this->create(
 					$order->vendor_id,
 					'order_completed_vendor',
-					__( 'Order Completed - Payment Released', 'wp-sell-services' ),
+					__( 'Order completed - Payment released', 'wp-sell-services' ),
 					NotificationMessage::make()
 						->line(
 							/* translators: 1: buyer name, 2: order number */
@@ -755,7 +774,7 @@ class NotificationService {
 					$this->create(
 						$order->vendor_id,
 						'cancellation_submitted',
-						__( 'Cancellation Request Submitted', 'wp-sell-services' ),
+						__( 'Cancellation request submitted', 'wp-sell-services' ),
 						NotificationMessage::make()
 							->line(
 								/* translators: %s: order number */
@@ -798,7 +817,7 @@ class NotificationService {
 				$this->create(
 					$order->customer_id,
 					'cancellation_submitted',
-					__( 'Cancellation Request Submitted', 'wp-sell-services' ),
+					__( 'Cancellation request submitted', 'wp-sell-services' ),
 					NotificationMessage::make()
 						->line(
 							/* translators: %s: order number */
@@ -896,7 +915,7 @@ class NotificationService {
 						)
 						->block()
 						->field( __( 'Service:', 'wp-sell-services' ), $service_name )
-						->field( __( 'Refund Amount:', 'wp-sell-services' ), $amount ),
+						->field( __( 'Refund amount:', 'wp-sell-services' ), $amount ),
 					array(
 						'order_id'      => $order_id,
 						'order_number'  => $order_number,
@@ -921,7 +940,7 @@ class NotificationService {
 						)
 						->block()
 						->field( __( 'Service:', 'wp-sell-services' ), $service_name )
-						->field( __( 'Refund Amount:', 'wp-sell-services' ), $amount ),
+						->field( __( 'Refund amount:', 'wp-sell-services' ), $amount ),
 					array(
 						'order_id'      => $order_id,
 						'order_number'  => $order_number,
@@ -1028,7 +1047,7 @@ class NotificationService {
 		$this->create(
 			$recipient_id,
 			self::TYPE_NEW_MESSAGE,
-			__( 'New Message Received', 'wp-sell-services' ),
+			__( 'New message received', 'wp-sell-services' ),
 			$notification,
 			array(
 				'conversation_id' => $conversation_id,
@@ -1112,7 +1131,7 @@ class NotificationService {
 		$this->create(
 			(int) $review->vendor_id,
 			self::TYPE_REVIEW_RECEIVED,
-			__( 'New Review Received', 'wp-sell-services' ),
+			__( 'New review received', 'wp-sell-services' ),
 			$message,
 			array(
 				'review_id'   => $review_id,
@@ -1273,7 +1292,7 @@ class NotificationService {
 			->field( __( 'Service:', 'wp-sell-services' ), $service_name );
 
 		if ( $refund_amount > 0 ) {
-			$customer_message->field( __( 'Refund Amount:', 'wp-sell-services' ), wpss_format_price( $refund_amount ) );
+			$customer_message->field( __( 'Refund amount:', 'wp-sell-services' ), wpss_format_price( $refund_amount, (string) $order->currency ) );
 			$customer_message->paragraph( __( 'The refund will be processed according to our refund policy.', 'wp-sell-services' ) );
 		}
 
@@ -1305,11 +1324,11 @@ class NotificationService {
 
 		if ( $refund_amount > 0 ) {
 			$vendor_message->field(
-				__( 'Refund Amount:', 'wp-sell-services' ),
+				__( 'Refund amount:', 'wp-sell-services' ),
 				sprintf(
 					/* translators: %s: refund amount */
 					__( '%s (deducted from earnings)', 'wp-sell-services' ),
-					wpss_format_price( $refund_amount )
+					wpss_format_price( $refund_amount, (string) $order->currency )
 				)
 			);
 		}
@@ -1386,7 +1405,7 @@ class NotificationService {
 				break;
 
 			case 'dispute_response_received':
-				$title     = __( 'Dispute Response Received', 'wp-sell-services' );
+				$title     = __( 'Dispute response received', 'wp-sell-services' );
 				$from_user = get_user_by( 'id', $data['from_user'] ?? 0 );
 				$from_name = wpss_get_member_display_name( (int) ( $from_user->ID ?? 0 ), __( 'The other party', 'wp-sell-services' ) );
 				$message->line(
@@ -1408,7 +1427,7 @@ class NotificationService {
 				);
 
 			case 'dispute_reminder':
-				$title = __( 'Dispute Response Reminder', 'wp-sell-services' );
+				$title = __( 'Dispute response reminder', 'wp-sell-services' );
 				$message->line(
 					/* translators: %s: order number */
 					__( 'This is a reminder that you have a pending dispute for Order #%s that requires your response.', 'wp-sell-services' ),
@@ -1418,7 +1437,7 @@ class NotificationService {
 				break;
 
 			case 'deadline_warning':
-				$title = __( 'Order Deadline Approaching', 'wp-sell-services' );
+				$title = __( 'Order deadline approaching', 'wp-sell-services' );
 				$message->line(
 					/* translators: %s: order number */
 					__( 'The delivery deadline for Order #%s is approaching.', 'wp-sell-services' ),
@@ -1540,6 +1559,18 @@ class NotificationService {
 			case 'proposal_received':
 				$title  = __( 'New proposal received', 'wp-sell-services' );
 				$vendor = get_user_by( 'id', $data['vendor_id'] ?? 0 );
+				if ( wpss_is_private_offer( (int) ( $data['request_id'] ?? 0 ) ) ) {
+					$title = __( 'You have a private offer', 'wp-sell-services' );
+					$message->line(
+						/* translators: 1: vendor name, 2: offer title */
+						__( '%1$s sent you a private offer: "%2$s".', 'wp-sell-services' ),
+						NotificationMessage::strong( wpss_get_member_display_name( (int) ( $vendor->ID ?? 0 ), __( 'A vendor', 'wp-sell-services' ) ) ),
+						(string) ( $data['request_title'] ?? '' )
+					);
+					$message->block()->field( __( 'Price:', 'wp-sell-services' ), wpss_format_price( (float) ( $data['bid_amount'] ?? 0 ) ) );
+					$message->paragraph( __( 'Open the conversation to accept and pay, or decline it.', 'wp-sell-services' ) );
+					break;
+				}
 				$message->line(
 					/* translators: 1: vendor name, 2: request title */
 					__( '%1$s sent a proposal on your request "%2$s".', 'wp-sell-services' ),
@@ -1556,7 +1587,49 @@ class NotificationService {
 				break;
 
 			case 'proposal_accepted':
-				$title = __( 'Your proposal was accepted', 'wp-sell-services' );
+				$title = wpss_is_private_offer( (int) ( $data['request_id'] ?? 0 ) )
+					? __( 'Your private offer was accepted', 'wp-sell-services' )
+					: __( 'Your proposal was accepted', 'wp-sell-services' );
+				$order = wpss_get_order( (int) ( $data['order_id'] ?? 0 ) );
+				// A hire that still needs the buyer's payment must not tell the vendor to start.
+				if ( $order && \WPSellServices\Models\ServiceOrder::STATUS_PENDING_PAYMENT === $order->status ) {
+					$message->line(
+						/* translators: %s: request title */
+						__( 'The buyer accepted your proposal on "%s".', 'wp-sell-services' ),
+						(string) ( $data['request_title'] ?? '' )
+					);
+					$message->paragraph(
+						/* translators: %s: order number */
+						__( 'Order #%s is waiting for the buyer\'s payment. Start work once it is paid.', 'wp-sell-services' ),
+						$this->order_ref( $data['order_id'] ?? 0 )
+					);
+					break;
+				}
+				// A milestone hire opens the workspace at once, but each phase is paid
+				// on its own: while one waits for payment there is nothing to start.
+				$unpaid_phase = null;
+				if ( $order ) {
+					foreach ( ( new MilestoneService() )->get_for_parent( (int) $order->id ) as $phase ) {
+						if ( $phase['is_contract_milestone'] && \WPSellServices\Models\ServiceOrder::STATUS_PENDING_PAYMENT === $phase['status'] ) {
+							$unpaid_phase = $phase;
+							break;
+						}
+					}
+				}
+				if ( $unpaid_phase ) {
+					$message->line(
+						/* translators: %s: request title */
+						__( 'The buyer accepted your proposal on "%s".', 'wp-sell-services' ),
+						(string) ( $data['request_title'] ?? '' )
+					);
+					$message->paragraph(
+						/* translators: 1: milestone title, 2: milestone order number */
+						__( 'Milestone "%1$s" (#%2$s) is waiting for the buyer\'s payment. Start work on it once it is paid.', 'wp-sell-services' ),
+						$unpaid_phase['title'],
+						$unpaid_phase['order_number']
+					);
+					break;
+				}
 				$message->line(
 					/* translators: %s: request title */
 					__( 'The buyer accepted your proposal on "%s" and the order is now open.', 'wp-sell-services' ),
@@ -1572,6 +1645,20 @@ class NotificationService {
 			case 'proposal_rejected':
 				$title  = __( 'Proposal not selected', 'wp-sell-services' );
 				$reason = trim( (string) ( $data['reason'] ?? '' ) );
+				// A declined private offer had no competing vendor: say what happened.
+				if ( wpss_is_private_offer( (int) ( $data['request_id'] ?? 0 ) ) ) {
+					$title = __( 'Your private offer was declined', 'wp-sell-services' );
+					$message->line(
+						/* translators: %s: offer title */
+						__( 'The buyer declined your private offer "%s".', 'wp-sell-services' ),
+						(string) ( $data['request_title'] ?? '' )
+					);
+					if ( '' !== $reason ) {
+						$message->block()->field( __( 'Their note:', 'wp-sell-services' ), $reason );
+					}
+					$message->paragraph( __( 'You can send a new offer from the same conversation.', 'wp-sell-services' ) );
+					break;
+				}
 				$message->line(
 					/* translators: %s: request title */
 					__( 'The buyer went with another vendor on "%s".', 'wp-sell-services' ),
@@ -1685,7 +1772,7 @@ class NotificationService {
 			$this->create(
 				$user_id,
 				self::TYPE_VENDOR_REGISTERED,
-				__( 'Vendor Registration Received', 'wp-sell-services' ),
+				__( 'Vendor registration received', 'wp-sell-services' ),
 				sprintf(
 					/* translators: %s: platform name */
 					__( 'Thank you for registering as a vendor on %s. Your application has been submitted and is pending admin review. We will notify you once your application is approved.', 'wp-sell-services' ),
@@ -1704,7 +1791,7 @@ class NotificationService {
 			$this->create(
 				$user_id,
 				self::TYPE_VENDOR_REGISTERED,
-				__( 'Welcome to the Marketplace!', 'wp-sell-services' ),
+				__( 'Welcome to the marketplace!', 'wp-sell-services' ),
 				sprintf(
 					/* translators: %s: platform name */
 					__( 'Congratulations! Your vendor account on %s has been created. You can now start creating services and accepting orders.', 'wp-sell-services' ),
@@ -1766,7 +1853,7 @@ class NotificationService {
 				'email_heading' => __( 'Welcome aboard', 'wp-sell-services' ),
 				'content'       => $content,
 				'button_url'    => wpss_get_dashboard_url(),
-				'button_text'   => __( 'Go to Your Dashboard', 'wp-sell-services' ),
+				'button_text'   => __( 'Go to your dashboard', 'wp-sell-services' ),
 				'template'      => 'generic',
 			)
 		);
@@ -1783,7 +1870,7 @@ class NotificationService {
 	private function send_vendor_pending_email( \WP_User $user, string $display_name, string $platform_name ): bool {
 		$subject = sprintf(
 			/* translators: %s: platform name */
-			__( 'Vendor Registration Received - %s', 'wp-sell-services' ),
+			__( 'Vendor registration received - %s', 'wp-sell-services' ),
 			$platform_name
 		);
 
@@ -1888,7 +1975,7 @@ class NotificationService {
 
 		$subject = sprintf(
 			/* translators: %s: vendor display name */
-			__( 'New Vendor Registration: %s', 'wp-sell-services' ),
+			__( 'New vendor registration: %s', 'wp-sell-services' ),
 			$display_name
 		);
 
@@ -1900,7 +1987,7 @@ class NotificationService {
 		$content .= '<td style="padding: 8px; border: 1px solid #ddd;">' . esc_html( $user->user_login ) . '</td></tr>';
 		$content .= '<tr><td style="padding: 8px; border: 1px solid #ddd;"><strong>' . esc_html__( 'Email', 'wp-sell-services' ) . '</strong></td>';
 		$content .= '<td style="padding: 8px; border: 1px solid #ddd;">' . esc_html( $user->user_email ) . '</td></tr>';
-		$content .= '<tr><td style="padding: 8px; border: 1px solid #ddd;"><strong>' . esc_html__( 'Registration Date', 'wp-sell-services' ) . '</strong></td>';
+		$content .= '<tr><td style="padding: 8px; border: 1px solid #ddd;"><strong>' . esc_html__( 'Registration date', 'wp-sell-services' ) . '</strong></td>';
 		$content .= '<td style="padding: 8px; border: 1px solid #ddd;">' . esc_html( current_time( 'F j, Y g:i a' ) ) . '</td></tr>';
 		$content .= '</table>';
 
@@ -1918,10 +2005,10 @@ class NotificationService {
 			self::TYPE_VENDOR_REGISTERED,
 			array(
 				'recipient'     => get_user_by( 'email', $admin_email ),
-				'email_heading' => __( 'New Vendor Registration', 'wp-sell-services' ),
+				'email_heading' => __( 'New vendor registration', 'wp-sell-services' ),
 				'content'       => $content,
 				'button_url'    => admin_url( 'admin.php?page=wpss-vendors' ),
-				'button_text'   => __( 'View All Vendors', 'wp-sell-services' ),
+				'button_text'   => __( 'View all vendors', 'wp-sell-services' ),
 				'template'      => 'generic',
 			)
 		);
@@ -1949,7 +2036,7 @@ class NotificationService {
 		$this->create(
 			$user_id,
 			self::TYPE_VENDOR_APPROVED,
-			$reactivated ? __( 'Vendor Account Reactivated', 'wp-sell-services' ) : __( 'Vendor Application Approved', 'wp-sell-services' ),
+			$reactivated ? __( 'Vendor account reactivated', 'wp-sell-services' ) : __( 'Vendor application approved', 'wp-sell-services' ),
 			sprintf(
 				$reactivated
 					/* translators: %s: platform name */
@@ -2006,20 +2093,23 @@ class NotificationService {
 		$this->create(
 			$user_id,
 			self::TYPE_VENDOR_REJECTED,
-			__( 'Vendor Application Update', 'wp-sell-services' ),
+			__( 'Vendor application update', 'wp-sell-services' ),
 			sprintf(
 				/* translators: %s: platform name */
 				__( 'Your vendor application on %s was not approved at this time.', 'wp-sell-services' ),
 				$platform_name
 			) . $this->reason_suffix( $reason ),
-			array( 'user_id' => $user_id )
+			array(
+				'user_id' => $user_id,
+				'reason'  => $reason,
+			)
 		);
 
 		( new EmailService() )->send(
 			$user->user_email,
 			sprintf(
 				/* translators: %s: platform name */
-				__( 'Vendor Application Update - %s', 'wp-sell-services' ),
+				__( 'Vendor application update - %s', 'wp-sell-services' ),
 				$platform_name
 			),
 			EmailService::TYPE_VENDOR_REJECTED,
@@ -2029,6 +2119,31 @@ class NotificationService {
 				'rejection_reason' => $reason,
 			)
 		);
+	}
+
+	/**
+	 * The reason stored on a member's newest notification of one type, or ''.
+	 *
+	 * The vendor decision reason lives only on the in-app row (not the profile),
+	 * so this is where the dashboard reads it back.
+	 *
+	 * @param int    $user_id User ID.
+	 * @param string $type    Notification type.
+	 * @return string
+	 */
+	public function latest_reason( int $user_id, string $type ): string {
+		global $wpdb;
+
+		$data = $wpdb->get_var( // phpcs:ignore WordPress.DB.DirectDatabaseQuery -- one row, read on render.
+			$wpdb->prepare(
+				"SELECT data FROM {$wpdb->prefix}wpss_notifications WHERE user_id = %d AND type = %s ORDER BY id DESC LIMIT 1",
+				$user_id,
+				$type
+			)
+		);
+		$data = json_decode( (string) $data, true );
+
+		return is_array( $data ) ? (string) ( $data['reason'] ?? '' ) : '';
 	}
 
 	/**
@@ -2066,7 +2181,7 @@ class NotificationService {
 		$this->create(
 			$user_id,
 			self::TYPE_VENDOR_SUSPENDED,
-			__( 'Vendor Account Suspended', 'wp-sell-services' ),
+			__( 'Vendor account suspended', 'wp-sell-services' ),
 			sprintf(
 				/* translators: %s: platform name */
 				__( 'Your vendor account on %s has been suspended. Your services are hidden and you cannot take new orders until it is reinstated.', 'wp-sell-services' ),
@@ -2145,6 +2260,7 @@ class NotificationService {
 			'order_completed',
 			'order_completed_vendor',
 			'order_auto_completed',
+			'auto_complete_reminder',
 			'order_cancelled',
 			'delivery_received',
 			'order_late',
@@ -2202,6 +2318,7 @@ class NotificationService {
 			'order_completed'             => 'completion',
 			'order_completed_vendor'      => 'completion',
 			'order_auto_completed'        => 'completion',
+			'auto_complete_reminder'      => 'completion',
 			'delivery_received'           => 'completion',
 			'order_cancelled'             => 'cancellation',
 			'cancellation_requested'      => 'cancellation',
@@ -2323,7 +2440,7 @@ class NotificationService {
 
 		// Same target the in-app row links to (wpss_get_notification_url()).
 		$button_url  = wpss_get_notification_url( $data );
-		$button_text = '' === $button_url ? '' : ( ! empty( $data['order_id'] ) && empty( $data['action_url'] ) ? __( 'View Order Details', 'wp-sell-services' ) : __( 'View Details', 'wp-sell-services' ) );
+		$button_text = '' === $button_url ? '' : ( ! empty( $data['order_id'] ) && empty( $data['action_url'] ) ? __( 'View order details', 'wp-sell-services' ) : __( 'View details', 'wp-sell-services' ) );
 
 		// The in-app title is the heading; the subject carries the site name like every EmailService mail.
 		$prefix = '[' . wpss_get_platform_name() . ']';

@@ -56,7 +56,7 @@ something to inherit silently.
 
 ## Choosing Which Billing Fields Checkout Asks For
 
-**Sell Services > Settings > Orders & Disputes > Checkout Billing Fields**
+**Sell Services > Settings > Orders & disputes > Checkout Billing Fields**
 
 Address fields make sense when something is being shipped. For a marketplace
 selling design work or code, asking a buyer for a street address before they can
@@ -77,8 +77,8 @@ accounts at checkout adds no new fields to the form.
 
 1. Go to **Sell Services > Settings > General**
 2. Under **E-commerce Platform**, select **Standalone Mode**
-3. Click **Save Changes**
-4. Go to **Settings > Payment Gateways** and enable at least one payment gateway
+3. Click **Save changes**
+4. Go to **Settings > Payment gateways** and enable at least one payment gateway
 5. Test the full checkout with a sample service
 
 ## Available Payment Gateways
@@ -94,17 +94,26 @@ The free plugin ships with Stripe, PayPal, and Offline (bank transfer) built in.
 
 See [Stripe Payments](stripe-payments.md) and [Other Payment Gateways](other-gateways.md) for setup details, including sandbox and test mode instructions for each gateway.
 
-### Test Gateway (Development Only)
+Turning a gateway off removes it from new checkouts only. A buyer who is paying at that moment still gets their order, and refunds and webhooks for orders already paid through it keep working.
 
-When `WP_DEBUG` is enabled in `wp-config.php`, a **Test Gateway** option appears at checkout. It completes payments instantly with no external credentials -- useful for testing the full order lifecycle during development or QA. It is automatically hidden on production sites where `WP_DEBUG` is `false`.
+### Test Gateway
 
-See [Other Payment Gateways](other-gateways.md#test-gateway-development-only) for full details.
+The **Test gateway** completes payments instantly with no external credentials, for testing the full order lifecycle. No money moves.
+
+It appears in two cases:
+
+- **Demo payments on a new store.** Until the store has taken or can take real money, a store with no payment method turned on offers the Test Gateway so you can try the whole buying flow. A notice says demo payments are on, with a **Turn demo payments off** link.
+- **Developer sites.** With `WP_DEBUG` on, you can enable it from its settings at any time.
+
+Demo payments switch off for good the first time the store is live: a gateway such as Stripe, PayPal or Razorpay is turned on with its keys, or a real (non-test) order exists. They do not come back if you later turn every method off, for example to rotate keys; checkout then shows that no payment method is available. Offline payments, which are on from installation, do not count as live.
+
+See [Other Payment Gateways](other-gateways.md#test-gateway) for full details.
 
 ## What the Checkout Page Includes
 
 - **Billing details** -- name, email, address
 - **Order review** -- services, prices, and totals
-- **Payment method selector** -- choose from your enabled gateways
+- **Payment method selector** -- choose from your enabled gateways that accept the order's currency. A method that cannot take it (for example PayPal on an INR store) is left out, here and in the app. Turning a method off hides it from new checkouts only: orders already paid through it can still be refunded and its webhooks still arrive.
 - **Terms and conditions** checkbox (optional)
 - **Place Order** button
 

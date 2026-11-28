@@ -170,8 +170,22 @@ GET /wpss/v1/orders/{id}/files/{file}
 
 `{file}` is the `id` of an entry in `deliverables[].files[]`, and that entry's
 `url` already points here. The gate is the same one the web link runs
-(`wpss_can_read_order_files()`): anonymous is `401`, someone with no claim on
+(`wpss_can_read_file()`): anonymous is `401`, someone with no claim on
 the order is `403 wpss_not_owner`, an unknown file is `404 wpss_file_not_found`.
+
+The same route serves the two kinds of file that belong to something other than
+an order. Add `scope`:
+
+| `scope` | `{id}` is | Who may open it |
+|---------|-----------|-----------------|
+| `order` (default) | the order | its buyer, its vendor, admins |
+| `conversation` | a pre-sale conversation (vendor contact form) | its two participants, admins |
+| `request` | a buyer request; `{file}` is an id in its `attachments` | anyone allowed to see that request's files (`wpss_can_view_request_attachments`), its author, admins |
+| `service` | a digital product; `{file}` is the id of one of its file versions | a buyer with a paid order for it that was not cancelled or refunded, its seller, admins (`wpss_can_download_product`) |
+
+A request's `attachments[].url` and a message's `attachments[].url` already
+carry the right scope. Links without `scope` are order links, so every link
+already sent keeps working.
 
 What comes back depends on where the bytes are:
 
@@ -184,6 +198,46 @@ What comes back depends on where the bytes are:
 
 Calling the route through `POST /batch` always returns the JSON form, with
 `url` null for a locally stored file - a batch cannot carry bytes.
+
+### Digital products
+
+A service whose `service_type` is `digital` sells a file
+([Digital Products](../service-creation/digital-products.md)).
+
+- `POST /wpss/v1/services/{id}/file` (its seller or an admin), multipart field
+  `file`: stores a new version and answers `201` with the file (`id`, `name`,
+  `type`, `size`, `version`, `uploaded_at`, `url`). `400 wpss_no_file` when no
+  file was sent, `400 wpss_file_refused` when its type or size is not allowed.
+- `GET /services/{id}` carries `product_file`: the current file, or `null`
+  unless the caller may download it.
+- `GET /orders/{id}` carries `kind` (`digital` or `service`, fixed when the order
+  is paid) and `download` (the current file, or `null`).
+- `GET /wpss/v1/downloads` lists the signed-in buyer's digital purchases, newest
+  first: `order_id`, `order_number`, `order_url`, `service` (`id`, `title`,
+  `link`), `purchased_at`, `file`. Paginated with `page` and `per_page` (max 100).
+- Each download through either door fires `wpss_file_downloaded` and writes one
+  `product.downloaded` audit row.
+
+### Private offers
+
+A seller's offer to one buyer from a pre-sale conversation
+([Private Offers](../buyer-requests/private-offers.md)).
+
+- `POST /wpss/v1/conversations/{id}/offers` (the seller in a conversation with no
+  order): `title`, `description`, `price`, `delivery_days`, `revisions`,
+  `expires_days`, optional `contract_type` and `milestones`. `201` with the offer;
+  `400 wpss_offer_field` names the bad field in `data.field`; `403` when the caller
+  is not a seller, the thread belongs to an order, or either member blocked the other.
+- Every message carries `offer`: the offer for a message of type `offer`, else
+  `null`. It holds `state` (`pending`, `accepted`, `declined`, `withdrawn`,
+  `expired`), the terms, `expires_at`, `can_respond` (the buyer, while pending),
+  `accept_route`, `decline_route` and `order_url`.
+- Accept and decline are the buyer request proposal routes the offer names. Accept
+  answers `order_id` and `checkout_url`; an expired offer answers `400`.
+- `GET /buyer-requests/{id}` answers `404` for an offer's hidden request to anyone
+  but its buyer, its seller and admins.
+- `PUT /buyer-requests/{id}` on an offer's request answers `403 wpss_offer_locked`
+  for anyone but an admin, so the agreed terms and the expiry cannot be rewritten.
 
 ## Payload conventions
 
@@ -231,9 +285,16 @@ silently.
 ### A service card is always the same object
 
 `GET /services` and `GET /favorites` return the same keys for a service: `id`,
-`title`, `slug`, `description`, `excerpt`, `status`, `paused`, `link`, `vendor`,
+`title`, `slug`, `description`, `excerpt`, `status`, `paused`, `service_type`, `link`, `vendor`,
 `pricing`, `delivery`, `images`, `categories`, `tags`, `rating`, `created_at`,
 `updated_at`.
+
+`service_type` is `fixed` (buy a package), `custom` (quote first: no package can be
+added to a cart or checked out, and the cart answers with the reason) or `digital`
+(a file downloaded on payment; see [Digital products](#digital-products)). A service saved
+before 2.0.0 reads as `fixed`. Send `service_type` on `POST` or `PUT /services/{id}` to
+change it (an unknown value is refused with 400), and `GET /services?service_type=custom`
+to list one type. Other plugins can add types through the `wpss_service_types` filter.
 
 `/favorites` additionally carries the flat `thumbnail`, `price`, `price_minor`
 and `currency` it has always returned. One exception is deliberate and
@@ -395,6 +456,9 @@ Get public marketplace settings.
   "currency_symbol": "$",
   "currency_position": "before",
   "decimal_places": 2,
+  "thousand_separator": ",",
+  "decimal_separator": ".",
+  "price_pattern": "$%s",
   "min_order_amount": 5.00,
   "max_order_amount": 10000.00,
   "vendor_registration": true,
@@ -431,6 +495,8 @@ Get public marketplace settings.
   }
 }
 ```
+
+Format a price as `price_pattern` with `%s` replaced by the amount, written with `decimal_places` and the two separators. `currency_position` is `before`, `after`, `before_space` or `after_space`. On a WooCommerce, EDD or FluentCart site all of these come from the shop.
 
 #### Which pages exist, and which are optional
 
@@ -603,7 +669,6 @@ hits, and several were undocumented before 1.4.0.
 | 401 | `rest_not_logged_in` | No usable session or credentials | Refresh the token / re-auth, then retry once |
 | 403 | `wpss_forbidden` | Logged in, but not a party to this object (not the buyer, not the vendor) | Do not retry. Surface it |
 | 403 | `wpss_not_vendor` | Logged in, but the account is not a vendor | Offer the "become a vendor" flow |
-| 403 | `wpss_pro_license_required` | A Pro endpoint on a site with no active license | Hide the feature; do not retry |
 | 400 | `wpss_category_required` | Publishing a service with no category, on a site that requires one | Fix the payload |
 | 404 | `wpss_milestone_not_found` | No such milestone, or the id is not a milestone sub-order | Re-fetch the order |
 | 409 | `wpss_milestone_not_payable` | The phase is not in `pending_payment` | Re-fetch; someone already paid or cancelled it |
@@ -635,7 +700,7 @@ the 404.
 
 `rest_forbidden` (admin-only action) · `wpss_forbidden` · `wpss_not_vendor` ·
 `not_vendor` (legacy spelling, still emitted by some vendor routes) ·
-`wpss_pro_license_required` · `wpss_realtime_forbidden` · `disputes_disabled` ·
+`wpss_realtime_forbidden` · `disputes_disabled` ·
 `registration_disabled`
 
 #### 404 -- not found
@@ -702,6 +767,8 @@ Most codes fall here. The ones you are most likely to handle:
 | `rest_action_failed` | The order status transition is not allowed from here |
 | `rest_amount_mismatch` | Paid amount does not match the order total |
 | `wpss_payment_already_used` (409) | `POST /payments/confirm` with `pay_order`: this payment already paid a different order |
+| `wpss_not_owner` (403) | `POST /payments/confirm` with `pay_order`: only the order's buyer may pay it, for every gateway; an admin is refused too |
+| `wpss_payment_not_yours` (403) | `POST /payments/confirm`: the Stripe or PayPal payment was started by a different account. Nothing is charged twice or refunded |
 | `own_service` | Buying your own service |
 | `service_paused` | Vendor paused the service or is on vacation |
 | `empty_cart`, `not_found` | Cart empty, or item key not in cart |
@@ -804,9 +871,9 @@ See [Custom Integrations](custom-integrations.md) for detailed examples.
 
 ## Deprecated admin-ajax actions
 
-Since 1.9.3, 27 admin-ajax actions are deprecated. The plugin's own screens and the app no longer call them; the REST API above does the same work. They still work in 1.9.x, and each call logs a "deprecated since version 1.9.3" notice in your debug log when `WP_DEBUG` is on. They will be removed in the next major release, so move any custom code that posts to them to the matching REST route.
+Since 1.9.3, 26 admin-ajax actions are deprecated. The plugin's own screens and the app no longer call them; the REST API above does the same work. They still work in 1.9.x, and each call logs a "deprecated since version 1.9.3" notice in your debug log when `WP_DEBUG` is on. They will be removed in the next major release, so move any custom code that posts to them to the matching REST route. `wpss_upload_file` is already gone in 2.0.0: it uploaded files to the public media library, so upload through `POST /media` or the order and conversation routes instead.
 
-`wpss_accept_cancellation`, `wpss_accept_delivery`, `wpss_add_portfolio_item`, `wpss_cancel_order`, `wpss_delete_portfolio_item`, `wpss_export_data`, `wpss_favorite_service`, `wpss_filter_dashboard`, `wpss_get_dashboard_tab`, `wpss_get_favorites`, `wpss_get_messages`, `wpss_get_new_messages`, `wpss_get_notifications`, `wpss_load_services`, `wpss_mark_messages_read`, `wpss_paginate_dashboard`, `wpss_reject_cancellation`, `wpss_remove_requirement_file`, `wpss_search_dashboard`, `wpss_send_direct_message`, `wpss_skip_requirements`, `wpss_start_work`, `wpss_unfavorite_service`, `wpss_update_cart_item`, `wpss_update_portfolio_item`, `wpss_update_vendor_profile`, `wpss_upload_file`.
+`wpss_accept_cancellation`, `wpss_accept_delivery`, `wpss_add_portfolio_item`, `wpss_cancel_order`, `wpss_delete_portfolio_item`, `wpss_export_data`, `wpss_favorite_service`, `wpss_filter_dashboard`, `wpss_get_dashboard_tab`, `wpss_get_favorites`, `wpss_get_messages`, `wpss_get_new_messages`, `wpss_get_notifications`, `wpss_load_services`, `wpss_mark_messages_read`, `wpss_paginate_dashboard`, `wpss_reject_cancellation`, `wpss_remove_requirement_file`, `wpss_search_dashboard`, `wpss_send_direct_message`, `wpss_skip_requirements`, `wpss_start_work`, `wpss_unfavorite_service`, `wpss_update_cart_item`, `wpss_update_portfolio_item`, `wpss_update_vendor_profile`.
 
 `wpss_accept_proposal`, `wpss_reject_proposal`, `wpss_withdraw_proposal` and `wpss_update_request` are still in use and are not deprecated. The list lives in `AjaxHandlers::DEPRECATED_ACTIONS`.
 

@@ -13,7 +13,7 @@
  * yourtheme/wp-sell-services/partials/request-attachments.php
  *
  * @package WPSellServices
- * @version 1.9.1
+ * @version 2.0.0
  *
  * @var array<int> $wpss_attachment_ids Attachment IDs already on the request (edit). Optional.
  * @var bool       $wpss_files_locked   A vendor has proposed: the files already on the request stay. Optional.
@@ -24,7 +24,7 @@ defined( 'ABSPATH' ) || exit;
 $wpss_files_locked   = ! empty( $wpss_files_locked );
 $wpss_attachment_ids = array_filter( array_map( 'absint', (array) ( $wpss_attachment_ids ?? array() ) ) );
 $wpss_file_types     = array_filter( array_map( 'trim', explode( ',', strtolower( (string) wpss_get_option( 'advanced', 'allowed_file_types' ) ) ) ) );
-$wpss_file_max       = (int) wpss_get_option( 'advanced', 'max_file_size' );
+$wpss_file_max       = wpss_get_max_upload_size();
 ?>
 <div class="wpss-form-row">
 	<label for="request_attachments"><?php esc_html_e( 'Attachments', 'wp-sell-services' ); ?></label>
@@ -39,7 +39,7 @@ $wpss_file_max       = (int) wpss_get_option( 'advanced', 'max_file_size' );
 	<ul class="wpss-request-files" aria-live="polite">
 		<?php foreach ( $wpss_attachment_ids as $wpss_attachment_id ) : ?>
 			<li class="wpss-request-files__item">
-				<span class="wpss-request-files__name"><?php echo esc_html( basename( (string) get_attached_file( $wpss_attachment_id ) ) ); ?></span>
+				<span class="wpss-request-files__name"><?php echo esc_html( wpss_attachment_display_name( (int) $wpss_attachment_id ) ); ?></span>
 				<input type="hidden" name="attachments[]" value="<?php echo esc_attr( (string) $wpss_attachment_id ); ?>">
 				<?php if ( ! $wpss_files_locked ) : ?>
 					<button type="button" class="wpss-btn wpss-btn--ghost wpss-btn--sm wpss-request-files__remove"><?php esc_html_e( 'Remove', 'wp-sell-services' ); ?></button>
@@ -55,7 +55,7 @@ $wpss_file_max       = (int) wpss_get_option( 'advanced', 'max_file_size' );
 		printf(
 			/* translators: %s: maximum file size */
 			esc_html__( 'A brief, mockups or reference images. Vendors see them on your request. Up to %s each.', 'wp-sell-services' ),
-			esc_html( size_format( $wpss_file_max * MB_IN_BYTES ) )
+			esc_html( size_format( $wpss_file_max ) )
 		);
 		?>
 	</p>
@@ -64,8 +64,8 @@ $wpss_file_max       = (int) wpss_get_option( 'advanced', 'max_file_size' );
 (function($) {
 	'use strict';
 
-	// Each file goes to the public media route as soon as it is picked; the
-	// form then carries only the attachment IDs.
+	// Each file is stored privately as soon as it is picked; the form then
+	// carries only the attachment IDs.
 	$('#request_attachments').on('change', function() {
 		var $list = $(this).siblings('.wpss-request-files');
 		Array.prototype.forEach.call(this.files, function(file) {

@@ -767,6 +767,318 @@
    {
     "id": "smoke-1-9-3-polish",
     "run": "${WP_CLI:-wp} eval-file tests/test-smoke-1-9-3-polish.php"
+   },
+   {
+    "id": "offline-text-readable-in-dark-mode",
+    "run": "${WP_CLI:-wp} eval-file tests/test-offline-text-readable-in-dark-mode.php"
+   },
+   {
+    "id": "gallery-icons-after-select-and-remove",
+    "run": "${WP_CLI:-wp} eval-file tests/test-gallery-icons-after-select-and-remove.php"
+   },
+   {
+    "id": "requirements-refused-upload-is-reported",
+    "run": "${WP_CLI:-wp} eval-file tests/test-requirements-refused-upload-is-reported.php"
+   },
+   {
+    "id": "review-is-final-for-the-buyer",
+    "run": "${WP_CLI:-wp} eval-file tests/test-review-is-final-for-the-buyer.php"
+   },
+   {
+    "id": "empty-review-refused-with-reason",
+    "run": "${WP_CLI:-wp} eval-file tests/test-empty-review-refused-with-reason.php"
+   },
+   {
+    "id": "request-open-until-one-reader",
+    "run": "${WP_CLI:-wp} eval-file tests/test-request-open-until-one-reader.php"
+   },
+   {
+    "id": "proposal-accepted-copy-follows-payment",
+    "run": "${WP_CLI:-wp} eval-file tests/test-proposal-accepted-copy-follows-payment.php"
+   },
+   {
+    "id": "rest-service-faqs-saved",
+    "run": "${WP_CLI:-wp} eval-file tests/test-rest-service-faqs-saved.php"
+   },
+   {
+    "id": "buyer-requests-block-toggles",
+    "run": "${WP_CLI:-wp} eval-file tests/test-buyer-requests-block-toggles.php"
+   },
+   {
+    "id": "vendor-bio-falls-back-to-wp-profile",
+    "run": "${WP_CLI:-wp} eval-file tests/test-vendor-bio-falls-back-to-wp-profile.php"
+   },
+   {
+    "id": "featured-carousel-motion",
+    "run": "${WP_CLI:-wp} eval-file tests/test-featured-carousel-motion.php"
+   },
+   {
+    "id": "currency-uniform",
+    "run": "${WP_CLI:-wp} eval-file tests/test-currency-uniform.php"
+   },
+   {
+    "id": "payment-module-contract",
+    "run": "${WP_CLI:-wp} eval-file tests/test-payment-module-contract.php"
+   },
+   {
+    "id": "cloud-storage-links",
+    "run": "${WP_CLI:-wp} eval-file ../wp-sell-services-pro/tests/test-cloud-storage-links.php"
+   },
+   {
+    "id": "file-access-holes",
+    "run": "${WP_CLI:-wp} eval-file tests/test-file-access-holes.php"
+   },
+   {
+    "id": "order-file-names-unique",
+    "run": "${WP_CLI:-wp} eval-file tests/test-order-file-names-unique.php"
+   },
+   {
+    "id": "order-files-folder-safety",
+    "run": "${WP_CLI:-wp} eval-file tests/test-order-files-folder-safety.php"
+   },
+   {
+    "id": "licence-updates-only",
+    "run": "${WP_CLI:-wp} eval-file ../wp-sell-services-pro/tests/test-licence-updates-only.php"
+   },
+   {
+    "id": "rest-payment-routes-honour-enabled",
+    "run": "${WP_CLI:-wp} eval-file ../wp-sell-services-pro/tests/test-rest-payment-routes-honour-enabled.php"
+   },
+   {
+    "id": "demo-payments-latch-off-once-live",
+    "run": "${WP_CLI:-wp} eval-file tests/test-demo-payments-latch-off-once-live.php"
+   },
+   {
+    "id": "mark-paid-honours-payout-reservation",
+    "run": "${WP_CLI:-wp} eval-file tests/test-mark-paid-honours-payout-reservation.php"
+   },
+   {
+    "id": "commission-credit-must-land",
+    "run": "${WP_CLI:-wp} eval-file tests/test-commission-credit-must-land.php"
+   },
+   {
+    "id": "chargeback-lost-is-refund",
+    "run": "${WP_CLI:-wp} eval-file tests/test-chargeback-lost-is-refund.php"
+   },
+   {
+    "id": "webhook-retry-on-failure",
+    "run": "${WP_CLI:-wp} eval-file tests/test-webhook-retry-on-failure.php"
+   },
+   {
+    "id": "refund-lock-across-requests",
+    "run": "${WP_CLI:-wp} eval-file tests/test-refund-lock-across-requests.php"
+   },
+   {
+    "id": "currency-decimals-any-case",
+    "run": "${WP_CLI:-wp} eval-file tests/test-currency-decimals-any-case.php"
+   },
+   {
+    "id": "finish-payment-on-disabled-gateway",
+    "run": "${WP_CLI:-wp} eval-file tests/test-finish-payment-on-disabled-gateway.php"
+   },
+   {
+    "id": "payment-callback-every-rail",
+    "run": "${WP_CLI:-wp} eval-file tests/test-payment-callback-every-rail.php"
+   },
+   {
+    "id": "store-order-sync-off-route",
+    "run": "${WP_CLI:-wp} eval-file ../wp-sell-services-pro/tests/test-store-order-sync-off-route.php"
+   },
+   {
+    "id": "admin-menu-queue-counts",
+    "run": "${WP_CLI:-wp} eval-file tests/test-admin-menu-queue-counts.php"
+   },
+   {
+    "id": "new-vendor-sales-next-step",
+    "run": "${WP_CLI:-wp} eval-file tests/test-new-vendor-sales-next-step.php"
+   },
+   {
+    "id": "auto-complete-reminder",
+    "run": "${WP_CLI:-wp} eval-file tests/test-auto-complete-reminder.php"
+   },
+   {
+    "id": "finish-setting-up-block",
+    "run": "${WP_CLI:-wp} eval-file tests/test-finish-setting-up-block.php"
+   },
+   {
+    "id": "clearance-names-dispute-window",
+    "run": "${WP_CLI:-wp} eval-file tests/test-clearance-names-dispute-window.php"
+   },
+   {
+    "id": "empty-services-next-step",
+    "run": "${WP_CLI:-wp} eval-file tests/test-empty-services-next-step.php"
+   },
+   {
+    "id": "tour-waits-on-dashboard-sections",
+    "run": "${WP_CLI:-wp} eval-file tests/test-tour-waits-on-dashboard-sections.php"
+   },
+   {
+    "id": "auto-complete-date-shown",
+    "run": "${WP_CLI:-wp} eval-file tests/test-auto-complete-date-shown.php"
+   },
+   {
+    "id": "offline-payments-to-confirm",
+    "run": "${WP_CLI:-wp} eval-file tests/test-offline-payments-to-confirm.php"
+   },
+   {
+    "id": "signup-switch-matches-vendor-registration",
+    "run": "${WP_CLI:-wp} eval-file tests/test-signup-switch-matches-vendor-registration.php"
+   },
+   {
+    "id": "routes-work-on-plain-permalinks",
+    "run": "${WP_CLI:-wp} eval-file tests/test-routes-work-on-plain-permalinks.php"
+   },
+   {
+    "id": "archive-sidebars-clear-header",
+    "run": "${WP_CLI:-wp} eval-file tests/test-archive-sidebars-clear-header.php"
+   },
+   {
+    "id": "request-sidebar-under-header",
+    "run": "${WP_CLI:-wp} eval-file tests/test-request-sidebar-under-header.php"
+   },
+   {
+    "id": "request-card-proposal-cta",
+    "run": "${WP_CLI:-wp} eval-file tests/test-request-card-proposal-cta.php"
+   },
+   {
+    "id": "settings-bare-hash-stays",
+    "run": "node tests/test-settings-bare-hash-stays.cjs"
+   },
+   {
+    "id": "hidden-notice-stays-hidden",
+    "run": "${WP_CLI:-wp} eval-file tests/test-hidden-notice-stays-hidden.php"
+   },
+   {
+    "id": "request-close-records-status",
+    "run": "${WP_CLI:-wp} eval-file tests/test-request-close-records-status.php"
+   },
+   {
+    "id": "uninstall-strips-every-cap",
+    "run": "${WP_CLI:-wp} eval-file tests/test-uninstall-strips-every-cap.php"
+   },
+   {
+    "id": "uninstall-loads-what-it-calls",
+    "run": "${WP_CLI:-wp} eval-file tests/test-uninstall-loads-what-it-calls.php --skip-plugins=wp-sell-services,wp-sell-services-pro"
+   },
+   {
+    "id": "confirm-trusts-stored-metadata",
+    "run": "${WP_CLI:-wp} eval-file tests/test-confirm-trusts-stored-metadata.php"
+   },
+   {
+    "id": "offline-order-row-cta",
+    "run": "${WP_CLI:-wp} eval-file tests/test-offline-order-row-cta.php"
+   },
+   {
+    "id": "pay-page-back-link",
+    "run": "${WP_CLI:-wp} eval-file tests/test-pay-page-back-link.php"
+   },
+   {
+    "id": "pay-link-only-when-payable",
+    "run": "${WP_CLI:-wp} eval-file tests/test-pay-link-only-when-payable.php"
+   },
+   {
+    "id": "featured-carousel-columns",
+    "run": "${WP_CLI:-wp} eval-file tests/test-featured-carousel-columns.php"
+   },
+   {
+    "id": "extension-decline-wired",
+    "run": "${WP_CLI:-wp} eval-file tests/test-extension-decline-wired.php"
+   },
+   {
+    "id": "service-card-badge-wraps",
+    "run": "${WP_CLI:-wp} eval-file tests/test-service-card-badge-wraps.php"
+   },
+   {
+    "id": "block-theme-shim-prints-module-map",
+    "run": "${WP_CLI:-wp} eval-file tests/test-block-theme-shim-prints-module-map.php"
+   },
+   {
+    "id": "payment-methods-overview",
+    "run": "${WP_CLI:-wp} eval-file tests/test-payment-methods-overview.php"
+   },
+   {
+    "id": "payment-rest-one-path",
+    "run": "${WP_CLI:-wp} eval-file tests/test-payment-rest-one-path.php"
+   },
+   {
+    "id": "recurring-renewal-one-path",
+    "run": "${WP_CLI:-wp} eval-file tests/pro/test-recurring-renewal-one-path.php"
+   },
+   {
+    "id": "payout-registry",
+    "run": "${WP_CLI:-wp} eval-file tests/pro/test-payout-registry.php"
+   },
+   {
+    "id": "template-contract",
+    "run": "${WP_CLI:-wp} eval-file tests/test-template-contract.php"
+   },
+   {
+    "id": "lock-names-belong-to-the-site",
+    "run": "${WP_CLI:-wp} eval-file tests/test-lock-names-belong-to-the-site.php"
+   },
+   {
+    "id": "login-no-lockout",
+    "run": "${WP_CLI:-wp} eval-file tests/test-login-lockout.php"
+   },
+   {
+    "id": "pro-followups",
+    "run": "${WP_CLI:-wp} eval-file tests/pro/test-pro-followups.php"
+   },
+   {
+    "id": "pro-perf-and-options",
+    "run": "${WP_CLI:-wp} eval-file tests/pro/test-pro-perf-and-options.php"
+   },
+   {
+    "id": "chargeback-opened",
+    "run": "${WP_CLI:-wp} eval-file tests/test-chargeback-opened.php"
+   },
+   {
+    "id": "feature-modules",
+    "run": "${WP_CLI:-wp} eval-file tests/test-feature-modules.php"
+   },
+   {
+    "id": "file-scopes",
+    "run": "${WP_CLI:-wp} eval-file tests/test-file-scopes.php"
+   },
+   {
+    "id": "service-types",
+    "run": "${WP_CLI:-wp} eval-file tests/test-service-types.php"
+   },
+   {
+    "id": "digital-products",
+    "run": "${WP_CLI:-wp} eval-file tests/test-digital-products.php"
+   },
+   {
+    "id": "private-offers",
+    "run": "${WP_CLI:-wp} eval-file tests/test-private-offers.php"
+   },
+   {
+    "id": "status-badge-contract",
+    "run": "${WP_CLI:-wp} eval-file tests/test-status-badge-contract.php"
+   },
+   {
+    "id": "admin-shell-contract",
+    "run": "${WP_CLI:-wp} eval-file tests/test-admin-shell-contract.php"
+   },
+   {
+    "id": "dashboard-list-chips",
+    "run": "${WP_CLI:-wp} eval-file tests/test-sales-active-count.php"
+   },
+   {
+    "id": "public-pages-shell",
+    "run": "${WP_CLI:-wp} eval-file tests/test-request-archive-toolbar.php && ${WP_CLI:-wp} eval-file tests/test-public-pages-shell.php"
+   },
+   {
+    "id": "finished-surfaces",
+    "run": "${WP_CLI:-wp} eval-file tests/test-finished-surfaces.php"
+   },
+   {
+    "id": "admin-box-contract",
+    "run": "${WP_CLI:-wp} eval-file tests/test-admin-box-contract.php"
+   },
+   {
+    "id": "button-copy-sentence-case",
+    "run": "${WP_CLI:-wp} eval-file tests/test-button-copy-sentence-case.php"
    }
   ]
  }

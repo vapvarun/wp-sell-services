@@ -22,7 +22,7 @@ $service = get_posts(
 	array(
 		'post_type'      => 'wpss_service',
 		'post_status'    => 'publish',
-		'posts_per_page' => 1,
+		'posts_per_page' => 50,
 		'meta_query'     => array( // phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_query
 			'relation' => 'OR',
 			array(
@@ -36,6 +36,8 @@ $service = get_posts(
 		),
 	)
 );
+// Only a service that can be bought proves resuming makes it buyable again (not a quote-priced one).
+$service = array_slice( array_values( array_filter( $service, static fn( $p ) => '' === wpss_service_unavailable_reason( (int) $p->ID ) ) ), 0, 1 );
 
 if ( ! $service ) {
 	echo "SKIP  no active published service\n";

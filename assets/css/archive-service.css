@@ -24,7 +24,7 @@
 }
 
 /* Reset theme heading styles */
-.wpss-services-archive h1,
+/* No h1: the archive's only H1 is the shared page header, which owns its own type. */
 .wpss-services-archive h2,
 .wpss-services-archive h3,
 .wpss-services-archive h4,
@@ -179,18 +179,6 @@
    Filters Bar
    ========================================================================== */
 
-.wpss-filters-bar {
-	display: flex;
-	flex-wrap: wrap;
-	align-items: center;
-	gap: 1rem;
-	padding: 1rem;
-	background: var(--wpss-surface);
-	border: 1px solid var(--wpss-border);
-	border-radius: var(--wpss-radius);
-	margin-bottom: 1.5rem;
-}
-
 .wpss-filter-toggle {
 	display: flex;
 	align-items: center;
@@ -212,50 +200,6 @@
 .wpss-filter-toggle:focus-visible {
 	outline: 2px solid var(--wpss-primary);
 	outline-offset: 2px;
-}
-
-/* Search form */
-.wpss-search-form {
-	flex: 1;
-	min-width: 200px;
-	display: flex;
-}
-
-.wpss-search-input {
-	width: 100%;
-	/* 40px tap-target floor (0.625rem * 2 + line-height ~= 40px) per the
-	   responsive contract; the bare 0.6rem padding fell just under it. */
-	min-height: 40px;
-	padding: 0.625rem 1rem;
-	border: 1px solid var(--wpss-border);
-	border-radius: var(--wpss-radius);
-	background: var(--wpss-bg);
-	font-size: 0.875rem;
-	color: var(--wpss-text);
-	transition: border-color 0.2s, box-shadow 0.2s;
-}
-
-.wpss-search-input::placeholder {
-	color: var(--wpss-text-muted);
-}
-
-.wpss-search-input:focus-visible {
-	border-color: var(--wpss-primary);
-	/* Ring must track the brand primary (indigo), not a hard-coded green that
-	   pre-dated the indigo palette switch. color-mix() tints the primary; the
-	   hex fallback covers browsers without color-mix support. */
-	box-shadow: 0 0 0 3px var(--wpss-primary-ring);
-	box-shadow: 0 0 0 3px color-mix(in srgb, var(--wpss-primary) 1800%, transparent);
-	outline: none;
-}
-
-.wpss-filters-bar-controls {
-	display: flex;
-	flex-wrap: wrap;
-	gap: 1rem;
-	/* Logical property so the controls cluster flips correctly in RTL. */
-	margin-inline-start: auto;
-	flex-shrink: 0;
 }
 
 .wpss-sort-filter {
@@ -371,8 +315,12 @@
 	box-shadow: var(--wpss-shadow-lg);
 }
 
-.admin-bar .wpss-archive-sidebar {
-	top: 32px;
+/* Drawer only (the desktop column pins at --wpss-sticky-top): left unscoped, this beat the
+   desktop rule and pinned the column under the theme's header (Basecamp 10550835232). */
+@media (max-width: 1024px) {
+	.admin-bar .wpss-archive-sidebar {
+		top: 32px;
+	}
 }
 
 @media (max-width: 782px) {
@@ -676,7 +624,8 @@ body.wpss-sidebar-open::after {
 
 	.wpss-archive-sidebar {
 		position: sticky;
-		top: 2rem;
+		/* Measured below the admin bar and the theme's sticky header (frontend.js syncStickyTop). */
+		top: var(--wpss-sticky-top, 2rem);
 		inset-inline-start: auto;
 		width: 100%;
 		height: auto;
@@ -720,26 +669,6 @@ body.wpss-sidebar-open::after {
 }
 
 @media (max-width: 640px) {
-	.wpss-filters-bar {
-		flex-direction: column;
-		align-items: stretch;
-	}
-
-	/* Full width like the controls below it. Themes style form[role=search]
-	   (BuddyX centres it at a fixed width), so the plugin sets every property
-	   that decides the box's width rather than inheriting one. */
-	.wpss-services-archive .wpss-search-form {
-		min-width: 0;
-		width: 100%;
-		max-width: none;
-		margin: 0;
-	}
-
-	.wpss-filters-bar-controls {
-		flex-direction: column;
-		margin-inline-start: 0;
-	}
-
 	.wpss-sort-filter {
 		width: 100%;
 	}

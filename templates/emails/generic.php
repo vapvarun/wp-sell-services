@@ -10,7 +10,7 @@
  *
  * @package WPSellServices\Templates\Emails
  * @since   1.2.0
- * @version 1.9.3
+ * @version 2.0.0
  *
  * @var WP_User $recipient     Recipient user object.
  * @var string  $email_heading Email heading.
@@ -22,7 +22,7 @@
 
 defined( 'ABSPATH' ) || exit;
 
-$base_color = $base_color ?? '#7f54b3';
+$base_color = $base_color ?? '#4f46e5';
 
 do_action( 'wpss_email_content_before', 'generic', $recipient ?? null );
 ?>

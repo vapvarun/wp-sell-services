@@ -9,7 +9,7 @@
  *
  * @package WPSellServices
  * @since   1.8.0
- * @version 1.9.1
+ * @version 2.0.0
  *
  * @var \WPSellServices\Models\ServiceOrder $wpss_order The order.
  */
@@ -24,7 +24,7 @@ if ( empty( $wpss_order ) ) {
 	<div class="wpss-order-section__header">
 		<h2 class="wpss-order-section__title">
 			<i data-lucide="clock" class="wpss-icon" aria-hidden="true"></i>
-			<?php esc_html_e( 'Order Timeline', 'wp-sell-services' ); ?>
+			<?php esc_html_e( 'Order timeline', 'wp-sell-services' ); ?>
 		</h2>
 	</div>
 	<div class="wpss-order-section__body">
@@ -33,7 +33,7 @@ if ( empty( $wpss_order ) ) {
 				<div class="wpss-timeline__marker"></div>
 				<div class="wpss-timeline__content">
 					<span class="wpss-timeline__title"><?php esc_html_e( 'Order placed', 'wp-sell-services' ); ?></span>
-					<span class="wpss-timeline__date"><?php echo esc_html( $wpss_order->created_at ? wpss_date_label( $wpss_order->created_at->getTimestamp(), '—', 'M j, Y \a\t g:i A' ) : '' ); ?></span>
+					<span class="wpss-timeline__date"><?php echo esc_html( $wpss_order->created_at ? wpss_datetime_label( $wpss_order->created_at->getTimestamp(), '—' ) : '' ); ?></span>
 				</div>
 			</div>
 
@@ -42,7 +42,7 @@ if ( empty( $wpss_order ) ) {
 					<div class="wpss-timeline__marker"></div>
 					<div class="wpss-timeline__content">
 						<span class="wpss-timeline__title"><?php esc_html_e( 'Work started', 'wp-sell-services' ); ?></span>
-						<span class="wpss-timeline__date"><?php echo esc_html( wpss_date_label( $wpss_order->started_at->getTimestamp(), '—', 'M j, Y \a\t g:i A' ) ); ?></span>
+						<span class="wpss-timeline__date"><?php echo esc_html( wpss_datetime_label( $wpss_order->started_at->getTimestamp(), '—' ) ); ?></span>
 					</div>
 				</div>
 			<?php endif; ?>
@@ -52,6 +52,15 @@ if ( empty( $wpss_order ) ) {
 					<div class="wpss-timeline__marker"></div>
 					<div class="wpss-timeline__content">
 						<span class="wpss-timeline__title"><?php esc_html_e( 'Delivered', 'wp-sell-services' ); ?></span>
+						<?php
+						global $wpdb;
+						// The first delivery: when the work first reached the buyer, revisions or not.
+						// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- one indexed MIN per order view.
+						$wpss_delivered_ts = wpss_utc_timestamp( $wpdb->get_var( $wpdb->prepare( "SELECT MIN( created_at ) FROM {$wpdb->prefix}wpss_deliveries WHERE order_id = %d", (int) $wpss_order->id ) ) );
+						?>
+						<?php if ( $wpss_delivered_ts ) : ?>
+							<span class="wpss-timeline__date"><?php echo esc_html( wpss_datetime_label( $wpss_delivered_ts, '—' ) ); ?></span>
+						<?php endif; ?>
 					</div>
 				</div>
 			<?php endif; ?>
@@ -61,7 +70,7 @@ if ( empty( $wpss_order ) ) {
 					<div class="wpss-timeline__marker"></div>
 					<div class="wpss-timeline__content">
 						<span class="wpss-timeline__title"><?php esc_html_e( 'Completed', 'wp-sell-services' ); ?></span>
-						<span class="wpss-timeline__date"><?php echo esc_html( wpss_date_label( $wpss_order->completed_at->getTimestamp(), '—', 'M j, Y \a\t g:i A' ) ); ?></span>
+						<span class="wpss-timeline__date"><?php echo esc_html( wpss_datetime_label( $wpss_order->completed_at->getTimestamp(), '—' ) ); ?></span>
 					</div>
 				</div>
 			<?php endif; ?>
@@ -80,13 +89,13 @@ if ( empty( $wpss_order ) ) {
 							if ( 'refunded' === $wpss_order->status ) {
 								esc_html_e( 'Refunded', 'wp-sell-services' );
 							} elseif ( 'partially_refunded' === $wpss_order->status ) {
-								esc_html_e( 'Partially Refunded', 'wp-sell-services' );
+								esc_html_e( 'Partially refunded', 'wp-sell-services' );
 							} else {
 								esc_html_e( 'Cancelled', 'wp-sell-services' );
 							}
 							?>
 						</span>
-						<span class="wpss-timeline__date"><?php echo esc_html( $wpss_order->updated_at ? wpss_date_label( $wpss_order->updated_at->getTimestamp(), '—', 'M j, Y \a\t g:i A' ) : '' ); ?></span>
+						<span class="wpss-timeline__date"><?php echo esc_html( $wpss_order->updated_at ? wpss_datetime_label( $wpss_order->updated_at->getTimestamp(), '—' ) : '' ); ?></span>
 					</div>
 				</div>
 			<?php elseif ( 'cancellation_requested' === $wpss_order->status ) : ?>
@@ -94,7 +103,7 @@ if ( empty( $wpss_order ) ) {
 					<div class="wpss-timeline__marker" style="background: var(--wpss-warning, #f59e0b);"></div>
 					<div class="wpss-timeline__content">
 						<span class="wpss-timeline__title"><?php esc_html_e( 'Cancellation requested', 'wp-sell-services' ); ?></span>
-						<span class="wpss-timeline__date"><?php echo esc_html( $wpss_order->updated_at ? wpss_date_label( $wpss_order->updated_at->getTimestamp(), '—', 'M j, Y \a\t g:i A' ) : '' ); ?></span>
+						<span class="wpss-timeline__date"><?php echo esc_html( $wpss_order->updated_at ? wpss_datetime_label( $wpss_order->updated_at->getTimestamp(), '—' ) : '' ); ?></span>
 					</div>
 				</div>
 
@@ -103,7 +112,7 @@ if ( empty( $wpss_order ) ) {
 					<div class="wpss-timeline__marker" style="background: var(--wpss-danger, #ef4444);"></div>
 					<div class="wpss-timeline__content">
 						<span class="wpss-timeline__title"><?php esc_html_e( 'Disputed', 'wp-sell-services' ); ?></span>
-						<span class="wpss-timeline__date"><?php echo esc_html( $wpss_order->updated_at ? wpss_date_label( $wpss_order->updated_at->getTimestamp(), '—', 'M j, Y \a\t g:i A' ) : '' ); ?></span>
+						<span class="wpss-timeline__date"><?php echo esc_html( $wpss_order->updated_at ? wpss_datetime_label( $wpss_order->updated_at->getTimestamp(), '—' ) : '' ); ?></span>
 					</div>
 				</div>
 
@@ -112,7 +121,7 @@ if ( empty( $wpss_order ) ) {
 					<div class="wpss-timeline__marker" style="background: var(--wpss-danger, #ef4444);"></div>
 					<div class="wpss-timeline__content">
 						<span class="wpss-timeline__title"><?php esc_html_e( 'Rejected', 'wp-sell-services' ); ?></span>
-						<span class="wpss-timeline__date"><?php echo esc_html( $wpss_order->updated_at ? wpss_date_label( $wpss_order->updated_at->getTimestamp(), '—', 'M j, Y \a\t g:i A' ) : '' ); ?></span>
+						<span class="wpss-timeline__date"><?php echo esc_html( $wpss_order->updated_at ? wpss_datetime_label( $wpss_order->updated_at->getTimestamp(), '—' ) : '' ); ?></span>
 					</div>
 				</div>
 
@@ -121,7 +130,7 @@ if ( empty( $wpss_order ) ) {
 					<div class="wpss-timeline__marker" style="background: var(--wpss-warning, #f59e0b);"></div>
 					<div class="wpss-timeline__content">
 						<span class="wpss-timeline__title"><?php esc_html_e( 'Revision requested', 'wp-sell-services' ); ?></span>
-						<span class="wpss-timeline__date"><?php echo esc_html( $wpss_order->updated_at ? wpss_date_label( $wpss_order->updated_at->getTimestamp(), '—', 'M j, Y \a\t g:i A' ) : '' ); ?></span>
+						<span class="wpss-timeline__date"><?php echo esc_html( $wpss_order->updated_at ? wpss_datetime_label( $wpss_order->updated_at->getTimestamp(), '—' ) : '' ); ?></span>
 						<?php $revision_reason = $wpss_order->get_revision_reason(); ?>
 						<?php if ( '' !== $revision_reason ) : ?>
 							<p class="wpss-timeline__note wpss-revision-reason"><?php echo esc_html( $revision_reason ); ?></p>
@@ -134,7 +143,7 @@ if ( empty( $wpss_order ) ) {
 					<div class="wpss-timeline__marker" style="background: var(--wpss-warning, #f59e0b);"></div>
 					<div class="wpss-timeline__content">
 						<span class="wpss-timeline__title"><?php esc_html_e( 'Order late', 'wp-sell-services' ); ?></span>
-						<span class="wpss-timeline__date"><?php echo esc_html( $wpss_order->updated_at ? wpss_date_label( $wpss_order->updated_at->getTimestamp(), '—', 'M j, Y \a\t g:i A' ) : '' ); ?></span>
+						<span class="wpss-timeline__date"><?php echo esc_html( $wpss_order->updated_at ? wpss_datetime_label( $wpss_order->updated_at->getTimestamp(), '—' ) : '' ); ?></span>
 					</div>
 				</div>
 
@@ -142,8 +151,8 @@ if ( empty( $wpss_order ) ) {
 				<div class="wpss-timeline__item wpss-timeline__item--completed">
 					<div class="wpss-timeline__marker" style="background: var(--wpss-info, #3b82f6);"></div>
 					<div class="wpss-timeline__content">
-						<span class="wpss-timeline__title"><?php esc_html_e( 'Awaiting Approval', 'wp-sell-services' ); ?></span>
-						<span class="wpss-timeline__date"><?php echo esc_html( $wpss_order->updated_at ? wpss_date_label( $wpss_order->updated_at->getTimestamp(), '—', 'M j, Y \a\t g:i A' ) : '' ); ?></span>
+						<span class="wpss-timeline__title"><?php esc_html_e( 'Awaiting approval', 'wp-sell-services' ); ?></span>
+						<span class="wpss-timeline__date"><?php echo esc_html( $wpss_order->updated_at ? wpss_datetime_label( $wpss_order->updated_at->getTimestamp(), '—' ) : '' ); ?></span>
 					</div>
 				</div>
 
@@ -151,8 +160,8 @@ if ( empty( $wpss_order ) ) {
 				<div class="wpss-timeline__item wpss-timeline__item--completed">
 					<div class="wpss-timeline__marker" style="background: var(--wpss-warning, #f59e0b);"></div>
 					<div class="wpss-timeline__content">
-						<span class="wpss-timeline__title"><?php esc_html_e( 'On Hold', 'wp-sell-services' ); ?></span>
-						<span class="wpss-timeline__date"><?php echo esc_html( $wpss_order->updated_at ? wpss_date_label( $wpss_order->updated_at->getTimestamp(), '—', 'M j, Y \a\t g:i A' ) : '' ); ?></span>
+						<span class="wpss-timeline__title"><?php esc_html_e( 'On hold', 'wp-sell-services' ); ?></span>
+						<span class="wpss-timeline__date"><?php echo esc_html( $wpss_order->updated_at ? wpss_datetime_label( $wpss_order->updated_at->getTimestamp(), '—' ) : '' ); ?></span>
 					</div>
 				</div>
 

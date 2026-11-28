@@ -141,7 +141,8 @@ class BuyerRequestService {
 	public function update( int $request_id, array $data ): bool {
 		$request = get_post( $request_id );
 
-		if ( ! $request || $request->post_type !== BuyerRequestPostType::POST_TYPE ) {
+		// An offer's terms are the vendor's: no edit door may rewrite them.
+		if ( ! $request || $request->post_type !== BuyerRequestPostType::POST_TYPE || wpss_private_offer_locked( $request_id ) ) {
 			return false;
 		}
 
@@ -781,7 +782,7 @@ class BuyerRequestService {
 	public function expire_old_requests(): int {
 		$args = array(
 			'post_type'      => BuyerRequestPostType::POST_TYPE,
-			'post_status'    => 'publish',
+			'post_status'    => array( 'publish', 'private' ), // Private offers expire on the same sweep.
 
 			/*
 			 * Bounded per run; the next cron tick picks up the rest.
@@ -816,6 +817,18 @@ class BuyerRequestService {
 		foreach ( $request_ids as $request_id ) {
 			if ( $this->update_status( $request_id, self::STATUS_EXPIRED ) ) {
 				++$count;
+
+				if ( wpss_is_private_offer( (int) $request_id ) ) {
+					/**
+					 * Fires when a private offer expires unanswered.
+					 *
+					 * @since 2.0.0
+					 *
+					 * @param int $proposal_id The offer's proposal ID.
+					 * @param int $request_id  The hidden request ID.
+					 */
+					do_action( 'wpss_private_offer_expired', (int) get_post_meta( $request_id, '_wpss_private_offer_proposal', true ), (int) $request_id );
+				}
 			}
 		}
 
@@ -881,6 +894,14 @@ class BuyerRequestService {
 			return array(
 				'success' => false,
 				'message' => __( 'Buyer request not found.', 'wp-sell-services' ),
+			);
+		}
+
+		// An offer past its window cannot be accepted, even before the daily sweep closes it.
+		if ( wpss_is_private_offer( $request_id ) && wpss_private_offer_is_expired( $request_id ) ) {
+			return array(
+				'success' => false,
+				'message' => __( 'This offer has expired. Ask the seller to send a new one.', 'wp-sell-services' ),
 			);
 		}
 
@@ -1386,6 +1407,72 @@ class BuyerRequestService {
 	}
 
 	/**
+	 * A buyer's own requests counted by request status, for the dashboard chips.
+	 *
+	 * Covers the post statuses the dashboard lists (publish, draft, pending). A request with no
+	 * status meta reads as open, as everywhere else.
+	 *
+	 * @since 2.0.0
+	 *
+	 * @param int $user_id Buyer user ID.
+	 * @return array<string, int> Status => count.
+	 */
+	public function count_by_author_grouped( int $user_id ): array {
+		global $wpdb;
+
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- one GROUP BY, bounded by one author.
+		$rows = $wpdb->get_results(
+			$wpdb->prepare(
+				"SELECT COALESCE( NULLIF( st.meta_value, '' ), %s ) AS status, COUNT(*) AS n
+				FROM {$wpdb->posts} p
+				LEFT JOIN {$wpdb->postmeta} st ON st.post_id = p.ID AND st.meta_key = '_wpss_status'
+				WHERE p.post_type = %s AND p.post_author = %d AND p.post_status IN ( 'publish', 'draft', 'pending' )
+				GROUP BY 1",
+				self::STATUS_OPEN,
+				BuyerRequestPostType::POST_TYPE,
+				$user_id
+			)
+		);
+
+		$counts = array();
+		foreach ( (array) $rows as $row ) {
+			$counts[ (string) $row->status ] = (int) $row->n;
+		}
+
+		return $counts;
+	}
+
+	/**
+	 * Meta query selecting requests in the given statuses; a missing status meta counts as open.
+	 *
+	 * @since 2.0.0
+	 *
+	 * @param string[] $statuses Request statuses.
+	 * @return array<int|string, mixed> A meta_query clause.
+	 */
+	public static function status_meta_query( array $statuses ): array {
+		$has_open = in_array( self::STATUS_OPEN, $statuses, true );
+		$clause   = array(
+			'key'     => '_wpss_status',
+			'value'   => $has_open ? array_merge( $statuses, array( '' ) ) : $statuses,
+			'compare' => 'IN',
+		);
+
+		if ( ! $has_open ) {
+			return array( $clause );
+		}
+
+		return array(
+			'relation' => 'OR',
+			$clause,
+			array(
+				'key'     => '_wpss_status',
+				'compare' => 'NOT EXISTS',
+			),
+		);
+	}
+
+	/**
 	 * Delete a buyer request.
 	 *
 	 * @param int $request_id Request post ID.
@@ -1423,6 +1510,25 @@ class BuyerRequestService {
 	}
 
 	/**
+	 * When a request stops taking proposals: the one reader for every surface.
+	 *
+	 * _wpss_expires_at (UTC) is what the request form, REST and the expiry sweep
+	 * write. Older demo data carried only _wpss_deadline (Y-m-d), so it is the
+	 * fallback; the admin list, the model and the proposals API read it alone and
+	 * showed an em dash for every real request (Basecamp 10511341034).
+	 *
+	 * @since 1.9.4
+	 *
+	 * @param int $request_id Request post ID.
+	 * @return string Stored expiry, '' when none.
+	 */
+	public static function get_expires_at( int $request_id ): string {
+		$expires = (string) get_post_meta( $request_id, '_wpss_expires_at', true );
+
+		return '' !== $expires ? $expires : (string) get_post_meta( $request_id, '_wpss_deadline', true );
+	}
+
+	/**
 	 * Get available statuses.
 	 *
 	 * @return array<string, string> Status slugs and labels.
@@ -1430,8 +1536,9 @@ class BuyerRequestService {
 	public static function get_statuses(): array {
 		return array(
 			self::STATUS_OPEN      => __( 'Open', 'wp-sell-services' ),
-			self::STATUS_IN_REVIEW => __( 'In Review', 'wp-sell-services' ),
+			self::STATUS_IN_REVIEW => __( 'In review', 'wp-sell-services' ),
 			self::STATUS_HIRED     => __( 'Hired', 'wp-sell-services' ),
+			self::STATUS_CLOSED    => __( 'Closed', 'wp-sell-services' ),
 			self::STATUS_EXPIRED   => __( 'Expired', 'wp-sell-services' ),
 			self::STATUS_CANCELLED => __( 'Cancelled', 'wp-sell-services' ),
 		);
@@ -1445,7 +1552,7 @@ class BuyerRequestService {
 	public static function get_budget_types(): array {
 		return array(
 			self::BUDGET_FIXED => __( 'Fixed price', 'wp-sell-services' ),
-			self::BUDGET_RANGE => __( 'Price Range', 'wp-sell-services' ),
+			self::BUDGET_RANGE => __( 'Price range', 'wp-sell-services' ),
 		);
 	}
 }

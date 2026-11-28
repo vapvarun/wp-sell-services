@@ -38,13 +38,13 @@ Test keys start with `pk_test_` and `sk_test_`. Live keys start with `pk_live_` 
 
 ### Add Keys to Your Site
 
-1. Go to **Sell Services > Settings > Payment Gateways**
+1. Go to **Sell Services > Settings > Payment gateways**
 2. Click the **Stripe** tab
 3. Check **Enable Stripe**
 4. Paste your Publishable Key and Secret Key
 5. Turn on **Test Mode** while you are setting up
 6. Set a display title like "Credit Card" (this is what buyers see)
-7. Click **Save Changes**
+7. Click **Save changes**
 
 ### Set Up Webhooks
 
@@ -52,12 +52,12 @@ Webhooks let Stripe tell your site when a payment succeeds or fails.
 
 1. In your Stripe Dashboard, go to **Developers > Webhooks**
 2. Click **Add endpoint**
-3. Paste your webhook URL: `https://yoursite.com/wpss-payment/stripe/callback`
-4. Select these events: `payment_intent.succeeded`, `payment_intent.payment_failed`, `charge.refunded`
+3. Paste your webhook URL: `https://yoursite.com/wpss-payment/stripe/callback`. With Plain permalinks (Settings > Permalinks) the URL is `https://yoursite.com/?wpss_payment_callback=1&wpss_gateway=stripe` instead; the gateway's setup guide always shows the right one for your site.
+4. Select these events: `payment_intent.succeeded`, `payment_intent.payment_failed`, `charge.refunded`, `charge.dispute.created`, `charge.dispute.closed`
 5. Click **Add endpoint**
 6. Copy the **Signing secret** that appears
-7. Paste it into **Sell Services > Settings > Payment Gateways**
-8. Click **Save Changes**
+7. Paste it into **Sell Services > Settings > Payment gateways**
+8. Click **Save changes**
 
 ### Sharing One Stripe Account Between Sites
 
@@ -74,6 +74,7 @@ What this means for you:
 
 - You can safely share one Stripe account between a live site and its staging copy.
 - If you move the site to a new domain, payments started on the old address are no longer recognised by webhooks, so let open checkouts finish first. Switching `http` to `https` on the same domain changes nothing.
+- If you later move checkout to WooCommerce, Easy Digital Downloads or FluentCart, keep this webhook in Stripe. Refunds and disputes for orders paid here still arrive at it, and refunds made inside the shop still reach the shop's orders after you switch back. A webhook for a gateway the site no longer has answers 503, so Stripe retries it later.
 - All sites sharing the account should run 1.8.0 or later. A site on an older version still reacts to payments from the others.
 
 ## How Checkout Works with Stripe
@@ -124,13 +125,19 @@ To refund an order:
 1. Go to **Sell Services > Orders** and open the order
 2. Click **Refund**
 3. Choose full or partial refund
-4. Click **Process Refund**
+4. Click **Process refund**
 
 If a cart paid for several gigs in one charge, refund each gig from its own order: the refund is recorded on that gig and only its vendor is charged.
 
 A refund made directly in the Stripe dashboard is recorded too. On a single-gig payment it lands on that gig. On a payment that covers several gigs, Stripe does not say which gig the refund was for, so it waits for you: open the gig and use **Refund waiting for a gig**, or run `wp wpss refunds assign <order_id>`. Refunding the whole charge refunds every gig in full.
 
 Refunds appear in the buyer's account within 5-10 business days. Stripe refunds the percentage fee but keeps the fixed fee (typically $0.30 per transaction).
+
+### Chargebacks (Card Disputes)
+
+When a buyer disputes a card payment with their bank, **the dispute opening** emails you (the dispute contact under Orders & disputes, or the site admin) and puts a **Chargeback open** notice on the order, with the date your evidence is due. Its Activity box records it too. Nothing else changes yet: the order keeps its status, the vendor's earnings stay where they are, and the vendor is not told. Answer the bank from your Stripe dashboard. The email follows the **Dispute opened** email setting; the notice on the order always shows.
+
+If **you lose the dispute**, Stripe takes the disputed amount from your account. The order is then recorded as refunded for that amount, the vendor's earnings for it are reversed (their balance can go below zero if they already withdrew), and the usual refund notifications go out. A dispute you **win** changes nothing except clearing the notice. This needs the `charge.dispute.created` and `charge.dispute.closed` events on your webhook. PayPal (`CUSTOMER.DISPUTE.CREATED`, `CUSTOMER.DISPUTE.RESOLVED`, and `PAYMENT.CAPTURE.REVERSED` for the money) and Razorpay (`payment.dispute.created`, `payment.dispute.won`, `payment.dispute.lost`, `payment.dispute.closed`) work the same way.
 
 ### Automatic Refund When an Order Cannot Be Created
 

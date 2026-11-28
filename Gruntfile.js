@@ -73,6 +73,7 @@ module.exports = function ( grunt ) {
 					'!tests/**',
 					'!dist/**',
 					'!scripts/**',
+					'!docs/**', // docs/examples holds sample add-ons with their own text domain; docs never ship.
 					// Bundled third-party SDKs (EDD SL SDK) — they ship with
 					// their own text domains; not ours to translate or
 					// re-domain.
@@ -155,7 +156,6 @@ module.exports = function ( grunt ) {
 							'!run-tests.sh',
 							'!CLAUDE.md',
 							'!README.md',
-							'!REST_API_MAPPING.md',
 							'!SCOPE.md',
 							'!phpstan.neon',
 							'!phpstan-baseline.neon',

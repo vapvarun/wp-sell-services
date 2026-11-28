@@ -122,14 +122,19 @@ class ConversationsController extends RestController {
 					'callback'            => array( $this, 'send_order_message' ),
 					'permission_callback' => array( $this, 'check_order_permission' ),
 					'args'                => array(
-						'order_id' => array(
+						'order_id'    => array(
 							'validate_callback' => array( $this, 'validate_id' ),
 						),
-						'content'  => array(
+						'content'     => array(
 							'required'          => false,
 							'type'              => 'string',
 							'default'           => '',
 							'sanitize_callback' => 'wp_kses_post',
+						),
+						'attachments' => array(
+							'type'    => 'array',
+							'items'   => array( 'type' => 'integer' ),
+							'default' => array(),
 						),
 					),
 				),
@@ -186,6 +191,33 @@ class ConversationsController extends RestController {
 							'type'    => 'array',
 							'items'   => array( 'type' => 'integer' ),
 							'default' => array(),
+						),
+					),
+				),
+			)
+		);
+
+		// A vendor's private offer to the other member of a pre-sale conversation (Basecamp 10551449528).
+		// Accept and decline are the buyer's proposal routes: /buyer-requests/{id}/proposals/{pid}/accept|reject.
+		register_rest_route(
+			$this->namespace,
+			'/' . $this->rest_base . '/(?P<id>[\d]+)/offers',
+			array(
+				array(
+					'methods'             => WP_REST_Server::CREATABLE,
+					'callback'            => array( $this, 'send_offer' ),
+					'permission_callback' => array( $this, 'check_conversation_permission' ),
+					'args'                => array(
+						'id'            => array(
+							'validate_callback' => array( $this, 'validate_id' ),
+						),
+						'contract_type' => array(
+							'type' => 'string',
+							'enum' => array( 'fixed', 'milestone' ),
+						),
+						'milestones'    => array(
+							'type'  => 'array',
+							'items' => array( 'type' => 'object' ),
 						),
 					),
 				),
@@ -374,6 +406,20 @@ class ConversationsController extends RestController {
 	}
 
 	/**
+	 * Send a private offer in a conversation.
+	 *
+	 * @since 2.0.0
+	 *
+	 * @param WP_REST_Request $request Request: the fields of wpss_get_private_offer_fields(), contract_type, milestones.
+	 * @return WP_REST_Response|WP_Error
+	 */
+	public function send_offer( $request ) {
+		$offer = wpss_send_private_offer( (int) $request->get_param( 'id' ), get_current_user_id(), $request->get_params() );
+
+		return is_wp_error( $offer ) ? $offer : new WP_REST_Response( $offer, 201 );
+	}
+
+	/**
 	 * Refuse the send if either party has blocked the other.
 	 *
 	 * Direction-blind, per {@see wpss_is_blocked_between()}: a block someone can
@@ -469,9 +515,11 @@ class ConversationsController extends RestController {
 	 * @return WP_REST_Response|WP_Error
 	 */
 	private function do_send_message( int $conversation_id, $request ) {
-		$user_id     = get_current_user_id();
-		$content     = (string) $request->get_param( 'content' );
-		$attachments = (array) $request->get_param( 'attachments' );
+		$user_id = get_current_user_id();
+		$content = (string) $request->get_param( 'content' );
+		// Clients send media ids only. A record (path, remote_path, location) is built server-side by
+		// wpss_handle_message_attachments() below; a client-built one could point at any stored file.
+		$attachments = array_values( array_filter( array_map( static fn( $a ) => is_scalar( $a ) ? absint( $a ) : 0, (array) $request->get_param( 'attachments' ) ) ) );
 
 		// A block has to actually stop contact, or it is only a preference.
 		// Checked here rather than in the two callers because this is the one
@@ -501,7 +549,10 @@ class ConversationsController extends RestController {
 		$file_params = $request->get_file_params();
 		if ( ! empty( $file_params['attachments'] ) ) {
 			$conversation = $this->conversation_service->get( $conversation_id );
-			$uploaded     = wpss_handle_message_attachments( (array) $file_params['attachments'], $conversation ? (int) $conversation->order_id : 0, 'message' );
+			$order_id     = $conversation ? (int) $conversation->order_id : 0;
+			$uploaded     = $order_id > 0
+				? wpss_handle_message_attachments( (array) $file_params['attachments'], $order_id, 'message' )
+				: wpss_handle_message_attachments( (array) $file_params['attachments'], $conversation_id, 'contact' );
 			$attachments  = array_merge( $attachments, $uploaded['attachments'] );
 			$skipped      = $uploaded['skipped'];
 		}
@@ -653,13 +704,8 @@ class ConversationsController extends RestController {
 		foreach ( $attachment_data as $attachment ) {
 			// Support both attachment ID format and full object format.
 			if ( is_array( $attachment ) && isset( $attachment['id'] ) ) {
-				// A stored record carries no URL; hand the client the gated
-				// link and keep the storage internals off the wire.
-				if ( empty( $attachment['url'] ) ) {
-					$attachment['url'] = wpss_get_order_file_url( $attachment );
-				}
-				unset( $attachment['path'], $attachment['remote_path'], $attachment['provider'] );
-				$attachments[] = $attachment;
+				// Older rows name no owner; the message's conversation is it (Basecamp 10551464986, H8).
+				$attachments[] = wpss_order_file_for_client( $attachment + array( 'conversation_id' => (int) ( $message->conversation_id ?? 0 ) ) );
 			} elseif ( is_numeric( $attachment ) ) {
 				$id  = (int) $attachment;
 				$url = wp_get_attachment_url( $id );
@@ -668,7 +714,7 @@ class ConversationsController extends RestController {
 					$attachments[] = array(
 						'id'        => $id,
 						'url'       => $url,
-						'filename'  => $attached_file ? basename( $attached_file ) : '',
+						'filename'  => $attached_file ? wpss_attachment_display_name( $id ) : '',
 						'type'      => get_post_mime_type( $id ),
 						'thumbnail' => wp_get_attachment_image_url( $id, 'thumbnail' ),
 					);
@@ -707,6 +753,8 @@ class ConversationsController extends RestController {
 			'is_read'     => $is_read,
 			'is_edited'   => $message->is_edited ?? false,
 			'created_at'  => $this->format_datetime( $message->created_at ?? null ),
+			// An offer message carries the offer's live terms and state (null on every other message).
+			'offer'       => 'offer' === ( $message->type ?? '' ) ? wpss_private_offer_for_client( (int) ( wpss_message_metadata( $message )['proposal_id'] ?? 0 ), $user_id ) : null,
 			// Additive: server-rendered message row so the (server-rendered)
 			// thread UIs append byte-identical markup. Mirrors the reviews
 			// pattern; structured fields above remain the canonical contract.

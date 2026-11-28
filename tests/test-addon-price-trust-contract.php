@@ -52,7 +52,8 @@ $service_id = 0;
 $package_id = 0;
 foreach ( get_posts( array( 'post_type' => 'wpss_service', 'post_status' => 'publish', 'posts_per_page' => 50, 'fields' => 'ids' ) ) as $id ) {
 	$packages = get_post_meta( $id, '_wpss_packages', true );
-	if ( ! is_array( $packages ) ) {
+	// A quote-priced or file-less service is refused before any price is read.
+	if ( ! is_array( $packages ) || '' !== wpss_service_unavailable_reason( (int) $id ) ) {
 		continue;
 	}
 	foreach ( $packages as $index => $package ) {

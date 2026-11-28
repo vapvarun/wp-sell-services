@@ -21,7 +21,7 @@
  *
  * @package WPSellServices\Templates
  * @since   1.0.0
- * @version 1.9.3
+ * @version 2.0.0
  */
 
 defined( 'ABSPATH' ) || exit;
@@ -160,7 +160,7 @@ do_action( 'wpss_before_service_card', $service_id );
 				$card_vendor_profile = \WPSellServices\Models\VendorProfile::get_by_user_id( $vendor_id );
 				?>
 				<?php if ( $card_vendor_profile && $card_vendor_profile->is_verified ) : ?>
-					<span class="wpss-service-card__verified" title="<?php esc_attr_e( 'Verified Vendor', 'wp-sell-services' ); ?>">
+					<span class="wpss-service-card__verified" title="<?php esc_attr_e( 'Verified vendor', 'wp-sell-services' ); ?>">
 						<i data-lucide="badge-check" class="wpss-icon wpss-icon--sm" aria-hidden="true"></i>
 					</span>
 				<?php endif; ?>
@@ -242,7 +242,12 @@ do_action( 'wpss_before_service_card', $service_id );
 					<span class="wpss-service-card__rating-new"><?php esc_html_e( 'New', 'wp-sell-services' ); ?></span>
 				<?php endif; ?>
 				<?php // Delivery beside the rating, so cards compare without opening each one (Basecamp 10337201764). ?>
-				<?php if ( $delivery_days > 0 ) : ?>
+				<?php if ( ! wpss_service_type_supports( $service_id, 'delivery' ) ) : ?>
+					<span class="wpss-service-card__delivery">
+						<i data-lucide="download" class="wpss-icon wpss-icon--sm" aria-hidden="true"></i>
+						<?php esc_html_e( 'Instant download', 'wp-sell-services' ); ?>
+					</span>
+				<?php elseif ( $delivery_days > 0 ) : ?>
 					<span class="wpss-service-card__delivery">
 						<i data-lucide="clock" class="wpss-icon wpss-icon--sm" aria-hidden="true"></i>
 						<?php
@@ -269,9 +274,25 @@ do_action( 'wpss_before_service_card', $service_id );
 			do_action( 'wpss_service_card_footer', $service_id );
 			?>
 
+			<?php
+			// A non-fixed type names itself, so a quote-only service never reads as buyable.
+			$wpss_card_type = wpss_get_service_type( $service_id );
+			$wpss_type_name = 'fixed' === $wpss_card_type ? '' : (string) ( wpss_get_service_types()[ $wpss_card_type ]['label'] ?? '' );
+			?>
 			<?php if ( $wpss_show_price ) : ?>
-				<span class="wpss-service-card__price-label"><?php esc_html_e( 'Starting at', 'wp-sell-services' ); ?></span>
+				<span class="wpss-service-card__price-label">
+					<?php
+					if ( '' !== $wpss_type_name ) {
+						/* translators: %s: service type label, e.g. "Custom quote". */
+						echo esc_html( sprintf( __( '%s, from', 'wp-sell-services' ), $wpss_type_name ) );
+					} else {
+						esc_html_e( 'Starting at', 'wp-sell-services' );
+					}
+					?>
+				</span>
 				<span class="wpss-service-card__price"><?php echo wp_kses_post( wpss_catalog_price_html( $starting_price, 'card' ) ); ?></span>
+			<?php elseif ( '' !== $wpss_type_name ) : ?>
+				<span class="wpss-service-card__price-label"><?php echo esc_html( $wpss_type_name ); ?></span>
 			<?php endif; ?>
 		</div>
 	</a>

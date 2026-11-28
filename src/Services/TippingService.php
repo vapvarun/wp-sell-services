@@ -118,6 +118,8 @@ class TippingService {
 	 */
 	public function cleanup_abandoned_tips(): int {
 		global $wpdb;
+		// Manual payments wait for the owner, so they are never abandoned. phpcs:ignore below: built from esc_sql()'d ids.
+		$manual = wpss_manual_payment_sql();
 
 		$orders = $wpdb->prefix . 'wpss_orders';
 
@@ -127,7 +129,7 @@ class TippingService {
 				"SELECT id FROM {$orders}
 				WHERE platform = %s
 				AND status = 'pending_payment'
-				AND ( payment_method IS NULL OR payment_method <> 'offline' )
+				AND NOT {$manual}
 				AND created_at < %s",
 				self::ORDER_TYPE,
 				gmdate( 'Y-m-d H:i:s', time() - ( self::ABANDON_AFTER_HOURS * HOUR_IN_SECONDS ) )
@@ -285,7 +287,7 @@ class TippingService {
 
 		$orders_table = $wpdb->prefix . 'wpss_orders';
 		$order_number = 'TIP-' . strtoupper( wp_generate_password( 8, false, false ) );
-		$currency     = $parent->currency ?? 'USD';
+		$currency     = ( $parent->currency ?: wpss_get_currency() );
 		$tip_message  = sanitize_textarea_field( $message );
 
 		$priced = \WPSellServices\Checkout\CheckoutIntentService::price_sub_order( 'tip', $amount, (int) $parent->service_id, (int) $parent->vendor_id );
@@ -479,7 +481,7 @@ class TippingService {
 				'type'           => self::TYPE_TIP,
 				'amount'         => $vendor_earnings,
 				'balance_after'  => $new_balance,
-				'currency'       => $tip_order->currency ?? 'USD',
+				'currency'       => ( $tip_order->currency ?: wpss_get_currency() ),
 				'description'    => $description,
 				'reference_type' => 'order',
 				// Reference the tip sub-order id (not parent) so the wallet

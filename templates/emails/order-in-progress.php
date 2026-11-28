@@ -8,7 +8,7 @@
  *
  * @package WPSellServices\Templates\Emails
  * @since   1.0.0
- * @version 1.9.3
+ * @version 2.0.0
  *
  * @var WPSellServices\Models\ServiceOrder $order Service order object.
  * @var WP_User $recipient     Recipient user object.
@@ -27,7 +27,7 @@ if ( isset( $email ) && function_exists( 'WC' ) ) {
 	do_action( 'woocommerce_email_header', $email_heading, $email );
 }
 
-$base_color    = $base_color ?? '#7f54b3';
+$base_color    = $base_color ?? '#4f46e5';
 $is_customer   = $is_customer ?? true;
 $vendor_name   = $vendor_name ?? __( 'The vendor', 'wp-sell-services' );
 $customer_name = $customer_name ?? __( 'The buyer', 'wp-sell-services' );
@@ -97,7 +97,7 @@ do_action( 'wpss_email_content_before', 'order_in_progress', $order, $recipient 
 		<?php endif; ?>
 		<tr>
 			<th style="padding: 12px; text-align: left; font-weight: 600;"><?php esc_html_e( 'Status', 'wp-sell-services' ); ?></th>
-			<td style="padding: 12px; font-weight: 600; color: #007bff;"><?php esc_html_e( 'In Progress', 'wp-sell-services' ); ?></td>
+			<td style="padding: 12px; font-weight: 600; color: #007bff;"><?php esc_html_e( 'In progress', 'wp-sell-services' ); ?></td>
 		</tr>
 	</tbody>
 </table>

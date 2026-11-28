@@ -8,7 +8,7 @@
  *
  * @package WPSellServices\Templates\Emails
  * @since   1.0.0
- * @version 1.9.3
+ * @version 2.0.0
  *
  * @var WPSellServices\Models\ServiceOrder $order Service order object.
  * @var WP_User $recipient     Recipient user object (buyer).
@@ -24,7 +24,7 @@ if ( isset( $email ) && function_exists( 'WC' ) ) {
 	do_action( 'woocommerce_email_header', $email_heading, $email );
 }
 
-$base_color  = $base_color ?? '#7f54b3';
+$base_color  = $base_color ?? '#4f46e5';
 $customer    = isset( $recipient ) ? $recipient : get_user_by( 'id', $order->customer_id );
 $vendor      = get_user_by( 'id', $order->vendor_id );
 $vendor_name = wpss_get_member_display_name( (int) ( $vendor->ID ?? 0 ), __( 'The vendor', 'wp-sell-services' ) );
@@ -80,6 +80,21 @@ do_action( 'wpss_email_content_before', 'delivery_ready', $order, $recipient );
 <p style="margin: 0 0 20px 0; font-size: 16px; color: #3c3c3c; line-height: 1.6;">
 	<?php esc_html_e( 'Please review the delivery and either accept it to complete the order, or request a revision if changes are needed.', 'wp-sell-services' ); ?>
 </p>
+
+<?php
+$wpss_auto_complete_at = wpss_get_auto_complete_at( $order );
+if ( $wpss_auto_complete_at ) :
+	?>
+<p style="margin: 0 0 20px 0; font-size: 16px; color: #3c3c3c; line-height: 1.6;">
+	<?php
+	printf(
+		/* translators: %s: date and time the order completes automatically. */
+		esc_html__( 'If you don\'t respond by %s, this order completes automatically.', 'wp-sell-services' ),
+		esc_html( wpss_datetime_label( $wpss_auto_complete_at, '', (int) $order->customer_id ) )
+	);
+	?>
+</p>
+<?php endif; ?>
 
 <p style="text-align: center; margin: 30px 0;">
 	<?php

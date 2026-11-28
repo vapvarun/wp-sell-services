@@ -106,10 +106,6 @@ class ProposalsController extends RestController {
 							'type'  => 'array',
 							'items' => array( 'type' => 'object' ),
 						],
-						'attachments'   => [
-							'type'  => 'array',
-							'items' => array( 'type' => 'integer' ),
-						],
 					],
 				],
 			]
@@ -337,11 +333,6 @@ class ProposalsController extends RestController {
 		$milestones = $request->get_param( 'milestones' );
 		if ( is_array( $milestones ) ) {
 			$data['milestones'] = $milestones;
-		}
-
-		$attachments = $request->get_param( 'attachments' );
-		if ( is_array( $attachments ) ) {
-			$data['attachments'] = array_map( 'absint', $attachments );
 		}
 
 		// Validation sanity check — submit() returns false for a wide set of
@@ -604,7 +595,7 @@ class ProposalsController extends RestController {
 					'budget_max'       => $budget_max,
 					'budget_max_minor' => wpss_amount_to_minor_units( $budget_max, $currency ),
 					'currency'         => $currency,
-					'deadline'         => get_post_meta( $request->ID, '_wpss_deadline', true ),
+					'deadline'         => wpss_rest_date( \WPSellServices\Services\BuyerRequestService::get_expires_at( $request->ID ) ),
 				];
 			}
 

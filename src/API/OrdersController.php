@@ -43,6 +43,32 @@ class OrdersController extends RestController {
 	 * @return void
 	 */
 	public function register_routes(): void {
+		// GET /downloads - the signed-in buyer's digital purchases they may still download.
+		register_rest_route(
+			$this->namespace,
+			'/downloads',
+			array(
+				array(
+					'methods'             => WP_REST_Server::READABLE,
+					'callback'            => array( $this, 'get_downloads' ),
+					'permission_callback' => array( $this, 'check_permissions' ),
+					'args'                => array(
+						'page'     => array(
+							'type'    => 'integer',
+							'default' => 1,
+							'minimum' => 1,
+						),
+						'per_page' => array(
+							'type'    => 'integer',
+							'default' => 20,
+							'minimum' => 1,
+							'maximum' => 100,
+						),
+					),
+				),
+			)
+		);
+
 		// List orders.
 		register_rest_route(
 			$this->namespace,
@@ -193,6 +219,14 @@ class OrdersController extends RestController {
 					'methods'             => WP_REST_Server::READABLE,
 					'callback'            => array( $this, 'get_file' ),
 					'permission_callback' => array( $this, 'check_file_permissions' ),
+					'args'                => array(
+						'scope' => array(
+							'description' => __( 'Whose file: order (default; {id} is the order), conversation ({id} is a pre-sale conversation), request ({id} is a buyer request) or service ({id} is a digital product).', 'wp-sell-services' ),
+							'type'        => 'string',
+							'enum'        => array( 'order', 'conversation', 'request', 'service' ),
+							'default'     => 'order',
+						),
+					),
 				),
 			)
 		);
@@ -219,9 +253,9 @@ class OrdersController extends RestController {
 							'sanitize_callback' => 'sanitize_text_field',
 						),
 						'payment_method' => array(
-							'description'       => __( 'Slug stored on the order, for example flutterwave. Defaults to offline. A gateway the plugin runs itself is refused.', 'wp-sell-services' ),
+							'description'       => __( 'Slug stored on the order, for example flutterwave. Empty keeps the order\'s own manual method, else offline. A gateway that takes payment itself is refused.', 'wp-sell-services' ),
 							'type'              => 'string',
-							'default'           => 'offline',
+							'default'           => '',
 							'sanitize_callback' => 'sanitize_key',
 						),
 					),
@@ -854,11 +888,25 @@ class OrdersController extends RestController {
 		$order_id = (int) $request->get_param( 'id' );
 		$file_id  = sanitize_text_field( (string) $request->get_param( 'file_id' ) );
 
-		$located = wpss_locate_order_file( $order_id, $file_id );
+		$located = wpss_locate_order_file( $order_id, $file_id, (string) $request->get_param( 'scope' ) );
 
 		if ( is_wp_error( $located ) ) {
 			return $located;
 		}
+
+		/**
+		 * Fires when a stored file is handed to the person allowed to read it, on the web link or this route.
+		 *
+		 * The audit log keeps one row per download of a digital product's file.
+		 *
+		 * @since 2.0.0
+		 *
+		 * @param string              $scope    order|conversation|request|service.
+		 * @param int                 $scope_id The scope's id.
+		 * @param array<string,mixed> $record   The file record.
+		 * @param int                 $user_id  Who downloaded it.
+		 */
+		do_action( 'wpss_file_downloaded', (string) $request->get_param( 'scope' ), $order_id, $located['record'], get_current_user_id() );
 
 		$record = $located['record'];
 		$data   = array(
@@ -892,6 +940,27 @@ class OrdersController extends RestController {
 		}
 
 		return new WP_REST_Response( $data );
+	}
+
+	/**
+	 * The signed-in buyer's digital purchases, newest first, each with its current file.
+	 *
+	 * @since 2.0.0
+	 *
+	 * @param WP_REST_Request $request Request object.
+	 * @return WP_REST_Response
+	 */
+	public function get_downloads( $request ): WP_REST_Response {
+		$user_id = get_current_user_id();
+		$args    = $this->get_pagination_args( $request );
+		$rows    = wpss_get_buyer_downloads( $user_id, 0, $args['per_page'], ( $args['page'] - 1 ) * $args['per_page'] );
+
+		return $this->paginated_response(
+			array_map( 'wpss_buyer_download_for_client', $rows ),
+			wpss_get_buyer_downloads( $user_id, 0, 0 ),
+			$args['page'],
+			$args['per_page']
+		);
 	}
 
 	/**
@@ -1889,7 +1958,7 @@ class OrdersController extends RestController {
 	/**
 	 * May the caller read this order's files?
 	 *
-	 * The ONE rule for order files - wpss_can_read_order_files(), which the
+	 * The ONE rule for customer files - wpss_can_read_file(), which the
 	 * admin-post link also runs - so a change there applies to app clients too.
 	 *
 	 * @since 1.7.1
@@ -1904,7 +1973,7 @@ class OrdersController extends RestController {
 			return $permission;
 		}
 
-		if ( ! wpss_can_read_order_files( (int) $request->get_param( 'id' ) ) ) {
+		if ( ! wpss_can_read_file( (string) $request->get_param( 'scope' ), (int) $request->get_param( 'id' ) ) ) {
 			return new WP_Error(
 				'wpss_not_owner',
 				__( 'You do not have permission to access this order.', 'wp-sell-services' ),
@@ -1964,7 +2033,7 @@ class OrdersController extends RestController {
 			);
 		}
 
-		$result = ( new \WPSellServices\Integrations\Gateways\OfflineGateway() )->settle_manually(
+		$result = ( new \WPSellServices\Services\ManualPaymentService() )->settle(
 			$order_id,
 			(string) $request->get_param( 'transaction_id' ),
 			(string) $request->get_param( 'payment_method' )
@@ -2110,7 +2179,7 @@ class OrdersController extends RestController {
 	}
 
 	/**
-	 * Where the buyer pays this order, when it is still unpaid.
+	 * Where the buyer pays this order, when it can still be paid.
 	 *
 	 * Resolved through the shared seam, so it is correct on whichever rail the
 	 * site runs — the standalone checkout, or a real WooCommerce order-pay URL.
@@ -2121,7 +2190,10 @@ class OrdersController extends RestController {
 	 * @return string|null
 	 */
 	private function get_checkout_url_for( $order ): ?string {
-		if ( 'paid' === (string) ( $order->payment_status ?? '' ) ) {
+		// Cancelled, refunded, a locked phase or an extension on hold: the pay
+		// page refuses it, so no link is offered. Only pending_payment rows get
+		// past the status check, so the lock/hold lookups run for those alone.
+		if ( 'paid' === (string) ( $order->payment_status ?? '' ) || '' !== wpss_get_order_payment_refusal( $order ) ) {
 			return null;
 		}
 
@@ -2186,6 +2258,11 @@ class OrdersController extends RestController {
 			// the row but not explain or action it.
 			'type'                => $this->get_order_type( $order ),
 			'parent_id'           => $this->get_parent_order_id( $order ),
+			// digital or service, frozen when the order was paid; a digital order carries its file for whoever may download it.
+			'kind'                => wpss_get_order_kind( $order ),
+			'download'            => 'digital' === wpss_get_order_kind( $order ) && wpss_can_read_file( 'service', (int) $order->service_id )
+				? wpss_product_file_for_client( (int) $order->service_id )
+				: null,
 			'checkout_url'        => $this->get_checkout_url_for( $order ),
 			'total'               => (float) $order->total,
 			// Exact integer minor units. `total` stays a float for existing
@@ -2206,7 +2283,7 @@ class OrdersController extends RestController {
 			// drift from the two values it derives from.
 			'revisions_included'  => (int) ( $order->revisions_included ?? 0 ),
 			'revisions_used'      => (int) ( $order->revisions_used ?? 0 ),
-			'revisions_remaining' => max( 0, (int) ( $order->revisions_included ?? 0 ) - (int) ( $order->revisions_used ?? 0 ) ),
+			'revisions_remaining' => 'digital' === wpss_get_order_kind( $order ) ? 0 : max( 0, (int) ( $order->revisions_included ?? 0 ) - (int) ( $order->revisions_used ?? 0 ) ),
 			'revision_reason'     => $order->get_revision_reason(),
 			// The package the buyer actually bought, frozen onto the order in
 			// 1.6.0. Read from the snapshot, NOT from the service -- the service
@@ -2217,6 +2294,7 @@ class OrdersController extends RestController {
 			'due_date'            => $this->format_datetime( $order->delivery_deadline ),
 			'started_at'          => $this->format_datetime( $order->started_at ),
 			'completed_at'        => $this->format_datetime( $order->completed_at ),
+			'auto_complete_at'    => $this->format_datetime( wpss_get_auto_complete_at( $order ) ),
 			'created_at'          => $this->format_datetime( $order->created_at ),
 			'updated_at'          => $this->format_datetime( $order->updated_at ),
 			'available_actions'   => $this->get_available_actions( $order ),

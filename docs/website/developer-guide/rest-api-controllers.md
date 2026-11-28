@@ -60,7 +60,7 @@ assume:
   routes stop registering entirely; a call to them answers `404 rest_no_route`
   from WordPress core. That is by design: when a cart plugin is enabled it owns
   all payment, and the plugin does not offer a second way in.
-- **Pro + a valid license.** The 10 Pro controllers register on `wpss_loaded`.
+- **Pro active.** The 10 Pro controllers register on `wpss_loaded`. The license does not affect them.
 
 To see the truth for a site, read the index: `GET /wp-json/wpss/v1`.
 
@@ -131,8 +131,9 @@ returns 400 after saving.
 With moderation on, a vendor's create or update that lands in the review queue instead
 of going live says so: the response's `status` is `pending` and its `notices` array
 carries "Service submitted for review. You will be notified once it is approved." The
-add-on routes (`/services/{id}/addons`) do the same, because changing an add-on on a
-live service sends it back to review. Sending `paused` alone does not.
+add-on routes (`/services/{id}/addons`) do the same. An update to a live service lands
+in the queue only when **Re-review live edits** is on (off by default); a new service
+always does. Sending `paused` alone never does.
 
 `-1` means unlimited. The numbers above are the Free defaults; Pro raises
 `max_gallery`, `max_extras`, `max_faq` and `max_requirements` to `-1` and leaves
@@ -412,9 +413,25 @@ array says, new IDs are added, and `DELETE /media/{id}` on such a file answers
 | GET | `/payments/methods` |
 | POST | `/payments/create-intent` |
 | POST | `/payments/confirm` |
+| GET, POST | `/payments/settings` (admin only) |
 
-These are the **standalone checkout** payment routes shipped in free. Pro
-replaces them with a wider, gateway-specific set -- see [Payments (Pro)](#payments-pro).
+These are the **standalone checkout** payment routes shipped in free. They serve
+every gateway, Pro's Razorpay included: pass `gateway` (`stripe`, `paypal`,
+`razorpay`, `offline`, ...). Pro's gateway-specific routes are aliases of these --
+see [Payments (Pro)](#payments-pro).
+
+`POST /payments/confirm` takes `gateway` and `payment_id` (the provider's payment
+id), plus `pay_order` when paying an existing order. `service_id`/`package_id`
+are optional: every gateway settles from what it stored when the payment started. Razorpay also needs
+`provider_order_id` (its order id) and `signature`. With `pay_order`, only the
+order's own buyer may confirm it: anyone else, an admin included, gets
+`403 wpss_not_owner`, and an unknown order `404 rest_order_not_found`.
+
+`GET /payments/settings` returns the Payment methods table: one row per method
+with `id`, `name`, `enabled`, `status` (`off`, `needs_setup`, `currency`, `test`,
+`live`) and `status_label`, in checkout order. `POST /payments/settings` takes
+`order` (an array of method ids) and/or `enabled` (`{"stripe": true}`); an
+unknown id answers `400 wpss_unknown_payment_method` and nothing is saved.
 
 `POST /payments/create-intent` takes `service_id`, `package_id` (stable id or
 legacy index), `quantity` and `addons` (ids, or `{id, quantity, option, text}`
@@ -572,7 +589,7 @@ curl -X POST \
 
 ## Pro controllers **[PRO]**
 
-Available only when WP Sell Services Pro is active with a valid license.
+Available when WP Sell Services Pro is active.
 
 ### Payments (Pro)
 
@@ -587,6 +604,14 @@ Available only when WP Sell Services Pro is active with a valid license.
 | POST | `/payments/razorpay/verify` |
 | POST | `/payments/offline/submit` |
 | GET | `/payments/(?P<order_id>[\d]+)/status` |
+
+**Deprecated in 2.0.0, to be removed in 2.1.0.** Each of these forwards to Free's
+`/payments/create-intent` or `/payments/confirm` with the gateway filled in, so it
+answers exactly what that route answers. New clients call Free's routes.
+`/razorpay/verify` maps `razorpay_payment_id`, `razorpay_order_id` and
+`razorpay_signature` to `payment_id`, `provider_order_id` and `signature`.
+
+The routes that start a payment (`create-intent`, `create-order`, `offline/submit`) answer `400 invalid_gateway` when that method is switched off. They take `quantity`, `addons` and `pay_order` like Free's `/payments/create-intent`, and the order is priced on the server; `amount` is ignored. The routes that finish a payment (`confirm`, `capture`, `verify`) keep working on a disabled method, so a buyer who has already paid is never stranded.
 
 ### Wallet
 
@@ -687,10 +712,7 @@ it starts an export rather than returning one.
 `/analytics/revenue` takes `period`, one of `7days` | `30days` (default) |
 `90days` | `12months`.
 
-Both admin routes register even on an **unlicensed** site, deliberately: an
-unlicensed call answers `403 wpss_pro_license_required` rather than
-`404 rest_no_route`, so a client can tell "you need a license" apart from "this
-build does not have that endpoint". Anonymous callers get `401 rest_not_logged_in`;
+Anonymous callers get `401 rest_not_logged_in`;
 a logged-in non-admin gets `403`.
 
 ### White label

@@ -475,7 +475,8 @@ class BuyerRequestsController extends RestController {
 		$request_id    = (int) $request->get_param( 'id' );
 		$buyer_request = $this->request_service->get( $request_id );
 
-		if ( ! $buyer_request ) {
+		// A private offer is answered as not found to everyone but its buyer, its vendor and admins.
+		if ( ! $buyer_request || ( 'publish' !== get_post_status( $request_id ) && ! current_user_can( 'read_post', $request_id ) ) ) {
 			return new WP_Error(
 				'request_not_found',
 				__( 'Buyer request not found.', 'wp-sell-services' ),
@@ -576,6 +577,10 @@ class BuyerRequestsController extends RestController {
 	 */
 	public function update_item( $request ) {
 		$request_id = (int) $request->get_param( 'id' );
+
+		if ( wpss_private_offer_locked( $request_id ) ) {
+			return new WP_Error( 'wpss_offer_locked', __( 'A private offer cannot be edited. Accept or decline it instead.', 'wp-sell-services' ), [ 'status' => 403 ] );
+		}
 
 		$data = [];
 
@@ -834,7 +839,7 @@ class BuyerRequestsController extends RestController {
 
 		// Same rule as the website (Basecamp 10337217098).
 		if ( isset( $buyer_request->attachments ) && wpss_can_view_request_attachments( (int) ( $buyer_request->id ?? $buyer_request->ID ) ) ) {
-			$data['attachments'] = $this->get_attachment_urls( $buyer_request->attachments );
+			$data['attachments'] = wpss_request_files_for_client( $buyer_request->attachments, (int) ( $buyer_request->id ?? $buyer_request->ID ) );
 		}
 
 		return $data;
@@ -868,32 +873,6 @@ class BuyerRequestsController extends RestController {
 				'created_at'    => $this->format_datetime( $proposal->created_at ?? null ),
 			]
 		);
-	}
-
-	/**
-	 * Get attachment URLs.
-	 *
-	 * @param mixed $attachments Attachment IDs.
-	 * @return array
-	 */
-	private function get_attachment_urls( $attachments ): array {
-		if ( ! is_array( $attachments ) ) {
-			$attachments = json_decode( $attachments, true ) ?: [];
-		}
-
-		$urls = [];
-		foreach ( $attachments as $id ) {
-			$url = wp_get_attachment_url( $id );
-			if ( $url ) {
-				$urls[] = [
-					'id'       => $id,
-					'url'      => $url,
-					'filename' => basename( get_attached_file( $id ) ?: '' ),
-					'type'     => get_post_mime_type( $id ),
-				];
-			}
-		}
-		return $urls;
 	}
 
 	/**

@@ -3,7 +3,7 @@
 Change how service cards, vendor profiles, dashboards, and order screens look --
 through your theme, without touching plugin files.
 
-The plugin ships **109 templates**: 69 frontend templates plus 40 email
+The plugin ships **113 templates**: 73 frontend templates plus 40 email
 templates. Any of them can be overridden, and most of them also expose hooks so
 you can add markup without overriding at all.
 
@@ -63,7 +63,7 @@ Subfolders are preserved: `templates/order/order-view.php` becomes
 | `single-request.php` | A buyer request detail page |
 | `content-service-card.php` | A service card in any grid |
 | `content-request-card.php` | A request card in any list |
-| `content-no-services.php` | Empty state for the catalog |
+| `content-no-services.php` | Empty state for the catalog. Gives each viewer one next step: Create a Service (vendor), Add your first service (owner), Start selling (everyone else, while vendor registration is open, and for visitors only while Anyone can register is on). Changed in 1.9.4, so re-copy an override made earlier |
 | `content-no-requests.php` | Empty state for the requests board |
 | `wpss-fullwidth-template.php` | The full-width page wrapper |
 
@@ -79,6 +79,7 @@ Subfolders are preserved: `templates/order/order-view.php` becomes
 | `partials/vendor-level-badge.php` | Vendor level badge (service card, vendor card, profile) |
 | `partials/vendor-portfolio.php` | Portfolio grid |
 | `partials/notifications-list.php` | Notification list markup |
+| `partials/offer-card.php` | A private offer in a conversation, with Accept and Decline for its buyer |
 | `partials/billing-fields.php` | Billing form fields |
 | `partials/billing-summary.php` | Billing recap at checkout |
 | `partials/report-modal.php` | The Report dialog opened from a service page or vendor profile |
@@ -102,6 +103,7 @@ Subfolders are preserved: `templates/order/order-view.php` becomes
 | `order/extension-view.php` | A paid extension |
 | `order/tip-view.php` | A tip receipt |
 | `order/payment.php` | Payment method, status and transaction ID in the order summary |
+| `order/download.php` | A digital product's file and Download button, for its buyer |
 | `order/cancellation.php` | Cancellation reason and details in the order summary |
 
 ### Dashboard
@@ -111,7 +113,7 @@ Each section of the unified dashboard is its own template under
 
 `orders.php` · `sales.php` · `services.php` · `create.php` · `requests.php` ·
 `create-request.php` · `edit-request.php` · `proposals.php` · `reviews.php` ·
-`favorites.php` · `earnings.php` · `messages.php` · `notifications.php` ·
+`favorites.php` · `downloads.php` · `earnings.php` · `messages.php` · `notifications.php` ·
 `disputes.php` · `portfolio.php` · `profile.php`
 
 **[PRO]** sections override the same way: `analytics.php` and `subscription.php`

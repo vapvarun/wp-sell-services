@@ -20,7 +20,7 @@
  {
   "id": "SVC-1.cart",
   "surface": "cart",
-  "url": "/cart/",
+  "url": "/service-cart/",
   "width": 390
  }
 ]

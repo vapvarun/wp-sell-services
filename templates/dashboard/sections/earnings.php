@@ -7,7 +7,7 @@
  *
  * @package WPSellServices\Templates
  * @since   1.1.0
- * @version 1.9.1
+ * @version 2.0.0
  *
  * @var int            $user_id        Current user ID.
  * @var VendorService  $vendor_service Vendor service instance.
@@ -157,7 +157,7 @@ $show_payout_banner = empty( $payout_method ) && 'none' !== $payout_banner_state
 				</span>
 			</div>
 			<a href="#wpss-withdrawal" class="wpss-btn wpss-btn--primary wpss-payout-banner__btn">
-				<?php esc_html_e( 'Set Up Payouts', 'wp-sell-services' ); ?>
+				<?php esc_html_e( 'Set up payouts', 'wp-sell-services' ); ?>
 			</a>
 		</div>
 	<?php endif; ?>
@@ -253,7 +253,7 @@ $show_payout_banner = empty( $payout_method ) && 'none' !== $payout_banner_state
 		</div>
 		<div class="wpss-stat-card">
 			<span class="wpss-stat-card__value"><?php echo esc_html( $earnings['completed_orders'] ); ?></span>
-			<span class="wpss-stat-card__label"><?php esc_html_e( 'Completed Orders', 'wp-sell-services' ); ?></span>
+			<span class="wpss-stat-card__label"><?php esc_html_e( 'Completed orders', 'wp-sell-services' ); ?></span>
 		</div>
 	</div>
 
@@ -288,7 +288,7 @@ $show_payout_banner = empty( $payout_method ) && 'none' !== $payout_banner_state
 
 	<!-- Withdrawal Request Form -->
 	<div id="wpss-withdrawal" class="wpss-earnings__withdrawal" style="margin-top: 2rem;">
-		<h3><?php esc_html_e( 'Request Withdrawal', 'wp-sell-services' ); ?></h3>
+		<h3><?php esc_html_e( 'Request withdrawal', 'wp-sell-services' ); ?></h3>
 
 		<?php // One withdrawal at a time: say so up front instead of offering a form the service refuses after submit. ?>
 		<?php if ( $earnings['available_balance'] >= $min_withdrawal && (float) $earnings['pending_withdrawal'] <= 0 ) : ?>
@@ -320,7 +320,7 @@ $show_payout_banner = empty( $payout_method ) && 'none' !== $payout_banner_state
 					</div>
 
 					<div class="wpss-form-group">
-						<label for="withdrawal_method"><?php esc_html_e( 'Payment Method', 'wp-sell-services' ); ?></label>
+						<label for="withdrawal_method"><?php esc_html_e( 'Payment method', 'wp-sell-services' ); ?></label>
 						<select name="method" id="withdrawal_method" class="wpss-select" required>
 							<option value=""><?php esc_html_e( 'Select method', 'wp-sell-services' ); ?></option>
 							<?php foreach ( $methods as $key => $label ) : ?>
@@ -362,7 +362,7 @@ $show_payout_banner = empty( $payout_method ) && 'none' !== $payout_banner_state
 
 				<div class="wpss-form-group">
 					<button type="submit" class="wpss-btn wpss-btn--primary" id="wpss-withdrawal-submit">
-						<?php esc_html_e( 'Request Withdrawal', 'wp-sell-services' ); ?>
+						<?php esc_html_e( 'Request withdrawal', 'wp-sell-services' ); ?>
 					</button>
 				</div>
 
@@ -426,25 +426,34 @@ $show_payout_banner = empty( $payout_method ) && 'none' !== $payout_banner_state
 	/**
 	 * Fires in the Payouts section's payout-methods area.
 	 *
-	 * The single place where payout-method rails render their vendor-facing UI,
-	 * so every method lives in ONE vendor section instead of separate nav items.
-	 * Manual withdrawal (above) is the universal baseline; add-ons (Pro PayPal
-	 * Payouts, Stripe Connect) hook here to render their setup/status when the
-	 * site owner has enabled that rail. Guarded with has_action() so a manual-
-	 * only site shows no empty block.
+	 * Every payout method lives in ONE vendor section. Manual withdrawal (above)
+	 * is the universal baseline; a method that registers a `render` card on
+	 * wpss_payout_method_registry (Pro PayPal Payouts, Stripe Connect) draws it
+	 * here. This action stays for anything that still hooks it. A manual-only site
+	 * shows no empty block.
 	 *
 	 * @since 1.2.0
 	 *
 	 * @param int    $user_id       Current vendor user ID.
 	 * @param string $payout_method The vendor's saved payout-method meta, if any.
 	 */
-	if ( has_action( 'wpss_payout_methods' ) ) :
+	$payout_rails = EarningsService::get_payout_rails();
+	if ( $payout_rails || has_action( 'wpss_payout_methods' ) ) :
 		?>
 		<div class="wpss-earnings__payout-methods wpss-payout-methods" style="margin-top: 2rem;">
-			<h3><?php esc_html_e( 'Payout Methods', 'wp-sell-services' ); ?></h3>
+			<h3><?php esc_html_e( 'Payout methods', 'wp-sell-services' ); ?></h3>
 			<p class="wpss-payout-methods__intro">
 				<?php esc_html_e( 'Set up how you would like to get paid. Your site can pay you manually using the withdrawal request above, or through one of the connected methods below.', 'wp-sell-services' ); ?>
 			</p>
+			<?php if ( $payout_rails ) : ?>
+				<div class="wpss-payout-rails">
+					<?php
+					foreach ( $payout_rails as $payout_rail ) {
+						call_user_func( $payout_rail, (int) $user_id );
+					}
+					?>
+				</div>
+			<?php endif; ?>
 			<?php do_action( 'wpss_payout_methods', $user_id, $payout_method ); ?>
 		</div>
 		<?php
@@ -455,7 +464,7 @@ $show_payout_banner = empty( $payout_method ) && 'none' !== $payout_banner_state
 	<div class="wpss-earnings__wallet wpss-wallet wpss-card">
 		<div class="wpss-wallet__header">
 			<div>
-				<h3><?php esc_html_e( 'Wallet Transactions', 'wp-sell-services' ); ?></h3>
+				<h3><?php esc_html_e( 'Wallet transactions', 'wp-sell-services' ); ?></h3>
 				<p class="wpss-form-hint"><?php esc_html_e( 'Every credit and debit on your wallet, newest first.', 'wp-sell-services' ); ?></p>
 			</div>
 			<?php
@@ -508,7 +517,7 @@ $show_payout_banner = empty( $payout_method ) && 'none' !== $payout_banner_state
 
 	<!-- Withdrawal History -->
 	<div class="wpss-earnings__history wpss-card" style="margin-top: 2rem;">
-		<h3><?php esc_html_e( 'Withdrawal History', 'wp-sell-services' ); ?></h3>
+		<h3><?php esc_html_e( 'Withdrawal history', 'wp-sell-services' ); ?></h3>
 
 		<?php if ( ! empty( $withdrawals ) ) : ?>
 			<div class="wpss-table-responsive">

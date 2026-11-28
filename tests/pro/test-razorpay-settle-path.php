@@ -69,17 +69,17 @@ $gateway_class = \WPSellServicesPro\Integrations\Razorpay\RazorpayGateway::class
 $shared = 'settle_verified_payment';
 wpss_t( method_exists( $gateway_class, $shared ), "RazorpayGateway::{$shared}() exists" );
 
-$rest_src = wpss_rzp_method_source( 'verify_payment' );
+$rest_src = wpss_rzp_method_source( 'rest_confirm_payment' ); // 2.0.0: Free's POST /payments/confirm, gateway=razorpay.
 $ajax_src = wpss_rzp_method_source( 'ajax_verify_payment' );
-wpss_t( false !== strpos( $rest_src, $shared . '(' ), "REST verify_payment() calls {$shared}()" );
+wpss_t( false !== strpos( $rest_src, $shared . '(' ), "REST rest_confirm_payment() calls {$shared}()" );
 wpss_t( false !== strpos( $ajax_src, $shared . '(' ), "AJAX ajax_verify_payment() calls {$shared}()" );
 wpss_t(
 	false === strpos( $rest_src, 'create_order(' ) && false === strpos( $rest_src, 'mark_as_paid(' ),
-	'REST verify_payment() no longer creates or marks the order itself'
+	'REST rest_confirm_payment() does not create or mark the order itself'
 );
 wpss_t(
-	false !== strpos( wpss_rzp_method_source( $shared ), '->settle(' ),
-	"{$shared}() settles through CheckoutIntentService::settle()"
+	false !== strpos( wpss_rzp_method_source( $shared ), '->settle_from_metadata(' ),
+	"{$shared}() settles through CheckoutIntentService::settle_from_metadata()"
 );
 
 // 2. One webhook event marks the order paid.
@@ -104,7 +104,8 @@ wpss_t(
 wpss_t( ! method_exists( $gateway_class, 'handle_payment_captured' ), 'the payment.captured handler is gone' );
 wpss_t( method_exists( $gateway_class, 'handle_order_paid' ), 'order.paid still has its handler' );
 
-// 3. AJAX handlers exist only on the standalone rail.
+// 3. AJAX handlers register on every rail (Basecamp 10550988413): verify must finish a payment
+// already taken after a rail switch; create is refused off our rail by wpss_gateway_require_enabled().
 //
 // wpss_uses_standalone_payments() reads the adapter IntegrationManager picked
 // at boot from wpss_general[ecommerce_platform], so a rail change is only
@@ -139,7 +140,7 @@ if ( ! $non_standalone ) {
 		$general['ecommerce_platform'] = $non_standalone;
 		update_option( 'wpss_general', $general );
 		$on_other = trim( (string) WP_CLI::runcommand( 'eval ' . escapeshellarg( $probe ), array( 'launch' => true, 'return' => true, 'exit_error' => false ) ) );
-		wpss_t( 'absent' === $on_other, "AJAX actions absent on the {$non_standalone} rail (got '{$on_other}')" );
+		wpss_t( 'registered' === $on_other, "AJAX actions still registered on the {$non_standalone} rail (got '{$on_other}')" );
 	} finally {
 		$general['ecommerce_platform'] = $original;
 		update_option( 'wpss_general', $general );

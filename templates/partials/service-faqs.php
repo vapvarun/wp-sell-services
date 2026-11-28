@@ -9,7 +9,7 @@
  *
  * @package WPSellServices\Templates
  * @since   1.0.0
- * @version 1.9.0
+ * @version 2.0.0
  *
  * @var WPSellServices\Models\Service $service    Service object.
  * @var int                            $service_id Service post ID.
@@ -19,7 +19,8 @@
 defined( 'ABSPATH' ) || exit;
 
 $service_id = get_the_ID();
-$faqs       = get_post_meta( $service_id, '_wpss_faqs', true ) ?: [];
+// Only complete rows render, so an incomplete stored row cannot print an empty box.
+$faqs = wpss_get_service_faqs( (int) $service_id );
 
 if ( empty( $faqs ) ) {
 	return;
@@ -36,7 +37,7 @@ do_action( 'wpss_before_service_faqs', $service_id );
 ?>
 
 <div class="wpss-service-faqs">
-	<h2><?php esc_html_e( 'Frequently Asked Questions', 'wp-sell-services' ); ?></h2>
+	<h2><?php esc_html_e( 'Frequently asked questions', 'wp-sell-services' ); ?></h2>
 
 	<div class="wpss-faq-list">
 		<?php foreach ( $faqs as $index => $faq ) : ?>

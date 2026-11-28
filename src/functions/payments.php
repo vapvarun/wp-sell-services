@@ -237,7 +237,8 @@ function wpss_get_checkout_badges( array $package ): array {
 			/* translators: %d: number of days. */
 			? sprintf( _n( '%d day from requirements', '%d days from requirements', $days, 'wp-sell-services' ), $days )
 			: '',
-		'revisions' => null === $revisions
+		// No revisions (a digital product, or a package without them) is not a reassurance.
+		'revisions' => null === $revisions || 0 === $revisions
 			? ''
 			: ( -1 === $revisions
 				? __( 'Unlimited revisions included', 'wp-sell-services' )
@@ -301,12 +302,13 @@ function wpss_get_checkout_badges( array $package ): array {
  *   - no real gateway has been configured yet
  *   - the owner has not turned it off
  *
- * So it disables itself the moment real credentials are saved. There is no
- * state to remember and no way to be silently stuck in test mode with a live
- * store - the thing that makes "enable a test gateway by default" dangerous
- * in most plugins.
+ * So it disables itself the moment real credentials are saved. And once the
+ * store has been live (wpss_store_is_live()) it latches off for good: an owner
+ * who turns Stripe off to rotate keys must not get a free "pay" button at
+ * checkout. The owner can still turn it back on by deleting the option.
  *
  * @since 1.4.0
+ * @since 1.9.4 Latches off once the store is live (Basecamp 10551463173).
  *
  * @return bool
  */
@@ -321,7 +323,38 @@ function wpss_demo_payments_enabled(): bool {
 		return false;
 	}
 
+	if ( wpss_store_is_live() ) {
+		update_option( 'wpss_demo_payments', 'no' );
+		return false;
+	}
+
 	return ! wpss_has_live_gateway();
+}
+
+/**
+ * Whether this store has taken, or can take, real money.
+ *
+ * A gateway other than Test and Offline is enabled with its keys, or an order
+ * exists that was not made with the Test gateway. Offline alone is not enough:
+ * it is on from activation, so it says nothing about a store being live.
+ *
+ * @since 1.9.4
+ *
+ * @return bool
+ */
+function wpss_store_is_live(): bool {
+	foreach ( wpss()->get_payment_gateways() as $id => $gateway ) {
+		if ( 'test' !== $id && ! wpss_gateway_supports( $gateway, 'manual_confirmation' ) && $gateway->is_enabled() ) {
+			return true;
+		}
+	}
+
+	global $wpdb;
+
+	// An order with no payment method yet (demo-seeded or an unpaid checkout) proves nothing: only one paid some other way than Test does.
+	// shortcut: unindexed on payment_method, but LIMIT 1 stops at the first real order and the answer latches; index it if demo stores grow huge.
+	// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
+	return (bool) $wpdb->get_var( "SELECT 1 FROM {$wpdb->prefix}wpss_orders WHERE payment_method <> 'test' LIMIT 1" );
 }
 
 /**
@@ -359,24 +392,14 @@ function wpss_has_live_gateway(): bool {
  *
  * The Offline gateway is on from activation, so "a live gateway exists" is true
  * on a brand-new site with nothing to warn about. The notice waits until money
- * can really move: a gateway with keys (Stripe, PayPal, ...) or a first order.
+ * can really move: wpss_store_is_live() (a gateway with keys, or a first real order).
  *
  * @since 1.9.3
  *
  * @return bool
  */
 function wpss_terms_notice_due(): bool {
-	if ( ! wpss_has_live_gateway() ) {
-		return false;
-	}
-
-	foreach ( wpss()->get_payment_gateways() as $id => $gateway ) {
-		if ( ! in_array( $id, array( 'test', 'offline' ), true ) && $gateway instanceof \WPSellServices\Integrations\Contracts\PaymentGatewayInterface && $gateway->is_enabled() ) {
-			return true;
-		}
-	}
-
-	return ( new \WPSellServices\Database\Repositories\OrderRepository() )->has_any();
+	return wpss_has_live_gateway() && wpss_store_is_live();
 }
 
 /**
@@ -404,13 +427,13 @@ function wpss_get_ecommerce_adapter( ?string $adapter_id = null ): ?\WPSellServi
 }
 
 /**
- * Get the order provider from the active e-commerce adapter.
+ * The one marketplace order provider, whichever rail takes the payment.
  *
  * @since 1.2.0
  *
- * @return \WPSellServices\Integrations\Contracts\OrderProviderInterface The marketplace order provider.
+ * @return \WPSellServices\Integrations\Standalone\StandaloneOrderProvider The marketplace order provider.
  */
-function wpss_get_order_provider(): \WPSellServices\Integrations\Contracts\OrderProviderInterface {
+function wpss_get_order_provider(): \WPSellServices\Integrations\Standalone\StandaloneOrderProvider {
 	// ONE order authority, always.
 	//
 	// Orders live in wpss_orders and belong to the marketplace. A third-party
@@ -579,20 +602,25 @@ function wpss_verify_gateway_nonce( array $actions ): bool {
  * boundary that decides whether a gateway can take money, and it should read
  * identically in all of them.
  *
+ * Also refused while WooCommerce, EDD or FluentCart takes payment (@since 1.9.4).
+ *
+ * Start legs only (create intent, create order). Never call it on a leg that
+ * finishes a payment the buyer already made (confirm, verify, capture, return):
+ * a gateway switched off mid-payment would leave a charge with no order.
+ *
  * @since 1.7.0
  *
- * @param object $gateway Gateway exposing is_enabled() and get_name().
+ * @param \WPSellServices\Integrations\Contracts\PaymentGatewayInterface $gateway Gateway exposing is_enabled() and get_name().
  * @return void Sends a JSON error and exits when the gateway is off.
  */
-function wpss_gateway_require_enabled( object $gateway ): void {
-	if ( method_exists( $gateway, 'is_enabled' ) && $gateway->is_enabled() ) {
+function wpss_gateway_require_enabled( \WPSellServices\Integrations\Contracts\PaymentGatewayInterface $gateway ): void {
+	// A shop plugin taking payment owns new payments too, so our gateways start none there.
+	if ( wpss_uses_standalone_payments() && $gateway->is_enabled() ) {
 		return;
 	}
 
-	$name = method_exists( $gateway, 'get_name' ) ? $gateway->get_name() : '';
-
 	wpss_log(
-		sprintf( 'Refused a payment action on the disabled gateway "%s".', $name ),
+		sprintf( 'Refused to start a payment on "%s": it is disabled or a shop plugin takes payment.', $gateway->get_name() ),
 		'warning'
 	);
 
@@ -651,18 +679,16 @@ function wpss_stripe_api_version(): string {
  *
  * @since 1.8.0
  *
- * @param object $gateway  Payment gateway.
- * @param float  $total    Payable total.
- * @param string $currency Currency code.
+ * @param \WPSellServices\Integrations\Contracts\PaymentGatewayInterface $gateway  Payment gateway.
+ * @param float                                                          $total    Payable total.
+ * @param string                                                         $currency Currency code.
  * @return string
  */
-function wpss_checkout_button_label( object $gateway, float $total, string $currency ): string {
-	/* translators: %s: formatted total */
-	$label = sprintf( __( 'Pay %s', 'wp-sell-services' ), wp_strip_all_tags( wpss_format_price( $total, $currency ) ) );
-
-	if ( method_exists( $gateway, 'get_checkout_button_label' ) ) {
-		$label = (string) $gateway->get_checkout_button_label( $total, $currency );
-	}
+function wpss_checkout_button_label( \WPSellServices\Integrations\Contracts\PaymentGatewayInterface $gateway, float $total, string $currency ): string {
+	$label = $gateway instanceof \WPSellServices\Integrations\Gateways\AbstractPaymentGateway
+		? $gateway->get_checkout_button_label( $total, $currency )
+		/* translators: %s: formatted total */
+		: sprintf( __( 'Pay %s', 'wp-sell-services' ), wp_strip_all_tags( wpss_format_price( $total, $currency ) ) );
 
 	/**
 	 * Filter the checkout button label for a gateway.
@@ -674,5 +700,264 @@ function wpss_checkout_button_label( object $gateway, float $total, string $curr
 	 * @param float  $total    Payable total.
 	 * @param string $currency Currency code.
 	 */
-	return (string) apply_filters( 'wpss_gateway_checkout_button_label', $label, method_exists( $gateway, 'get_id' ) ? (string) $gateway->get_id() : '', $total, $currency );
+	return (string) apply_filters( 'wpss_gateway_checkout_button_label', $label, $gateway->get_id(), $total, $currency );
+}
+
+/**
+ * Offline payments the owner still has to confirm: orders whose buyer chose the offline
+ * gateway and that wait in pending_payment for Mark as paid (Basecamp 10550842399).
+ *
+ * One count for the Dashboard's Action items card and the Orders menu bubble. COUNT(*) on
+ * idx_status, then a filter on the few pending rows.
+ *
+ * @since 1.9.4
+ *
+ * @return int
+ */
+function wpss_count_payments_to_confirm(): int {
+	global $wpdb;
+
+	$manual = wpss_manual_payment_sql();
+
+	// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- $manual is built from esc_sql()'d gateway ids.
+	return (int) $wpdb->get_var(
+		$wpdb->prepare(
+			"SELECT COUNT(*) FROM {$wpdb->prefix}wpss_orders WHERE status = %s AND {$manual}",
+			\WPSellServices\Models\ServiceOrder::STATUS_PENDING_PAYMENT
+		)
+	);
+}
+
+/**
+ * Whether a gateway has a feature (AbstractPaymentGateway::supports()). A gateway written against
+ * the bare interface has none.
+ *
+ * @since 2.0.0
+ *
+ * @param \WPSellServices\Integrations\Contracts\PaymentGatewayInterface $gateway Gateway.
+ * @param string                                                         $feature Feature name.
+ * @return bool
+ */
+function wpss_gateway_supports( \WPSellServices\Integrations\Contracts\PaymentGatewayInterface $gateway, string $feature ): bool {
+	return $gateway instanceof \WPSellServices\Integrations\Gateways\AbstractPaymentGateway && $gateway->supports( $feature );
+}
+
+/**
+ * Ids of the registered gateways whose money arrives outside the site (supports manual_confirmation).
+ *
+ * @since 2.0.0
+ *
+ * @return string[]
+ */
+function wpss_manual_gateway_ids(): array {
+	return array_keys( array_filter( wpss()->get_payment_gateways(), static fn( $g ) => wpss_gateway_supports( $g, 'manual_confirmation' ) ) );
+}
+
+/**
+ * Payment methods the admin can record on a manual order (Sell Services > Manual Order).
+ *
+ * @since 2.0.0
+ *
+ * @return array<string, string> Slug => label.
+ */
+function wpss_manual_order_payment_methods(): array {
+	/**
+	 * Filter the payment methods a manual order can record. Each counts as manual: Mark as paid,
+	 * the to-confirm queue, and never swept as abandoned.
+	 *
+	 * @since 2.0.0
+	 *
+	 * @param array<string, string> $methods Slug => label.
+	 */
+	return (array) apply_filters(
+		'wpss_manual_order_payment_methods',
+		array(
+			'manual'        => __( 'Manual', 'wp-sell-services' ),
+			'bank_transfer' => __( 'Bank transfer', 'wp-sell-services' ),
+			'cash'          => __( 'Cash', 'wp-sell-services' ),
+			'other'         => __( 'Other', 'wp-sell-services' ),
+		)
+	);
+}
+
+/**
+ * Every payment method confirmed by hand: registered gateways that support manual_confirmation,
+ * plus the manual-order methods. An unknown slug is NOT manual: a gateway whose plugin is off
+ * (Razorpay with Pro deactivated, Test with demo payments off) still took or takes money itself.
+ *
+ * @since 2.0.0
+ *
+ * @return string[]
+ */
+function wpss_manual_payment_methods(): array {
+	return array_values( array_unique( array_merge( wpss_manual_gateway_ids(), array_map( 'strval', array_keys( wpss_manual_order_payment_methods() ) ) ) ) );
+}
+
+/**
+ * Whether an order's payment method is confirmed by hand (wpss_manual_payment_methods()).
+ *
+ * @since 2.0.0
+ *
+ * @param string $method Order payment_method.
+ * @return bool
+ */
+function wpss_is_manual_payment_method( string $method ): bool {
+	return '' !== $method && in_array( $method, wpss_manual_payment_methods(), true );
+}
+
+/**
+ * SQL condition: the order's payment method is manual. Negate it with NOT ( ... ) for "no method
+ * yet, or one that confirms itself".
+ *
+ * @since 2.0.0
+ *
+ * @param string $column Column holding the method.
+ * @return string
+ */
+function wpss_manual_payment_sql( string $column = 'payment_method' ): string {
+	return "( {$column} IS NOT NULL AND {$column} IN ('" . implode( "','", array_map( 'esc_sql', wpss_manual_payment_methods() ) ) . "') )";
+}
+
+/**
+ * The payment methods a new checkout offers, in the owner's order: enabled, able to take the
+ * currency, sorted by wpss_general['payment_methods']. The first is the default.
+ *
+ * The one list for the checkout form, the cart checkout, GET /payments/methods and setup health,
+ * so the web and the app always agree. A method that is off still serves its existing orders
+ * (refunds, webhooks, receipts); it is only left out here.
+ *
+ * @since 2.0.0
+ *
+ * @param string $currency Currency the checkout charges; the store currency when empty.
+ * @return array<string, \WPSellServices\Integrations\Contracts\PaymentGatewayInterface>
+ */
+function wpss_get_checkout_gateways( string $currency = '' ): array {
+	$currency = '' !== $currency ? $currency : wpss_get_currency();
+	$gateways = array_filter(
+		wpss_sort_payment_methods( wpss()->get_payment_gateways() ),
+		static fn( $g ) => $g->is_enabled() && $g->supports_currency( $currency )
+	);
+
+	/**
+	 * Filter the payment methods a new checkout offers.
+	 *
+	 * @since 2.0.0
+	 *
+	 * @param array  $gateways Gateways keyed by id, in display order.
+	 * @param string $currency Currency of the checkout.
+	 */
+	return (array) apply_filters( 'wpss_checkout_gateways', $gateways, $currency );
+}
+
+/**
+ * Put gateways in the owner's order (wpss_general['payment_methods']). A method the owner has
+ * not placed keeps its registration order after the placed ones. Shared by the checkout and the
+ * Payment methods table, so the two always agree.
+ *
+ * @since 2.0.0
+ *
+ * @param array<string, mixed> $gateways Gateways keyed by id.
+ * @return array<string, mixed>
+ */
+function wpss_sort_payment_methods( array $gateways ): array {
+	$rank = array_flip( array_map( 'strval', array_values( (array) ( get_option( 'wpss_general', array() )['payment_methods'] ?? array() ) ) ) );
+	$keys = array_keys( $gateways );
+	$pos  = array_flip( $keys );
+
+	usort( $keys, static fn( $a, $b ) => ( $rank[ $a ] ?? PHP_INT_MAX ) <=> ( $rank[ $b ] ?? PHP_INT_MAX ) ?: $pos[ $a ] <=> $pos[ $b ] );
+
+	return array_combine( $keys, array_map( static fn( $k ) => $gateways[ $k ], $keys ) ) ?: array();
+}
+
+/**
+ * Every registered payment method as the owner's Payment methods table shows it, in the owner's
+ * order: on/off as saved, and a status saying whether buyers can use it.
+ *
+ * Read by the Settings table and GET /payments/settings, so the screen and the app show the same.
+ *
+ * @since 2.0.0
+ *
+ * @return array<int, array{id: string, name: string, enabled: bool, status: string, status_label: string, option_group: string}>
+ */
+function wpss_payment_method_rows(): array {
+	$currency = wpss_get_currency();
+	$labels   = array(
+		'off'         => __( 'Off', 'wp-sell-services' ),
+		'needs_setup' => __( 'Needs setup', 'wp-sell-services' ),
+		/* translators: %s: currency code */
+		'currency'    => sprintf( __( 'Does not take %s', 'wp-sell-services' ), $currency ),
+		'test'        => __( 'Test mode', 'wp-sell-services' ),
+		'live'        => __( 'Ready', 'wp-sell-services' ),
+	);
+	$rows     = array();
+
+	foreach ( wpss_sort_payment_methods( wpss()->get_payment_gateways() ) as $id => $gateway ) {
+		$card = $gateway->get_settings_card();
+		if ( ! $card ) {
+			continue;
+		}
+
+		// The saved switch, not is_enabled(): Stripe and PayPal also need their keys to count as on.
+		$on     = ! empty( ( (array) get_option( $card['option_group'], array() ) )['enabled'] );
+		$status = match ( true ) {
+			! $on                                      => 'off',
+			! $gateway->is_enabled()                   => 'needs_setup',
+			! $gateway->supports_currency( $currency ) => 'currency',
+			! empty( $card['test_mode'] )              => 'test',
+			default                                    => 'live',
+		};
+
+		$rows[] = array(
+			'id'           => (string) $id,
+			'name'         => (string) $card['title'],
+			'enabled'      => $on,
+			'status'       => $status,
+			'status_label' => $labels[ $status ],
+			'option_group' => (string) $card['option_group'],
+		);
+	}
+
+	return $rows;
+}
+
+/**
+ * Save the owner's payment method order and on/off switches.
+ *
+ * The switch is merged into the gateway's own option: its sanitizer rebuilds the whole array, so a
+ * write carrying only 'enabled' would wipe the keys. Unknown ids are refused before anything is saved.
+ *
+ * @since 2.0.0
+ *
+ * @param string[]            $order   Gateway ids, first = default. Empty leaves the order as it is.
+ * @param array<string, bool> $enabled Gateway id => on.
+ * @return true|\WP_Error
+ */
+function wpss_save_payment_methods( array $order, array $enabled = array() ) {
+	$gateways = wpss()->get_payment_gateways();
+	$order    = array_values( array_unique( array_map( static fn( $id ) => sanitize_key( (string) $id ), $order ) ) );
+	$unknown  = array_diff( array_merge( $order, array_map( 'strval', array_keys( $enabled ) ) ), array_map( 'strval', array_keys( $gateways ) ) );
+
+	if ( $unknown ) {
+		/* translators: %s: comma-separated gateway ids */
+		return new \WP_Error( 'wpss_unknown_payment_method', sprintf( __( 'Unknown payment method: %s.', 'wp-sell-services' ), implode( ', ', $unknown ) ), array( 'status' => 400 ) );
+	}
+
+	if ( $order ) {
+		$general                    = (array) get_option( 'wpss_general', array() );
+		$general['payment_methods'] = $order;
+		update_option( 'wpss_general', $general );
+	}
+
+	foreach ( $enabled as $id => $on ) {
+		$card = $gateways[ $id ]->get_settings_card();
+		if ( ! $card ) {
+			continue;
+		}
+
+		$stored            = (array) get_option( $card['option_group'], array() );
+		$stored['enabled'] = $on ? '1' : '';
+		update_option( $card['option_group'], $stored );
+	}
+
+	return true;
 }

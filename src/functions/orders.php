@@ -326,6 +326,7 @@ function wpss_order_actor_role( object $order, int $user_id ): string {
  * can carry "stripe" as its method and still belongs to Woo.
  *
  * @since 1.9.0
+ * @since 1.9.4 Defaults from the order's platform, not only from the active rail's filter.
  *
  * @param object $order Order row or model.
  * @return string Human-readable platform name, or '' when we collected the money.
@@ -342,6 +343,8 @@ function wpss_order_money_rail( object $order ): string {
 	 * @param string $rail  Platform name, '' for orders we collected.
 	 * @param object $order Order row or model.
 	 */
+	// Each active shop's adapter answers this on every route (Pro register_order_sync()). A shop that
+	// is deactivated answers nothing, so its old orders become ours to refund by hand (Basecamp 10550988379).
 	return (string) apply_filters( 'wpss_order_money_rail', '', $order );
 }
 
@@ -475,7 +478,7 @@ function wpss_get_order_url( int $order_id, string $section = '', ?object $order
 	}
 
 	$order_slug = apply_filters( 'wpss_service_order_slug', 'service-order' );
-	return home_url( '/' . $order_slug . '/' . $order_id . '/' );
+	return wpss_route_url( $order_slug . '/' . $order_id . '/', array( 'wpss_service_order' => $order_id ) );
 }
 
 /**
@@ -896,7 +899,7 @@ function wpss_get_order_payment_reference( object $order ): ?array {
 	}
 
 	return array(
-		'label'  => (string) ( $reference['label'] ?? __( 'Payment Reference', 'wp-sell-services' ) ),
+		'label'  => (string) ( $reference['label'] ?? __( 'Payment reference', 'wp-sell-services' ) ),
 		'number' => (string) $reference['number'],
 		'url'    => (string) ( $reference['url'] ?? '' ),
 	);
@@ -981,8 +984,11 @@ function wpss_get_order_subject( object $order, string $context = 'public' ): ar
 		$request_post    = $parent_id > 0 ? get_post( $parent_id ) : null;
 
 		if ( $request_post && 'wpss_request' === $request_post->post_type ) {
-			$subject['label'] = $request_post->post_title;
-			$subject['url']   = $is_admin ? (string) get_edit_post_link( $request_post->ID, 'raw' ) : '';
+			$subject['label'] = wpss_is_private_offer( $parent_id )
+				/* translators: %s: offer title. */
+				? sprintf( __( 'Private offer: %s', 'wp-sell-services' ), $request_post->post_title )
+				: $request_post->post_title;
+			$subject['url'] = $is_admin ? (string) get_edit_post_link( $request_post->ID, 'raw' ) : '';
 
 			return $subject;
 		}
@@ -1096,8 +1102,16 @@ function wpss_offline_payment_notice( object $order ): string {
 	$proof = \WPSellServices\Services\PaymentReceiptService::is_enabled()
 		&& null !== ( new \WPSellServices\Database\Repositories\PaymentReceiptRepository() )->get_pending_for_order( (int) $order->id );
 
-	return $proof
-		? __( 'Payment proof received. We will confirm it shortly and let you know.', 'wp-sell-services' )
+	if ( $proof ) {
+		return __( 'Payment proof received. We will confirm it shortly and let you know.', 'wp-sell-services' );
+	}
+
+	// A digital product (not a tip or other sub-order on it) is downloaded, not worked on.
+	$digital = ! in_array( (string) ( $order->platform ?? '' ), wpss_get_sub_order_platforms(), true )
+		&& wpss_service_type_supports( (int) ( $order->service_id ?? 0 ), 'file' );
+
+	return $digital
+		? __( 'Order placed and waiting for your payment. Your download is ready once it is confirmed.', 'wp-sell-services' )
 		: __( 'Order placed and waiting for your payment. Work starts once it is confirmed.', 'wp-sell-services' );
 }
 
@@ -1215,7 +1229,8 @@ function wpss_get_reorder_plan( \WPSellServices\Models\ServiceOrder $order, int 
 	// What the last order cost for the same quantity, so a lower quantity is not read as a price change.
 	$previous = round( ( (float) $order->subtotal * $quantity / max( 1, $bought_quantity ) ) + (float) $order->addons_total, wpss_get_currency_decimals() );
 	$current  = round( (float) $line['subtotal'] + (float) $line['addons_total'], wpss_get_currency_decimals() );
-	$changed  = abs( $current - $previous ) > 0.005;
+	// An order in another currency cannot be compared with today's price.
+	$changed = strtoupper( (string) $order->currency ) === wpss_get_currency() && abs( $current - $previous ) > 0.005;
 
 	if ( $changed ) {
 		$warnings[] = sprintf(
@@ -1279,4 +1294,33 @@ function wpss_cancel_window_rule(): string {
 		),
 		$hours
 	);
+}
+
+/**
+ * When a delivered order completes on its own if the buyer does nothing (Basecamp 10550841989).
+ *
+ * The auto-complete sweep (OrderWorkflowManager::auto_complete_orders()) completes an order
+ * awaiting approval once its latest delivery is auto_complete_days old, which can free the
+ * vendor's money at once. The order page, the Delivery Ready email and the REST order read this
+ * so buyer and vendor see the same deadline the sweep acts on.
+ *
+ * @since 1.9.4
+ *
+ * @param object $order Order with id and status.
+ * @return string|null UTC MySQL datetime, or null when nothing will auto-complete.
+ */
+function wpss_get_auto_complete_at( object $order ): ?string {
+	$days = (int) wpss_get_option( 'orders', 'auto_complete_days' );
+
+	if ( $days <= 0 || ! in_array( (string) ( $order->status ?? '' ), array( \WPSellServices\Models\ServiceOrder::STATUS_PENDING_APPROVAL, \WPSellServices\Models\ServiceOrder::STATUS_DELIVERED ), true ) ) {
+		return null;
+	}
+
+	global $wpdb;
+
+	// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- one indexed MAX per order view.
+	$delivered = $wpdb->get_var( $wpdb->prepare( "SELECT MAX( created_at ) FROM {$wpdb->prefix}wpss_deliveries WHERE order_id = %d", (int) $order->id ) );
+	$timestamp = wpss_utc_timestamp( $delivered );
+
+	return $timestamp ? gmdate( 'Y-m-d H:i:s', $timestamp + $days * DAY_IN_SECONDS ) : null;
 }

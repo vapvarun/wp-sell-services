@@ -301,6 +301,31 @@ class API {
 			]
 		);
 
+		// GET|POST /modules - Settings > Features: every feature module, switched on or off (2.0.0).
+		register_rest_route(
+			'wpss/v1',
+			'/modules',
+			[
+				[
+					'methods'             => \WP_REST_Server::READABLE,
+					'callback'            => static fn() => new \WP_REST_Response( [ 'groups' => wpss_module_rows() ] ),
+					'permission_callback' => 'wpss_rest_require_admin',
+				],
+				[
+					'methods'             => \WP_REST_Server::EDITABLE,
+					'callback'            => [ $this, 'save_modules' ],
+					'permission_callback' => 'wpss_rest_require_admin',
+					'args'                => [
+						'enabled' => [
+							'description' => __( 'Module id => on (true) or off (false).', 'wp-sell-services' ),
+							'type'        => 'object',
+							'required'    => true,
+						],
+					],
+				],
+			]
+		);
+
 		// Settings endpoint (public).
 		register_rest_route(
 			'wpss/v1',
@@ -637,6 +662,30 @@ class API {
 	}
 
 	/**
+	 * POST /modules: switch feature modules on or off.
+	 *
+	 * @since 2.0.0
+	 *
+	 * @param \WP_REST_Request $request Request with `enabled` (id => bool).
+	 * @return \WP_REST_Response|\WP_Error The groups as saved, plus every switch that changed.
+	 */
+	public function save_modules( \WP_REST_Request $request ) {
+		$enabled = array_map( 'rest_sanitize_boolean', (array) $request->get_param( 'enabled' ) );
+		$changed = wpss_set_modules( $enabled );
+
+		if ( is_wp_error( $changed ) ) {
+			return $changed;
+		}
+
+		return new \WP_REST_Response(
+			[
+				'changed' => $changed,
+				'groups'  => wpss_module_rows(),
+			]
+		);
+	}
+
+	/**
 	 * Get public settings.
 	 *
 	 * @return \WP_REST_Response
@@ -647,12 +696,16 @@ class API {
 			'currency_symbol'     => wpss_get_currency_symbol(),
 			'currency_position'   => wpss_get_currency_position(),
 			'decimal_places'      => wpss_get_decimal_places(),
+			// Additive (contract_version unchanged): the separators and the pattern the web uses, so the app formats alike.
+			'thousand_separator'  => wpss_get_price_separators()['thousand'],
+			'decimal_separator'   => wpss_get_price_separators()['decimal'],
+			'price_pattern'       => wpss_money_js_config()['pattern'],
 			'min_order_amount'    => (float) get_option( 'wpss_min_order_amount', 5 ),
 			'max_order_amount'    => (float) get_option( 'wpss_max_order_amount', 10000 ),
 			'vendor_registration' => wpss_get_option( 'vendor', 'vendor_registration' ),
 			'service_moderation'  => (bool) wpss_get_option( 'vendor', 'require_service_moderation' ),
 			'review_moderation'   => (bool) wpss_get_option( 'vendor', 'moderate_reviews' ),
-			'max_file_size'       => (int) wpss_get_option( 'advanced', 'max_file_size' ) * 1024 * 1024, // MB to bytes.
+			'max_file_size'       => wpss_get_max_upload_size(), // Bytes: the setting, capped by the server's PHP limit.
 			'allowed_file_types'  => explode( ',', (string) wpss_get_option( 'advanced', 'allowed_file_types' ) ),
 			// Page IDs, or NULL where the site has no published page for that
 			// key. `vendors` and `terms` are never created by the installer, so
@@ -860,6 +913,9 @@ class API {
 					'milestones'     => $can_pay_single_order,
 					'tips'           => $can_pay_single_order && wpss_tipping_enabled(),
 					'extensions'     => $can_pay_single_order,
+
+					// Every feature module, on or off (2.0.0), so the app hides what the owner switched off.
+					'modules'        => array_map( 'wpss_module_enabled', array_column( wpss_modules(), 'id', 'id' ) ),
 
 					/*
 					 * NOT PUBLISHED HERE, deliberately: portfolio, reviews and
@@ -1216,7 +1272,7 @@ class API {
 					return [
 						'id'           => (int) $order->id,
 						'order_number' => $order->order_number,
-						'service'      => wpss_get_order_title( $order ) ?: __( 'Deleted Service', 'wp-sell-services' ),
+						'service'      => wpss_get_order_title( $order ) ?: __( 'Deleted service', 'wp-sell-services' ),
 						'total'        => wpss_format_currency( (float) $order->total, $order->currency ),
 						'created_at'   => wpss_rest_date( $order->created_at ),
 					];

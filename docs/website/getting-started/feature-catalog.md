@@ -101,5 +101,5 @@ Entries are added only after the feature has been exercised, not when the code
 lands. A row here is a promise; an owner reads it before buying.
 
 Related: [Free vs Pro](free-vs-pro.md) ·
-[Capabilities](https://github.com/vapvarun/wp-sell-services/blob/main/CAPABILITIES.md) · `audit/FEATURE_AUDIT.md` for the
+[Capabilities](https://github.com/vapvarun/wp-sell-services/blob/main/CAPABILITIES.md) · `audit/manifest.json` for the
 developer-side inventory.

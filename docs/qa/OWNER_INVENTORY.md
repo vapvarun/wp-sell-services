@@ -38,7 +38,6 @@ Every option the code reads, with the default it falls back to. **A blank defaul
 | `wpss_min_order_amount` | `5` | 2 |  | src/API/API.php |
 | `wpss_max_order_amount` | `10000` | 2 |  | src/API/API.php |
 | `wpss_order_confirmation_page` | `` | 2 |  | src/functions/orders.php |
-| `wpss_popular_searches` | `array(` | 2 |  | src/Services/SearchService.php |
 | `wpss_standalone_migrated` | `` | 1 |  | wp-sell-services.php |
 | `wpss_version` | `''` | 1 |  | src/Core/Plugin.php |
 | `wpss_ledger_reconciled` | `false` | 1 |  | src/Core/Plugin.php |
@@ -593,7 +592,6 @@ BuddyPress notifications: 0 · WooCommerce emails: 32 · mail filters: 57
 - `wpss_notification_types` — src/Admin/Settings.php
 - `wpss_foreign_page_map` — src/Admin/PageDropdownWalker.php
 - `wpss_admin_menu_label` — src/Admin/Admin.php
-- `wpss_manual_order_currencies` — src/Admin/Pages/ManualOrderPage.php
 - `wpss_docs_url` — src/Admin/Pages/UpgradePage.php
 - `wpss_service_meta_fields` — src/Admin/Metaboxes/ServiceMetabox.php
 - `wpss_service_is_featured` — src/Admin/Metaboxes/ServiceMetabox.php
@@ -754,9 +752,6 @@ BuddyPress notifications: 0 · WooCommerce emails: 32 · mail filters: 57
 - `wpss_email_before_send` — src/Services/EmailService.php
 - `wpss_pre_submit_delivery` — src/Services/DeliveryService.php
 - `wpss_cascade_preserve_shared_records` — src/Services/DataCascadeHandler.php
-- `wpss_search_results` — src/Services/SearchService.php
-- `wpss_search_query_args` — src/Services/SearchService.php
-- `wpss_search_suggestions` — src/Services/SearchService.php
 
 </details>
 
@@ -764,7 +759,7 @@ BuddyPress notifications: 0 · WooCommerce emails: 32 · mail filters: 57
 
 Lines in the readme that make a claim the smoke must prove. Confirm the real ones into `promises[]` in `qa-config.json`; each becomes a hard row.
 
-- `readme.txt:235` — Yes. Vendors can enable "Vacation Mode" which automatically pauses all their services from accepting new orders while keeping them published. A custom vacation message displays on their profile.
+- `readme.txt:235` — Yes. Vendors can enable "Vacation mode" which automatically pauses all their services from accepting new orders while keeping them published. A custom vacation message displays on their profile.
 
 ## What activation creates
 

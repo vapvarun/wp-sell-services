@@ -258,7 +258,8 @@ function wpss_validate_registry( $items, string $contract, string $filter ): arr
 	$valid = array();
 
 	foreach ( (array) $items as $id => $provider ) {
-		if ( is_string( $id ) && '' !== $id && $provider instanceof $contract ) {
+		// The key is the id every lookup uses, so it must be the provider's own (orders store get_id()).
+		if ( is_string( $id ) && '' !== $id && $provider instanceof $contract && ( ! method_exists( $provider, 'get_id' ) || $provider->get_id() === $id ) ) {
 			$valid[ $id ] = $provider;
 			continue;
 		}
@@ -267,7 +268,7 @@ function wpss_validate_registry( $items, string $contract, string $filter ): arr
 			esc_html( $filter ),
 			sprintf(
 				/* translators: 1: registry id, 2: contract class. */
-				esc_html__( 'The entry "%1$s" was ignored: it must be an instance of %2$s, keyed by a string id.', 'wp-sell-services' ),
+				esc_html__( 'The entry "%1$s" was ignored: it must be an instance of %2$s, keyed by its own get_id().', 'wp-sell-services' ),
 				esc_html( (string) $id ),
 				esc_html( $contract )
 			),
@@ -276,4 +277,20 @@ function wpss_validate_registry( $items, string $contract, string $filter ): arr
 	}
 
 	return $valid;
+}
+
+/**
+ * An admin submenu title with WordPress's count bubble when something is waiting.
+ *
+ * Every WP Sell Services menu with a queue draws its bubble here, from the same count as that
+ * queue's Dashboard card (Basecamp 10550910764).
+ *
+ * @since 1.9.4
+ *
+ * @param string $title Menu title.
+ * @param int    $count Items waiting on the owner.
+ * @return string
+ */
+function wpss_admin_menu_title( string $title, int $count ): string {
+	return $count > 0 ? sprintf( '%s <span class="awaiting-mod">%s</span>', $title, esc_html( number_format_i18n( $count ) ) ) : $title;
 }

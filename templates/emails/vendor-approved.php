@@ -11,7 +11,7 @@
  *
  * @package WPSellServices\Templates\Emails
  * @since   1.2.0
- * @version 1.9.3
+ * @version 2.0.0
  *
  * @var string  $dashboard_url Vendor dashboard URL.
  * @var WP_User $recipient     Recipient user object (vendor).
@@ -21,7 +21,7 @@
 
 defined( 'ABSPATH' ) || exit;
 
-$base_color  = $base_color ?? '#7f54b3';
+$base_color  = $base_color ?? '#4f46e5';
 $reactivated = ! empty( $reactivated );
 
 /**
@@ -88,7 +88,7 @@ do_action( 'wpss_email_content_before', 'vendor_approved', $recipient ?? null );
 	 * @param string $button_text Default button text.
 	 * @param string $type        Email type identifier.
 	 */
-	$button_text = apply_filters( 'wpss_email_button_text', __( 'Go to Your Dashboard', 'wp-sell-services' ), 'vendor_approved' );
+	$button_text = apply_filters( 'wpss_email_button_text', __( 'Go to your dashboard', 'wp-sell-services' ), 'vendor_approved' );
 	?>
 	<?php if ( ! empty( $button_url ) ) : ?>
 	<a href="<?php echo esc_url( $button_url ); ?>" style="display: inline-block; background-color: #28a745; color: #ffffff; padding: 12px 24px; text-decoration: none; border-radius: 4px; font-weight: 600;">

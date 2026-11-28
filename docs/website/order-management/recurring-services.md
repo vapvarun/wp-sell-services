@@ -16,17 +16,17 @@ Sell services that bill on a schedule: weekly, monthly, quarterly, or yearly. Th
 > add_filter( 'wpss_pro_recurring_feature_available', '__return_true' );
 > ```
 >
-> Once the filter returns true, the settings appear under **Sell Services > Settings > Orders & Disputes** and the rest of this page applies. We will announce general availability in a release note; this banner comes down at that point.
+> Once the filter returns true, the settings appear under **Sell Services > Settings > Orders & disputes** and the rest of this page applies. We will announce general availability in a release note; this banner comes down at that point.
 
 ## Enable recurring billing on a service
 
 ### From the frontend Service Wizard
 
-Vendors can enable recurring billing directly from the frontend wizard at **Dashboard > Create Service > Pricing step**. A **Recurring Billing** section appears in the Pricing step when all of these are true:
+Vendors can enable recurring billing directly from the frontend wizard at **Dashboard > Create Service > Pricing step**. A **Recurring billing** section appears in the Pricing step when all of these are true:
 
 - The Pro plugin is active.
 - The `wpss_pro_recurring_feature_available` filter returns true (see the notice above).
-- Recurring services are globally enabled in **Sell Services > Settings > Orders & Disputes**.
+- Recurring services are globally enabled in **Sell Services > Settings > Orders & disputes**.
 
 Toggle **Enable recurring billing** on, then pick a billing frequency: Weekly, Monthly, Quarterly, or Yearly.
 
@@ -36,7 +36,7 @@ Toggle **Enable recurring billing** on, then pick a billing frequency: Weekly, M
 2. Mark the package as **Recurring** and pick the interval.
 3. Buyers see the interval on the service page and at checkout.
 
-Recurring billing runs on Stripe. Each cycle creates a new order for the vendor automatically, so delivery and messaging work exactly like one-off orders.
+Recurring billing runs on Stripe. Each cycle creates a new order for the vendor automatically, so delivery and messaging work exactly like one-off orders. A renewal order is marked paid with Stripe's payment id, the same way checkout marks an order paid, so it refunds and reports like any other order. If Stripe sends the same renewal event twice, only one order is made. A renewal starts straight away: the buyer answered the service's requirements on the first order.
 
 ## Managing subscriptions
 

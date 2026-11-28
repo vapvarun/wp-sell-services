@@ -16,7 +16,7 @@ Manual orders work exactly like regular orders once created. Vendors and buyers 
 
 ## How to Create a Manual Order
 
-Go to **Sell Services > Orders** and click **Create Order**. The form walks you through each step:
+Go to **Sell Services > Orders** and click **Create order**. The form walks you through each step:
 
 ### 1. Pick the Service and Package
 
@@ -54,7 +54,7 @@ The pricing summary shows:
 | Delivered | Order with delivery already submitted |
 | Completed | Historical order that is already finished |
 
-If you select "Pending Requirements" but the service has no requirements, the order automatically moves to "In Progress" instead.
+If you select "Pending Requirements" but the service has no requirements, the order automatically moves to "In progress" instead.
 
 **Payment details:**
 
@@ -73,19 +73,19 @@ Add any internal notes about the order. These are only visible to admins, not to
 
 ### 6. Submit
 
-Click **Create Order**. The system generates an order number, creates the order record, and sets up the conversation thread between buyer and vendor.
+Click **Create order**. The system generates an order number, creates the order record, and sets up the conversation thread between buyer and vendor.
 
 After creation, you see:
 - The order number and a link to view it
 - A **Submit Requirements** button (if the service has requirements and the order is in "Pending Requirements" status)
-- A **Create Another Order** button to start a new one
+- A **Create another order** button to start a new one
 
 ## What Happens After Creation
 
 The order follows the same workflow as any checkout-created order:
 
 - If status is **Pending Requirements**, the buyer (or you) fills in requirements, then the vendor starts work
-- If status is **In Progress**, the vendor is notified and the delivery deadline starts
+- If status is **In progress**, the vendor is notified and the delivery deadline starts
 - If status is **Completed**, no further action is needed
 
 ## Things to Keep in Mind

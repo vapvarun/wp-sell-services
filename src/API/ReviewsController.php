@@ -85,19 +85,19 @@ class ReviewsController extends RestController {
 							'required'    => true,
 						),
 						'rating_communication' => array(
-							'description' => __( 'Optional Communication rating (1-5).', 'wp-sell-services' ),
+							'description' => __( 'Optional communication rating (1-5).', 'wp-sell-services' ),
 							'type'        => 'integer',
 							'minimum'     => 1,
 							'maximum'     => 5,
 						),
 						'rating_quality'       => array(
-							'description' => __( 'Optional Quality rating (1-5).', 'wp-sell-services' ),
+							'description' => __( 'Optional quality rating (1-5).', 'wp-sell-services' ),
 							'type'        => 'integer',
 							'minimum'     => 1,
 							'maximum'     => 5,
 						),
 						'rating_value'         => array(
-							'description' => __( 'Optional Value rating (1-5).', 'wp-sell-services' ),
+							'description' => __( 'Optional value rating (1-5).', 'wp-sell-services' ),
 							'type'        => 'integer',
 							'minimum'     => 1,
 							'maximum'     => 5,
@@ -168,19 +168,19 @@ class ReviewsController extends RestController {
 							'required'    => true,
 						),
 						'rating_communication' => array(
-							'description' => __( 'Optional Communication rating (1-5).', 'wp-sell-services' ),
+							'description' => __( 'Optional communication rating (1-5).', 'wp-sell-services' ),
 							'type'        => 'integer',
 							'minimum'     => 1,
 							'maximum'     => 5,
 						),
 						'rating_quality'       => array(
-							'description' => __( 'Optional Quality rating (1-5).', 'wp-sell-services' ),
+							'description' => __( 'Optional quality rating (1-5).', 'wp-sell-services' ),
 							'type'        => 'integer',
 							'minimum'     => 1,
 							'maximum'     => 5,
 						),
 						'rating_value'         => array(
-							'description' => __( 'Optional Value rating (1-5).', 'wp-sell-services' ),
+							'description' => __( 'Optional value rating (1-5).', 'wp-sell-services' ),
 							'type'        => 'integer',
 							'minimum'     => 1,
 							'maximum'     => 5,
@@ -463,6 +463,10 @@ class ReviewsController extends RestController {
 			)
 		);
 
+		if ( is_wp_error( $created ) ) {
+			return $created;
+		}
+
 		if ( ! $created ) {
 			return new WP_Error(
 				'rest_review_failed',
@@ -504,18 +508,14 @@ class ReviewsController extends RestController {
 		$updates    = array();
 		$new_status = null;
 
-		// Customers can update rating and review text.
-		if ( (int) $review->customer_id === get_current_user_id() ) {
-			if ( $request->has_param( 'rating' ) ) {
-				$rating = (int) $request->get_param( 'rating' );
-				if ( $rating >= 1 && $rating <= 5 ) {
-					$updates['rating'] = $rating;
-				}
-			}
-
-			if ( $request->has_param( 'review' ) ) {
-				$updates['review'] = sanitize_textarea_field( $request->get_param( 'review' ) );
-			}
+		// A review is final once submitted: the buyer cannot rewrite its stars or text
+		// (owner decision, Basecamp 10546305098). Refused with a reason, not ignored.
+		if ( (int) $review->customer_id === get_current_user_id() && ( $request->has_param( 'rating' ) || $request->has_param( 'review' ) ) ) {
+			return new WP_Error(
+				'rest_review_immutable',
+				__( 'A review cannot be changed after it is submitted.', 'wp-sell-services' ),
+				array( 'status' => 400 )
+			);
 		}
 
 		// Admins can update status.
@@ -548,7 +548,7 @@ class ReviewsController extends RestController {
 
 			// Audited only once stored, and only when the name really changed.
 			$old_name = (string) ( $review->reviewer_name ?? '' );
-			if ( false !== $saved && array_key_exists( 'reviewer_name', $updates ) && (string) $updates['reviewer_name'] !== $old_name ) {
+			if ( false !== $saved && (string) $updates['reviewer_name'] !== $old_name ) {
 				/**
 				 * Fires when an admin edits a stored field on a review.
 				 *
@@ -560,11 +560,6 @@ class ReviewsController extends RestController {
 				 * @param string $after     New value.
 				 */
 				do_action( 'wpss_review_edited', $review_id, 'reviewer_name', $old_name, (string) $updates['reviewer_name'] );
-			}
-
-			// Update rating cache if rating changed.
-			if ( isset( $updates['rating'] ) ) {
-				self::update_rating_cache( (int) $review->service_id, (int) $review->vendor_id );
 			}
 		}
 
@@ -882,7 +877,7 @@ class ReviewsController extends RestController {
 		if ( ! $review || (int) $review->customer_id !== get_current_user_id() ) {
 			return new WP_Error(
 				'wpss_not_owner',
-				__( 'You can only edit your own reviews.', 'wp-sell-services' ),
+				__( 'Only the site owner can change a review.', 'wp-sell-services' ),
 				array( 'status' => 403 )
 			);
 		}
@@ -1100,16 +1095,18 @@ class ReviewsController extends RestController {
 					'readonly'    => true,
 				),
 				'rating'       => array(
-					'description' => __( 'Rating (1-5).', 'wp-sell-services' ),
+					'description' => __( 'Rating (1-5). Set when the review is created; final afterwards.', 'wp-sell-services' ),
 					'type'        => 'integer',
 					'context'     => array( 'view', 'edit' ),
 					'minimum'     => 1,
 					'maximum'     => 5,
+					'readonly'    => true,
 				),
 				'review'       => array(
-					'description' => __( 'Review text.', 'wp-sell-services' ),
+					'description' => __( 'Review text. Set when the review is created; final afterwards.', 'wp-sell-services' ),
 					'type'        => 'string',
 					'context'     => array( 'view', 'edit' ),
+					'readonly'    => true,
 				),
 				'status'       => array(
 					'description' => __( 'Review status.', 'wp-sell-services' ),

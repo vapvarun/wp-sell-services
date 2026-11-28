@@ -534,8 +534,10 @@ article.wpss-service-card:hover {
 
 .wpss-service-card__vendor {
 	display: flex;
+	flex-wrap: wrap; /* the level badge drops to its own line in a narrow card instead of running off it */
 	align-items: center;
 	gap: 8px;
+	row-gap: 4px;
 	margin-bottom: 10px;
 }
 
@@ -547,6 +549,8 @@ article.wpss-service-card:hover {
 }
 
 .wpss-service-card__vendor-name {
+	min-width: 0;
+	overflow-wrap: anywhere;
 	font-size: 13px;
 	color: var(--wpss-text);
 }
@@ -934,15 +938,6 @@ article.wpss-service-card:hover {
 	color: var(--wpss-text-light);
 	text-decoration: line-through;
 }
-
-.wpss-contact-seller {
-	padding: 15px 20px;
-	border-top: 1px solid var(--wpss-border);
-	text-align: center;
-}
-
-/* .wpss-contact-link: see single-service.css (single owner). The copy that was
-   here set a different colour and weight, and whichever loaded last won. */
 
 /* Contact Modal
    -------------------------------------------------------------------------- */
@@ -1406,16 +1401,6 @@ article.wpss-service-card:hover {
 	color: var(--wpss-text-light);
 }
 
-/* Status Badges */
-.wpss-status {
-	display: inline-flex;
-	padding: 4px 10px;
-	font-size: 12px;
-	font-weight: 600;
-	border-radius: var(--wpss-radius);
-	text-transform: capitalize;
-}
-
 /* Status pills (.wpss-status-badge + .wpss-status-*) are now owned by the ONE
    canonical palette in design-system.css, which loads before this file on
    every frontend cascade. The copies that used to live here disagreed with
@@ -1471,7 +1456,7 @@ article.wpss-service-card:hover {
 	margin-bottom: 20px;
 }
 
-/* Sub-order parent breadcrumb (CB6 from plans/ORDER-FLOW-AUDIT.md) — gives
+/* Sub-order parent breadcrumb (CB6 from the 1.1 order-flow audit) — gives
    buyer / vendor immediate context that a tip / extension / milestone
    sub-order is tied to a parent service order, with a one-click link back. */
 .wpss-suborder-crumb {
@@ -2505,24 +2490,9 @@ a.wpss-back-link:focus {
    Vendor directory toolbar ([wpss_vendors] sort / filter row)
    ========================================================================== */
 
-.wpss-vendors-toolbar {
-	display: flex;
-	flex-wrap: wrap;
-	align-items: center;
-	justify-content: space-between;
-	gap: var(--wpss-space-3);
-	margin-bottom: var(--wpss-space-5);
-}
-
 .wpss-vendors-toolbar__count {
-	margin: 0;
+	margin: 0 0 var(--wpss-space-5);
 	color: var(--wpss-text-light);
-}
-
-.wpss-vendors-toolbar__controls {
-	display: flex;
-	flex-wrap: wrap;
-	gap: var(--wpss-space-3);
 }
 
 .wpss-vendors-toolbar__controls select {
@@ -2535,12 +2505,6 @@ a.wpss-back-link:focus {
 }
 
 @media (max-width: 640px) {
-	.wpss-vendors-toolbar,
-	.wpss-vendors-toolbar__controls {
-		flex-direction: column;
-		align-items: stretch;
-	}
-
 	.wpss-vendors-toolbar__controls select {
 		width: 100%;
 	}
@@ -4249,6 +4213,13 @@ a.wpss-back-link:focus {
 	transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease;
 }
 
+/* 40px tap floor on any touch screen: the chips measured 35px on iPad. */
+@media (max-width: 1024px), (pointer: coarse) {
+	.wpss-order-filter {
+		min-height: var(--wpss-space-10, 40px);
+	}
+}
+
 /* Themes restyle bare <a>, so hover/focus/visited are all stated explicitly -
    otherwise the chip changes colour on a visited filter. */
 .wpss-order-filter:visited {
@@ -4440,4 +4411,104 @@ a.wpss-order-filter.is-active:focus {
 /* The service a review is about is a caption, quieter than the review text under it. */
 .wpss-review-service a {
 	color: var(--wpss-text-light);
+}
+
+/*
+ * Offline Payment description on checkout. Token colours so the box follows
+ * light and dark mode (hard-coded light inline colours left the dark-mode
+ * text at 1.40:1).
+ */
+.wpss-offline-gateway-description {
+	background: var(--wpss-bg-subtle);
+	border: 1px solid var(--wpss-border);
+	color: var(--wpss-text-secondary);
+	padding: var(--wpss-space-4, 1rem);
+	border-radius: 4px;
+	margin-block-end: var(--wpss-space-4, 1rem);
+}
+
+.wpss-offline-gateway-description p {
+	margin: 0;
+	color: inherit;
+}
+
+/* Owner links inside the yellow bank-instructions box keep the box's text colour (a theme's dark-mode link colour was white on yellow, 1.11:1). */
+.wpss-offline-instructions a {
+	color: inherit;
+	text-decoration: underline;
+}
+
+/* ==========================================================================
+   Archive toolbar: services, requests and vendors share one search-and-sort bar.
+   ========================================================================== */
+
+.wpss-filters-bar {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 1rem;
+	padding: 1rem;
+	background: var(--wpss-surface);
+	border: 1px solid var(--wpss-border);
+	border-radius: var(--wpss-radius);
+	margin-bottom: 1.5rem;
+}
+
+.wpss-filters-bar-controls {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 1rem;
+	margin-inline-start: auto;
+	flex-shrink: 0;
+}
+
+.wpss-search-form {
+	flex: 1;
+	min-width: 200px;
+	display: flex;
+}
+
+.wpss-search-input {
+	width: 100%;
+	/* 40px tap-target floor per the responsive contract. */
+	min-height: 40px;
+	padding: 0.625rem 1rem;
+	border: 1px solid var(--wpss-border);
+	border-radius: var(--wpss-radius);
+	background: var(--wpss-bg);
+	font-size: 0.875rem;
+	color: var(--wpss-text);
+	transition: border-color 0.2s, box-shadow 0.2s;
+}
+
+.wpss-search-input::placeholder {
+	color: var(--wpss-text-muted);
+}
+
+.wpss-search-input:focus-visible {
+	border-color: var(--wpss-primary);
+	box-shadow: 0 0 0 3px var(--wpss-primary-ring);
+	/* Transparent, not none: forced-colors mode paints it when the shadow ring is dropped. */
+	outline: 2px solid transparent;
+}
+
+@media (max-width: 640px) {
+	.wpss-filters-bar {
+		flex-direction: column;
+		align-items: stretch;
+	}
+
+	.wpss-filters-bar-controls {
+		flex-direction: column;
+		margin-inline-start: 0;
+	}
+
+	/* Themes style form[role=search] (BuddyX centres it at a fixed width), so set every
+	   property that decides the box's width rather than inheriting one. */
+	.wpss-filters-bar .wpss-search-form {
+		min-width: 0;
+		width: 100%;
+		max-width: none;
+		margin: 0;
+	}
 }

@@ -8,14 +8,14 @@
  *
  * @package WPSellServices\Templates\Emails
  * @since   1.0.0
- * @version 1.9.3
+ * @version 2.0.0
  *
  * @var WP_User $recipient Recipient user object (current admin).
  */
 
 defined( 'ABSPATH' ) || exit;
 
-$base_color = $base_color ?? '#7f54b3';
+$base_color = $base_color ?? '#4f46e5';
 $site_name  = isset( $site_name ) ? $site_name : get_bloginfo( 'name' );
 
 /**

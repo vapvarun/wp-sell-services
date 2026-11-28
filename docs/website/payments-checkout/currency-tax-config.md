@@ -10,13 +10,15 @@ Your currency applies everywhere -- service prices, order totals, vendor earning
 
 1. Go to **Sell Services > Settings > General**
 2. Select your **Currency** from the dropdown
-3. Click **Save Changes**
+3. Click **Save changes**
 
 ### Supported Currencies
 
 The marketplace supports 148 currencies. See the [full list with codes, symbols and decimal places](currency-reference.md); it is generated from the plugin, so it is always current.
 
-**Good to know:** Changing currency after you already have orders does not convert existing amounts. Only new orders will use the new currency.
+**The currency locks after your first order.** Once any order exists, the Currency field is greyed out and the setup wizard keeps it as well. Service prices, vendor balances and past withdrawals store a number without a currency of their own, so changing the currency would relabel them without converting them. Orders keep the currency they were placed in, so an older order always shows its own currency. Developers can allow a deliberate change with the `wpss_currency_locked` filter (return `false`).
+
+Symbol position, separators and decimal places are on the same screen. See [How prices look](../platform-settings/general-settings.md#how-prices-look).
 
 ## Enabling Tax
 
@@ -24,19 +26,19 @@ If you need to collect tax on services, the plugin has a built-in tax system tha
 
 ### How to Turn On Tax
 
-1. Go to **Sell Services > Settings > Commission & Tax**
+1. Go to **Sell Services > Settings > Commission & tax**
 2. Scroll to the **Tax Settings** section
-3. Check **Enable Tax**
+3. Check **Enable tax**
 4. Fill in the settings below
-5. Click **Save Tax Settings**
+5. Click **Save changes**
 
 ### Tax Settings Explained
 
 | Setting | What It Does |
 |---------|-------------|
-| **Tax Label** | The name buyers see (e.g., "VAT", "GST", "Sales Tax") |
+| **Tax label** | The name buyers see (e.g., "VAT", "GST", "Sales Tax") |
 | **Tax Rate (%)** | The percentage applied to service prices (e.g., 20 for 20%) |
-| **Prices Include Tax** | Whether your displayed prices already include tax or not |
+| **Prices include tax** | Whether your displayed prices already include tax or not |
 | **Tax tips** | Charge tax on tips too. Off by default |
 | **Tax on Commission** | How tax interacts with your platform commission |
 
@@ -103,7 +105,7 @@ Tax is calculated on the service price. Commission is also calculated on the ser
 
 ## Tips for Getting It Right
 
-- **Set currency before creating services.** It is easier than converting later.
+- **Set currency before your first order.** After that it is locked.
 - **Check local tax requirements.** Many regions require you to collect and remit tax on digital services.
 - **Test checkout** after changing tax settings to make sure prices display correctly.
 - **Keep it simple.** If you only serve one region, a single flat tax rate works fine.

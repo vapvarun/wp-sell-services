@@ -13,7 +13,7 @@
  *
  * @package WPSellServices
  * @since   1.8.0
- * @version 1.9.3
+ * @version 2.0.0
  *
  * @var object $order_item    Order row from OrderRepository.
  * @var string $wpss_side     'buyer' (My Orders) or 'seller' (Sales Orders).
@@ -65,7 +65,7 @@ if ( $is_sub_order ) {
 		}
 	}
 } else {
-	$order_title = $service ? $service->post_title : ( $request_post ? $request_post->post_title : __( 'Deleted Service', 'wp-sell-services' ) );
+	$order_title = $service ? $service->post_title : ( $request_post ? $request_post->post_title : __( 'Deleted service', 'wp-sell-services' ) );
 }
 
 // What the viewer has to do next, if anything. The button carries it; with
@@ -82,7 +82,12 @@ $next_actions = $wpss_is_seller
 		'pending_approval'     => __( 'Review delivery', 'wp-sell-services' ),
 	);
 $next_action  = $is_sub_order ? '' : ( $next_actions[ $order_item->status ] ?? '' );
-$is_late      = wpss_is_order_late( $order_item );
+// Paid by bank transfer or another offline method: the buyer has nothing to
+// pay here, the order page shows how to pay and the owner confirms it.
+if ( '' !== $next_action && 'pending_payment' === $order_item->status && wpss_order_awaits_payment_confirmation( $order_item ) ) {
+	$next_action = __( 'View payment instructions', 'wp-sell-services' );
+}
+$is_late = wpss_is_order_late( $order_item );
 // A due date means something only while the seller is working; before payment
 // or after the work is done, the order date is what identifies the row.
 $is_working = in_array( $order_item->status, array( 'in_progress', 'revision_requested', 'late' ), true );
@@ -190,11 +195,11 @@ $is_working = in_array( $order_item->status, array( 'in_progress', 'revision_req
 	</div>
 	<div class="wpss-order-card__actions">
 		<?php if ( $is_late ) : ?>
-			<span class="wpss-badge wpss-badge--danger"><?php esc_html_e( 'Late', 'wp-sell-services' ); ?></span>
+			<span class="<?php echo esc_attr( wpss_status_class( 'late' ) ); ?>"><?php echo esc_html( wpss_get_order_status_label( 'late' ) ); ?></span>
 		<?php endif; ?>
 		<?php if ( 'late' !== $order_item->status ) : ?>
-			<span class="wpss-status wpss-status--<?php echo esc_attr( sanitize_html_class( $order_item->status ) ); ?>">
-				<?php echo esc_html( $status_labels[ $order_item->status ] ?? $order_item->status ); ?>
+			<span class="<?php echo esc_attr( wpss_status_class( $order_item->status ) ); ?>">
+				<?php echo esc_html( $status_labels[ $order_item->status ] ?? wpss_get_order_status_label( $order_item->status ) ); ?>
 			</span>
 		<?php endif; ?>
 		<a href="<?php echo esc_url( wpss_get_order_url( (int) $order_item->id, $wpss_is_seller ? 'sales' : '', $order_item ) ); ?>" class="wpss-btn wpss-btn--sm <?php echo '' !== $next_action ? 'wpss-btn--primary' : 'wpss-btn--outline'; ?>">

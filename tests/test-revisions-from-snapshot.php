@@ -44,7 +44,7 @@ foreach ( get_posts(
 ) as $candidate ) {
 	$packages = get_post_meta( $candidate->ID, '_wpss_packages', true );
 	$rev      = (int) ( $packages[0]['revisions'] ?? 0 );
-	if ( is_array( $packages ) && 0 !== $rev && (float) ( $packages[0]['price'] ?? 0 ) > 0 ) {
+	if ( is_array( $packages ) && 0 !== $rev && (float) ( $packages[0]['price'] ?? 0 ) > 0 && '' === wpss_service_unavailable_reason( (int) $candidate->ID ) ) {
 		$service_id = (int) $candidate->ID;
 		$expected   = $rev;
 		break;
@@ -90,7 +90,7 @@ $order_id = 0;
 if ( is_wp_error( $intent ) ) {
 	$failures[] = 'resolve(): ' . $intent->get_error_message();
 } else {
-	$settled = $intents->settle( $intent, 'offline', 'rev-probe-' . time(), $intent->amount, $intent->currency );
+	$settled = $intents->settle( $intent, 'offline', 'rev-probe-' . time(), $intent->amount, $intent->currency, $buyer_id );
 	if ( empty( $settled['success'] ) ) {
 		$failures[] = 'settle(): ' . ( $settled['error'] ?? 'failed' );
 	} else {
@@ -165,7 +165,9 @@ foreach ( array_filter( array( $order_id, $legacy_id ) ) as $oid ) {
 	}
 	$wpdb->delete( $wpdb->prefix . 'wpss_conversations', array( 'order_id' => $oid ) ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
 	$wpdb->delete( $wpdb->prefix . 'wpss_order_requirements', array( 'order_id' => $oid ) ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
-	$wpdb->delete( $wpdb->prefix . 'wpss_wallet_transactions', array( 'order_id' => $oid ) ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
+	$wpdb->delete( $wpdb->prefix . 'wpss_wallet_transactions', array( 'reference_type' => 'order', 'reference_id' => $oid ) ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
+	// The vendor's notifications about this order (new order, revision request) go with it.
+	$wpdb->query( $wpdb->prepare( "DELETE FROM {$wpdb->prefix}wpss_notifications WHERE data LIKE %s", '%"order_id":' . (int) $oid . ',%' ) ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.InterpolatedNotPrepared
 	$wpdb->delete( $orders, array( 'id' => $oid ) ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
 }
 $wpdb->delete( $wpdb->prefix . 'wpss_notifications', array( 'user_id' => $buyer_id ) ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching

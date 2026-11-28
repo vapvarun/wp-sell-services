@@ -75,6 +75,7 @@ class EmailService {
 	 * @var string
 	 */
 	public const TYPE_RECEIPT_SUBMITTED     = 'receipt_submitted';
+	public const TYPE_CHARGEBACK_OPENED     = 'chargeback_opened';
 	public const TYPE_RECEIPT_VERIFIED      = 'receipt_verified';
 	public const TYPE_RECEIPT_REJECTED      = 'receipt_rejected';
 	public const TYPE_CANCELLATION_DECLINED = 'cancellation_declined';
@@ -213,11 +214,13 @@ class EmailService {
 		// must not change who these mails come from.
 		$from_name  = wpss_get_platform_name();
 		$from_email = get_option( 'admin_email' );
+		$base_color = '#4f46e5';
 		$adapter    = wpss_get_active_adapter();
 
 		if ( $adapter && 'woocommerce' === $adapter->get_id() && function_exists( 'WC' ) && WC()->mailer() ) {
 			$from_name  = WC()->mailer()->get_from_name();
 			$from_email = WC()->mailer()->get_from_address();
+			$base_color = sanitize_hex_color( (string) get_option( 'woocommerce_email_base_color' ) ) ?: $base_color;
 		}
 
 		return array(
@@ -230,7 +233,7 @@ class EmailService {
 				gmdate( 'Y' ),
 				wpss_get_platform_name()
 			),
-			'base_color'   => '#7f54b3',
+			'base_color'   => $base_color,
 			'bg_color'     => '#f7f7f7',
 			'body_color'   => '#ffffff',
 			'text_color'   => '#3c3c3c',
@@ -281,6 +284,11 @@ class EmailService {
 				break;
 
 			case ServiceOrder::STATUS_IN_PROGRESS:
+				// A paid digital product is handed over at once: a receipt and a new sale, not "started working".
+				if ( in_array( $old_status, array( ServiceOrder::STATUS_PENDING_PAYMENT, '' ), true ) && wpss_order_delivers_instantly( $order ) ) {
+					$this->send_new_order( $order );
+					break;
+				}
 				$this->send_order_in_progress( $order );
 				break;
 
@@ -323,12 +331,16 @@ class EmailService {
 		$customer = get_user_by( 'id', $order->customer_id );
 
 		$service_title = wpss_get_order_title( $order );
+		$is_digital    = wpss_order_delivers_instantly( $order );
 
 		// Send to vendor.
 		if ( $vendor ) {
 			$subject = sprintf(
-				/* translators: %1$s: site name, %2$s: order number */
-				__( '[%1$s] New Service Order #%2$s', 'wp-sell-services' ),
+				$is_digital
+					/* translators: %1$s: site name, %2$s: order number */
+					? __( '[%1$s] New sale #%2$s', 'wp-sell-services' )
+					/* translators: %1$s: site name, %2$s: order number */
+					: __( '[%1$s] New service order #%2$s', 'wp-sell-services' ),
 				wpss_get_platform_name(),
 				$order->order_number
 			);
@@ -340,10 +352,11 @@ class EmailService {
 				array(
 					'order'          => $order,
 					'recipient'      => $vendor,
-					'email_heading'  => __( 'New Order Received!', 'wp-sell-services' ),
+					'email_heading'  => $is_digital ? __( 'New sale!', 'wp-sell-services' ) : __( 'New order received!', 'wp-sell-services' ),
 					'service_title'  => $service_title,
 					'customer_name'  => $this->get_customer_name( $order->customer_id ),
 					'is_customer'    => false,
+					'is_digital'     => $is_digital,
 					'reply_to_email' => $customer ? $customer->user_email : '',
 					'reply_to_name'  => $customer ? $customer->display_name : '',
 				)
@@ -354,7 +367,7 @@ class EmailService {
 		if ( $customer ) {
 			$subject = sprintf(
 				/* translators: %1$s: site name, %2$s: order number */
-				__( '[%1$s] Order Confirmed #%2$s', 'wp-sell-services' ),
+				__( '[%1$s] Order confirmed #%2$s', 'wp-sell-services' ),
 				wpss_get_platform_name(),
 				$order->order_number
 			);
@@ -366,10 +379,11 @@ class EmailService {
 				array(
 					'order'          => $order,
 					'recipient'      => $customer,
-					'email_heading'  => __( 'Order Confirmed!', 'wp-sell-services' ),
+					'email_heading'  => $is_digital ? __( 'Your download is ready', 'wp-sell-services' ) : __( 'Order confirmed!', 'wp-sell-services' ),
 					'service_title'  => $service_title,
 					'vendor_name'    => $this->get_vendor_name( $order->vendor_id ),
 					'is_customer'    => true,
+					'is_digital'     => $is_digital,
 					'reply_to_email' => $vendor ? $vendor->user_email : '',
 					'reply_to_name'  => $vendor ? $vendor->display_name : '',
 				)
@@ -525,7 +539,7 @@ class EmailService {
 
 		$subject = sprintf(
 			/* translators: %1$s: site name, %2$s: order number */
-			__( '[%1$s] Requirements Submitted - Order #%2$s', 'wp-sell-services' ),
+			__( '[%1$s] Requirements submitted - Order #%2$s', 'wp-sell-services' ),
 			wpss_get_platform_name(),
 			$order->order_number
 		);
@@ -535,7 +549,7 @@ class EmailService {
 		$template_vars = array(
 			'order'           => $order,
 			'recipient'       => $vendor,
-			'email_heading'   => __( 'Requirements Received', 'wp-sell-services' ),
+			'email_heading'   => __( 'Requirements received', 'wp-sell-services' ),
 			'field_data'      => $field_data,
 			'has_attachments' => ! empty( $attachments ),
 			'reply_to_email'  => $customer ? $customer->user_email : '',
@@ -577,7 +591,7 @@ class EmailService {
 				array(
 					'order'          => $order,
 					'recipient'      => $customer,
-					'email_heading'  => __( 'Your Order is In Progress', 'wp-sell-services' ),
+					'email_heading'  => __( 'Your order is in progress', 'wp-sell-services' ),
 					'vendor_name'    => $this->get_vendor_name( $order->vendor_id ),
 					'is_customer'    => true,
 					'customer_name'  => $this->get_customer_name( $order->customer_id ),
@@ -598,8 +612,8 @@ class EmailService {
 					'order'         => $order,
 					'recipient'     => $vendor,
 					'email_heading' => wpss_order_needs_requirements( $order )
-						? __( 'Requirements Received - Start Working', 'wp-sell-services' )
-						: __( 'New Order - Start Working', 'wp-sell-services' ),
+						? __( 'Requirements received - Start working', 'wp-sell-services' )
+						: __( 'New order - Start working', 'wp-sell-services' ),
 					'customer_name' => $this->get_customer_name( $order->customer_id ),
 					'is_customer'   => false,
 				)
@@ -617,6 +631,10 @@ class EmailService {
 	 * @return bool
 	 */
 	public function send_delivery_ready( int $delivery_id, int $order_id ): bool {
+		// The automatic hand-over of a digital product: the receipt already said the download is ready.
+		if ( wpss_is_instant_delivery( $order_id ) ) {
+			return true;
+		}
 
 		$order = wpss_get_order( $order_id );
 		if ( ! $order ) {
@@ -630,7 +648,7 @@ class EmailService {
 
 		$subject = sprintf(
 			/* translators: %1$s: site name, %2$s: order number */
-			__( '[%1$s] Delivery Ready - Order #%2$s', 'wp-sell-services' ),
+			__( '[%1$s] Delivery ready - Order #%2$s', 'wp-sell-services' ),
 			wpss_get_platform_name(),
 			$order->order_number
 		);
@@ -640,7 +658,7 @@ class EmailService {
 		$template_vars = array(
 			'order'          => $order,
 			'recipient'      => $customer,
-			'email_heading'  => __( 'Your Delivery is Ready!', 'wp-sell-services' ),
+			'email_heading'  => __( 'Your delivery is ready!', 'wp-sell-services' ),
 			'vendor_name'    => $this->get_vendor_name( $order->vendor_id ),
 			'reply_to_email' => $vendor ? $vendor->user_email : '',
 			'reply_to_name'  => $vendor ? $vendor->display_name : '',
@@ -670,7 +688,7 @@ class EmailService {
 	 * star rating, written review, and a deep link to the public review on
 	 * the service page so the vendor can read + reply.
 	 *
-	 * CB4 from plans/ORDER-FLOW-AUDIT.md.
+	 * CB4 from the 1.1 order-flow audit.
 	 *
 	 * @since 1.1.0
 	 * @param int    $review_id Review row id from wp_wpss_reviews.
@@ -813,6 +831,80 @@ class EmailService {
 				'button_text'   => __( 'Review the receipt', 'wp-sell-services' ),
 				'receipt_id'    => $receipt_id,
 				'order'         => $order,
+			)
+		);
+	}
+
+	/**
+	 * Tell the site owner a bank chargeback was opened on a payment.
+	 *
+	 * Goes to the dispute contact (the site admin when none is set), never the vendor: the owner
+	 * answers the bank from the gateway dashboard, and the vendor hears only if it is lost, through the
+	 * refund (Basecamp 10553225092). Switched by the "Dispute opened" email setting.
+	 *
+	 * @since 2.0.0
+	 *
+	 * @param string               $dispute_id Provider dispute id.
+	 * @param int[]                $order_ids  Orders the disputed payment paid for.
+	 * @param array<string, mixed> $record gateway, amount, currency, due_by (UTC).
+	 * @return bool
+	 */
+	public function send_chargeback_opened( string $dispute_id, array $order_ids, array $record ): bool {
+		$orders = array_values( array_filter( array_map( 'wpss_get_order', array_map( 'intval', $order_ids ) ) ) );
+
+		if ( ! $orders ) {
+			return false;
+		}
+
+		$to = (string) apply_filters(
+			'wpss_admin_filing_recipient',
+			get_option( 'wpss_dispute_admin_email' ) ?: get_option( 'admin_email' ),
+			'chargeback',
+			(int) $orders[0]->id
+		);
+
+		if ( ! is_email( $to ) ) {
+			return false;
+		}
+
+		$recipient = get_user_by( 'email', $to ) ?: null;
+		$gateways  = wpss()->get_payment_gateways();
+		$gateway   = (string) ( $record['gateway'] ?? '' );
+		$label     = isset( $gateways[ $gateway ] ) ? $gateways[ $gateway ]->get_name() : ucfirst( $gateway );
+		$numbers   = implode( ', ', array_map( static fn( $o ): string => '#' . $o->order_number, $orders ) );
+		$content   = sprintf(
+			/* translators: 1: payment provider, e.g. Stripe, 2: amount with currency, 3: order numbers */
+			__( 'A buyer\'s bank has opened a chargeback at %1$s for %2$s on order %3$s. Nothing has moved yet: the order and the vendor\'s earnings stay as they are while the dispute is open. Answer it with your evidence from your %1$s dashboard.', 'wp-sell-services' ),
+			$label,
+			wpss_format_price( (float) ( $record['amount'] ?? 0 ), (string) ( $record['currency'] ?? '' ) ),
+			$numbers
+		);
+
+		if ( ! empty( $record['due_by'] ) ) {
+			$content .= ' ' . sprintf(
+				/* translators: %s: date */
+				__( 'Evidence is due by %s.', 'wp-sell-services' ),
+				wpss_date_label( (string) $record['due_by'], '—', null, $recipient ? (int) $recipient->ID : 0 )
+			);
+		}
+
+		return $this->send(
+			$to,
+			sprintf(
+				/* translators: 1: site name, 2: order numbers */
+				__( '[%1$s] Chargeback opened on order %2$s', 'wp-sell-services' ),
+				wpss_get_platform_name(),
+				$numbers
+			),
+			self::TYPE_CHARGEBACK_OPENED,
+			array(
+				'recipient'     => $recipient,
+				'email_heading' => __( 'A chargeback was opened', 'wp-sell-services' ),
+				'content'       => $content,
+				'button_url'    => admin_url( 'admin.php?page=wpss-orders&action=view&order_id=' . (int) $orders[0]->id ),
+				'button_text'   => __( 'View the order', 'wp-sell-services' ),
+				'order'         => $orders[0],
+				'dispute_id'    => $dispute_id,
 			)
 		);
 	}
@@ -1308,7 +1400,7 @@ class EmailService {
 			wpss_get_platform_name()
 		);
 
-		// VS5 (plans/ORDER-FLOW-AUDIT.md): vendor needs to see both old and new
+		// VS5 (the 1.1 order-flow audit): vendor needs to see both old and new
 		// deadlines side-by-side. Derive old from new - extra_days when caller
 		// supplies the new deadline; otherwise leave both empty so the template
 		// gracefully falls back to the pre-1.1.0-rc3 layout.
@@ -1393,7 +1485,7 @@ class EmailService {
 
 		$subject = sprintf(
 			/* translators: %1$s: site name, %2$s: order number */
-			__( '[%1$s] Order #%2$s Completed', 'wp-sell-services' ),
+			__( '[%1$s] Order #%2$s completed', 'wp-sell-services' ),
 			wpss_get_platform_name(),
 			$order->order_number
 		);
@@ -1407,7 +1499,7 @@ class EmailService {
 				array(
 					'order'          => $order,
 					'recipient'      => $customer,
-					'email_heading'  => __( 'Order Completed!', 'wp-sell-services' ),
+					'email_heading'  => __( 'Order completed!', 'wp-sell-services' ),
 					'is_customer'    => true,
 					'vendor_name'    => $this->get_vendor_name( $order->vendor_id ),
 					'customer_name'  => $this->get_customer_name( $order->customer_id ),
@@ -1426,7 +1518,7 @@ class EmailService {
 				array(
 					'order'          => $order,
 					'recipient'      => $vendor,
-					'email_heading'  => __( 'Order Completed!', 'wp-sell-services' ),
+					'email_heading'  => __( 'Order completed!', 'wp-sell-services' ),
 					'is_customer'    => false,
 					'vendor_name'    => $this->get_vendor_name( $order->vendor_id ),
 					'customer_name'  => $this->get_customer_name( $order->customer_id ),
@@ -1453,7 +1545,7 @@ class EmailService {
 
 		$subject = sprintf(
 			/* translators: %1$s: site name, %2$s: order number */
-			__( '[%1$s] Revision Requested - Order #%2$s', 'wp-sell-services' ),
+			__( '[%1$s] Revision requested - Order #%2$s', 'wp-sell-services' ),
 			wpss_get_platform_name(),
 			$order->order_number
 		);
@@ -1625,7 +1717,7 @@ class EmailService {
 
 		$subject = sprintf(
 			/* translators: %1$s: site name, %2$s: order number */
-			__( '[%1$s] New Message - Order #%2$s', 'wp-sell-services' ),
+			__( '[%1$s] New message - Order #%2$s', 'wp-sell-services' ),
 			wpss_get_platform_name(),
 			$order->order_number
 		);
@@ -1634,7 +1726,7 @@ class EmailService {
 			'order'           => $order,
 			'recipient'       => $recipient,
 			'sender'          => $sender,
-			'email_heading'   => __( 'New Message Received', 'wp-sell-services' ),
+			'email_heading'   => __( 'New message received', 'wp-sell-services' ),
 			'message_content' => $message,
 			'sender_name'     => $sender->display_name,
 			'sender_email'    => $sender->user_email,
@@ -1785,7 +1877,7 @@ class EmailService {
 		if ( $vendor ) {
 			$subject = sprintf(
 				/* translators: %1$s: site name, %2$s: order number */
-				__( '[%1$s] Cancellation Requested - Order #%2$s', 'wp-sell-services' ),
+				__( '[%1$s] Cancellation requested - Order #%2$s', 'wp-sell-services' ),
 				wpss_get_platform_name(),
 				$order->order_number
 			);
@@ -1825,7 +1917,7 @@ class EmailService {
 				array(
 					'order'          => $order,
 					'recipient'      => $customer,
-					'email_heading'  => __( 'Cancellation Request Submitted', 'wp-sell-services' ),
+					'email_heading'  => __( 'Cancellation request submitted', 'wp-sell-services' ),
 					'buyer_name'     => $this->get_customer_name( $order->customer_id ),
 					'vendor_name'    => $this->get_vendor_name( $order->vendor_id ),
 					'reason'         => $reason_label,
@@ -1885,7 +1977,7 @@ class EmailService {
 
 		$subject = sprintf(
 			/* translators: %1$s: site name, %2$s: order number */
-			__( '[%1$s] Order #%2$s Cancelled', 'wp-sell-services' ),
+			__( '[%1$s] Order #%2$s cancelled', 'wp-sell-services' ),
 			wpss_get_platform_name(),
 			$order->order_number
 		);
@@ -1929,7 +2021,7 @@ class EmailService {
 
 		$subject = sprintf(
 			/* translators: %1$s: site name, %2$s: order number */
-			__( '[%1$s] Dispute Opened - Order #%2$s', 'wp-sell-services' ),
+			__( '[%1$s] Dispute opened - Order #%2$s', 'wp-sell-services' ),
 			wpss_get_platform_name(),
 			$order->order_number
 		);
@@ -2070,9 +2162,9 @@ class EmailService {
 		);
 
 		$headings = array(
-			1 => __( 'Submit Your Requirements', 'wp-sell-services' ),
-			2 => __( 'Reminder: Requirements Needed', 'wp-sell-services' ),
-			3 => __( 'Final Reminder: Action Required', 'wp-sell-services' ),
+			1 => __( 'Submit your requirements', 'wp-sell-services' ),
+			2 => __( 'Reminder: Requirements needed', 'wp-sell-services' ),
+			3 => __( 'Final reminder: Action required', 'wp-sell-services' ),
 		);
 
 		$subject = sprintf(
@@ -2119,7 +2211,7 @@ class EmailService {
 
 		$template_vars = array(
 			'recipient'       => $vendor,
-			'email_heading'   => __( 'Congratulations! Level Up!', 'wp-sell-services' ),
+			'email_heading'   => __( 'Congratulations! Level up!', 'wp-sell-services' ),
 			'new_level'       => $new_level,
 			'new_level_label' => $level_label,
 			'old_level'       => $current_level,
@@ -2146,17 +2238,17 @@ class EmailService {
 		if ( $is_auto ) {
 			$subject = sprintf(
 				/* translators: %s: platform name */
-				__( '[%s] Auto Withdrawal Request', 'wp-sell-services' ),
+				__( '[%s] Auto withdrawal request', 'wp-sell-services' ),
 				wpss_get_platform_name()
 			);
-			$email_heading = __( 'Auto Withdrawal Request', 'wp-sell-services' );
+			$email_heading = __( 'Auto withdrawal request', 'wp-sell-services' );
 		} else {
 			$subject = sprintf(
 				/* translators: %s: platform name */
-				__( '[%s] New Withdrawal Request', 'wp-sell-services' ),
+				__( '[%s] New withdrawal request', 'wp-sell-services' ),
 				wpss_get_platform_name()
 			);
-			$email_heading = __( 'New Withdrawal Request', 'wp-sell-services' );
+			$email_heading = __( 'New withdrawal request', 'wp-sell-services' );
 		}
 
 		$template_vars = array(
@@ -2204,7 +2296,7 @@ class EmailService {
 
 		$template_vars = array(
 			'recipient'      => $vendor,
-			'email_heading'  => __( 'New Message Received', 'wp-sell-services' ),
+			'email_heading'  => __( 'New message received', 'wp-sell-services' ),
 			'sender'         => $sender,
 			'sender_name'    => $sender->display_name,
 			'sender_email'   => $sender->user_email,
@@ -2240,17 +2332,17 @@ class EmailService {
 			$type    = self::TYPE_WITHDRAWAL_REJECTED;
 			$heading = __( 'Withdrawal rejected', 'wp-sell-services' );
 			/* translators: 1: platform name, 2: amount */
-			$subject = __( '[%1$s] Withdrawal Request for %2$s Rejected', 'wp-sell-services' );
+			$subject = __( '[%1$s] Withdrawal request for %2$s rejected', 'wp-sell-services' );
 		} elseif ( 'completed' === $status ) {
 			$type    = self::TYPE_WITHDRAWAL_COMPLETED;
 			$heading = __( 'Withdrawal paid', 'wp-sell-services' );
 			/* translators: 1: platform name, 2: amount */
-			$subject = __( '[%1$s] Withdrawal of %2$s Paid', 'wp-sell-services' );
+			$subject = __( '[%1$s] Withdrawal of %2$s paid', 'wp-sell-services' );
 		} else {
 			$type    = self::TYPE_WITHDRAWAL_APPROVED;
 			$heading = __( 'Withdrawal approved', 'wp-sell-services' );
 			/* translators: 1: platform name, 2: amount */
-			$subject = __( '[%1$s] Withdrawal of %2$s Approved', 'wp-sell-services' );
+			$subject = __( '[%1$s] Withdrawal of %2$s approved', 'wp-sell-services' );
 		}
 
 		$subject = sprintf( $subject, wpss_get_platform_name(), $amount );
@@ -2293,10 +2385,42 @@ class EmailService {
 
 		$subject = sprintf(
 			/* translators: 1: platform name, 2: vendor name */
-			__( '[%1$s] New Proposal from %2$s', 'wp-sell-services' ),
+			__( '[%1$s] New proposal from %2$s', 'wp-sell-services' ),
 			wpss_get_platform_name(),
 			$vendor->display_name
 		);
+
+		// A private offer is a proposal the buyer never asked for: say what it is and send them to the conversation.
+		if ( wpss_is_private_offer( $request_id ) ) {
+			$subject = sprintf(
+				/* translators: 1: platform name, 2: vendor name */
+				__( '[%1$s] %2$s sent you a private offer', 'wp-sell-services' ),
+				wpss_get_platform_name(),
+				$vendor->display_name
+			);
+
+			return $this->send(
+				$buyer->user_email,
+				$subject,
+				self::TYPE_PROPOSAL_SUBMITTED,
+				array(
+					'recipient'      => $buyer,
+					'email_heading'  => __( 'You have a private offer', 'wp-sell-services' ),
+					'content'        => sprintf(
+						/* translators: 1: vendor name, 2: offer title, 3: price, 4: days */
+						__( '%1$s sent you a private offer: "%2$s" for %3$s, delivered in %4$d days. Accept it to pay and start the order, or decline it.', 'wp-sell-services' ),
+						$vendor->display_name,
+						$request->post_title,
+						wp_strip_all_tags( wpss_format_price( (float) ( $data['proposed_price'] ?? 0 ) ) ),
+						(int) ( $data['proposed_days'] ?? 0 )
+					),
+					'button_url'     => wpss_private_offer_url( $request_id ),
+					'button_text'    => __( 'View offer', 'wp-sell-services' ),
+					'reply_to_email' => $vendor->user_email,
+					'reply_to_name'  => $vendor->display_name,
+				)
+			);
+		}
 
 		$template_vars = array(
 			'recipient'      => $buyer,
@@ -2308,7 +2432,7 @@ class EmailService {
 				$request->post_title
 			),
 			'button_url'     => get_permalink( $request_id ),
-			'button_text'    => __( 'View Proposals', 'wp-sell-services' ),
+			'button_text'    => __( 'View proposals', 'wp-sell-services' ),
 			'reply_to_email' => $vendor->user_email,
 			'reply_to_name'  => $vendor->display_name,
 		);
@@ -2332,16 +2456,17 @@ class EmailService {
 			return false;
 		}
 
-		$subject = sprintf(
+		$is_offer = wpss_is_private_offer( (int) ( $request->ID ?? 0 ) );
+		$subject  = sprintf(
 			/* translators: 1: platform name, 2: request title */
-			__( '[%1$s] Your Proposal Was Accepted - %2$s', 'wp-sell-services' ),
+			$is_offer ? __( '[%1$s] Your private offer was accepted - %2$s', 'wp-sell-services' ) : __( '[%1$s] Your Proposal Was Accepted - %2$s', 'wp-sell-services' ),
 			wpss_get_platform_name(),
 			$request->post_title
 		);
 
 		$template_vars = array(
 			'recipient'      => $vendor,
-			'email_heading'  => __( 'Proposal Accepted!', 'wp-sell-services' ),
+			'email_heading'  => $is_offer ? __( 'Private offer accepted', 'wp-sell-services' ) : __( 'Proposal accepted!', 'wp-sell-services' ),
 			'content'        => sprintf(
 				/* translators: 1: buyer name, 2: request title */
 				__( 'Congratulations! %1$s has accepted your proposal for "%2$s". An order will be created automatically.', 'wp-sell-services' ),
@@ -2349,7 +2474,7 @@ class EmailService {
 				$request->post_title
 			),
 			'button_url'     => wpss_get_dashboard_url( 'sales' ),
-			'button_text'    => __( 'View Orders', 'wp-sell-services' ),
+			'button_text'    => __( 'View orders', 'wp-sell-services' ),
 			'reply_to_email' => $buyer->user_email,
 			'reply_to_name'  => $buyer->display_name,
 		);
@@ -2413,9 +2538,20 @@ class EmailService {
 			$request_title
 		);
 
+		$is_offer = wpss_is_private_offer( (int) $proposal->request_id );
+
+		if ( $is_offer ) {
+			$subject = sprintf(
+				/* translators: 1: platform name, 2: offer title */
+				__( '[%1$s] Your private offer was declined - %2$s', 'wp-sell-services' ),
+				wpss_get_platform_name(),
+				$request_title
+			);
+		}
+
 		$content = sprintf(
 			/* translators: %s: request title */
-			__( 'Unfortunately, your proposal for "%s" was not accepted by the buyer.', 'wp-sell-services' ),
+			$is_offer ? __( 'The buyer declined your private offer "%s".', 'wp-sell-services' ) : __( 'Unfortunately, your proposal for "%s" was not accepted by the buyer.', 'wp-sell-services' ),
 			$request_title
 		);
 
@@ -2427,18 +2563,20 @@ class EmailService {
 			);
 		}
 
-		$content .= ' ' . __( 'Don\'t worry — keep submitting proposals to find the right match!', 'wp-sell-services' );
+		$content .= ' ' . ( $is_offer
+			? __( 'You can send a new offer from the same conversation.', 'wp-sell-services' )
+			: __( 'Don\'t worry — keep submitting proposals to find the right match!', 'wp-sell-services' ) );
 
 		$template_vars = array(
 			'recipient'     => $vendor,
-			'email_heading' => __( 'Proposal Not Accepted', 'wp-sell-services' ),
+			'email_heading' => $is_offer ? __( 'Private offer declined', 'wp-sell-services' ) : __( 'Proposal not accepted', 'wp-sell-services' ),
 			'content'       => $content,
 			// There is no "proposals" dashboard section — this used to link at
 			// `?section=proposals`, which rendered a dead "Section Not
 			// Available" card. Send the seller where more work actually is:
 			// the buyer-request archive they bid from.
-			'button_url'    => (string) get_post_type_archive_link( 'wpss_request' ),
-			'button_text'   => __( 'Browse Requests', 'wp-sell-services' ),
+			'button_url'    => $is_offer ? wpss_private_offer_url( (int) $proposal->request_id ) : (string) get_post_type_archive_link( 'wpss_request' ),
+			'button_text'   => $is_offer ? __( 'Open the conversation', 'wp-sell-services' ) : __( 'Browse requests', 'wp-sell-services' ),
 		);
 
 		if ( $buyer ) {
@@ -2464,7 +2602,7 @@ class EmailService {
 			return false;
 		}
 
-		// VS11 (plans/ORDER-FLOW-AUDIT.md): per-vendor mute. If the recipient
+		// VS11 (the 1.1 order-flow audit): per-vendor mute. If the recipient
 		// has explicitly opted out of this category in their dashboard, skip
 		// the send. Admin-level setting still wins above (a globally-disabled
 		// type can't be re-enabled by the recipient).
@@ -2899,6 +3037,7 @@ class EmailService {
 			self::TYPE_EXTENSION_DECLINED     => 'extension-declined.php',
 			self::TYPE_TEST_EMAIL             => 'test-email.php',
 			self::TYPE_RECEIPT_SUBMITTED      => 'generic.php',
+			self::TYPE_CHARGEBACK_OPENED      => 'generic.php',
 			self::TYPE_RECEIPT_VERIFIED       => 'generic.php',
 			self::TYPE_RECEIPT_REJECTED       => 'generic.php',
 			self::TYPE_CANCELLATION_DECLINED  => 'generic.php',
@@ -2983,7 +3122,7 @@ class EmailService {
 	/**
 	 * Map EmailService type constants to per-vendor preference category keys.
 	 *
-	 * VS11 (plans/ORDER-FLOW-AUDIT.md): vendors set high-level categories in
+	 * VS11 (the 1.1 order-flow audit): vendors set high-level categories in
 	 * their dashboard (orders / messages / completion / cancellation / disputes
 	 * / tips / withdrawals / proposals). This array fans out each category to
 	 * the underlying email types so a single "Mute new orders" toggle silences
@@ -3024,6 +3163,7 @@ class EmailService {
 			// belongs to the category they already control for order updates -
 			// not a new switch nobody knows to look for.
 			self::TYPE_RECEIPT_SUBMITTED      => 'orders',
+			self::TYPE_CHARGEBACK_OPENED      => 'disputes',
 			self::TYPE_RECEIPT_VERIFIED       => 'orders',
 			self::TYPE_RECEIPT_REJECTED       => 'orders',
 			self::TYPE_CANCELLATION_DECLINED  => 'orders',

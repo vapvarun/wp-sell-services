@@ -109,17 +109,14 @@ function wpss_get_storage_provider( string $id ): ?object {
  * @return string Absolute path with a trailing slash.
  */
 function wpss_get_order_files_dir(): string {
-	$outside = trailingslashit( dirname( untrailingslashit( ABSPATH ) ) ) . 'wpss-order-files/';
+	// Multisite blogs share the folder above WordPress, so each gets its own segment (uploads is per blog already).
+	$outside = wpss_order_files_outside_base() . ( is_multisite() ? 'site-' . get_current_blog_id() . '/' : '' );
 
-	// Only worth using if it is genuinely not under the WordPress root. On a
-	// host where ABSPATH's parent IS the document root this is false and we go
-	// to the fallback, which at least knows it needs checking.
-	$is_outside_root = 0 !== strpos( $outside, trailingslashit( ABSPATH ) );
-
-	if ( $is_outside_root && ( is_dir( $outside ) || wp_mkdir_p( $outside ) ) && wp_is_writable( $outside ) ) {
-		// No guard file here on purpose: nothing serves this directory, so a
-		// deny rule would be decoration. The guards below exist because the
-		// fallback IS served.
+	// Only when no web root covers it: WordPress in a subfolder, Bedrock (web/wp)
+	// and addon domains put ABSPATH's parent inside the served tree.
+	if ( ! wpss_path_is_web_served( $outside ) && ( is_dir( $outside ) || wp_mkdir_p( $outside ) ) && wp_is_writable( $outside ) ) {
+		// Guarded anyway: a document root we could not see (CLI, a proxy) costs three small files.
+		wpss_guard_files_dir( $outside );
 		return $outside;
 	}
 
@@ -133,6 +130,81 @@ function wpss_get_order_files_dir(): string {
 	wpss_guard_files_dir( $dir );
 
 	return $dir;
+}
+
+/**
+ * The folder above WordPress that order files prefer.
+ *
+ * @since 2.0.0
+ * @since 2.0.0 Resolves ABSPATH first, so a relative WP-CLI --path finds the same folder.
+ *
+ * @return string Absolute path with a trailing slash.
+ */
+function wpss_order_files_outside_base(): string {
+	// realpath(): WP-CLI started with a relative --path sets ABSPATH to '.../../../', and dirname()
+	// on that string drops a '..' instead of a folder (Basecamp 10553806039).
+	$root = realpath( ABSPATH );
+
+	return trailingslashit( dirname( false !== $root ? $root : untrailingslashit( ABSPATH ) ) ) . 'wpss-order-files/';
+}
+
+/**
+ * Every folder an order's local files may be in, the current one first.
+ *
+ * The choice can change between requests (a host makes ABSPATH's parent writable, a site joins a
+ * network, a web-root check now refuses the old folder), and files stay where they were written, so a
+ * read tries each (Basecamp 10551464914).
+ *
+ * @since 2.0.0
+ *
+ * @return string[] Absolute paths with a trailing slash.
+ */
+function wpss_order_files_dirs(): array {
+	$uploads = wp_upload_dir();
+
+	return array_values(
+		array_unique(
+			array(
+				wpss_get_order_files_dir(),
+				wpss_order_files_outside_base() . ( is_multisite() ? 'site-' . get_current_blog_id() . '/' : '' ),
+				wpss_order_files_outside_base(),
+				trailingslashit( $uploads['basedir'] ) . 'wpss-order-files/',
+			)
+		)
+	);
+}
+
+/**
+ * Is a path inside the WordPress root or the web server's document root?
+ *
+ * @since 2.0.0
+ *
+ * @param string $path Absolute path; need not exist yet.
+ * @return bool
+ */
+function wpss_path_is_web_served( string $path ): bool {
+	$path = wp_normalize_path( $path );
+
+	// Resolve the nearest existing parent, so a symlinked tree compares like for like.
+	$probe = $path;
+	while ( '' !== $probe && '/' !== $probe && ! file_exists( $probe ) ) {
+		$probe = dirname( $probe );
+	}
+	$real = realpath( $probe );
+	$path = $real ? trailingslashit( wp_normalize_path( $real ) ) . ltrim( substr( $path, strlen( wp_normalize_path( $probe ) ) ), '/' ) : $path;
+
+	// shortcut: CLI and cron have no DOCUMENT_ROOT and fall back to the ABSPATH test; reads still find the file through wpss_order_files_dirs().
+	$roots = array( ABSPATH, isset( $_SERVER['DOCUMENT_ROOT'] ) ? (string) wp_unslash( $_SERVER['DOCUMENT_ROOT'] ) : '' ); // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized
+
+	foreach ( array_filter( $roots ) as $root ) {
+		$root = realpath( $root );
+
+		if ( $root && 0 === strpos( trailingslashit( $path ), trailingslashit( wp_normalize_path( $root ) ) ) ) {
+			return true;
+		}
+	}
+
+	return false;
 }
 
 /**
@@ -596,19 +668,40 @@ function wpss_limit_media_library_to_own( array $query ): array {
 add_filter( 'ajax_query_attachments_args', 'wpss_limit_media_library_to_own' );
 
 /**
- * Get max upload size in bytes.
+ * The largest file a member can upload, in bytes: the owner's Max File Upload
+ * Size setting, capped by the server's own PHP limit. Every upload hint and the
+ * app config read this, so no screen promises a size that is refused
+ * (Basecamp 10553847173).
  *
  * @return int
  */
 function wpss_get_max_upload_size(): int {
-	$upload_max = wp_max_upload_size();
+	$upload_max = min( (int) wpss_get_option( 'advanced', 'max_file_size' ) * MB_IN_BYTES, (int) wp_max_upload_size() );
 
 	/**
-	 * Filter the max upload size for requirements files.
+	 * Filter the largest upload size shown to members.
 	 *
 	 * @param int $max_size Max size in bytes.
 	 */
 	return (int) apply_filters( 'wpss_max_upload_size', $upload_max );
+}
+
+/**
+ * The name a media-library attachment is shown under: the name it was uploaded with.
+ *
+ * Request briefs are kept in the private store under a generated name, so the
+ * original is kept in _wpss_original_name; older attachments fall back to the
+ * stored file name.
+ *
+ * @since 2.0.0
+ *
+ * @param int $attachment_id Attachment ID.
+ * @return string
+ */
+function wpss_attachment_display_name( int $attachment_id ): string {
+	$original = (string) get_post_meta( $attachment_id, '_wpss_original_name', true );
+
+	return '' !== $original ? $original : basename( (string) get_attached_file( $attachment_id ) );
 }
 
 /**
@@ -629,8 +722,8 @@ function wpss_get_max_upload_size(): int {
  *
  * @param array<string, mixed> $files    A single $_FILES['attachments'] entry (PHP's grouped
  *                                       multi-file shape: name[], type[], tmp_name[], etc.).
- * @param int                  $order_id Order the conversation belongs to, 0 for none.
- * @param string               $kind     message|contact|dispute|receipt - grouping only.
+ * @param int                  $order_id Order the files belong to; the conversation id for `contact`.
+ * @param string               $kind     message|contact|dispute|receipt.
  * @return array{attachments: array<int, array<string,mixed>>, skipped: array<int,string>}
  */
 function wpss_handle_message_attachments( array $files, int $order_id = 0, string $kind = 'message' ): array {
@@ -670,37 +763,14 @@ function wpss_handle_message_attachments( array $files, int $order_id = 0, strin
 			continue;
 		}
 
-		if ( $order_id > 0 ) {
-			$record = wpss_store_order_file( $file, $order_id, $kind );
+		// Every file goes to the private store; a pre-sale contact file to its conversation's
+		// folder, behind the participants gate (Basecamp 10551464986).
+		$record = $order_id > 0 ? wpss_store_order_file( $file, $order_id, $kind ) : null;
 
-			if ( $record ) {
-				$attachments[] = $record;
-			} else {
-				$skipped[] = $file_name . ': ' . __( 'upload failed', 'wp-sell-services' );
-			}
-			continue;
-		}
-
-		// ponytail: pre-sale contact files stay in the media library; the URL is
-		// unlisted, not gated. Move them behind a conversation read gate if
-		// pre-sale inquiries start carrying sensitive documents.
-		$_FILES['upload_file'] = $file;
-
-		// Unlisted means unguessable, or it means nothing - see
-		// wpss_obfuscate_public_upload_name().
-		add_filter( 'wp_handle_upload_prefilter', 'wpss_obfuscate_public_upload_name' );
-		$attachment_id = media_handle_upload( 'upload_file', 0, array( 'post_status' => 'private' ) );
-		remove_filter( 'wp_handle_upload_prefilter', 'wpss_obfuscate_public_upload_name' );
-
-		if ( ! is_wp_error( $attachment_id ) ) {
-			$attachments[] = array(
-				'id'   => $attachment_id,
-				'url'  => wp_get_attachment_url( $attachment_id ),
-				'name' => $files['name'][ $i ],
-				'type' => (string) get_post_mime_type( $attachment_id ), // Server-verified MIME, not client-provided.
-			);
+		if ( $record ) {
+			$attachments[] = $record;
 		} else {
-			$skipped[] = $file_name . ': ' . $attachment_id->get_error_message();
+			$skipped[] = $file_name . ': ' . __( 'upload failed', 'wp-sell-services' );
 		}
 	}
 

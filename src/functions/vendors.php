@@ -74,6 +74,26 @@ function wpss_get_vendor( int $user_id ): ?\WPSellServices\Models\VendorProfile 
 }
 
 /**
+ * A vendor's bio: the vendor profile's, else the WordPress profile Biographical Info.
+ *
+ * One rule for every public surface: the Vendor Card block, the service page
+ * About box, the vendor profile page and shortcode, the REST vendor payloads
+ * and the schema markup. The profile model stores '' rather than null, so a `??`
+ * fallback never reached the WordPress bio and the card showed nothing.
+ *
+ * @since 1.9.4
+ *
+ * @param int $user_id Vendor user ID.
+ * @return string Bio text, '' when neither is set.
+ */
+function wpss_get_vendor_bio( int $user_id ): string {
+	$profile = wpss_get_vendor( $user_id );
+	$bio     = $profile ? trim( (string) $profile->bio ) : '';
+
+	return '' !== $bio ? $bio : (string) get_user_meta( $user_id, 'description', true );
+}
+
+/**
  * Get a vendor's account status.
  *
  * Shared accessor for every vendor-status read. Resolves from the canonical
@@ -93,6 +113,34 @@ function wpss_get_vendor_status( int $user_id ): string {
 	$vendor = wpss_get_vendor( $user_id );
 
 	return $vendor instanceof \WPSellServices\Models\VendorProfile ? $vendor->status : '';
+}
+
+/**
+ * The notice a member sees where the "Start selling" form would be, when they cannot apply again.
+ *
+ * One answer for the dashboard sidebar, its Become a Vendor section and the
+ * become-a-vendor page, so none of them offers a button the server refuses.
+ *
+ * @since 2.0.0
+ *
+ * @param int $user_id User ID.
+ * @return string Notice markup, or '' when the member may apply.
+ */
+function wpss_vendor_closed_notice( int $user_id ): string {
+	$status = wpss_get_vendor_status( $user_id );
+
+	if ( ! in_array( $status, array( 'rejected', 'suspended' ), true ) || user_can( $user_id, 'manage_options' ) ) {
+		return '';
+	}
+
+	$wpss_status = $status;
+	$wpss_reason = 'rejected' === $status
+		? ( new \WPSellServices\Services\NotificationService() )->latest_reason( $user_id, \WPSellServices\Services\NotificationService::TYPE_VENDOR_REJECTED )
+		: '';
+
+	ob_start();
+	require wpss_locate_template( 'partials/vendor-closed-notice.php' );
+	return (string) ob_get_clean();
 }
 
 /**
@@ -392,7 +440,7 @@ function wpss_get_vendor_url( int $user_id ): string {
 	}
 
 	$vendor_slug = apply_filters( 'wpss_vendor_slug', 'provider' );
-	return home_url( '/' . $vendor_slug . '/' . $user->user_nicename );
+	return wpss_route_url( $vendor_slug . '/' . $user->user_nicename, array( 'wpss_vendor' => $user->user_nicename ) );
 }
 
 /**
@@ -1334,3 +1382,14 @@ function wpss_handle_email_verification(): void {
 	wp_die( esc_html__( 'This confirmation link is invalid or has already been used. Request a new one from the Start selling button.', 'wp-sell-services' ), '', array( 'response' => 410 ) );
 }
 add_action( 'init', 'wpss_handle_email_verification' );
+
+/**
+ * Vendor applications waiting for the owner's approval: the Dashboard card and the Vendors menu bubble.
+ *
+ * @since 1.9.4
+ *
+ * @return int
+ */
+function wpss_count_vendors_awaiting_approval(): int {
+	return ( new \WPSellServices\Database\Repositories\VendorProfileRepository() )->count( array( 'status' => 'pending' ) );
+}

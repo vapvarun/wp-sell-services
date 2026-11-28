@@ -77,7 +77,13 @@ class StandaloneCheckoutProvider implements CheckoutProviderInterface {
 	 * @return string
 	 */
 	public function get_checkout_url( int $service_id, array $args = [] ): string {
-		$url = home_url( '/' . StandaloneAdapter::get_checkout_slug() . '/' . $service_id . '/' );
+		$url = wpss_route_url(
+			StandaloneAdapter::get_checkout_slug() . '/' . $service_id . '/',
+			array(
+				'wpss_checkout'   => 1,
+				'wpss_service_id' => $service_id,
+			)
+		);
 
 		// Index 0 is a real package, so the arg must survive it.
 		if ( isset( $args['package_id'] ) && '' !== $args['package_id'] ) {
@@ -170,20 +176,23 @@ class StandaloneCheckoutProvider implements CheckoutProviderInterface {
 	 *
 	 * @since 1.4.0
 	 *
-	 * @param string $payment_intent_id PaymentIntent id from the return URL.
+	 * @since 2.0.0 Any gateway that supports redirect_return, named by wpss_return=<id>.
+	 *
+	 * @param string                $gateway_id Gateway the buyer returns from.
+	 * @param array<string, string> $query      The return URL's query arguments.
 	 * @return string
 	 */
-	private function render_payment_return( string $payment_intent_id ): string {
-		$gateways = function_exists( 'wpss' ) ? wpss()->get_payment_gateways() : array();
-		$gateway  = $gateways['stripe'] ?? null;
+	private function render_payment_return( string $gateway_id, array $query ): string {
+		$gateway = wpss()->get_payment_gateways()[ $gateway_id ] ?? null;
 
-		if ( ! $gateway || ! method_exists( $gateway, 'reconcile_redirect_return' ) ) {
+		// An off gateway still settles a return: the buyer has already paid on the provider's page.
+		if ( ! $gateway || ! wpss_gateway_supports( $gateway, 'redirect_return' ) ) {
 			return '<div class="wpss-checkout-return wpss-notice wpss-notice--info"><p>'
 				. esc_html__( 'We are confirming your payment. Please check your orders in a moment — do not pay again.', 'wp-sell-services' )
 				. '</p></div>';
 		}
 
-		$result   = $gateway->reconcile_redirect_return( $payment_intent_id );
+		$result   = $gateway->reconcile_redirect_return( $query );
 		$orders   = wpss_get_page_url( 'dashboard' );
 		$continue = '';
 
@@ -301,11 +310,13 @@ class StandaloneCheckoutProvider implements CheckoutProviderInterface {
 		// own parameters on the URL. Show them the OUTCOME — never the checkout
 		// form again. The charge has already happened, so re-rendering a live
 		// Pay button over it is an invitation to pay twice.
+		// A Stripe return URL from before 2.0.0 carries payment_intent but no wpss_return.
 		// phpcs:ignore WordPress.Security.NonceVerification.Recommended
-		$returned_intent = isset( $_GET['payment_intent'] ) ? sanitize_text_field( wp_unslash( $_GET['payment_intent'] ) ) : '';
+		$query     = array_map( 'sanitize_text_field', wp_unslash( array_filter( $_GET, 'is_string' ) ) );
+		$return_id = sanitize_key( $query['wpss_return'] ?? ( isset( $query['payment_intent'] ) ? 'stripe' : '' ) );
 
-		if ( '' !== $returned_intent ) {
-			return $this->render_payment_return( $returned_intent );
+		if ( '' !== $return_id ) {
+			return $this->render_payment_return( $return_id, $query );
 		}
 
 		// Check if paying for an existing order (from proposal acceptance).
@@ -445,6 +456,25 @@ class StandaloneCheckoutProvider implements CheckoutProviderInterface {
 	}
 
 	/**
+	 * Where "Back to order" goes from a pay page.
+	 *
+	 * A sub-order (tip, extension, milestone phase) goes back to the order it
+	 * hangs off; any other order goes to itself. A proposal order's
+	 * platform_order_id is the buyer request, not an order, so reading it as
+	 * the parent left the refusal page's link empty.
+	 *
+	 * @since 1.9.4
+	 *
+	 * @param object $order Order being paid.
+	 * @return string
+	 */
+	private static function back_to_order_url( object $order ): string {
+		$parent = in_array( (string) ( $order->platform ?? '' ), wpss_get_sub_order_platforms(), true ) ? (int) ( $order->platform_order_id ?? 0 ) : 0;
+
+		return wpss_get_order_url( $parent > 0 ? $parent : (int) $order->id );
+	}
+
+	/**
 	 * Load and validate pay_order, then render the same checkout form.
 	 *
 	 * @param int $order_id Order ID to pay.
@@ -461,9 +491,9 @@ class StandaloneCheckoutProvider implements CheckoutProviderInterface {
 		if ( ! is_user_logged_in() ) {
 			return sprintf(
 				'<p class="wpss-alert wpss-alert-info">%s</p><p><a class="wpss-btn wpss-btn--primary" href="%s">%s</a></p>',
-				esc_html__( 'Please log in to pay for this order.', 'wp-sell-services' ),
+				esc_html__( 'Please sign in to pay for this order.', 'wp-sell-services' ),
 				esc_url( wp_login_url( wpss_get_pay_order_url( $order_id, $order ) ) ),
-				esc_html__( 'Log In', 'wp-sell-services' )
+				esc_html__( 'Sign in', 'wp-sell-services' )
 			);
 		}
 
@@ -472,15 +502,12 @@ class StandaloneCheckoutProvider implements CheckoutProviderInterface {
 			return '<p class="wpss-alert wpss-alert-error">' . esc_html__( 'You do not have permission to pay for this order.', 'wp-sell-services' ) . '</p>';
 		}
 
-		$parent_order_id = ! empty( $order->platform_order_id ) ? (int) $order->platform_order_id : (int) $order->id;
-		$back_to_order   = wpss_get_order_url( $parent_order_id );
-
 		$refusal = wpss_get_order_payment_refusal( $order );
 		if ( '' !== $refusal ) {
 			return sprintf(
 				'<p class="wpss-alert wpss-alert-info">%s</p><p><a class="wpss-btn wpss-btn--secondary" href="%s">%s</a></p>',
 				esc_html( $refusal ),
-				esc_url( $back_to_order ),
+				esc_url( self::back_to_order_url( $order ) ),
 				esc_html__( 'Back to order', 'wp-sell-services' )
 			);
 		}
@@ -627,9 +654,8 @@ class StandaloneCheckoutProvider implements CheckoutProviderInterface {
 			$vendor_name      = '';
 		}
 
-		// Get available payment gateways.
-		$gateways         = wpss()->get_payment_gateways();
-		$enabled_gateways = array_filter( $gateways, fn( $g ) => $g->is_enabled() );
+		// The methods this checkout offers, in the owner's order (pay-order: the order's own currency).
+		$enabled_gateways = wpss_get_checkout_gateways( $is_pay_order ? (string) $pay_order->currency : '' );
 
 		// Vendor data for regular checkout.
 		if ( ! $is_pay_order ) {
@@ -644,7 +670,11 @@ class StandaloneCheckoutProvider implements CheckoutProviderInterface {
 		// included - so Service Details and the reassurance row promise the day
 		// the deadline will say (Basecamp 10337201764).
 		$delivery_days = $is_pay_order ? (int) ( $selected_package['delivery_days'] ?? 0 ) : (int) $line['delivery_days'];
-		$revisions     = $selected_package['revisions'] ?? 0;
+		// A digital product is downloaded on payment: no delivery time to promise.
+		if ( ! wpss_service_type_supports( $is_pay_order ? (int) $pay_order->service_id : (int) $service->id, 'delivery' ) ) {
+			$delivery_days = 0;
+		}
+		$revisions = $selected_package['revisions'] ?? 0;
 
 		$rating       = wpss_get_service_rating( (int) $service->id );
 		$review_count = $rating['count'];
@@ -966,13 +996,13 @@ class StandaloneCheckoutProvider implements CheckoutProviderInterface {
 			<div class="wpss-co-header">
 				<?php // A proposal order has no service page to go back to: its way back is the order. ?>
 				<?php $back_to_order_view = $is_pay_order && ( $service->id <= 0 || $is_sub_order ); ?>
-				<a href="<?php echo esc_url( $back_to_order_view ? wpss_get_order_url( $is_sub_order && ! empty( $pay_order->platform_order_id ) ? (int) $pay_order->platform_order_id : (int) $pay_order->id ) : ( $service->id > 0 ? get_permalink( $service->id ) : home_url( '/' ) ) ); ?>" class="wpss-co-header__back">
+				<a href="<?php echo esc_url( $back_to_order_view ? self::back_to_order_url( $pay_order ) : ( $service->id > 0 ? get_permalink( $service->id ) : home_url( '/' ) ) ); ?>" class="wpss-co-header__back">
 					<span aria-hidden="true">&larr;</span>
 					<?php echo $back_to_order_view ? esc_html__( 'Back to order', 'wp-sell-services' ) : esc_html__( 'Back to service', 'wp-sell-services' ); ?>
 				</a>
 				<span class="wpss-co-header__secure">
 					<i data-lucide="lock" class="wpss-icon wpss-icon--sm" aria-hidden="true"></i>
-					<?php esc_html_e( 'Secure Checkout', 'wp-sell-services' ); ?>
+					<?php esc_html_e( 'Secure checkout', 'wp-sell-services' ); ?>
 				</span>
 			</div>
 
@@ -993,11 +1023,11 @@ class StandaloneCheckoutProvider implements CheckoutProviderInterface {
 					<div class="wpss-empty__icon"><i data-lucide="user" class="wpss-icon wpss-icon--lg" aria-hidden="true"></i></div>
 					<h3 class="wpss-heading-3"><?php esc_html_e( 'Sign in to continue', 'wp-sell-services' ); ?></h3>
 					<p class="wpss-caption" style="margin-top:var(--wpss-space-2);">
-						<?php esc_html_e( 'Please log in or create an account to complete your purchase.', 'wp-sell-services' ); ?>
+						<?php esc_html_e( 'Please sign in or create an account to complete your purchase.', 'wp-sell-services' ); ?>
 					</p>
 					<div class="wpss-co-login__actions">
 						<a href="<?php echo esc_url( wp_login_url( $this->get_checkout_url( $service->id, array( 'package_id' => $package_id ) ) ) ); ?>" class="wpss-btn wpss-btn--primary">
-							<?php esc_html_e( 'Log In', 'wp-sell-services' ); ?>
+							<?php esc_html_e( 'Sign in', 'wp-sell-services' ); ?>
 						</a>
 						<a href="<?php echo esc_url( wp_registration_url() ); ?>" class="wpss-btn wpss-btn--outline">
 							<?php esc_html_e( 'Register', 'wp-sell-services' ); ?>
@@ -1080,7 +1110,7 @@ class StandaloneCheckoutProvider implements CheckoutProviderInterface {
 							<div class="wpss-card">
 								<div class="wpss-card__header">
 									<h3 class="wpss-card__title">
-										<?php echo $is_pay_order ? esc_html__( 'Order Details', 'wp-sell-services' ) : esc_html__( 'Service Details', 'wp-sell-services' ); ?>
+										<?php echo $is_pay_order ? esc_html__( 'Order details', 'wp-sell-services' ) : esc_html__( 'Service details', 'wp-sell-services' ); ?>
 									</h3>
 								</div>
 								<div class="wpss-card__body">
@@ -1188,7 +1218,7 @@ class StandaloneCheckoutProvider implements CheckoutProviderInterface {
 							wpss_get_template(
 								'checkout/summary.php',
 								array(
-									'wpss_title'        => $is_pay_order ? __( 'Order Payment', 'wp-sell-services' ) : __( 'Order Summary', 'wp-sell-services' ),
+									'wpss_title'        => $is_pay_order ? __( 'Order payment', 'wp-sell-services' ) : __( 'Order summary', 'wp-sell-services' ),
 									'wpss_lines'        => $summary_lines,
 									'wpss_total'        => $total,
 									'wpss_currency'     => $currency,
@@ -1213,13 +1243,13 @@ class StandaloneCheckoutProvider implements CheckoutProviderInterface {
 								?>
 							<div class="wpss-card" style="margin-top: var(--wpss-space-4);">
 								<div class="wpss-card__header">
-									<h3 class="wpss-card__title"><?php esc_html_e( 'About the Vendor', 'wp-sell-services' ); ?></h3>
+									<h3 class="wpss-card__title"><?php esc_html_e( 'About the vendor', 'wp-sell-services' ); ?></h3>
 								</div>
 								<div class="wpss-card__body">
 									<div class="wpss-co-seller-stats">
 										<div class="wpss-co-seller-stat">
 											<span class="wpss-co-seller-stat__value"><?php echo esc_html( $vendor_orders ); ?></span>
-											<span class="wpss-co-seller-stat__label"><?php esc_html_e( 'Orders Completed', 'wp-sell-services' ); ?></span>
+											<span class="wpss-co-seller-stat__label"><?php esc_html_e( 'Orders completed', 'wp-sell-services' ); ?></span>
 										</div>
 										<?php if ( $review_count > 0 ) : ?>
 										<div class="wpss-co-seller-stat">
@@ -1246,7 +1276,7 @@ class StandaloneCheckoutProvider implements CheckoutProviderInterface {
 									<?php if ( $latest_review ) : ?>
 									<div class="wpss-co-testimonial">
 										<p class="wpss-co-testimonial__text">&ldquo;<?php echo esc_html( wp_trim_words( $latest_review->content ?? $latest_review->review ?? '', 30 ) ); ?>&rdquo;</p>
-										<span class="wpss-co-testimonial__author">&mdash; <?php echo esc_html( $latest_review->reviewer_display_name ?? __( 'Verified Buyer', 'wp-sell-services' ) ); ?></span>
+										<span class="wpss-co-testimonial__author">&mdash; <?php echo esc_html( $latest_review->reviewer_display_name ?? __( 'Verified buyer', 'wp-sell-services' ) ); ?></span>
 									</div>
 									<?php endif; ?>
 								</div>
@@ -1302,27 +1332,19 @@ class StandaloneCheckoutProvider implements CheckoutProviderInterface {
 									</div>
 								</div>
 							<?php else : ?>
+								<?php
+								// A digital product has no brief and no work: it is downloaded on payment.
+								$wpss_steps = wpss_service_type_supports( (int) $service->id, 'delivery' )
+									? array( __( 'Pay', 'wp-sell-services' ), __( 'Requirements', 'wp-sell-services' ), __( 'Vendor works', 'wp-sell-services' ), __( 'Review', 'wp-sell-services' ), __( 'Complete', 'wp-sell-services' ) )
+									: array( __( 'Pay', 'wp-sell-services' ), __( 'Download', 'wp-sell-services' ), __( 'Complete', 'wp-sell-services' ) );
+								?>
 								<div class="wpss-co-steps__track">
-									<div class="wpss-co-step">
-										<span class="wpss-co-step__dot">1</span>
-										<span class="wpss-co-step__label"><?php esc_html_e( 'Pay', 'wp-sell-services' ); ?></span>
-									</div>
-									<div class="wpss-co-step">
-										<span class="wpss-co-step__dot">2</span>
-										<span class="wpss-co-step__label"><?php esc_html_e( 'Requirements', 'wp-sell-services' ); ?></span>
-									</div>
-									<div class="wpss-co-step">
-										<span class="wpss-co-step__dot">3</span>
-										<span class="wpss-co-step__label"><?php esc_html_e( 'Vendor Works', 'wp-sell-services' ); ?></span>
-									</div>
-									<div class="wpss-co-step">
-										<span class="wpss-co-step__dot">4</span>
-										<span class="wpss-co-step__label"><?php esc_html_e( 'Review', 'wp-sell-services' ); ?></span>
-									</div>
-									<div class="wpss-co-step">
-										<span class="wpss-co-step__dot">5</span>
-										<span class="wpss-co-step__label"><?php esc_html_e( 'Complete', 'wp-sell-services' ); ?></span>
-									</div>
+									<?php foreach ( $wpss_steps as $wpss_i => $wpss_label ) : ?>
+										<div class="wpss-co-step">
+											<span class="wpss-co-step__dot"><?php echo (int) $wpss_i + 1; ?></span>
+											<span class="wpss-co-step__label"><?php echo esc_html( $wpss_label ); ?></span>
+										</div>
+									<?php endforeach; ?>
 								</div>
 							<?php endif; ?>
 						</div>
@@ -1385,8 +1407,7 @@ class StandaloneCheckoutProvider implements CheckoutProviderInterface {
 	 */
 	private function render_multi_checkout_form( array $cart_items ): string {
 		$currency         = wpss_get_currency();
-		$gateways         = wpss()->get_payment_gateways();
-		$enabled_gateways = array_filter( $gateways, fn( $g ) => $g->is_enabled() );
+		$enabled_gateways = wpss_get_checkout_gateways( $currency );
 
 		// Build enriched item list with service/package data and calculate totals.
 		$enriched_items = array();
@@ -1618,7 +1639,7 @@ class StandaloneCheckoutProvider implements CheckoutProviderInterface {
 				</a>
 				<span class="wpss-co-header__secure">
 					<i data-lucide="lock" class="wpss-icon wpss-icon--sm" aria-hidden="true"></i>
-					<?php esc_html_e( 'Secure Checkout', 'wp-sell-services' ); ?>
+					<?php esc_html_e( 'Secure checkout', 'wp-sell-services' ); ?>
 				</span>
 			</div>
 
@@ -1639,11 +1660,11 @@ class StandaloneCheckoutProvider implements CheckoutProviderInterface {
 					<div class="wpss-empty__icon"><i data-lucide="user" class="wpss-icon wpss-icon--lg" aria-hidden="true"></i></div>
 					<h3 class="wpss-heading-3"><?php esc_html_e( 'Sign in to continue', 'wp-sell-services' ); ?></h3>
 					<p class="wpss-caption" style="margin-top:var(--wpss-space-2);">
-						<?php esc_html_e( 'Please log in or create an account to complete your purchase.', 'wp-sell-services' ); ?>
+						<?php esc_html_e( 'Please sign in or create an account to complete your purchase.', 'wp-sell-services' ); ?>
 					</p>
 					<div style="display:flex;gap:var(--wpss-space-3);justify-content:center;margin-top:var(--wpss-space-5);">
 						<a href="<?php echo esc_url( wp_login_url( wpss_get_page_url( 'checkout' ) ) ); ?>" class="wpss-btn wpss-btn--primary">
-							<?php esc_html_e( 'Log In', 'wp-sell-services' ); ?>
+							<?php esc_html_e( 'Sign in', 'wp-sell-services' ); ?>
 						</a>
 						<a href="<?php echo esc_url( wp_registration_url() ); ?>" class="wpss-btn wpss-btn--outline">
 							<?php esc_html_e( 'Register', 'wp-sell-services' ); ?>
@@ -1685,7 +1706,7 @@ class StandaloneCheckoutProvider implements CheckoutProviderInterface {
 										<?php
 										printf(
 											/* translators: %d: number of items */
-											esc_html( _n( 'Your Order (%d Service)', 'Your Order (%d Services)', count( $enriched_items ), 'wp-sell-services' ) ),
+											esc_html( _n( 'Your order (%d service)', 'Your Order (%d Services)', count( $enriched_items ), 'wp-sell-services' ) ),
 											absint( count( $enriched_items ) )
 										);
 										?>
@@ -1846,7 +1867,7 @@ class StandaloneCheckoutProvider implements CheckoutProviderInterface {
 					'processing'    => __( 'Processing...', 'wp-sell-services' ),
 					'paymentFailed' => __( 'Payment failed. Please try again.', 'wp-sell-services' ),
 					'genericError'  => __( 'An error occurred. Please try again.', 'wp-sell-services' ),
-					'logIn'         => __( 'Log In', 'wp-sell-services' ),
+					'logIn'         => __( 'Sign in', 'wp-sell-services' ),
 					'accountFailed' => __( 'We could not create your account. Please check your details.', 'wp-sell-services' ),
 				),
 			)

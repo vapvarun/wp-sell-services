@@ -50,7 +50,7 @@ class MarketplaceSeeder {
 		array(
 			'login'   => 'wpss_vendor_maya',
 			'name'    => 'Maya Chen',
-			'country' => 'Singapore',
+			'country' => 'SG',
 			'tier'    => VendorProfile::TIER_PRO,
 			'tagline' => 'Brand & logo designer with 10+ years crafting identities',
 			'skills'  => array( 'Logo Design', 'Branding', 'Illustration' ),
@@ -58,7 +58,7 @@ class MarketplaceSeeder {
 		array(
 			'login'   => 'wpss_vendor_diego',
 			'name'    => 'Diego Alvarez',
-			'country' => 'Spain',
+			'country' => 'ES',
 			'tier'    => VendorProfile::TIER_TOP_RATED,
 			'tagline' => 'Full-stack WordPress developer & plugin specialist',
 			'skills'  => array( 'WordPress', 'PHP', 'REST API' ),
@@ -66,7 +66,7 @@ class MarketplaceSeeder {
 		array(
 			'login'   => 'wpss_vendor_aisha',
 			'name'    => 'Aisha Khan',
-			'country' => 'United Arab Emirates',
+			'country' => 'AE',
 			'tier'    => VendorProfile::TIER_TOP_RATED,
 			'tagline' => 'SEO strategist driving organic growth for SaaS brands',
 			'skills'  => array( 'SEO', 'Content Strategy', 'Analytics' ),
@@ -74,7 +74,7 @@ class MarketplaceSeeder {
 		array(
 			'login'   => 'wpss_vendor_liam',
 			'name'    => 'Liam O\'Connor',
-			'country' => 'Ireland',
+			'country' => 'IE',
 			'tier'    => VendorProfile::TIER_RISING,
 			'tagline' => 'Motion designer & explainer-video producer',
 			'skills'  => array( 'Animation', 'Video Editing', 'After Effects' ),
@@ -82,7 +82,7 @@ class MarketplaceSeeder {
 		array(
 			'login'   => 'wpss_vendor_yuki',
 			'name'    => 'Yuki Tanaka',
-			'country' => 'Japan',
+			'country' => 'JP',
 			'tier'    => VendorProfile::TIER_RISING,
 			'tagline' => 'Copywriter turning features into stories that sell',
 			'skills'  => array( 'Copywriting', 'Editing', 'Localization' ),
@@ -90,7 +90,7 @@ class MarketplaceSeeder {
 		array(
 			'login'   => 'wpss_vendor_sofia',
 			'name'    => 'Sofia Rossi',
-			'country' => 'Italy',
+			'country' => 'IT',
 			'tier'    => VendorProfile::TIER_NEW,
 			'tagline' => 'UI/UX designer focused on conversion-first interfaces',
 			'skills'  => array( 'UI Design', 'Figma', 'Prototyping' ),
@@ -242,6 +242,13 @@ class MarketplaceSeeder {
 	private bool $seed_images = true;
 
 	/**
+	 * The demo service seeded as a custom quote, 0 when none was.
+	 *
+	 * @var int
+	 */
+	private int $quote_service_id = 0;
+
+	/**
 	 * Constructor.
 	 *
 	 * @param callable|null $logger Optional progress logger receiving a string.
@@ -304,8 +311,8 @@ class MarketplaceSeeder {
 		$this->log( 'Buyers created: ' . count( $buyers ) );
 
 		$services            = $this->seed_services( $vendors, $category_ids );
-		$summary['services'] = count( $services );
-		$this->log( 'Services created: ' . count( $services ) );
+		$summary['services'] = count( $services ) + ( $this->quote_service_id ? 1 : 0 );
+		$this->log( 'Services created: ' . $summary['services'] );
 
 		$summary['portfolio'] = $this->seed_portfolios( $vendors, $services );
 		$this->log( 'Portfolio items created: ' . $summary['portfolio'] );
@@ -474,11 +481,12 @@ class MarketplaceSeeder {
 				'bio'                 => sprintf(
 					'%s. Based in %s, I have helped %d+ clients ship work they are proud of. Let us build something great together.',
 					$blueprint['tagline'],
-					$blueprint['country'],
+					wpss_get_country_name( $blueprint['country'] ),
 					$completed
 				),
 				'status'              => 'active',
 				'verification_tier'   => $blueprint['tier'],
+				// An ISO code, as the profile form stores it: a name here listed Italy twice in the directory's country filter.
 				'country'             => $blueprint['country'],
 				'social_links'        => wp_json_encode(
 					array(
@@ -665,6 +673,14 @@ class MarketplaceSeeder {
 			}
 		}
 
+		// One service of every type, so the quote-first page and its archive filter are walked too.
+		// It is left out of the list orders are seeded on: a quote service sells no package.
+		$quote = count( $services ) > 1 ? array_pop( $services ) : null;
+		if ( $quote ) {
+			$this->quote_service_id = (int) $quote['id'];
+			wpss_set_service_type( $this->quote_service_id, 'custom' );
+		}
+
 		return $services;
 	}
 
@@ -834,7 +850,7 @@ class MarketplaceSeeder {
 				'subtotal'           => $subtotal,
 				'addons_total'       => $addons_total,
 				'total'              => $order_total,
-				'currency'           => 'USD',
+				'currency'           => wpss_get_currency(),
 				'commission_rate'    => $commission_rate,
 				'platform_fee'       => $platform_fee,
 				'vendor_earnings'    => $earnings,
@@ -844,7 +860,7 @@ class MarketplaceSeeder {
 				'status'             => $db_status,
 				'delivery_deadline'  => $deadline,
 				'original_deadline'  => $deadline,
-				'payment_method'     => $is_paid ? 'standalone' : null,
+				'payment_method'     => $is_paid ? 'test' : null, // Demo money is the Test gateway's; 'standalone' is a rail, not a gateway.
 				'payment_status'     => $is_paid ? 'paid' : 'pending',
 				'transaction_id'     => $is_paid ? 'demo_txn_' . wp_generate_password( 12, false ) : null,
 				'paid_at'            => $is_paid ? $created_at : null,
@@ -921,6 +937,9 @@ class MarketplaceSeeder {
 					'submitted_at' => current_time( 'mysql', true ),
 				)
 			);
+
+			// Into the order's private folder now, as a real upload would be; nothing left in uploads.
+			$file && wpss_locate_order_file( (int) $order['id'], (string) $file );
 		}
 
 		return $count;
@@ -1113,6 +1132,9 @@ class MarketplaceSeeder {
 			if ( $brief ) {
 				update_post_meta( $post_id, '_wpss_attachments', array( $brief ) );
 				add_post_meta( $brief, '_wpss_request_id', $post_id );
+				// A brief, stored as POST /media stores one: in the private store, never in uploads.
+				update_post_meta( $brief, '_wpss_upload_context', 'request' );
+				wpss_locate_order_file( $post_id, (string) $brief, 'request' );
 			}
 
 			$budget_min = 100 + ( $r_index * 50 );
@@ -1313,7 +1335,7 @@ class MarketplaceSeeder {
 					'type'           => 'order_earning',
 					'amount'         => $earnings,
 					'balance_after'  => $balances[ $vendor_id ],
-					'currency'       => $row->currency ? $row->currency : 'USD',
+					'currency'       => $row->currency ? $row->currency : wpss_get_currency(),
 					/* translators: %d: order ID */
 					'description'    => sprintf( __( 'Earning from order #%d', 'wp-sell-services' ), (int) $row->id ),
 					'reference_type' => 'order',
@@ -1344,7 +1366,7 @@ class MarketplaceSeeder {
 		$table        = $wpdb->prefix . 'wpss_withdrawals';
 		$ledger_table = $wpdb->prefix . 'wpss_wallet_transactions';
 		$statuses     = array_keys( EarningsService::get_withdrawal_statuses() );
-		$methods      = array( 'paypal', 'bank_transfer', 'paypal', 'stripe' );
+		$methods      = array_keys( EarningsService::get_withdrawal_methods() ) ?: array( 'bank_transfer' ); // The methods this site offers.
 		$created      = 0;
 
 		foreach ( $vendors as $index => $vendor ) {
@@ -1415,7 +1437,7 @@ class MarketplaceSeeder {
 					'type'           => 'withdrawal',
 					'amount'         => $amount,
 					'balance_after'  => $balance,
-					'currency'       => 'USD',
+					'currency'       => wpss_get_currency(),
 					'description'    => __( 'Withdrawal to demo payout account', 'wp-sell-services' ),
 					'reference_type' => 'withdrawal',
 					'reference_id'   => (int) $wpdb->insert_id,

@@ -249,6 +249,7 @@
 	padding: 3px 10px;
 	border-radius: 3px;
 	font-weight: 500;
+	white-space: nowrap;
 }
 
 .wpss-gateway-badge--enabled {
@@ -259,6 +260,181 @@
 .wpss-gateway-badge--disabled {
 	background: rgba(224, 62, 62, 0.08);
 	color: var(--wpss-danger-dark, #991b1b);
+}
+
+/* Payment methods table (2.0.0): status badges beyond on/off. */
+.wpss-gateway-badge--live,
+.wpss-gateway-badge--test {
+	background: rgba(46, 164, 79, 0.1);
+	color: var(--wpss-success-dark, #1a7c3b);
+}
+
+.wpss-gateway-badge--needs_setup,
+.wpss-gateway-badge--currency {
+	background: rgba(219, 166, 23, 0.12);
+	color: var(--wpss-warning-dark, #8a5a00);
+}
+
+.wpss-gateway-badge--off {
+	background: var(--wpss-admin-border, #e2e4e7);
+	color: var(--wpss-admin-text-light, #50575e);
+}
+
+.wpss-payment-methods__table,
+.wpss-modules__table {
+	border: 0;
+	box-shadow: none;
+}
+
+.wpss-payment-methods__table th,
+.wpss-payment-methods__table td,
+.wpss-modules__table th,
+.wpss-modules__table td {
+	vertical-align: middle;
+}
+
+.wpss-payment-methods__table tbody tr,
+.wpss-modules__table tbody tr {
+	border-top: 1px solid var(--wpss-admin-border, #e2e4e7);
+}
+
+.wpss-payment-methods__order {
+	width: 88px;
+	white-space: nowrap;
+}
+
+.wpss-payment-methods__handle {
+	display: inline-flex;
+	cursor: grab;
+	color: var(--wpss-admin-text-light, #50575e);
+	vertical-align: middle;
+}
+
+.wpss-payment-methods__move {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	min-width: 32px;
+	min-height: 32px;
+	color: var(--wpss-admin-text-light, #50575e);
+	vertical-align: middle;
+}
+
+.wpss-payment-methods__handle svg,
+.wpss-payment-methods__move svg {
+	width: 16px;
+	height: 16px;
+}
+
+.wpss-payment-methods__table tbody tr:first-child .wpss-payment-methods__move[data-dir="-1"],
+.wpss-payment-methods__table tbody tr:last-child .wpss-payment-methods__move[data-dir="1"] {
+	visibility: hidden;
+}
+
+.wpss-payment-methods__name {
+	font-weight: 600;
+	color: var(--wpss-admin-text, #1d2327);
+}
+
+.wpss-payment-methods__table tr.is-dragging {
+	opacity: 0.5;
+}
+
+.wpss-payment-methods.is-saving .wpss-payment-methods__table,
+.wpss-modules.is-saving .wpss-modules__table {
+	opacity: 0.6;
+	pointer-events: none;
+}
+
+.wpss-payment-methods__notice:empty,
+.wpss-modules__notice:empty {
+	display: none;
+}
+
+.wpss-payment-methods__notice,
+.wpss-modules__notice {
+	margin-block: 8px 0;
+	margin-inline: 0;
+	color: var(--wpss-admin-text-light, #50575e);
+}
+
+.wpss-modules__name .description {
+	margin-block: 4px 0;
+	font-weight: 400;
+}
+
+.wpss-modules__table th:not(:first-child),
+.wpss-modules__table td:not(:first-child) {
+	width: 1%;
+	white-space: nowrap;
+}
+
+@media (max-width: 640px) {
+	.wpss-modules__table thead {
+		display: none;
+	}
+
+	.wpss-payment-methods__order {
+		width: auto;
+	}
+
+	.wpss-payment-methods__handle {
+		display: none;
+	}
+
+	/* Two lines per method: arrows | name over status | switch over Manage. */
+	.wpss-payment-methods__table,
+	.wpss-payment-methods__table tbody {
+		display: block;
+		width: 100%;
+	}
+
+	.wpss-payment-methods__table thead {
+		display: none;
+	}
+
+	.wpss-payment-methods__table tbody tr {
+		display: grid;
+		grid-template-columns: auto minmax(0, 1fr) auto;
+		grid-template-areas:
+			"order name toggle"
+			"order status manage";
+		column-gap: 8px;
+		row-gap: 4px;
+		align-items: center;
+		padding-block: 8px;
+		padding-inline: 8px;
+	}
+
+	.wpss-payment-methods__table td {
+		display: block;
+		padding: 0;
+	}
+
+	/* Arrows stacked: the row is two lines tall, and the status gets the width. */
+	.wpss-payment-methods__table td:nth-child(1) {
+		grid-area: order;
+		display: flex;
+		flex-direction: column;
+	}
+
+	.wpss-payment-methods__table td:nth-child(2) {
+		grid-area: name;
+	}
+
+	.wpss-payment-methods__table td:nth-child(3) {
+		grid-area: toggle;
+		justify-self: end;
+	}
+
+	.wpss-payment-methods__table td:nth-child(4) {
+		grid-area: status;
+	}
+
+	.wpss-payment-methods__table td:nth-child(5) {
+		grid-area: manage;
+		justify-self: end;
+	}
 }
 
 /* Card head layout with badge + toggle */

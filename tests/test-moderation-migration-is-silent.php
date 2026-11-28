@@ -93,6 +93,13 @@ $restore = static function () use ( $service_id, $post_before, $meta_before, $gu
 	remove_action( 'wpss_service_pending_moderation', $count );
 	remove_filter( 'wpss_require_service_moderation', '__return_true' );
 	remove_filter( 'wpss_require_service_moderation', '__return_false' );
+	// Guards off first, or intercept_publish turns the restore back into pending.
+	if ( $guards ) {
+		remove_action( 'save_post_wpss_service', array( $guards, 'set_default_moderation_status' ), 10 );
+		remove_action( 'pre_get_posts', array( $guards, 'filter_frontend_queries' ) );
+		remove_action( 'save_post_wpss_service', array( $guards, 'approve_admin_publish' ), 20 );
+		remove_filter( 'wp_insert_post_data', array( $guards, 'intercept_publish' ), 10 );
+	}
 	foreach ( $meta_before as $key => $value ) {
 		if ( '' === $value ) {
 			delete_post_meta( $service_id, $key );
@@ -106,12 +113,6 @@ $restore = static function () use ( $service_id, $post_before, $meta_before, $gu
 			'post_status' => $post_before->post_status,
 		)
 	);
-	if ( $guards ) {
-		remove_action( 'save_post_wpss_service', array( $guards, 'set_default_moderation_status' ), 10 );
-		remove_action( 'pre_get_posts', array( $guards, 'filter_frontend_queries' ) );
-		remove_action( 'save_post_wpss_service', array( $guards, 'approve_admin_publish' ), 20 );
-		remove_filter( 'wp_insert_post_data', array( $guards, 'intercept_publish' ), 10 );
-	}
 };
 
 add_filter( 'wpss_require_service_moderation', '__return_true' );

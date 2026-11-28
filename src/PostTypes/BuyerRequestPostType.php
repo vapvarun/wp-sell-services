@@ -45,20 +45,20 @@ class BuyerRequestPostType {
 	 */
 	public function register_post_type(): void {
 		$labels = [
-			'name'                  => _x( 'Buyer Requests', 'Post type general name', 'wp-sell-services' ),
-			'singular_name'         => _x( 'Buyer Request', 'Post type singular name', 'wp-sell-services' ),
-			'menu_name'             => _x( 'Buyer Requests', 'Admin Menu text', 'wp-sell-services' ),
-			'name_admin_bar'        => _x( 'Buyer Request', 'Add New on Toolbar', 'wp-sell-services' ),
-			'add_new'               => __( 'Add New', 'wp-sell-services' ),
-			'add_new_item'          => __( 'Add New Request', 'wp-sell-services' ),
-			'new_item'              => __( 'New Request', 'wp-sell-services' ),
-			'edit_item'             => __( 'Edit Request', 'wp-sell-services' ),
-			'view_item'             => __( 'View Request', 'wp-sell-services' ),
-			'all_items'             => __( 'All Requests', 'wp-sell-services' ),
-			'search_items'          => __( 'Search Requests', 'wp-sell-services' ),
+			'name'                  => _x( 'Buyer requests', 'Post type general name', 'wp-sell-services' ),
+			'singular_name'         => _x( 'Buyer request', 'Post type singular name', 'wp-sell-services' ),
+			'menu_name'             => _x( 'Buyer requests', 'Admin Menu text', 'wp-sell-services' ),
+			'name_admin_bar'        => _x( 'Buyer request', 'Add New on Toolbar', 'wp-sell-services' ),
+			'add_new'               => __( 'Add new', 'wp-sell-services' ),
+			'add_new_item'          => __( 'Add new request', 'wp-sell-services' ),
+			'new_item'              => __( 'New request', 'wp-sell-services' ),
+			'edit_item'             => __( 'Edit request', 'wp-sell-services' ),
+			'view_item'             => __( 'View request', 'wp-sell-services' ),
+			'all_items'             => __( 'All requests', 'wp-sell-services' ),
+			'search_items'          => __( 'Search requests', 'wp-sell-services' ),
 			'not_found'             => __( 'No requests found.', 'wp-sell-services' ),
-			'not_found_in_trash'    => __( 'No requests found in Trash.', 'wp-sell-services' ),
-			'archives'              => _x( 'Request Archives', 'The post type archive label', 'wp-sell-services' ),
+			'not_found_in_trash'    => __( 'No requests found in trash.', 'wp-sell-services' ),
+			'archives'              => _x( 'Request archives', 'The post type archive label', 'wp-sell-services' ),
 			'filter_items_list'     => _x( 'Filter requests list', 'Screen reader text', 'wp-sell-services' ),
 			'items_list_navigation' => _x( 'Requests list navigation', 'Screen reader text', 'wp-sell-services' ),
 			'items_list'            => _x( 'Requests list', 'Screen reader text', 'wp-sell-services' ),
@@ -155,7 +155,7 @@ class BuyerRequestPostType {
 			9  => sprintf(
 				/* translators: 1: Publish box date format, 2: Post permalink */
 				__( 'Request scheduled for: <strong>%1$s</strong>. <a target="_blank" href="%2$s">Preview Request</a>', 'wp-sell-services' ),
-				wpss_date_label( $post->post_date_gmt, '', __( 'M j, Y @ G:i', 'wp-sell-services' ) ),
+				wpss_datetime_label( $post->post_date_gmt, '' ),
 				esc_url( $permalink )
 			),
 			/* translators: %s: post permalink */

@@ -312,6 +312,9 @@ final class Plugin {
 		$this->hold_back_stale_pro();
 
 		do_action( 'wpss_loaded', $this );
+
+		// Modules boot once their labels can be translated, after every add-on registered them on wpss_loaded.
+		add_action( 'init', 'wpss_boot_modules', 0 );
 	}
 
 	/**
@@ -756,6 +759,23 @@ final class Plugin {
 				// page slug (or its parent) changes. The query-arg form
 				// (?section=services) keeps working as a 301 fallback.
 				$this->register_dashboard_section_rule();
+
+				// Payment callback: /wpss-payment/{gateway}/callback/. Registered on every
+				// rail, because orders already paid through our gateways still receive
+				// refund, dispute and capture webhooks after a switch to a shop plugin.
+				$callback_regex = '^wpss-payment/([^/]+)/callback/?$';
+				add_rewrite_rule( $callback_regex, 'index.php?wpss_payment_callback=1&wpss_gateway=$matches[1]', 'top' );
+
+				// Sites upgraded from a rail that never registered the rule get it without a Permalinks save.
+				$live_rules = get_option( 'rewrite_rules' );
+				if ( is_array( $live_rules ) && ! isset( $live_rules[ $callback_regex ] ) && get_option( 'permalink_structure' ) ) {
+					add_action(
+						'wp_loaded',
+						static function (): void {
+							flush_rewrite_rules( false );
+						}
+					);
+				}
 			},
 			5
 		);
@@ -770,6 +790,8 @@ final class Plugin {
 				$vars[] = 'wpss_section';
 				$vars[] = 'wpss_order_id';
 				$vars[] = 'wpss_pay_order';
+				$vars[] = 'wpss_payment_callback';
+				$vars[] = 'wpss_gateway';
 				return $vars;
 			}
 		);
@@ -789,6 +811,7 @@ final class Plugin {
 		// pages before ANY output is produced.
 		add_action( 'template_redirect', array( $this, 'redirect_dormant_store_pages' ), 1 );
 		add_action( 'template_redirect', array( $this, 'redirect_legacy_vendor_slug' ), 1 );
+		add_action( 'template_redirect', array( $this, 'dispatch_payment_callback' ), 0 );
 
 		// Order files are never linked directly, so this is the only way to read
 		// one. Logged-in only: no nopriv twin.
@@ -1260,6 +1283,40 @@ final class Plugin {
 	}
 
 	/**
+	 * Hand a payment provider's webhook to its gateway, on every rail.
+	 *
+	 * A gateway hooks `wpss_payment_callback_{id}` and answers the request itself. When
+	 * nothing listens (the gateway's plugin is gone, or an unknown id) the answer is 503,
+	 * so the provider retries later; an empty 200 would tell it the event was handled.
+	 *
+	 * @since 1.9.4 Moved here from StandaloneAdapter, which runs only on the standalone rail.
+	 * @return void
+	 */
+	public function dispatch_payment_callback(): void {
+		if ( ! get_query_var( 'wpss_payment_callback' ) ) {
+			return;
+		}
+
+		$gateway_id = sanitize_key( (string) get_query_var( 'wpss_gateway' ) );
+
+		/**
+		 * Fires when a payment callback is received.
+		 *
+		 * @param string $gateway_id Gateway ID.
+		 */
+		do_action( 'wpss_payment_callback', $gateway_id );
+
+		if ( '' === $gateway_id || ! has_action( "wpss_payment_callback_{$gateway_id}" ) ) {
+			status_header( 503 );
+			header( 'Retry-After: 3600' );
+			exit;
+		}
+
+		do_action( "wpss_payment_callback_{$gateway_id}" );
+		exit;
+	}
+
+	/**
 	 * Redirect the dormant standalone cart/checkout pages to the active rail.
 	 *
 	 * The guard used to live inside the `[wpss_cart]` / `[wpss_checkout]`
@@ -1548,7 +1605,8 @@ final class Plugin {
 						// ProposalService::submit() passes its insert row to this
 						// hook, so the price key is `proposed_price`.
 						'bid_amount'    => $proposal_data['proposed_price'] ?? 0,
-						'action_url'    => get_permalink( $request_id ),
+						// A private offer is answered in its conversation.
+						'action_url'    => wpss_private_offer_url( $request_id ) ?: get_permalink( $request_id ),
 					)
 				);
 			},
@@ -1577,7 +1635,7 @@ final class Plugin {
 						'request_id'    => $request_id,
 						'request_title' => $request ? $request->post_title : '',
 						'reason'        => $reason,
-						'action_url'    => $request_id ? get_permalink( $request_id ) : '',
+						'action_url'    => wpss_private_offer_url( $request_id ) ?: ( $request_id ? get_permalink( $request_id ) : '' ),
 					)
 				);
 			},
@@ -1824,7 +1882,7 @@ final class Plugin {
 				);
 				$sub = wpss_get_order( $pay_order_id );
 				if ( $sub ) {
-					// VS5 (plans/ORDER-FLOW-AUDIT.md): pass the parent order's
+					// VS5 (the 1.1 order-flow audit): pass the parent order's
 					// new deadline so the vendor email shows old + new dates
 					// side-by-side instead of a silent push.
 					$parent       = wpss_get_order( $parent_order_id );
@@ -2737,7 +2795,8 @@ final class Plugin {
 		//
 		// It is tempting to skip this when WooCommerce is taking payment, but
 		// init() is also what hooks each gateway's webhook handler
-		// (wpss_payment_callback_stripe and friends). Switching a site from our
+		// (wpss_payment_callback_stripe and friends), which the always-on
+		// callback route in register_rewrite_rules() dispatches to. Switching a site from our
 		// Stripe to Woo must not change orders that were already paid through
 		// our Stripe - a later refund, dispute or delayed-capture webhook for
 		// one of those still has to be received and applied. Unregistering the
@@ -2964,6 +3023,26 @@ final class Plugin {
 			4
 		);
 
+		// Bucket objects of a deleted order, one job each (wpss_delete_order_files(), Basecamp 10551464914).
+		add_action(
+			'wpss_delete_remote_order_file',
+			static function ( $provider_id = '', $remote_path = '', $order_id = 0, $location = array() ): void {
+				wpss_delete_remote_order_file( (string) $provider_id, (string) $remote_path, (int) $order_id, (array) $location );
+			},
+			10,
+			4
+		);
+
+		// A vendor credit whose ledger write failed is retried (CommissionService::record(), Basecamp 10551463043).
+		add_action(
+			'wpss_retry_commission',
+			static function ( $order_id = 0, $attempt = 0 ): void {
+				( new \WPSellServices\Services\CommissionService() )->record( (int) $order_id, (int) $attempt );
+			},
+			10,
+			2
+		);
+
 		// Status change hooks.
 		$status_hooks = array(
 			'wpss_order_status_changed'                => array( 'handle_status_change', 10, 3 ),
@@ -3025,6 +3104,16 @@ final class Plugin {
 					$email->send_offline_order_placed( (int) $order_id );
 				}
 			}
+		);
+
+		// A bank chargeback opened: the owner is told once (Basecamp 10553225092).
+		add_action(
+			'wpss_chargeback_opened',
+			static function ( string $dispute_id, array $order_ids, array $record ): void {
+				( new \WPSellServices\Services\EmailService() )->send_chargeback_opened( $dispute_id, $order_ids, $record );
+			},
+			10,
+			3
 		);
 
 		// Offline payment proof: tell the people who need to act

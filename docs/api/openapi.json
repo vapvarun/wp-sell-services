@@ -2,7 +2,7 @@
     "openapi": "3.1.0",
     "info": {
         "title": "WP Sell Services REST API",
-        "version": "1.9.2",
+        "version": "2.0.0",
         "description": "REST API for the WP Sell Services marketplace (Free + Pro). Every entity is reachable through these endpoints - the same surface the mobile app and integrations use. Namespaced under `wpss/v1` (Free) and `wpss-pro/v1` (Pro).\n\nThis document is generated from the live route registrations, scoped to the WP Sell Services namespaces only, so it never includes routes from other plugins on the same install.\n\nGenerated on the **standalone** rail, which is the default. Two routes under `wpss-pro/v1` are registered only by the FluentCart adapter and therefore only exist when `wpss_general[ecommerce_platform]` is `fluentcart`; regenerate on the standalone rail so the committed spec stays stable, or the freshness check will flip-flop with whatever rail was last active.\n\nEvery path carries `x-wpss-tier`: `free` routes ship with WP Sell Services, `pro` routes exist only when WP Sell Services Pro is active and licensed.",
         "contact": {
             "name": "Wbcom Designs",
@@ -57,6 +57,9 @@
             "name": "Disputes"
         },
         {
+            "name": "Downloads"
+        },
+        {
             "name": "Earnings"
         },
         {
@@ -76,6 +79,9 @@
         },
         {
             "name": "Moderation"
+        },
+        {
+            "name": "Modules"
         },
         {
             "name": "Notifications"
@@ -1718,8 +1724,7 @@
                                         "type": "string",
                                         "enum": [
                                             "open",
-                                            "closed",
-                                            "hired"
+                                            "closed"
                                         ]
                                     }
                                 }
@@ -1800,8 +1805,7 @@
                                         "type": "string",
                                         "enum": [
                                             "open",
-                                            "closed",
-                                            "hired"
+                                            "closed"
                                         ]
                                     }
                                 }
@@ -1882,8 +1886,7 @@
                                         "type": "string",
                                         "enum": [
                                             "open",
-                                            "closed",
-                                            "hired"
+                                            "closed"
                                         ]
                                     }
                                 }
@@ -3288,6 +3291,74 @@
                 }
             }
         },
+        "/wpss/v1/conversations/{id}/offers": {
+            "x-wpss-tier": "free",
+            "post": {
+                "tags": [
+                    "Conversations"
+                ],
+                "operationId": "post_wpss_v1_conversations_id_offers",
+                "security": [
+                    {
+                        "basicAuth": []
+                    },
+                    {
+                        "cookieAuth": [],
+                        "wpNonce": []
+                    }
+                ],
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string"
+                        },
+                        "description": ""
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Success"
+                    },
+                    "401": {
+                        "description": "Authentication required or invalid."
+                    },
+                    "403": {
+                        "description": "Not permitted."
+                    },
+                    "404": {
+                        "description": "Not found."
+                    }
+                },
+                "requestBody": {
+                    "required": false,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "type": "object",
+                                "properties": {
+                                    "contract_type": {
+                                        "type": "string",
+                                        "enum": [
+                                            "fixed",
+                                            "milestone"
+                                        ]
+                                    },
+                                    "milestones": {
+                                        "type": "array",
+                                        "items": {
+                                            "type": "object"
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        },
         "/wpss/v1/conversations/{id}/read": {
             "x-wpss-tier": "free",
             "post": {
@@ -3412,8 +3483,8 @@
                             "enum": [
                                 "open",
                                 "pending_review",
-                                "resolved",
                                 "escalated",
+                                "resolved",
                                 "closed"
                             ]
                         },
@@ -3966,6 +4037,63 @@
                         "required": true,
                         "schema": {
                             "type": "string"
+                        },
+                        "description": ""
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Success"
+                    },
+                    "401": {
+                        "description": "Authentication required or invalid."
+                    },
+                    "403": {
+                        "description": "Not permitted."
+                    },
+                    "404": {
+                        "description": "Not found."
+                    }
+                }
+            }
+        },
+        "/wpss/v1/downloads": {
+            "x-wpss-tier": "free",
+            "get": {
+                "tags": [
+                    "Downloads"
+                ],
+                "operationId": "get_wpss_v1_downloads",
+                "security": [
+                    {
+                        "basicAuth": []
+                    },
+                    {
+                        "cookieAuth": [],
+                        "wpNonce": []
+                    }
+                ],
+                "parameters": [
+                    {
+                        "name": "page",
+                        "in": "query",
+                        "required": false,
+                        "schema": {
+                            "type": "integer",
+                            "minimum": 1,
+                            "default": 1
+                        },
+                        "description": ""
+                    },
+                    {
+                        "name": "per_page",
+                        "in": "query",
+                        "required": false,
+                        "schema": {
+                            "type": "integer",
+                            "minimum": 1,
+                            "maximum": 100,
+                            "default": 20
                         },
                         "description": ""
                     }
@@ -5220,6 +5348,182 @@
                 }
             }
         },
+        "/wpss/v1/modules": {
+            "x-wpss-tier": "free",
+            "get": {
+                "tags": [
+                    "Modules"
+                ],
+                "operationId": "get_wpss_v1_modules",
+                "security": [
+                    {
+                        "basicAuth": []
+                    },
+                    {
+                        "cookieAuth": [],
+                        "wpNonce": []
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Success"
+                    },
+                    "401": {
+                        "description": "Authentication required or invalid."
+                    },
+                    "403": {
+                        "description": "Not permitted."
+                    },
+                    "404": {
+                        "description": "Not found."
+                    }
+                }
+            },
+            "post": {
+                "tags": [
+                    "Modules"
+                ],
+                "operationId": "post_wpss_v1_modules",
+                "security": [
+                    {
+                        "basicAuth": []
+                    },
+                    {
+                        "cookieAuth": [],
+                        "wpNonce": []
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Success"
+                    },
+                    "401": {
+                        "description": "Authentication required or invalid."
+                    },
+                    "403": {
+                        "description": "Not permitted."
+                    },
+                    "404": {
+                        "description": "Not found."
+                    }
+                },
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "type": "object",
+                                "properties": {
+                                    "enabled": {
+                                        "type": "object",
+                                        "description": "Module id => on (true) or off (false)."
+                                    }
+                                },
+                                "required": [
+                                    "enabled"
+                                ]
+                            }
+                        }
+                    }
+                }
+            },
+            "put": {
+                "tags": [
+                    "Modules"
+                ],
+                "operationId": "put_wpss_v1_modules",
+                "security": [
+                    {
+                        "basicAuth": []
+                    },
+                    {
+                        "cookieAuth": [],
+                        "wpNonce": []
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Success"
+                    },
+                    "401": {
+                        "description": "Authentication required or invalid."
+                    },
+                    "403": {
+                        "description": "Not permitted."
+                    },
+                    "404": {
+                        "description": "Not found."
+                    }
+                },
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "type": "object",
+                                "properties": {
+                                    "enabled": {
+                                        "type": "object",
+                                        "description": "Module id => on (true) or off (false)."
+                                    }
+                                },
+                                "required": [
+                                    "enabled"
+                                ]
+                            }
+                        }
+                    }
+                }
+            },
+            "patch": {
+                "tags": [
+                    "Modules"
+                ],
+                "operationId": "patch_wpss_v1_modules",
+                "security": [
+                    {
+                        "basicAuth": []
+                    },
+                    {
+                        "cookieAuth": [],
+                        "wpNonce": []
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Success"
+                    },
+                    "401": {
+                        "description": "Authentication required or invalid."
+                    },
+                    "403": {
+                        "description": "Not permitted."
+                    },
+                    "404": {
+                        "description": "Not found."
+                    }
+                },
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "type": "object",
+                                "properties": {
+                                    "enabled": {
+                                        "type": "object",
+                                        "description": "Module id => on (true) or off (false)."
+                                    }
+                                },
+                                "required": [
+                                    "enabled"
+                                ]
+                            }
+                        }
+                    }
+                }
+            }
+        },
         "/wpss/v1/notifications": {
             "x-wpss-tier": "free",
             "get": {
@@ -5888,6 +6192,22 @@
                             "type": "string"
                         },
                         "description": ""
+                    },
+                    {
+                        "name": "scope",
+                        "in": "query",
+                        "required": false,
+                        "schema": {
+                            "type": "string",
+                            "enum": [
+                                "order",
+                                "conversation",
+                                "request",
+                                "service"
+                            ],
+                            "default": "order"
+                        },
+                        "description": "Whose file: order (default; {id} is the order), conversation ({id} is a pre-sale conversation), request ({id} is a buyer request) or service ({id} is a digital product)."
                     }
                 ],
                 "responses": {
@@ -5960,8 +6280,8 @@
                                     },
                                     "payment_method": {
                                         "type": "string",
-                                        "default": "offline",
-                                        "description": "Slug stored on the order, for example flutterwave. Defaults to offline. A gateway the plugin runs itself is refused."
+                                        "default": "",
+                                        "description": "Slug stored on the order, for example flutterwave. Empty keeps the order's own manual method, else offline. A gateway that takes payment itself is refused."
                                     }
                                 }
                             }
@@ -6715,6 +7035,16 @@
                             "type": "string"
                         },
                         "description": ""
+                    },
+                    {
+                        "name": "soft",
+                        "in": "query",
+                        "required": false,
+                        "schema": {
+                            "type": "boolean",
+                            "default": false
+                        },
+                        "description": "Answer 200 with id 0 when the order has no conversation yet, instead of 404."
                     }
                 ],
                 "responses": {
@@ -6784,6 +7114,13 @@
                                     "content": {
                                         "type": "string",
                                         "default": ""
+                                    },
+                                    "attachments": {
+                                        "type": "array",
+                                        "default": [],
+                                        "items": {
+                                            "type": "integer"
+                                        }
                                     }
                                 }
                             }
@@ -7259,19 +7596,19 @@
                                         "type": "integer",
                                         "minimum": 1,
                                         "maximum": 5,
-                                        "description": "Optional Communication rating (1-5)."
+                                        "description": "Optional communication rating (1-5)."
                                     },
                                     "rating_quality": {
                                         "type": "integer",
                                         "minimum": 1,
                                         "maximum": 5,
-                                        "description": "Optional Quality rating (1-5)."
+                                        "description": "Optional quality rating (1-5)."
                                     },
                                     "rating_value": {
                                         "type": "integer",
                                         "minimum": 1,
                                         "maximum": 5,
-                                        "description": "Optional Value rating (1-5)."
+                                        "description": "Optional value rating (1-5)."
                                     }
                                 },
                                 "required": [
@@ -7460,6 +7797,16 @@
                                         "type": "integer",
                                         "default": 0,
                                         "description": "Existing order ID to pay for."
+                                    },
+                                    "provider_order_id": {
+                                        "type": "string",
+                                        "default": "",
+                                        "description": "The provider's own order id, for gateways that verify against it (Razorpay)."
+                                    },
+                                    "signature": {
+                                        "type": "string",
+                                        "default": "",
+                                        "description": "Payment signature, for gateways that sign the result (Razorpay)."
                                     }
                                 },
                                 "required": [
@@ -7640,6 +7987,18 @@
                                     "payment_info": {
                                         "type": "string",
                                         "description": "Payment reference or details."
+                                    },
+                                    "quantity": {
+                                        "type": "integer",
+                                        "minimum": 1,
+                                        "default": 1
+                                    },
+                                    "addons": {
+                                        "type": "array",
+                                        "default": [],
+                                        "items": {
+                                            "type": "string"
+                                        }
                                     }
                                 },
                                 "required": [
@@ -7741,7 +8100,7 @@
                     }
                 },
                 "requestBody": {
-                    "required": true,
+                    "required": false,
                     "content": {
                         "application/json": {
                             "schema": {
@@ -7749,24 +8108,32 @@
                                 "properties": {
                                     "amount": {
                                         "type": "number",
-                                        "minimum": 0.01
-                                    },
-                                    "currency": {
-                                        "type": "string",
-                                        "default": "USD"
+                                        "description": "Ignored: the order is priced on the server."
                                     },
                                     "service_id": {
                                         "type": "integer"
                                     },
                                     "package_id": {
                                         "type": "integer"
+                                    },
+                                    "quantity": {
+                                        "type": "integer",
+                                        "minimum": 1,
+                                        "default": 1
+                                    },
+                                    "addons": {
+                                        "type": "array",
+                                        "default": [],
+                                        "items": {
+                                            "type": "string"
+                                        }
+                                    },
+                                    "pay_order": {
+                                        "type": "integer",
+                                        "default": 0,
+                                        "description": "Existing order ID to pay for (tip, milestone, extension, proposal)."
                                     }
-                                },
-                                "required": [
-                                    "amount",
-                                    "service_id",
-                                    "package_id"
-                                ]
+                                }
                             }
                         }
                     }
@@ -7804,7 +8171,7 @@
                     }
                 },
                 "requestBody": {
-                    "required": true,
+                    "required": false,
                     "content": {
                         "application/json": {
                             "schema": {
@@ -7812,24 +8179,32 @@
                                 "properties": {
                                     "amount": {
                                         "type": "number",
-                                        "minimum": 0.01
-                                    },
-                                    "currency": {
-                                        "type": "string",
-                                        "default": "USD"
+                                        "description": "Ignored: the order is priced on the server."
                                     },
                                     "service_id": {
                                         "type": "integer"
                                     },
                                     "package_id": {
                                         "type": "integer"
+                                    },
+                                    "quantity": {
+                                        "type": "integer",
+                                        "minimum": 1,
+                                        "default": 1
+                                    },
+                                    "addons": {
+                                        "type": "array",
+                                        "default": [],
+                                        "items": {
+                                            "type": "string"
+                                        }
+                                    },
+                                    "pay_order": {
+                                        "type": "integer",
+                                        "default": 0,
+                                        "description": "Existing order ID to pay for (tip, milestone, extension, proposal)."
                                     }
-                                },
-                                "required": [
-                                    "amount",
-                                    "service_id",
-                                    "package_id"
-                                ]
+                                }
                             }
                         }
                     }
@@ -7904,6 +8279,194 @@
                                     "razorpay_payment_id",
                                     "razorpay_signature"
                                 ]
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/wpss/v1/payments/settings": {
+            "x-wpss-tier": "free",
+            "get": {
+                "tags": [
+                    "Payments"
+                ],
+                "operationId": "get_wpss_v1_payments_settings",
+                "security": [
+                    {
+                        "basicAuth": []
+                    },
+                    {
+                        "cookieAuth": [],
+                        "wpNonce": []
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Success"
+                    },
+                    "401": {
+                        "description": "Authentication required or invalid."
+                    },
+                    "403": {
+                        "description": "Not permitted."
+                    },
+                    "404": {
+                        "description": "Not found."
+                    }
+                }
+            },
+            "post": {
+                "tags": [
+                    "Payments"
+                ],
+                "operationId": "post_wpss_v1_payments_settings",
+                "security": [
+                    {
+                        "basicAuth": []
+                    },
+                    {
+                        "cookieAuth": [],
+                        "wpNonce": []
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Success"
+                    },
+                    "401": {
+                        "description": "Authentication required or invalid."
+                    },
+                    "403": {
+                        "description": "Not permitted."
+                    },
+                    "404": {
+                        "description": "Not found."
+                    }
+                },
+                "requestBody": {
+                    "required": false,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "type": "object",
+                                "properties": {
+                                    "order": {
+                                        "type": "array",
+                                        "items": {
+                                            "type": "string"
+                                        },
+                                        "description": "Payment method ids in the order buyers see them; the first is the default."
+                                    },
+                                    "enabled": {
+                                        "type": "object",
+                                        "description": "Payment method id => on (true) or off (false)."
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "put": {
+                "tags": [
+                    "Payments"
+                ],
+                "operationId": "put_wpss_v1_payments_settings",
+                "security": [
+                    {
+                        "basicAuth": []
+                    },
+                    {
+                        "cookieAuth": [],
+                        "wpNonce": []
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Success"
+                    },
+                    "401": {
+                        "description": "Authentication required or invalid."
+                    },
+                    "403": {
+                        "description": "Not permitted."
+                    },
+                    "404": {
+                        "description": "Not found."
+                    }
+                },
+                "requestBody": {
+                    "required": false,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "type": "object",
+                                "properties": {
+                                    "order": {
+                                        "type": "array",
+                                        "items": {
+                                            "type": "string"
+                                        },
+                                        "description": "Payment method ids in the order buyers see them; the first is the default."
+                                    },
+                                    "enabled": {
+                                        "type": "object",
+                                        "description": "Payment method id => on (true) or off (false)."
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "patch": {
+                "tags": [
+                    "Payments"
+                ],
+                "operationId": "patch_wpss_v1_payments_settings",
+                "security": [
+                    {
+                        "basicAuth": []
+                    },
+                    {
+                        "cookieAuth": [],
+                        "wpNonce": []
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Success"
+                    },
+                    "401": {
+                        "description": "Authentication required or invalid."
+                    },
+                    "403": {
+                        "description": "Not permitted."
+                    },
+                    "404": {
+                        "description": "Not found."
+                    }
+                },
+                "requestBody": {
+                    "required": false,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "type": "object",
+                                "properties": {
+                                    "order": {
+                                        "type": "array",
+                                        "items": {
+                                            "type": "string"
+                                        },
+                                        "description": "Payment method ids in the order buyers see them; the first is the default."
+                                    },
+                                    "enabled": {
+                                        "type": "object",
+                                        "description": "Payment method id => on (true) or off (false)."
+                                    }
+                                }
                             }
                         }
                     }
@@ -7999,7 +8562,7 @@
                     }
                 },
                 "requestBody": {
-                    "required": true,
+                    "required": false,
                     "content": {
                         "application/json": {
                             "schema": {
@@ -8007,24 +8570,32 @@
                                 "properties": {
                                     "amount": {
                                         "type": "number",
-                                        "minimum": 0.01
-                                    },
-                                    "currency": {
-                                        "type": "string",
-                                        "default": "USD"
+                                        "description": "Ignored: the order is priced on the server."
                                     },
                                     "service_id": {
                                         "type": "integer"
                                     },
                                     "package_id": {
                                         "type": "integer"
+                                    },
+                                    "quantity": {
+                                        "type": "integer",
+                                        "minimum": 1,
+                                        "default": 1
+                                    },
+                                    "addons": {
+                                        "type": "array",
+                                        "default": [],
+                                        "items": {
+                                            "type": "string"
+                                        }
+                                    },
+                                    "pay_order": {
+                                        "type": "integer",
+                                        "default": 0,
+                                        "description": "Existing order ID to pay for (tip, milestone, extension, proposal)."
                                     }
-                                },
-                                "required": [
-                                    "amount",
-                                    "service_id",
-                                    "package_id"
-                                ]
+                                }
                             }
                         }
                     }
@@ -8174,8 +8745,7 @@
                                     },
                                     "currency": {
                                         "type": "string",
-                                        "default": "USD",
-                                        "description": "ISO-4217 currency code for the payout."
+                                        "description": "ISO-4217 currency code for the payout. Defaults to the store currency."
                                     }
                                 },
                                 "required": [
@@ -9055,7 +9625,8 @@
                                         "default": "fixed"
                                     },
                                     "price": {
-                                        "type": "number"
+                                        "type": "number",
+                                        "minimum": 0.01
                                     },
                                     "delivery_days": {
                                         "type": "integer"
@@ -9067,12 +9638,6 @@
                                         "type": "array",
                                         "items": {
                                             "type": "object"
-                                        }
-                                    },
-                                    "attachments": {
-                                        "type": "array",
-                                        "items": {
-                                            "type": "integer"
                                         }
                                     }
                                 },
@@ -9210,7 +9775,8 @@
                                         "type": "string"
                                     },
                                     "price": {
-                                        "type": "number"
+                                        "type": "number",
+                                        "minimum": 0.01
                                     },
                                     "delivery_days": {
                                         "type": "integer"
@@ -9284,7 +9850,8 @@
                                         "type": "string"
                                     },
                                     "price": {
-                                        "type": "number"
+                                        "type": "number",
+                                        "minimum": 0.01
                                     },
                                     "delivery_days": {
                                         "type": "integer"
@@ -9358,7 +9925,8 @@
                                         "type": "string"
                                     },
                                     "price": {
-                                        "type": "number"
+                                        "type": "number",
+                                        "minimum": 0.01
                                     },
                                     "delivery_days": {
                                         "type": "integer"
@@ -9515,6 +10083,16 @@
                     }
                 ],
                 "parameters": [
+                    {
+                        "name": "vendor_id",
+                        "in": "query",
+                        "required": false,
+                        "schema": {
+                            "type": "integer",
+                            "default": 0
+                        },
+                        "description": "Only subscriptions sold by this vendor."
+                    },
                     {
                         "name": "status",
                         "in": "query",
@@ -10196,19 +10774,19 @@
                                         "type": "integer",
                                         "minimum": 1,
                                         "maximum": 5,
-                                        "description": "Optional Communication rating (1-5)."
+                                        "description": "Optional communication rating (1-5)."
                                     },
                                     "rating_quality": {
                                         "type": "integer",
                                         "minimum": 1,
                                         "maximum": 5,
-                                        "description": "Optional Quality rating (1-5)."
+                                        "description": "Optional quality rating (1-5)."
                                     },
                                     "rating_value": {
                                         "type": "integer",
                                         "minimum": 1,
                                         "maximum": 5,
-                                        "description": "Optional Value rating (1-5)."
+                                        "description": "Optional value rating (1-5)."
                                     }
                                 },
                                 "required": [
@@ -10361,16 +10939,6 @@
                             "schema": {
                                 "type": "object",
                                 "properties": {
-                                    "rating": {
-                                        "type": "integer",
-                                        "minimum": 1,
-                                        "maximum": 5,
-                                        "description": "Rating (1-5)."
-                                    },
-                                    "review": {
-                                        "type": "string",
-                                        "description": "Review text."
-                                    },
                                     "status": {
                                         "type": "string",
                                         "enum": [
@@ -10432,16 +11000,6 @@
                             "schema": {
                                 "type": "object",
                                 "properties": {
-                                    "rating": {
-                                        "type": "integer",
-                                        "minimum": 1,
-                                        "maximum": 5,
-                                        "description": "Rating (1-5)."
-                                    },
-                                    "review": {
-                                        "type": "string",
-                                        "description": "Review text."
-                                    },
                                     "status": {
                                         "type": "string",
                                         "enum": [
@@ -10503,16 +11061,6 @@
                             "schema": {
                                 "type": "object",
                                 "properties": {
-                                    "rating": {
-                                        "type": "integer",
-                                        "minimum": 1,
-                                        "maximum": 5,
-                                        "description": "Rating (1-5)."
-                                    },
-                                    "review": {
-                                        "type": "string",
-                                        "description": "Review text."
-                                    },
                                     "status": {
                                         "type": "string",
                                         "enum": [
@@ -10907,6 +11455,20 @@
                             "maximum": 5
                         },
                         "description": "Minimum rating filter (0-5)."
+                    },
+                    {
+                        "name": "service_type",
+                        "in": "query",
+                        "required": false,
+                        "schema": {
+                            "type": "string",
+                            "enum": [
+                                "fixed",
+                                "custom",
+                                "digital"
+                            ]
+                        },
+                        "description": "Only services of this type (fixed includes services with no type saved)."
                     }
                 ],
                 "responses": {
@@ -10970,6 +11532,15 @@
                                     "excerpt": {
                                         "type": "string",
                                         "description": "Service excerpt."
+                                    },
+                                    "service_type": {
+                                        "type": "string",
+                                        "enum": [
+                                            "fixed",
+                                            "custom",
+                                            "digital"
+                                        ],
+                                        "description": "How buyers pay: fixed (buy a package) or custom (quote first). See the wpss_service_types filter."
                                     },
                                     "base_price": {
                                         "type": "number",
@@ -11198,6 +11769,15 @@
                                         "type": "string",
                                         "description": "Service excerpt."
                                     },
+                                    "service_type": {
+                                        "type": "string",
+                                        "enum": [
+                                            "fixed",
+                                            "custom",
+                                            "digital"
+                                        ],
+                                        "description": "How buyers pay: fixed (buy a package) or custom (quote first). See the wpss_service_types filter."
+                                    },
                                     "base_price": {
                                         "type": "number",
                                         "description": "Base price."
@@ -11292,6 +11872,15 @@
                                         "type": "string",
                                         "description": "Service excerpt."
                                     },
+                                    "service_type": {
+                                        "type": "string",
+                                        "enum": [
+                                            "fixed",
+                                            "custom",
+                                            "digital"
+                                        ],
+                                        "description": "How buyers pay: fixed (buy a package) or custom (quote first). See the wpss_service_types filter."
+                                    },
                                     "base_price": {
                                         "type": "number",
                                         "description": "Base price."
@@ -11385,6 +11974,15 @@
                                     "excerpt": {
                                         "type": "string",
                                         "description": "Service excerpt."
+                                    },
+                                    "service_type": {
+                                        "type": "string",
+                                        "enum": [
+                                            "fixed",
+                                            "custom",
+                                            "digital"
+                                        ],
+                                        "description": "How buyers pay: fixed (buy a package) or custom (quote first). See the wpss_service_types filter."
                                     },
                                     "base_price": {
                                         "type": "number",
@@ -12017,6 +12615,49 @@
                 ],
                 "operationId": "get_wpss_v1_services_id_faqs",
                 "security": [],
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string"
+                        },
+                        "description": ""
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Success"
+                    },
+                    "401": {
+                        "description": "Authentication required or invalid."
+                    },
+                    "403": {
+                        "description": "Not permitted."
+                    },
+                    "404": {
+                        "description": "Not found."
+                    }
+                }
+            }
+        },
+        "/wpss/v1/services/{id}/file": {
+            "x-wpss-tier": "free",
+            "post": {
+                "tags": [
+                    "Services"
+                ],
+                "operationId": "post_wpss_v1_services_id_file",
+                "security": [
+                    {
+                        "basicAuth": []
+                    },
+                    {
+                        "cookieAuth": [],
+                        "wpNonce": []
+                    }
+                ],
                 "parameters": [
                     {
                         "name": "id",
@@ -12770,7 +13411,7 @@
                                     "stripe_price_id": {
                                         "type": "string",
                                         "default": "",
-                                        "description": "Stripe Price ID (price_…) for automatic billing."
+                                        "description": "Stripe price ID (price_…) for automatic billing."
                                     },
                                     "is_active": {
                                         "type": "boolean",
@@ -13033,7 +13674,7 @@
                                     },
                                     "stripe_price_id": {
                                         "type": "string",
-                                        "description": "Stripe Price ID (price_…) for automatic billing."
+                                        "description": "Stripe price ID (price_…) for automatic billing."
                                     },
                                     "is_active": {
                                         "type": "boolean",
@@ -13142,7 +13783,7 @@
                                     },
                                     "stripe_price_id": {
                                         "type": "string",
-                                        "description": "Stripe Price ID (price_…) for automatic billing."
+                                        "description": "Stripe price ID (price_…) for automatic billing."
                                     },
                                     "is_active": {
                                         "type": "boolean",
@@ -13251,7 +13892,7 @@
                                     },
                                     "stripe_price_id": {
                                         "type": "string",
-                                        "description": "Stripe Price ID (price_…) for automatic billing."
+                                        "description": "Stripe price ID (price_…) for automatic billing."
                                     },
                                     "is_active": {
                                         "type": "boolean",
@@ -14914,7 +15555,7 @@
                                     },
                                     "primary_color": {
                                         "type": "string",
-                                        "description": "Primary brand color as a CSS hex value (e.g. #7f54b3)."
+                                        "description": "Primary brand color as a CSS hex value (e.g. #0e7490). Empty keeps the store colour."
                                     },
                                     "footer_text": {
                                         "type": "string",
@@ -14984,7 +15625,7 @@
                                     },
                                     "primary_color": {
                                         "type": "string",
-                                        "description": "Primary brand color as a CSS hex value (e.g. #7f54b3)."
+                                        "description": "Primary brand color as a CSS hex value (e.g. #0e7490). Empty keeps the store colour."
                                     },
                                     "footer_text": {
                                         "type": "string",
@@ -15054,7 +15695,7 @@
                                     },
                                     "primary_color": {
                                         "type": "string",
-                                        "description": "Primary brand color as a CSS hex value (e.g. #7f54b3)."
+                                        "description": "Primary brand color as a CSS hex value (e.g. #0e7490). Empty keeps the store colour."
                                     },
                                     "footer_text": {
                                         "type": "string",

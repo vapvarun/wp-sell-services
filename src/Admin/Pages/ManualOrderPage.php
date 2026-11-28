@@ -52,8 +52,8 @@ class ManualOrderPage {
 		// Hidden page — accessible via "Create Order" button on the Orders list page.
 		add_submenu_page(
 			'wpss-orders',
-			__( 'Create Order', 'wp-sell-services' ),
-			__( 'Create Order', 'wp-sell-services' ),
+			__( 'Create order', 'wp-sell-services' ),
+			__( 'Create order', 'wp-sell-services' ),
 			'manage_options',
 			'wpss-create-order',
 			array( $this, 'render_page' )
@@ -70,7 +70,7 @@ class ManualOrderPage {
 		add_action(
 			'load-admin_page_wpss-create-order',
 			static function (): void {
-				$GLOBALS['title'] = __( 'Create Order', 'wp-sell-services' ); // phpcs:ignore WordPress.WP.GlobalVariablesOverride.Prohibited -- the admin page title core would have set.
+				$GLOBALS['title'] = __( 'Create order', 'wp-sell-services' ); // phpcs:ignore WordPress.WP.GlobalVariablesOverride.Prohibited -- the admin page title core would have set.
 			}
 		);
 	}
@@ -112,10 +112,8 @@ class ManualOrderPage {
 				'ajaxUrl'               => admin_url( 'admin-ajax.php' ),
 				'nonce'                 => wp_create_nonce( 'wpss_create_manual_order' ),
 				'defaultCommissionRate' => $default_rate,
-				'currencyFormat'        => wpss_get_currency_format(),
-				'currencyDecimals'      => wpss_get_currency_decimals(),
 				'i18n'                  => array(
-					'selectPackage'       => __( '-- Select Package --', 'wp-sell-services' ),
+					'selectPackage'       => __( '-- Select package --', 'wp-sell-services' ),
 					'loadingPackages'     => __( 'Loading packages...', 'wp-sell-services' ),
 					'loadingAddons'       => __( 'Loading addons...', 'wp-sell-services' ),
 					'noAddons'            => __( 'No addons available for this service.', 'wp-sell-services' ),
@@ -142,19 +140,17 @@ class ManualOrderPage {
 		$has_services = (int) wp_count_posts( 'wpss_service' )->publish > 0;
 
 		$default_commission = CommissionService::get_global_commission_rate();
-		$default_currency   = wpss_get_currency();
 		$order_statuses     = $this->get_initial_statuses();
-		$currencies         = $this->get_currencies();
 		?>
 		<div class="wrap wpss-manual-order-wrap">
-			<h1><?php esc_html_e( 'Create Order', 'wp-sell-services' ); ?></h1>
+			<h1><?php esc_html_e( 'Create order', 'wp-sell-services' ); ?></h1>
 
 			<?php if ( ! $has_services ) : ?>
 				<div class="wpss-no-services-notice">
 					<p>
 						<?php esc_html_e( 'No services found. Please create at least one service before creating an order.', 'wp-sell-services' ); ?>
 						<a href="<?php echo esc_url( admin_url( 'post-new.php?post_type=wpss_service' ) ); ?>" class="button">
-							<?php esc_html_e( 'Create Service', 'wp-sell-services' ); ?>
+							<?php esc_html_e( 'Create service', 'wp-sell-services' ); ?>
 						</a>
 					</p>
 				</div>
@@ -169,7 +165,7 @@ class ManualOrderPage {
 
 							<!-- Section A: Order Details -->
 							<div class="postbox">
-								<h2 class="hndle"><?php esc_html_e( 'Order Details', 'wp-sell-services' ); ?></h2>
+								<h2 class="hndle"><?php esc_html_e( 'Order details', 'wp-sell-services' ); ?></h2>
 								<div class="inside">
 
 									<!-- Service -->
@@ -184,7 +180,7 @@ class ManualOrderPage {
 												'type'     => 'service',
 												'name'     => 'service_id',
 												'id'       => 'wpss-service-id',
-												'placeholder' => __( '-- Select a Service --', 'wp-sell-services' ),
+												'placeholder' => __( '-- Select a service --', 'wp-sell-services' ),
 												'search_label' => __( 'Search services by title', 'wp-sell-services' ),
 												'required' => true,
 											)
@@ -196,7 +192,7 @@ class ManualOrderPage {
 									<div class="wpss-form-row" id="wpss-package-row" style="display: none;">
 										<label for="wpss-package-id"><?php esc_html_e( 'Package', 'wp-sell-services' ); ?></label>
 										<select name="package_id" id="wpss-package-id">
-											<option value=""><?php esc_html_e( '-- Select Package --', 'wp-sell-services' ); ?></option>
+											<option value=""><?php esc_html_e( '-- Select package --', 'wp-sell-services' ); ?></option>
 										</select>
 									</div>
 
@@ -232,14 +228,14 @@ class ManualOrderPage {
 
 									<!-- Vendor Override -->
 									<div class="wpss-form-row">
-										<label for="wpss-vendor-id"><?php esc_html_e( 'Vendor (Override)', 'wp-sell-services' ); ?></label>
+										<label for="wpss-vendor-id"><?php esc_html_e( 'Vendor (override)', 'wp-sell-services' ); ?></label>
 										<?php
 										wpss_admin_search_select(
 											array(
 												'type' => 'seller',
 												'name' => 'vendor_id',
 												'id'   => 'wpss-vendor-id',
-												'placeholder' => __( '-- Use Service Author --', 'wp-sell-services' ),
+												'placeholder' => __( '-- Use service author --', 'wp-sell-services' ),
 												'search_label' => __( 'Search vendors by name or email', 'wp-sell-services' ),
 											)
 										);
@@ -255,11 +251,11 @@ class ManualOrderPage {
 								<div class="inside">
 									<table class="wpss-pricing-summary">
 										<tr>
-											<td><?php esc_html_e( 'Subtotal (Package)', 'wp-sell-services' ); ?></td>
+											<td><?php esc_html_e( 'Subtotal (package)', 'wp-sell-services' ); ?></td>
 											<td id="wpss-summary-subtotal"><?php echo esc_html( wpss_format_price( 0.00 ) ); ?></td>
 										</tr>
 										<tr id="wpss-pricing-addons-row" style="display: none;">
-											<td><?php esc_html_e( 'Addons Total', 'wp-sell-services' ); ?></td>
+											<td><?php esc_html_e( 'Addons total', 'wp-sell-services' ); ?></td>
 											<td id="wpss-summary-addons"><?php echo esc_html( wpss_format_price( 0.00 ) ); ?></td>
 										</tr>
 										<tr id="wpss-pricing-tax-row" style="display: none;">
@@ -289,7 +285,7 @@ class ManualOrderPage {
 										</tr>
 										<tr class="wpss-pricing-commission">
 											<td>
-												<?php esc_html_e( 'Commission Rate', 'wp-sell-services' ); ?>
+												<?php esc_html_e( 'Commission rate', 'wp-sell-services' ); ?>
 												<input type="number"
 														name="commission_rate"
 														id="wpss-commission-rate"
@@ -308,26 +304,11 @@ class ManualOrderPage {
 											<td id="wpss-summary-platform-fee"><?php echo esc_html( wpss_format_price( 0.00 ) ); ?></td>
 										</tr>
 										<tr class="wpss-pricing-commission">
-											<td><?php esc_html_e( 'Vendor Earnings', 'wp-sell-services' ); ?></td>
+											<td><?php esc_html_e( 'Vendor earnings', 'wp-sell-services' ); ?></td>
 											<td id="wpss-summary-vendor-earnings"><?php echo esc_html( wpss_format_price( 0.00 ) ); ?></td>
 										</tr>
 									</table>
 
-									<?php if ( count( $currencies ) > 1 ) : ?>
-										<?php // One currency (the store's, by default) needs no choice; a multi-currency add-on widens the list through wpss_manual_order_currencies. ?>
-									<div class="wpss-form-row" style="margin-top: 16px;">
-										<label for="wpss-currency"><?php esc_html_e( 'Currency', 'wp-sell-services' ); ?></label>
-										<select name="currency" id="wpss-currency">
-											<?php foreach ( $currencies as $code => $label ) : ?>
-												<option value="<?php echo esc_attr( $code ); ?>" <?php selected( $default_currency, $code ); ?>>
-													<?php echo esc_html( $label ); ?>
-												</option>
-											<?php endforeach; ?>
-										</select>
-									</div>
-									<?php else : ?>
-										<input type="hidden" name="currency" value="<?php echo esc_attr( (string) key( $currencies ) ); ?>">
-									<?php endif; ?>
 
 									<!-- Hidden calculated fields -->
 									<?php // Nothing is posted as a price: the server prices the package, add-ons and tax (price_manual_order()). ?>
@@ -340,7 +321,7 @@ class ManualOrderPage {
 
 							<!-- Status & Payment -->
 							<div class="postbox">
-								<h2 class="hndle"><?php esc_html_e( 'Status & Payment', 'wp-sell-services' ); ?></h2>
+								<h2 class="hndle"><?php esc_html_e( 'Status & payment', 'wp-sell-services' ); ?></h2>
 								<div class="inside">
 
 									<div class="wpss-form-row">
@@ -353,27 +334,26 @@ class ManualOrderPage {
 											<?php endforeach; ?>
 										</select>
 										<?php // The labels used to carry this in brackets and were cut off on a phone. ?>
-										<p class="description"><?php esc_html_e( 'Pending Requirements asks the buyer for their brief first; In Progress skips it.', 'wp-sell-services' ); ?></p>
+										<p class="description"><?php esc_html_e( 'Awaiting requirements asks the buyer for their brief first; In progress skips it.', 'wp-sell-services' ); ?></p>
 									</div>
 
 									<div class="wpss-form-row">
-										<label for="wpss-payment-status"><?php esc_html_e( 'Payment Status', 'wp-sell-services' ); ?></label>
+										<label for="wpss-payment-status"><?php esc_html_e( 'Payment status', 'wp-sell-services' ); ?></label>
 										<select name="payment_status" id="wpss-payment-status">
 											<option value="pending"><?php esc_html_e( 'Pending', 'wp-sell-services' ); ?></option>
 											<option value="paid" selected><?php esc_html_e( 'Paid', 'wp-sell-services' ); ?></option>
 											<option value="failed"><?php esc_html_e( 'Failed', 'wp-sell-services' ); ?></option>
 											<option value="refunded"><?php esc_html_e( 'Refunded', 'wp-sell-services' ); ?></option>
 										</select>
-										<p class="description"><?php esc_html_e( 'An order set to Pending Payment is saved as unpaid, whatever this says. Any later status needs Paid.', 'wp-sell-services' ); ?></p>
+										<p class="description"><?php esc_html_e( 'An order set to Awaiting payment is saved as unpaid, whatever this says. Any later status needs Paid.', 'wp-sell-services' ); ?></p>
 									</div>
 
 									<div class="wpss-form-row">
-										<label for="wpss-payment-method"><?php esc_html_e( 'Payment Method', 'wp-sell-services' ); ?></label>
+										<label for="wpss-payment-method"><?php esc_html_e( 'Payment method', 'wp-sell-services' ); ?></label>
 										<select name="payment_method" id="wpss-payment-method">
-											<option value="manual" selected><?php esc_html_e( 'Manual', 'wp-sell-services' ); ?></option>
-											<option value="bank_transfer"><?php esc_html_e( 'Bank Transfer', 'wp-sell-services' ); ?></option>
-											<option value="cash"><?php esc_html_e( 'Cash', 'wp-sell-services' ); ?></option>
-											<option value="other"><?php esc_html_e( 'Other', 'wp-sell-services' ); ?></option>
+											<?php foreach ( wpss_manual_order_payment_methods() as $wpss_slug => $wpss_label ) : ?>
+												<option value="<?php echo esc_attr( $wpss_slug ); ?>" <?php selected( 'manual', $wpss_slug ); ?>><?php echo esc_html( $wpss_label ); ?></option>
+											<?php endforeach; ?>
 										</select>
 									</div>
 
@@ -386,7 +366,7 @@ class ManualOrderPage {
 									</div>
 
 									<div class="wpss-form-row">
-										<label for="wpss-delivery-days"><?php esc_html_e( 'Delivery Days', 'wp-sell-services' ); ?></label>
+										<label for="wpss-delivery-days"><?php esc_html_e( 'Delivery days', 'wp-sell-services' ); ?></label>
 										<input type="number"
 												name="delivery_days"
 												id="wpss-delivery-days"
@@ -396,7 +376,7 @@ class ManualOrderPage {
 									</div>
 
 									<div class="wpss-form-row">
-										<label for="wpss-revisions"><?php esc_html_e( 'Revisions Included', 'wp-sell-services' ); ?></label>
+										<label for="wpss-revisions"><?php esc_html_e( 'Revisions included', 'wp-sell-services' ); ?></label>
 										<input type="number"
 												name="revisions_included"
 												id="wpss-revisions"
@@ -409,7 +389,7 @@ class ManualOrderPage {
 
 							<!-- Notes -->
 							<div class="postbox">
-								<h2 class="hndle"><?php esc_html_e( 'Admin Notes', 'wp-sell-services' ); ?></h2>
+								<h2 class="hndle"><?php esc_html_e( 'Admin notes', 'wp-sell-services' ); ?></h2>
 								<div class="inside">
 									<div class="wpss-form-row">
 										<textarea name="notes"
@@ -425,7 +405,7 @@ class ManualOrderPage {
 							<div class="postbox">
 								<div class="inside wpss-submit-section">
 									<button type="submit" class="button button-primary button-large" id="wpss-create-order-btn">
-										<?php esc_html_e( 'Create Order', 'wp-sell-services' ); ?>
+										<?php esc_html_e( 'Create order', 'wp-sell-services' ); ?>
 									</button>
 									<span class="spinner"></span>
 								</div>
@@ -436,7 +416,7 @@ class ManualOrderPage {
 
 				<!-- Success Result -->
 				<div id="wpss-order-result" class="wpss-order-result" style="display: none;">
-					<h3><?php esc_html_e( 'Order Created Successfully!', 'wp-sell-services' ); ?></h3>
+					<h3><?php esc_html_e( 'Order created successfully!', 'wp-sell-services' ); ?></h3>
 					<p id="wpss-result-message"></p>
 					<div class="wpss-result-actions">
 						<a href="#" id="wpss-view-order-link" class="button button-primary" target="_blank">
@@ -446,7 +426,7 @@ class ManualOrderPage {
 							<?php esc_html_e( 'Submit requirements', 'wp-sell-services' ); ?>
 						</a>
 						<button type="button" class="button" id="wpss-create-another-btn">
-							<?php esc_html_e( 'Create Another Order', 'wp-sell-services' ); ?>
+							<?php esc_html_e( 'Create another order', 'wp-sell-services' ); ?>
 						</button>
 					</div>
 				</div>
@@ -518,13 +498,15 @@ class ManualOrderPage {
 		// Completed order would fire the completion pipeline and credit the
 		// vendor for money nobody received. Unpaid work is saved as Pending Payment.
 		if ( 'pending_payment' !== $status && 'paid' !== $payment_status ) {
-			wp_send_json_error( array( 'message' => __( 'Only a Pending Payment order can be saved unpaid. Set Payment Status to Paid, or set the order status to Pending Payment.', 'wp-sell-services' ) ) );
+			wp_send_json_error( array( 'message' => __( 'Only an Awaiting payment order can be saved unpaid. Set Payment Status to Paid, or set the order status to Awaiting payment.', 'wp-sell-services' ) ) );
 		}
 		$payment_method  = sanitize_key( $_POST['payment_method'] ?? 'manual' );
+		$payment_method  = isset( wpss_manual_order_payment_methods()[ $payment_method ] ) ? $payment_method : 'manual';
 		$transaction_id  = isset( $_POST['transaction_id'] ) ? sanitize_text_field( wp_unslash( $_POST['transaction_id'] ) ) : '';
 		$delivery_days   = absint( $_POST['delivery_days'] ?? 7 );
 		$revisions_input = isset( $_POST['revisions_included'] ) && '' !== $_POST['revisions_included'] ? absint( $_POST['revisions_included'] ) : null;
-		$currency        = isset( $_POST['currency'] ) ? sanitize_text_field( wp_unslash( $_POST['currency'] ) ) : wpss_get_currency();
+		// One store currency (owner, 2026-11-27): a manual order is recorded in it like every other order.
+		$currency        = wpss_get_currency();
 		$commission_rate = isset( $_POST['commission_rate'] ) ? (float) $_POST['commission_rate'] : CommissionService::get_global_commission_rate();
 		$notes           = isset( $_POST['notes'] ) ? sanitize_textarea_field( wp_unslash( $_POST['notes'] ) ) : '';
 
@@ -538,16 +520,12 @@ class ManualOrderPage {
 
 		// --- 2. Validate required ---
 		if ( ! $service_id || ! $customer_id ) {
-			wp_send_json_error( array( 'message' => __( 'Service and Buyer are required.', 'wp-sell-services' ) ) );
+			wp_send_json_error( array( 'message' => __( 'Service and buyer are required.', 'wp-sell-services' ) ) );
 		}
 
 		$service = get_post( $service_id );
 		if ( ! $service || 'wpss_service' !== $service->post_type ) {
 			wp_send_json_error( array( 'message' => __( 'Invalid service.', 'wp-sell-services' ) ) );
-		}
-
-		if ( ! isset( $this->get_currencies()[ $currency ] ) ) {
-			wp_send_json_error( array( 'message' => __( 'That currency is not offered on this site.', 'wp-sell-services' ) ) );
 		}
 
 		// --- 3. Determine vendor ---
@@ -938,39 +916,6 @@ class ManualOrderPage {
 	 * @return array<string, string>
 	 */
 	private function get_initial_statuses(): array {
-		return array(
-			'pending_payment'      => __( 'Pending Payment', 'wp-sell-services' ),
-			'pending_requirements' => __( 'Pending Requirements', 'wp-sell-services' ),
-			'in_progress'          => __( 'In Progress', 'wp-sell-services' ),
-			'delivered'            => __( 'Delivered', 'wp-sell-services' ),
-			'completed'            => __( 'Completed', 'wp-sell-services' ),
-		);
-	}
-
-	/**
-	 * Get supported currencies.
-	 *
-	 * @return array<string, string>
-	 */
-	private function get_currencies(): array {
-		// The store currency only: the site charges in one currency, and a
-		// 148-option dropdown invited orders in a currency nothing else on the
-		// site reads (Basecamp 10337161480). A multi-currency add-on adds its
-		// currencies through the filter, and the dropdown appears.
-		$code       = wpss_get_currency();
-		$currencies = array( $code => sprintf( '%1$s (%2$s)', $code, wpss_get_currency_symbol( $code ) ) );
-
-		/**
-		 * Filter the currencies available on the Manual Order page dropdown.
-		 *
-		 * Defaults to the store currency alone, in which case no dropdown is
-		 * shown. Return more than one to offer a choice.
-		 *
-		 * @since 1.8.0 Defaults to the store currency instead of every currency.
-		 * @since 1.2.1
-		 *
-		 * @param array<string, string> $currencies Currency code => label map.
-		 */
-		return apply_filters( 'wpss_manual_order_currencies', $currencies );
+		return array_intersect_key( wpss_get_order_statuses(), array_flip( array( 'pending_payment', 'pending_requirements', 'in_progress', 'delivered', 'completed' ) ) );
 	}
 }

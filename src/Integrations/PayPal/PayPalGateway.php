@@ -26,6 +26,13 @@ use WP_REST_Response;
 class PayPalGateway extends AbstractPaymentGateway {
 
 	/**
+	 * Features, read through supports().
+	 *
+	 * @var string[]
+	 */
+	protected array $supports = array( 'verified_confirmation' );
+
+	/**
 	 * Gateway ID.
 	 */
 	private const GATEWAY_ID = 'paypal';
@@ -338,7 +345,7 @@ class PayPalGateway extends AbstractPaymentGateway {
 				'transaction_id' => $capture['id'] ?? $response['id'],
 				'status'         => 'completed',
 				'amount'         => (float) ( $capture['amount']['value'] ?? 0 ),
-				'currency'       => $capture['amount']['currency_code'] ?? 'USD',
+				'currency'       => $capture['amount']['currency_code'] ?? wpss_get_currency(),
 				'payer_email'    => $response['payer']['email_address'] ?? '',
 			);
 		}
@@ -364,7 +371,7 @@ class PayPalGateway extends AbstractPaymentGateway {
 		if ( null !== $amount ) {
 			// Get original transaction to determine currency.
 			$capture  = $this->api_request( "v2/payments/captures/{$transaction_id}", array(), 'GET' );
-			$currency = $capture['amount']['currency_code'] ?? 'USD';
+			$currency = $capture['amount']['currency_code'] ?? wpss_get_currency();
 			$value    = $this->amount_value( $amount, $currency );
 			if ( null === $value ) {
 				return array(
@@ -423,6 +430,35 @@ class PayPalGateway extends AbstractPaymentGateway {
 			case 'PAYMENT.CAPTURE.REFUNDED':
 				return $this->handle_refund_completed( $resource );
 
+			// A lost dispute: PayPal sends it as a refund resource pointing at the capture, with its own id.
+			case 'PAYMENT.CAPTURE.REVERSED':
+				wpss_log( sprintf( 'paypal chargeback lost: reversal %s on a capture; recording it as a refund.', (string) ( $resource['id'] ?? '' ) ), 'warning' );
+
+				return $this->handle_refund_completed( $resource );
+
+			// A dispute (a bank chargeback or a PayPal claim) opened on a capture: tell the owner, mark the order.
+			case 'CUSTOMER.DISPUTE.CREATED':
+				return $this->report_opened_dispute(
+					(string) ( $resource['disputed_transactions'][0]['seller_transaction_id'] ?? '' ),
+					(float) ( $resource['dispute_amount']['value'] ?? 0 ),
+					(string) ( $resource['dispute_amount']['currency_code'] ?? '' ),
+					(string) ( $resource['dispute_id'] ?? '' ),
+					(int) strtotime( (string) ( $resource['seller_response_due_date'] ?? '' ) )
+				);
+
+			// Resolved: the mark clears. A loss arrives separately as PAYMENT.CAPTURE.REVERSED (above).
+			case 'CUSTOMER.DISPUTE.RESOLVED':
+				$outcomes = array(
+					'RESOLVED_SELLER_FAVOUR' => 'won',
+					'RESOLVED_BUYER_FAVOUR'  => 'lost',
+				);
+
+				return $this->report_closed_dispute(
+					(string) ( $resource['disputed_transactions'][0]['seller_transaction_id'] ?? '' ),
+					(string) ( $resource['dispute_id'] ?? '' ),
+					$outcomes[ (string) ( $resource['dispute_outcome']['outcome_code'] ?? '' ) ] ?? 'closed'
+				);
+
 			default:
 				return array(
 					'success' => true,
@@ -466,16 +502,8 @@ class PayPalGateway extends AbstractPaymentGateway {
 			exit;
 		}
 
-		$result = $this->handle_webhook( $event );
-
-		// Mark event as processed (48-hour dedup window).
-		if ( $event_id ) {
-			set_transient( 'wpss_paypal_event_' . $event_id, true, 48 * HOUR_IN_SECONDS );
-		}
-
-		status_header( 200 );
-		echo wp_json_encode( $result );
-		exit;
+		// A capture that could not be applied answers 500 and stays unmarked, so PayPal sends it again.
+		$this->respond_to_webhook( $this->handle_webhook( $event ), $event_id ? 'wpss_paypal_event_' . $event_id : '' );
 	}
 
 	/**
@@ -531,27 +559,27 @@ class PayPalGateway extends AbstractPaymentGateway {
 			),
 			'sandbox_mode'          => array(
 				'type'        => 'checkbox',
-				'label'       => __( 'Sandbox Mode', 'wp-sell-services' ),
+				'label'       => __( 'Sandbox mode', 'wp-sell-services' ),
 				'description' => __( 'Use PayPal sandbox for testing.', 'wp-sell-services' ),
 			),
 			'sandbox_client_id'     => array(
 				'type'        => 'text',
-				'label'       => __( 'Sandbox Client ID', 'wp-sell-services' ),
+				'label'       => __( 'Sandbox client ID', 'wp-sell-services' ),
 				'description' => __( 'PayPal sandbox app client ID.', 'wp-sell-services' ),
 			),
 			'sandbox_client_secret' => array(
 				'type'        => 'password',
-				'label'       => __( 'Sandbox Client Secret', 'wp-sell-services' ),
+				'label'       => __( 'Sandbox client secret', 'wp-sell-services' ),
 				'description' => __( 'PayPal sandbox app client secret.', 'wp-sell-services' ),
 			),
 			'live_client_id'        => array(
 				'type'        => 'text',
-				'label'       => __( 'Live Client ID', 'wp-sell-services' ),
+				'label'       => __( 'Live client ID', 'wp-sell-services' ),
 				'description' => __( 'PayPal live app client ID.', 'wp-sell-services' ),
 			),
 			'live_client_secret'    => array(
 				'type'        => 'password',
-				'label'       => __( 'Live Client Secret', 'wp-sell-services' ),
+				'label'       => __( 'Live client secret', 'wp-sell-services' ),
 				'description' => __( 'PayPal live app client secret.', 'wp-sell-services' ),
 			),
 			'webhook_id'            => array(
@@ -561,12 +589,12 @@ class PayPalGateway extends AbstractPaymentGateway {
 			),
 			'pass_fees_to_buyer'    => array(
 				'type'        => 'checkbox',
-				'label'       => __( 'Pass Gateway Fees to Buyer', 'wp-sell-services' ),
+				'label'       => __( 'Pass gateway fees to buyer', 'wp-sell-services' ),
 				'description' => __( 'Add gateway processing fees to the buyer\'s total instead of deducting from vendor earnings.', 'wp-sell-services' ),
 			),
 			'gateway_fee_percent'   => array(
 				'type'        => 'number',
-				'label'       => __( 'Gateway Fee (%)', 'wp-sell-services' ),
+				'label'       => __( 'Gateway fee (%)', 'wp-sell-services' ),
 				'description' => __( 'Percentage fee charged by PayPal (default: 2.9% for US domestic).', 'wp-sell-services' ),
 				'default'     => '2.9',
 				'step'        => '0.01',
@@ -575,7 +603,7 @@ class PayPalGateway extends AbstractPaymentGateway {
 			),
 			'gateway_fee_fixed'     => array(
 				'type'        => 'number',
-				'label'       => __( 'Gateway Fee (Fixed)', 'wp-sell-services' ),
+				'label'       => __( 'Gateway fee (fixed)', 'wp-sell-services' ),
 				'description' => __( 'Fixed fee per transaction in your currency (default: $0.30 for US).', 'wp-sell-services' ),
 				'default'     => '0.30',
 				'step'        => '0.01',
@@ -626,7 +654,10 @@ class PayPalGateway extends AbstractPaymentGateway {
 		}
 
 		$client_id = $this->get_client_id();
-		$currency  = wpss_get_currency();
+		// The SDK charges one currency per page load: a pay-order page pays the order in its own.
+		// phpcs:ignore WordPress.Security.NonceVerification.Recommended -- read-only lookup of the page's order.
+		$pay_order = isset( $_GET['pay_order'] ) ? wpss_get_order( absint( $_GET['pay_order'] ) ) : null;
+		$currency  = strtoupper( (string) ( $pay_order->currency ?? '' ) ) ?: wpss_get_currency();
 
 		wp_enqueue_script(
 			'paypal-sdk',
@@ -764,11 +795,10 @@ class PayPalGateway extends AbstractPaymentGateway {
 		$metadata      = json_decode( (string) ( $order_details['purchase_units'][0]['custom_id'] ?? '' ), true ) ?: array();
 		$buyer_id      = (int) ( $metadata['customer_id'] ?? 0 );
 
-		if ( ! $buyer_id || $buyer_id !== get_current_user_id() ) {
-			return array(
-				'success' => false,
-				'error'   => __( 'Please log in to continue.', 'wp-sell-services' ),
-			);
+		// A signed-in buyer settling someone else's PayPal order gets the shared refusal and log line.
+		$refusal = \WPSellServices\Checkout\CheckoutIntentService::foreign_charge( $buyer_id, get_current_user_id(), self::GATEWAY_ID, $paypal_order_id );
+		if ( $refusal ) {
+			return $refusal;
 		}
 
 		$checkout = new \WPSellServices\Checkout\CheckoutIntentService();
@@ -814,7 +844,7 @@ class PayPalGateway extends AbstractPaymentGateway {
 			);
 		}
 
-		$settle = $checkout->settle( $intent, 'paypal', $txn, (float) $payment['amount'], (string) $payment['currency'] );
+		$settle = $checkout->settle( $intent, 'paypal', $txn, (float) $payment['amount'], (string) $payment['currency'], $buyer_id );
 
 		if ( empty( $settle['success'] ) ) {
 			$refunded = false;
@@ -852,7 +882,7 @@ class PayPalGateway extends AbstractPaymentGateway {
 		wpss_gateway_require_enabled( $this );
 
 		if ( ! is_user_logged_in() ) {
-			wp_send_json_error( array( 'message' => __( 'Please log in to continue.', 'wp-sell-services' ) ) );
+			wp_send_json_error( array( 'message' => __( 'Please sign in to continue.', 'wp-sell-services' ) ) );
 			return; // Explicit return for defensive coding.
 		}
 
@@ -898,9 +928,8 @@ class PayPalGateway extends AbstractPaymentGateway {
 		// Handle both GET (return URL) and POST (AJAX).
 		$paypal_order_id = sanitize_text_field( wp_unslash( $_REQUEST['token'] ?? $_REQUEST['paypal_order_id'] ?? '' ) ); // phpcs:ignore WordPress.Security.NonceVerification.Recommended
 
-		// A disabled gateway does not start new money. Refunds and webhooks
-		// stay registered for historical orders; this does not.
-		wpss_gateway_require_enabled( $this );
+		// No enabled check: the buyer has already paid, so finishing must work even if the
+		// owner switched the gateway off mid-payment (Basecamp 10550988413).
 
 		if ( ! wpss_verify_gateway_nonce( array( 'wpss_paypal_capture', 'wpss_paypal' ) ) ) {
 			$this->capture_fail( __( 'Invalid request.', 'wp-sell-services' ) );
@@ -1011,9 +1040,8 @@ class PayPalGateway extends AbstractPaymentGateway {
 		$metadata  = json_decode( $custom_id, true ) ?: array();
 
 		if ( ! empty( $metadata['order_id'] ) && $this->is_own_order( (string) ( $resource_data['invoice_id'] ?? '' ) ) ) {
-			( new \WPSellServices\Checkout\CheckoutIntentService() )->settle_webhook_order(
+			return $this->settle_webhook_payment(
 				(int) $metadata['order_id'],
-				'paypal',
 				(string) $resource_data['id'],
 				(float) ( $resource_data['amount']['value'] ?? 0 ),
 				(string) ( $resource_data['amount']['currency_code'] ?? '' )
@@ -1206,33 +1234,36 @@ class PayPalGateway extends AbstractPaymentGateway {
 		</table>
 
 		<div class="wpss-gateway-setup-guide" style="margin-top: 20px; padding: 15px; background: #f0f6fc; border: 1px solid #c8d8e6; border-radius: 4px;">
-			<h3 style="margin-top: 0;"><?php esc_html_e( 'PayPal Setup Guide', 'wp-sell-services' ); ?></h3>
+			<h3 style="margin-top: 0;"><?php esc_html_e( 'PayPal setup guide', 'wp-sell-services' ); ?></h3>
 
-			<p><strong><?php esc_html_e( 'Step 1: Create a REST API App', 'wp-sell-services' ); ?></strong></p>
+			<p><strong><?php esc_html_e( 'Step 1: Create a REST API app', 'wp-sell-services' ); ?></strong></p>
 			<ol style="margin-left: 20px;">
 				<li><?php esc_html_e( 'Go to PayPal Developer Dashboard → My Apps & Credentials', 'wp-sell-services' ); ?></li>
 				<li><?php esc_html_e( 'Click "Create App" under REST API apps', 'wp-sell-services' ); ?></li>
-				<li><?php esc_html_e( 'Copy the Client ID and Secret from the app details', 'wp-sell-services' ); ?></li>
+				<li><?php esc_html_e( 'Copy the client ID and secret from the app details', 'wp-sell-services' ); ?></li>
 				<li><?php esc_html_e( 'For testing, switch to "Sandbox" mode to get sandbox credentials', 'wp-sell-services' ); ?></li>
 			</ol>
 
-			<p><strong><?php esc_html_e( 'Step 2: Configure Webhook', 'wp-sell-services' ); ?></strong></p>
+			<p><strong><?php esc_html_e( 'Step 2: Configure webhook', 'wp-sell-services' ); ?></strong></p>
 			<ol style="margin-left: 20px;">
 				<li><?php esc_html_e( 'In your REST API app, scroll to "Webhooks" and click "Add Webhook"', 'wp-sell-services' ); ?></li>
 				<li><?php esc_html_e( 'Enter this URL:', 'wp-sell-services' ); ?>
-					<br><code style="display: inline-block; margin: 5px 0; padding: 4px 8px; background: #fff;"><?php echo esc_html( home_url( '/wpss-payment/paypal/callback/' ) ); ?></code>
+					<br><code style="display: inline-block; margin: 5px 0; padding: 4px 8px; background: #fff;"><?php echo esc_html( wpss_get_payment_callback_url( 'paypal' ) ); ?></code>
 				</li>
 				<li><?php esc_html_e( 'Select the following events to subscribe:', 'wp-sell-services' ); ?>
 					<ul style="margin: 5px 0 5px 20px; list-style: disc;">
 						<li><code>CHECKOUT.ORDER.APPROVED</code></li>
 						<li><code>PAYMENT.CAPTURE.COMPLETED</code></li>
 						<li><code>PAYMENT.CAPTURE.REFUNDED</code></li>
+						<li><code>PAYMENT.CAPTURE.REVERSED</code></li>
+						<li><code>CUSTOMER.DISPUTE.CREATED</code></li>
+						<li><code>CUSTOMER.DISPUTE.RESOLVED</code></li>
 					</ul>
 				</li>
 				<li><?php esc_html_e( 'After creating the webhook, copy the "Webhook ID" and paste it in the Webhook ID field above.', 'wp-sell-services' ); ?></li>
 			</ol>
 
-			<p><strong><?php esc_html_e( 'Step 3: Required API Scopes', 'wp-sell-services' ); ?></strong></p>
+			<p><strong><?php esc_html_e( 'Step 3: Required API scopes', 'wp-sell-services' ); ?></strong></p>
 			<p style="margin-bottom: 5px; margin-left: 20px;">
 				<?php esc_html_e( 'Your REST API app needs these scopes enabled. Configure them in the PayPal Developer Dashboard under your app settings:', 'wp-sell-services' ); ?>
 			</p>
@@ -1240,13 +1271,13 @@ class PayPalGateway extends AbstractPaymentGateway {
 				<thead>
 					<tr>
 						<th style="text-align: left; padding: 6px 12px; border: 1px solid #ddd; background: #f6f7f7;"><?php esc_html_e( 'Scope', 'wp-sell-services' ); ?></th>
-						<th style="text-align: left; padding: 6px 12px; border: 1px solid #ddd; background: #f6f7f7;"><?php esc_html_e( 'Used For', 'wp-sell-services' ); ?></th>
+						<th style="text-align: left; padding: 6px 12px; border: 1px solid #ddd; background: #f6f7f7;"><?php esc_html_e( 'Used for', 'wp-sell-services' ); ?></th>
 					</tr>
 				</thead>
 				<tbody>
 					<tr>
 						<td style="padding: 6px 12px; border: 1px solid #ddd;"><code style="font-size: 12px;">payments/payment</code></td>
-						<td style="padding: 6px 12px; border: 1px solid #ddd;"><?php esc_html_e( 'Create checkout orders (Orders v2 API)', 'wp-sell-services' ); ?></td>
+						<td style="padding: 6px 12px; border: 1px solid #ddd;"><?php esc_html_e( 'Create checkout orders (orders v2 API)', 'wp-sell-services' ); ?></td>
 					</tr>
 					<tr>
 						<td style="padding: 6px 12px; border: 1px solid #ddd;"><code style="font-size: 12px;">payments/payment/authcapture</code></td>
@@ -1565,12 +1596,9 @@ class PayPalGateway extends AbstractPaymentGateway {
 		if ( $pay_order ) {
 			$order = wpss_get_order( $pay_order );
 
+			// Who may pay is PaymentController::confirm_payment()'s one rule.
 			if ( ! $order ) {
 				return new WP_Error( 'rest_order_not_found', __( 'Order not found.', 'wp-sell-services' ), array( 'status' => 404 ) );
-			}
-
-			if ( get_current_user_id() !== (int) $order->customer_id ) {
-				return new WP_Error( 'wpss_not_owner', __( 'You can only pay for your own order.', 'wp-sell-services' ), array( 'status' => 403 ) );
 			}
 
 			// Idempotency: never re-process an order that is already paid.
@@ -1599,6 +1627,11 @@ class PayPalGateway extends AbstractPaymentGateway {
 			)
 		);
 
+		// Another member's payment answers 403 with the shared code, as Stripe's confirm does.
+		if ( \WPSellServices\Checkout\CheckoutIntentService::PAYMENT_NOT_YOURS === ( $result['code'] ?? '' ) ) {
+			return new WP_Error( $result['code'], $result['error'], array( 'status' => 403 ) );
+		}
+
 		if ( empty( $result['success'] ) ) {
 			return new WP_Error( 'paypal_confirm_error', $result['error'] ?? __( 'Payment capture failed.', 'wp-sell-services' ), array( 'status' => 400 ) );
 		}
@@ -1622,6 +1655,7 @@ class PayPalGateway extends AbstractPaymentGateway {
 			'description'  => __( 'Accept payments via PayPal.', 'wp-sell-services' ),
 			'option_group' => 'wpss_paypal_settings',
 			'order'        => 20,
+			'test_mode'    => $this->is_sandbox_mode(),
 		);
 	}
 }

@@ -8,7 +8,7 @@
  *
  * @package WPSellServices\Templates\Emails
  * @since   1.2.2
- * @version 1.9.3
+ * @version 2.0.0
  *
  * @var WP_User $recipient      Vendor (recipient) user object.
  * @var WP_User $sender         Sender (customer) user object.
@@ -29,7 +29,7 @@ if ( isset( $email ) && function_exists( 'WC' ) ) {
 	do_action( 'woocommerce_email_header', $email_heading, $email );
 }
 
-$base_color  = $base_color ?? '#7f54b3';
+$base_color  = $base_color ?? '#4f46e5';
 $sender_name = $sender_name ?? __( 'Someone', 'wp-sell-services' );
 
 do_action( 'wpss_email_content_before', 'vendor_contact', $recipient, $sender );
@@ -125,7 +125,7 @@ do_action( 'wpss_email_content_before', 'vendor_contact', $recipient, $sender );
 <p style="text-align: center; margin: 30px 0;">
 	<?php
 	$button_url  = apply_filters( 'wpss_email_button_url', $dashboard_url ?? wpss_get_dashboard_url(), 'vendor_contact' );
-	$button_text = apply_filters( 'wpss_email_button_text', __( 'View Message', 'wp-sell-services' ), 'vendor_contact' );
+	$button_text = apply_filters( 'wpss_email_button_text', __( 'View message', 'wp-sell-services' ), 'vendor_contact' );
 	?>
 	<a href="<?php echo esc_url( $button_url ); ?>" style="display: inline-block; background-color: <?php echo esc_attr( $base_color ); ?>; color: #ffffff; padding: 12px 24px; text-decoration: none; border-radius: 4px; font-weight: 600;">
 		<?php echo esc_html( $button_text ); ?>

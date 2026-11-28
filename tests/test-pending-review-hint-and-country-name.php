@@ -9,7 +9,7 @@
  * Basecamp 10516698806: the service page printed the stored code ("PT").
  *
  * These are source guards over two templates that need a full request to render;
- * the walk in docs/qa/walks covers the rendered result.
+ * the walk in docs/qa/archive/walks-1.9 covers the rendered result.
  *
  * @package WPSellServices
  */

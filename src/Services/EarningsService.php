@@ -596,7 +596,10 @@ class EarningsService {
 		// both pass. Compared against the ledger rather than available_balance:
 		// available already subtracts this very withdrawal, so testing it here
 		// would count the amount twice and refuse a vendor who can afford it.
-		$ledger_balance = wpss_get_ledger_balance( (int) $withdrawal->vendor_id, true );
+		// Less what a payout rail has in flight (a PayPal batch not yet debited), the same filter
+		// available_balance reads, or the same money is paid twice (Basecamp 10551463105).
+		$ledger_balance = wpss_get_ledger_balance( (int) $withdrawal->vendor_id, true )
+			- max( 0.0, (float) apply_filters( 'wpss_vendor_reserved_payouts', 0.0, (int) $withdrawal->vendor_id ) );
 
 		if ( $ledger_balance < (float) $withdrawal->amount ) {
 			$wpdb->query( 'ROLLBACK' );
@@ -687,7 +690,7 @@ class EarningsService {
 				self::WITHDRAWAL_COMPLETED => __( 'Withdrawal paid', 'wp-sell-services' ),
 				self::WITHDRAWAL_APPROVED  => __( 'Withdrawal approved', 'wp-sell-services' ),
 				self::WITHDRAWAL_REJECTED  => __( 'Withdrawal rejected', 'wp-sell-services' ),
-				default                    => __( 'Withdrawal Update', 'wp-sell-services' ),
+				default                    => __( 'Withdrawal update', 'wp-sell-services' ),
 			},
 			sprintf(
 				/* translators: 1: amount, 2: status */
@@ -764,7 +767,7 @@ class EarningsService {
 				return array(
 					'id'              => (int) $order->id,
 					'order_number'    => $order->order_number,
-					'service_name'    => '' !== $title ? $title : __( 'Deleted Service', 'wp-sell-services' ),
+					'service_name'    => '' !== $title ? $title : __( 'Deleted service', 'wp-sell-services' ),
 					'amount'          => $amount,
 					'order_total'     => (float) $order->total,
 					'commission_rate' => null !== $order->commission_rate ? (float) $order->commission_rate : null,
@@ -1312,11 +1315,14 @@ class EarningsService {
 	 *
 	 * One registry: each method names itself and the details it collects, so a
 	 * new method (a regional bank rail, a wallet) is added with one filter entry
-	 * and no core edit.
+	 * and no core edit. Two optional keys, from 2.0.0: `render`, a callable( int $user_id )
+	 * that draws the method's setup card in the vendor's Payout Methods block, and
+	 * `withdrawal` => false for a rail the vendor connects but never picks for a
+	 * withdrawal (Stripe Connect pays at charge time).
 	 *
 	 * @since 1.9.0
 	 *
-	 * @return array<string, array{label: string, fields: array<string, array{label: string, type: string, required: bool}>}>
+	 * @return array<string, array{label: string, fields: array<string, array{label: string, type: string, required: bool}>, render?: callable, withdrawal?: bool}>
 	 */
 	public static function get_payout_methods(): array {
 		$methods = array(
@@ -1331,7 +1337,7 @@ class EarningsService {
 				),
 			),
 			'bank_transfer' => array(
-				'label'  => __( 'Bank Transfer', 'wp-sell-services' ),
+				'label'  => __( 'Bank transfer', 'wp-sell-services' ),
 				'fields' => array(
 					'account_name'   => array(
 						'label'    => __( 'Account holder name', 'wp-sell-services' ),
@@ -1362,7 +1368,7 @@ class EarningsService {
 		 *
 		 * @since 1.9.0
 		 *
-		 * @param array $methods id => { label: string, fields: key => { label, type, required } }.
+		 * @param array $methods id => { label: string, fields: key => { label, type, required }, render?: callable, withdrawal?: bool }.
 		 */
 		$filtered = (array) apply_filters( 'wpss_payout_method_registry', $methods );
 		$valid    = array();
@@ -1392,7 +1398,18 @@ class EarningsService {
 	 * @return array<string, string>
 	 */
 	public static function get_withdrawal_methods(): array {
-		return wp_list_pluck( self::get_payout_methods(), 'label' );
+		return wp_list_pluck( array_filter( self::get_payout_methods(), static fn( $m ) => false !== ( $m['withdrawal'] ?? true ) ), 'label' );
+	}
+
+	/**
+	 * Payout methods that draw a setup card for the vendor, as id => callable( int $user_id ).
+	 *
+	 * @since 2.0.0
+	 *
+	 * @return array<string, callable>
+	 */
+	public static function get_payout_rails(): array {
+		return array_filter( array_map( static fn( $m ) => $m['render'] ?? null, self::get_payout_methods() ), 'is_callable' );
 	}
 
 	/**
@@ -1847,7 +1864,7 @@ class EarningsService {
 		$notification_service->create(
 			$vendor_id,
 			'auto_withdrawal_created',
-			__( 'Auto Withdrawal Created', 'wp-sell-services' ),
+			__( 'Auto withdrawal created', 'wp-sell-services' ),
 			sprintf(
 				/* translators: %s: amount */
 				__( 'An automatic withdrawal of %s has been scheduled based on your payout settings.', 'wp-sell-services' ),
@@ -1887,7 +1904,7 @@ class EarningsService {
 	public static function add_cron_schedules( array $schedules ): array {
 		$schedules['biweekly'] = array(
 			'interval' => 14 * DAY_IN_SECONDS,
-			'display'  => __( 'Every 14 Days (Bi-weekly)', 'wp-sell-services' ),
+			'display'  => __( 'Every 14 days (bi-weekly)', 'wp-sell-services' ),
 		);
 		return $schedules;
 	}

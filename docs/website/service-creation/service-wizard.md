@@ -8,7 +8,7 @@ The service creation wizard walks vendors through building a professional servic
 
 Vendors access the wizard from their Dashboard. The six steps are:
 
-1. **Basic Info** -- Title, category, and description
+1. **Basic info** -- Title, category, and description
 2. **Pricing** -- Packages with prices, delivery times, and features
 3. **Gallery** -- Images and videos to showcase work
 4. **Requirements** -- Questions buyers answer before work starts
@@ -22,6 +22,18 @@ Each step can be saved as a draft at any time. A progress bar at the top shows w
 ## Step 1: Basic Info
 
 This is where vendors describe what they are offering.
+
+**How do buyers pay you?** -- The first choice in the wizard:
+
+| Type | What buyers see | Steps the vendor fills in |
+|------|-----------------|---------------------------|
+| **Fixed price** (default) | Buyers pick a package and pay before work starts. | All six. |
+| **Custom quote** | No buy button. Buyers see **Ask for a quote** (opens the contact form) and **Post a request**, and the vendor answers with a price in a proposal. The packages still show, as a price guide. | Basic Info, Pricing, Gallery, Extras and FAQs (FAQs only, no add-ons), Review. Requirements is skipped, because it belongs to a package purchase. |
+| **Digital product** | A file buyers download the moment they pay, shown as **Instant download**. No delivery time, revisions or brief. See [Digital Products](digital-products.md). | Basic Info, Pricing (title, description and price only), Gallery, Your File, Extras and FAQs (FAQs only), Review. |
+
+Every service created before this choice existed is a **Fixed price** service; nothing changes for it. The site owner can change a service's type in **Sell Services > All services > edit > Overview > Sold as**.
+
+A custom-quote service cannot be bought through any checkout, cart or the REST API, even by a direct link. The buyer is told to message the seller or post a request instead.
 
 **Service title** -- A clear, specific headline for the service. Think "I will design a professional logo for your brand" rather than "Logo design." The title should tell buyers exactly what they will get. Keep it between 10 and 80 characters.
 
@@ -49,7 +61,7 @@ Each package includes:
 - **Revisions** -- How many rounds of changes are included (0 to 5, or unlimited)
 - **Features list** -- A checklist of what is included in this package
 
-**[PRO]** When the Pro plugin is active, the recurring-services feature flag is on, and recurring services are globally enabled in **Sell Services > Settings > Orders & Disputes**, a **Recurring Billing** section appears in this step. The flag is **off by default in 1.3.0**, so this section is normally hidden. Vendors can toggle recurring billing on and choose a frequency (Weekly, Monthly, Quarterly, or Yearly). See [Recurring Services](../order-management/recurring-services.md) for full details.
+**[PRO]** When the Pro plugin is active, the recurring-services feature flag is on, and recurring services are globally enabled in **Sell Services > Settings > Orders & disputes**, a **Recurring billing** section appears in this step. The flag is **off by default in 1.3.0**, so this section is normally hidden. Vendors can toggle recurring billing on and choose a frequency (Weekly, Monthly, Quarterly, or Yearly). See [Recurring Services](../order-management/recurring-services.md) for full details.
 
 For a deeper look at pricing strategy, see [Pricing and Packages](pricing-packages.md).
 
@@ -63,7 +75,7 @@ This is where vendors show off their work. Strong visuals make a big difference 
 
 **Additional images** -- Showcase more work samples. You can add up to 4 in the free version, or unlimited with **[PRO]**.
 
-**Video embeds** -- Add YouTube or Vimeo links to demo your work. 1 video in the free version, up to 3 with **[PRO]**.
+**Video embeds** -- Add YouTube or Vimeo links to demo your work. 1 video per service, in both Free and Pro.
 
 Supported image formats: JPG, PNG, GIF, and WebP. Maximum 5MB per image.
 
@@ -137,8 +149,8 @@ If anything is missing, the wizard highlights what needs to be fixed.
 
 **Publishing options:**
 
-- **Save Draft** -- Save progress and come back later. Only the vendor and admins can see draft services.
-- **Publish Service** -- If your marketplace has moderation turned on, the service is submitted for admin review. If moderation is off, it goes live immediately.
+- **Save draft** -- Save progress and come back later. Only the vendor and admins can see draft services.
+- **Publish service** -- If your marketplace has moderation turned on, the service is submitted for admin review. If moderation is off, it goes live immediately.
 
 ---
 

@@ -434,11 +434,9 @@ class Admin {
 		// Missing pages, no gateway, demo payments, inactive rail plugin.
 		add_action( 'admin_notices', array( $this, 'setup_health_notice' ) );
 		add_action( 'admin_notices', array( $this, 'order_files_public_notice' ) );
-		add_action( 'admin_notices', array( $this, 'missing_terms_notice' ) );
 		add_action( 'admin_notices', array( $this, 'pending_manual_refunds_notice' ) );
 		add_action( 'admin_notices', array( $this, 'refund_review_notice' ) );
 		add_action( 'admin_notices', array( $this, 'migrated_sellers_notice' ) );
-		add_action( 'admin_notices', array( $this, 'deferred_notices_summary' ), 99 );
 		add_action( 'wp_ajax_wpss_dismiss_notice', array( $this, 'ajax_dismiss_notice' ) );
 		add_action( 'admin_post_wpss_disable_demo_payments', array( $this, 'disable_demo_payments' ) );
 		add_action( 'admin_post_wpss_export_orders', array( $this, 'export_orders_csv' ) );
@@ -487,10 +485,12 @@ class Admin {
 		}
 
 		printf(
-			'<div class="notice notice-error"><p><strong>%s</strong> %s</p><p>%s</p></div>',
+			'<div class="notice notice-error"><p><strong>%s</strong> %s</p><p>%s</p><p>%s <code>%s</code></p></div>',
 			esc_html__( 'Order files can be downloaded by anyone.', 'wp-sell-services' ),
 			esc_html__( 'This server could not store them outside the web root, and it is ignoring the deny rule we wrote alongside them. Requirement briefs and delivered work are readable by anyone who guesses the address.', 'wp-sell-services' ),
-			esc_html__( 'Ask your host to block direct access to the wpss-order-files directory, or to make the folder above WordPress writable so the files can be moved out of the web root entirely.', 'wp-sell-services' )
+			esc_html__( 'Ask your host to block direct access to the wpss-order-files directory, or to make the folder above WordPress writable so the files can be moved out of the web root entirely.', 'wp-sell-services' ),
+			esc_html__( 'On nginx, this rule in the server block does it:', 'wp-sell-services' ),
+			esc_html( 'location ~ /wpss-order-files/ { deny all; }' )
 		);
 	}
 
@@ -509,20 +509,14 @@ class Admin {
 			return;
 		}
 
-		$screen = function_exists( 'get_current_screen' ) ? get_current_screen() : null;
-
-		if ( ! self::is_wpss_screen( $screen ) ) {
+		// The Dashboard holds the full list; its action tile counts it.
+		if ( ! self::is_dashboard_screen() ) {
 			return;
 		}
 
 		$pending = wpss_get_pending_manual_refunds();
 
 		if ( empty( $pending ) ) {
-			return;
-		}
-
-		/* translators: %d: number of refunds */
-		if ( $this->defer_notice( sprintf( _n( '%d refund to send by hand', '%d refunds to send by hand', count( $pending ), 'wp-sell-services' ), count( $pending ) ) ) ) {
 			return;
 		}
 
@@ -550,7 +544,7 @@ class Admin {
 		}
 
 		printf(
-			'<div class="notice notice-warning"><p><strong>%s</strong> %s</p><ul style="list-style: disc; margin-inline-start: 1.5em;">%s</ul></div>',
+			'<div id="wpss-refunds-manual" class="notice notice-warning"><p><strong>%s</strong> %s</p><ul style="list-style: disc; margin-inline-start: 1.5em;">%s</ul></div>',
 			esc_html( _n( 'A refund is waiting to be sent manually.', 'Refunds are waiting to be sent manually.', count( $items ), 'wp-sell-services' ) ),
 			esc_html__( 'These orders were paid through a gateway that cannot refund automatically. Send the money, then open the order and mark the refund as sent.', 'wp-sell-services' ),
 			implode( '', $items ) // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Each item escaped above.
@@ -572,9 +566,8 @@ class Admin {
 			return;
 		}
 
-		$screen = function_exists( 'get_current_screen' ) ? get_current_screen() : null;
-
-		if ( ! self::is_wpss_screen( $screen ) ) {
+		// The Dashboard holds the full list; its action tile counts it.
+		if ( ! self::is_dashboard_screen() ) {
 			return;
 		}
 
@@ -597,22 +590,6 @@ class Admin {
 			);
 		};
 
-		$deferred = false;
-		if ( ! empty( $review['failed'] ) ) {
-			/* translators: %d: number of refunds */
-			$deferred = $this->defer_notice( sprintf( _n( '%d refund refused by the gateway', '%d refunds refused by the gateway', count( $review['failed'] ), 'wp-sell-services' ), count( $review['failed'] ) ) );
-		}
-		if ( ! empty( $review['uncascaded'] ) ) {
-			$deferred = $this->defer_notice( __( 'refunded orders with extensions or tips still paid', 'wp-sell-services' ) ) || $deferred;
-		}
-		if ( ! empty( $review['unassigned'] ) ) {
-			/* translators: %d: number of refunds */
-			$deferred = $this->defer_notice( sprintf( _n( '%d refund waiting to be assigned to a service', '%d refunds waiting to be assigned to a service', count( $review['unassigned'] ), 'wp-sell-services' ), count( $review['unassigned'] ) ) ) || $deferred;
-		}
-		if ( $deferred ) {
-			return;
-		}
-
 		if ( ! empty( $review['unassigned'] ) ) {
 			$items = array();
 
@@ -623,7 +600,7 @@ class Admin {
 			}
 
 			printf(
-				'<div class="notice notice-warning"><p><strong>%s</strong> %s</p><ul style="list-style: disc; margin-inline-start: 1.5em;">%s</ul></div>',
+				'<div id="wpss-refunds-unassigned" class="notice notice-warning"><p><strong>%s</strong> %s</p><ul style="list-style: disc; margin-inline-start: 1.5em;">%s</ul></div>',
 				esc_html( _n( 'A refund was made at the payment platform without saying which service it was for.', 'Refunds were made at the payment platform without saying which service they were for.', count( $items ), 'wp-sell-services' ) ),
 				esc_html__( 'The buyer has the money back. Open the service it was for and assign the refund, so the right vendor is charged.', 'wp-sell-services' ),
 				implode( '', $items ) // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Each item escaped above.
@@ -634,20 +611,21 @@ class Admin {
 			$items = array();
 
 			foreach ( $review['failed'] as $order_id => $flag ) {
-				$items[] = '<li>' . $link( (int) $order_id ) . ': ' . esc_html( (string) ( $flag['error'] ?? '' ) ) . '</li>';
+				$cancelled = 'cancel' === ( $flag['origin'] ?? '' ) ? ' ' . esc_html__( '(order cancelled)', 'wp-sell-services' ) : '';
+				$items[]   = '<li>' . $link( (int) $order_id ) . $cancelled . ': ' . esc_html( (string) ( $flag['error'] ?? '' ) ) . '</li>';
 			}
 
 			printf(
-				'<div class="notice notice-error"><p><strong>%s</strong> %s</p><ul style="list-style: disc; margin-inline-start: 1.5em;">%s</ul></div>',
+				'<div id="wpss-refunds-failed" class="notice notice-error"><p><strong>%s</strong> %s</p><ul style="list-style: disc; margin-inline-start: 1.5em;">%s</ul></div>',
 				esc_html( _n( 'A refund was refused by the payment gateway.', 'Refunds were refused by the payment gateway.', count( $items ), 'wp-sell-services' ) ),
-				esc_html__( 'The buyer has not been refunded and nothing was changed on the order. Fix the cause at the gateway, then open the order and use Retry refund.', 'wp-sell-services' ),
+				esc_html__( 'The buyer has not been refunded. A cancelled order stays cancelled; any other order was left as it was. Fix the cause at the gateway, then open the order and use Retry refund.', 'wp-sell-services' ),
 				implode( '', $items ) // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Each item escaped above.
 			);
 		}
 
 		if ( ! empty( $review['uncascaded'] ) ) {
 			printf(
-				'<div class="notice notice-warning"><p><strong>%s</strong> %s</p><ul style="list-style: disc; margin-inline-start: 1.5em;">%s</ul></div>',
+				'<div id="wpss-refunds-uncascaded" class="notice notice-warning"><p><strong>%s</strong> %s</p><ul style="list-style: disc; margin-inline-start: 1.5em;">%s</ul></div>',
 				esc_html__( 'Refunded orders with extensions or tips still paid.', 'wp-sell-services' ),
 				esc_html__( 'These orders were refunded in full, but an extension or tip paid on them was not. Before 1.8.0 a full refund stopped at the main order; a refund made at the payment gateway also leaves them. Review each one and refund the extension or tip from its own order if the buyer is owed it.', 'wp-sell-services' ),
 				implode( '', array_map( static fn( int $id ): string => '<li>' . $link( $id ) . '</li>', $review['uncascaded'] ) ) // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Built from escaped links.
@@ -790,127 +768,88 @@ class Admin {
 	}
 
 	/**
-	 * Tell the owner their marketplace is taking money with no Terms page.
+	 * The missing-Terms problem, or null when there is none or the owner dismissed it for these gateways.
 	 *
-	 * Gated on wpss_terms_notice_due() (a keyed gateway or a first order) rather than on the plugin being active,
-	 * because that is the point at which this stops being a setup step and
-	 * starts being a live risk: buyers are paying and there is nothing telling
-	 * them what they agreed to. A site still being built is left alone.
+	 * One condition and one wording for the notice and the Dashboard's Finish setting up block.
 	 *
-	 * Dismissible, unlike the demo-payments notice: an owner may have decided
-	 * against publishing terms, and nagging them forever teaches people to
-	 * ignore our notices - which costs us the one that matters. The dismissal
-	 * records WHICH gateways were live at the time, so turning on another one
-	 * later asks the question again against the new configuration.
+	 * @since 1.9.4
 	 *
-	 * @since 1.7.0
-	 * @return void
+	 * @return array{title: string, text: string, url: string, label: string, dismiss: string}|null
 	 */
-	public function missing_terms_notice(): void {
-		if ( ! current_user_can( 'manage_options' ) ) {
-			return;
-		}
-
-		// Our own screens only. An owner writing a post does not need to be
-		// interrupted about a settings page.
-		$screen = function_exists( 'get_current_screen' ) ? get_current_screen() : null;
-
-		if ( ! self::is_wpss_screen( $screen ) ) {
-			return;
-		}
-
+	private function terms_problem(): ?array {
 		$terms_id = (int) get_option( 'wpss_terms_page' );
 
 		if ( $terms_id && 'publish' === get_post_status( $terms_id ) ) {
-			return;
+			return null;
 		}
 
 		if ( ! wpss_terms_notice_due() ) {
-			return;
+			return null;
 		}
 
 		$signature = $this->live_gateway_signature();
 
 		if ( get_user_meta( get_current_user_id(), '_wpss_terms_notice_dismissed', true ) === $signature ) {
-			return;
+			return null;
 		}
 
-		if ( $this->defer_notice( __( 'no Terms page is mapped', 'wp-sell-services' ) ) ) {
-			return;
-		}
-
-		printf(
-			'<div class="notice notice-warning is-dismissible wpss-dismissible-notice" data-notice="terms" data-signature="%s" data-nonce="%s"><p><strong>%s</strong> %s</p><p><a class="button" href="%s">%s</a></p></div>',
-			esc_attr( $signature ),
-			esc_attr( wp_create_nonce( 'wpss_dismiss_notice' ) ),
-			esc_html__( 'Checkout can take payments on this site, but no Terms page is mapped.', 'wp-sell-services' ),
-			esc_html__( 'Checkout has nothing to link to, so buyers agree to nothing in writing - which is the gap owners usually find out about during a dispute. Map a page you have written; we never publish one for you.', 'wp-sell-services' ),
-			esc_url( wpss_get_settings_url( 'pages' ) ),
-			esc_html__( 'Map a Terms page', 'wp-sell-services' )
+		return array(
+			'title'   => __( 'Checkout can take payments on this site, but no Terms page is mapped.', 'wp-sell-services' ),
+			'text'    => __( 'Checkout has nothing to link to, so buyers agree to nothing in writing - which is the gap owners usually find out about during a dispute. Map a page you have written; we never publish one for you.', 'wp-sell-services' ),
+			'url'     => wpss_get_settings_url( 'pages' ),
+			'label'   => __( 'Map a terms page', 'wp-sell-services' ),
+			'dismiss' => $signature,
 		);
 	}
 
 	/**
-	 * Notices held back from this screen, shown as one line instead.
+	 * What the owner still has to do before the marketplace works, for the Dashboard's Finish setting up block.
 	 *
-	 * @var string[]
+	 * Derived on every load, nothing stored: the setup-health problems, the missing Terms page and an
+	 * empty catalog, each worded as its notice is. Rows the owner dismissed as a notice stay dismissed.
+	 * Empty when the marketplace is ready (Basecamp 10550887795).
+	 *
+	 * @since 1.9.4
+	 *
+	 * @return array<string, array{text: string, url: string, label: string, title?: string, dismiss?: string}>
 	 */
-	private array $deferred_notices = array();
+	public function get_setup_steps(): array {
+		$steps = array();
+
+		foreach ( $this->get_setup_health_problems() as $key => $problem ) {
+			if ( isset( $problem['dismiss'] ) && get_user_meta( get_current_user_id(), '_wpss_pages_notice_dismissed', true ) === $problem['dismiss'] ) {
+				continue;
+			}
+			$steps[ $key ] = $problem;
+		}
+
+		$terms = $this->terms_problem();
+		if ( $terms ) {
+			$steps['terms'] = $terms;
+		}
+
+		if ( ! (int) wp_count_posts( 'wpss_service' )->publish ) {
+			$steps['services'] = array(
+				'text'  => __( 'No services are published yet, so buyers find an empty catalog. Add one yourself, or invite vendors to sign up.', 'wp-sell-services' ),
+				'url'   => admin_url( 'post-new.php?post_type=wpss_service' ),
+				'label' => __( 'Add a service', 'wp-sell-services' ),
+			);
+		}
+
+		return $steps;
+	}
 
 	/**
-	 * A WP Sell Services screen - the top-level Dashboard included, whose id
-	 * (toplevel_page_wp-sell-services) has no "wpss" in it, so the notices
-	 * showed on every screen except the one meant for them.
+	 * The WPSS Dashboard, the one screen that carries the owner's full notices.
+	 * Other screens stay clear so their own content comes first (Basecamp 10337159668);
+	 * the Dashboard's action tiles count what waits.
 	 *
-	 * @param \WP_Screen|null $screen Current screen.
 	 * @return bool
 	 */
-	private static function is_wpss_screen( $screen ): bool {
-		return $screen && ( false !== strpos( (string) $screen->id, 'wpss' ) || 'toplevel_page_wp-sell-services' === $screen->id );
-	}
-
-	/**
-	 * The full owner notices belong on the Dashboard. Anywhere else a notice
-	 * is noted here and summed up in one line (deferred_notices_summary()),
-	 * so a phone reaches the page's own content (Basecamp 10337159668).
-	 *
-	 * @param string $label What needs attention, as a phrase.
-	 * @return bool True when deferred - the caller prints nothing.
-	 */
-	private function defer_notice( string $label ): bool {
+	private static function is_dashboard_screen(): bool {
 		$screen = function_exists( 'get_current_screen' ) ? get_current_screen() : null;
 
-		if ( $screen && 'toplevel_page_wp-sell-services' === $screen->id ) {
-			return false;
-		}
-
-		$this->deferred_notices[] = $label;
-
-		return true;
-	}
-
-	/**
-	 * One line for the notices held back from this screen.
-	 *
-	 * @return void
-	 */
-	public function deferred_notices_summary(): void {
-		if ( ! $this->deferred_notices ) {
-			return;
-		}
-
-		printf(
-			'<div class="notice notice-warning wpss-notice-summary"><p>%s <a href="%s">%s</a></p></div>',
-			esc_html(
-				sprintf(
-					/* translators: %s: list of things, e.g. "no Terms page is mapped, 2 refunds to send by hand". */
-					__( 'Needs your attention: %s.', 'wp-sell-services' ),
-					implode( ', ', $this->deferred_notices )
-				)
-			),
-			esc_url( admin_url( 'admin.php?page=wp-sell-services' ) ),
-			esc_html__( 'See the Dashboard', 'wp-sell-services' )
-		);
+		return $screen && 'toplevel_page_wp-sell-services' === $screen->id;
 	}
 
 	/**
@@ -1051,7 +990,7 @@ class Admin {
 	 *
 	 * @since 1.7.1
 	 *
-	 * @return array<string, array{text: string, url: string, label: string, dismiss?: string}>
+	 * @return array<string, array{text: string, url: string, label: string, dismiss?: string, extra?: array{url: string, label: string}}>
 	 *         Keyed by problem; `dismiss` is a signature a dismissal is stored against.
 	 */
 	public function get_setup_health_problems(): array {
@@ -1103,17 +1042,16 @@ class Admin {
 
 		// Gateways: only where our own checkout takes the money.
 		if ( wpss_uses_standalone_payments() ) {
-			$enabled = array();
-
-			foreach ( wpss()->get_payment_gateways() as $id => $gateway ) {
-				if ( $gateway instanceof \WPSellServices\Integrations\Contracts\PaymentGatewayInterface && $gateway->is_enabled() ) {
-					$enabled[] = (string) $id;
-				}
-			}
+			// What buyers are offered: enabled and able to take the store currency.
+			$enabled = array_map( 'strval', array_keys( wpss_get_checkout_gateways() ) );
 
 			if ( ! $enabled ) {
+				$any_on              = array_filter( wpss()->get_payment_gateways(), static fn( $gateway ) => $gateway->is_enabled() );
 				$problems['gateway'] = array(
-					'text'  => __( 'No payment method is enabled. Buyers cannot check out.', 'wp-sell-services' ),
+					'text'  => $any_on
+						/* translators: %s: currency code */
+						? sprintf( __( 'No enabled payment method takes %s. Buyers cannot check out.', 'wp-sell-services' ), wpss_get_currency() )
+						: __( 'No payment method is enabled. Buyers cannot check out.', 'wp-sell-services' ),
 					'url'   => wpss_get_settings_url( 'payments' ),
 					'label' => __( 'Set up payments', 'wp-sell-services' ),
 				);
@@ -1122,8 +1060,24 @@ class Admin {
 					'text'  => __( 'Demo payments are on. Checkout is simulated so you can test the whole buying flow - no money moves and no card is charged. Configure a payment gateway before taking real orders; this notice clears itself once one is ready.', 'wp-sell-services' ),
 					'url'   => wpss_get_settings_url( 'payments' ),
 					'label' => __( 'Set up payments', 'wp-sell-services' ),
+					// The opt-out is what makes wpss_demo_payments reachable, so an owner can run a live
+					// store with no gateway yet rather than a simulated checkout.
+					'extra' => array(
+						'url'   => wp_nonce_url( admin_url( 'admin-post.php?action=wpss_disable_demo_payments' ), 'wpss_disable_demo_payments' ),
+						'label' => __( 'Turn demo payments off', 'wp-sell-services' ),
+					),
 				);
 			}
+		}
+
+		// Sign-up: vendor registration is open, but WordPress lets nobody create an account, so a
+		// visitor's Become a Vendor and Create Account both say sign-up is closed (Basecamp 10550842350).
+		if ( 'closed' !== wpss_get_option( 'vendor', 'vendor_registration', 'open' ) && ! get_option( 'users_can_register' ) ) {
+			$problems['signup'] = array(
+				'text'  => __( 'Visitors cannot create accounts (WordPress: Anyone can register is off), so only existing members can become vendors or buyers. Turn it on, or set Vendor Registration to Closed if the marketplace is invite-only.', 'wp-sell-services' ),
+				'url'   => admin_url( 'options-general.php' ),
+				'label' => __( 'Open sign-up settings', 'wp-sell-services' ),
+			);
 		}
 
 		// Background jobs: the queue has stopped, so timed work silently never happens.
@@ -1164,7 +1118,8 @@ class Admin {
 
 		$screen = function_exists( 'get_current_screen' ) ? get_current_screen() : null;
 
-		if ( ! $screen || ! $this->is_plugin_page( (string) $screen->id ) ) {
+		// The Dashboard lists these in Finish setting up instead (Basecamp 10550887795).
+		if ( ! $screen || ! $this->is_plugin_page( (string) $screen->id ) || 'toplevel_page_wp-sell-services' === $screen->id ) {
 			return;
 		}
 
@@ -1186,15 +1141,8 @@ class Admin {
 
 			$buttons = sprintf( '<a href="%s" class="button button-primary">%s</a>', esc_url( $problem['url'] ), esc_html( $problem['label'] ) );
 
-			// The opt-out link is what makes wpss_demo_payments reachable, so
-			// an owner can run a live store with no gateway yet rather than a
-			// simulated checkout.
-			if ( 'demo' === $key ) {
-				$buttons .= sprintf(
-					' <a href="%s" class="button">%s</a>',
-					esc_url( wp_nonce_url( admin_url( 'admin-post.php?action=wpss_disable_demo_payments' ), 'wpss_disable_demo_payments' ) ),
-					esc_html__( 'Turn demo payments off', 'wp-sell-services' )
-				);
+			if ( isset( $problem['extra'] ) ) {
+				$buttons .= sprintf( ' <a href="%s" class="button">%s</a>', esc_url( $problem['extra']['url'] ), esc_html( $problem['extra']['label'] ) );
 			}
 
 			printf(
@@ -1607,14 +1555,12 @@ class Admin {
 			'wpss-admin',
 			'wpssAdmin',
 			array(
-				'ajaxUrl'          => admin_url( 'admin-ajax.php' ),
-				'nonce'            => wp_create_nonce( 'wpss_admin_nonce' ),
-				'currencyFormat'   => wpss_get_currency_format(),
-				'currencyDecimals' => wpss_get_decimal_places(),
-				'i18n'             => array(
-					'selectImage'  => __( 'Select Image', 'wp-sell-services' ),
-					'selectImages' => __( 'Select Images', 'wp-sell-services' ),
-					'useImage'     => __( 'Use Image', 'wp-sell-services' ),
+				'ajaxUrl' => admin_url( 'admin-ajax.php' ),
+				'nonce'   => wp_create_nonce( 'wpss_admin_nonce' ),
+				'i18n'    => array(
+					'selectImage'  => __( 'Select image', 'wp-sell-services' ),
+					'selectImages' => __( 'Select images', 'wp-sell-services' ),
+					'useImage'     => __( 'Use image', 'wp-sell-services' ),
 					'confirm'      => __( 'Are you sure?', 'wp-sell-services' ),
 				),
 			)
@@ -1693,9 +1639,9 @@ class Admin {
 					'noTitle'        => __( 'Page title not defined.', 'wp-sell-services' ),
 					'confirmCreate'  => __( 'Create a new page titled', 'wp-sell-services' ),
 					'creating'       => __( 'Creating...', 'wp-sell-services' ),
-					'existingLinked' => __( 'Existing Page Linked!', 'wp-sell-services' ),
-					'pageCreated'    => __( 'Page Created!', 'wp-sell-services' ),
-					'createPage'     => __( 'Create Page', 'wp-sell-services' ),
+					'existingLinked' => __( 'Existing page linked!', 'wp-sell-services' ),
+					'pageCreated'    => __( 'Page created!', 'wp-sell-services' ),
+					'createPage'     => __( 'Create page', 'wp-sell-services' ),
 					'createFailed'   => __( 'Failed to create page.', 'wp-sell-services' ),
 					'ajaxError'      => __( 'An error occurred. Please try again.', 'wp-sell-services' ),
 				)
@@ -1716,7 +1662,7 @@ class Admin {
 				'wpssSettingsEmails',
 				array(
 					'sending'   => __( 'Sending…', 'wp-sell-services' ),
-					'sendTest'  => __( 'Send Test Email', 'wp-sell-services' ),
+					'sendTest'  => __( 'Send test email', 'wp-sell-services' ),
 					'ajaxError' => __( 'Request failed. Please try again.', 'wp-sell-services' ),
 				)
 			);
@@ -1740,13 +1686,13 @@ class Admin {
 					'pleaseWait'    => __( 'Please wait, this may take a moment...', 'wp-sell-services' ),
 					'importSuccess' => __( 'Demo content imported successfully!', 'wp-sell-services' ),
 					'importFailed'  => __( 'Import failed', 'wp-sell-services' ),
-					'importBtn'     => __( 'Import Demo Content', 'wp-sell-services' ),
+					'importBtn'     => __( 'Import demo content', 'wp-sell-services' ),
 					'confirmDelete' => __( 'Delete all demo content? This will permanently remove demo services, vendors, and empty categories. A demo service that a buyer has ordered is kept, with its vendor.', 'wp-sell-services' ),
 					'deleting'      => __( 'Deleting...', 'wp-sell-services' ),
 					'removing'      => __( 'Removing demo content...', 'wp-sell-services' ),
 					'deleteSuccess' => __( 'Demo content deleted successfully!', 'wp-sell-services' ),
 					'deleteFailed'  => __( 'Deletion failed.', 'wp-sell-services' ),
-					'deleteBtn'     => __( 'Delete Demo Content', 'wp-sell-services' ),
+					'deleteBtn'     => __( 'Delete demo content', 'wp-sell-services' ),
 					'ajaxError'     => __( 'An error occurred. Please try again.', 'wp-sell-services' ),
 				)
 			);
@@ -1809,7 +1755,7 @@ class Admin {
 		// Add taxonomy submenu (not auto-added when using show_in_menu).
 		add_submenu_page(
 			'wp-sell-services',
-			__( 'Service Categories', 'wp-sell-services' ),
+			__( 'Service categories', 'wp-sell-services' ),
 			__( 'Categories', 'wp-sell-services' ),
 			'manage_categories',
 			'edit-tags.php?taxonomy=wpss_service_category&post_type=wpss_service'
@@ -1826,10 +1772,12 @@ class Admin {
 		// Note: Buyer Requests CPT menus are automatically added
 		// since show_in_menu is set to 'wp-sell-services' in BuyerRequestPostType.
 
+		// Same count as the Dashboard's Payments to confirm card (Basecamp 10550842399).
+		$to_confirm  = current_user_can( 'manage_options' ) ? wpss_count_payments_to_confirm() : 0;
 		$orders_hook = add_submenu_page(
 			'wp-sell-services',
 			__( 'Orders', 'wp-sell-services' ),
-			__( 'Orders', 'wp-sell-services' ),
+			wpss_admin_menu_title( __( 'Orders', 'wp-sell-services' ), $to_confirm ),
 			'wpss_manage_orders',
 			'wpss-orders',
 			array( $this, 'render_orders_page' )
@@ -1842,7 +1790,7 @@ class Admin {
 		$disputes_hook = add_submenu_page(
 			'wp-sell-services',
 			__( 'Disputes', 'wp-sell-services' ),
-			__( 'Disputes', 'wp-sell-services' ),
+			wpss_admin_menu_title( __( 'Disputes', 'wp-sell-services' ), wpss_count_disputes_awaiting_admin() ),
 			'wpss_manage_disputes',
 			'wpss-disputes',
 			array( $this, 'render_disputes_page' )
@@ -1966,16 +1914,19 @@ class Admin {
 			)
 		);
 
-		// The owner's queues: the same counts as each screen's own tab (and the
-		// menu bubbles), each linking to that tab (Basecamp 10337159668).
-		$disputes_table    = $wpdb->prefix . 'wpss_disputes';
-		$withdrawals_table = $wpdb->prefix . 'wpss_withdrawals';
-		$vendor_profiles   = $wpdb->prefix . 'wpss_vendor_profiles';
+		// The owner's queues: the same counts as each screen's own tab and its menu bubble (one
+		// wpss_count_* helper per queue, Basecamp 10550910764), each linking to that tab (10337159668).
+		$payments_to_confirm = wpss_count_payments_to_confirm();
 
-		// phpcs:disable WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- COUNT(*) on indexed status columns.
 		$queues = array(
 			array(
-				'count' => (int) $wpdb->get_var( "SELECT COUNT(*) FROM {$vendor_profiles} WHERE status = 'pending'" ),
+				'count' => $payments_to_confirm,
+				'label' => __( 'Payments to confirm', 'wp-sell-services' ),
+				'url'   => admin_url( 'admin.php?page=wpss-orders&status=pending_payment&to_confirm=1&suborder_type=all' ),
+				'icon'  => 'hand-coins',
+			),
+			array(
+				'count' => wpss_count_vendors_awaiting_approval(),
 				'label' => __( 'Vendors awaiting approval', 'wp-sell-services' ),
 				'url'   => admin_url( 'admin.php?page=wpss-vendors&status=pending' ),
 				'icon'  => 'user-check',
@@ -1995,38 +1946,101 @@ class Admin {
 			array(
 				// Escalated is the one waiting on the owner; open and pending
 				// review wait on the parties.
-				'count' => (int) $wpdb->get_var( "SELECT COUNT(*) FROM {$disputes_table} WHERE status = 'escalated'" ),
+				'count' => wpss_count_disputes_awaiting_admin(),
 				'label' => __( 'Disputes waiting on you', 'wp-sell-services' ),
 				'url'   => admin_url( 'admin.php?page=wpss-disputes&status=escalated' ),
 				'icon'  => 'shield-alert',
 			),
 			array(
-				'count' => (int) $wpdb->get_var( "SELECT COUNT(*) FROM {$withdrawals_table} WHERE status = 'pending'" ),
+				'count' => wpss_count_withdrawals_to_approve(),
 				'label' => __( 'Withdrawals to approve', 'wp-sell-services' ),
 				'url'   => admin_url( 'admin.php?page=wpss-withdrawals&status=pending' ),
 				'icon'  => 'banknote',
 			),
 		);
-		// phpcs:enable
+
+		// Refund queues exist only once a refund goes wrong, so their tiles appear only then.
+		// Each links to its list in the notices above. shortcut: the review count stops at 20 per list, the notice's own limit.
+		$manual_refunds = count( wpss_get_pending_manual_refunds() );
+		$review         = wpss_get_refund_review_items();
+		$review_lists   = array_filter( array_map( 'count', $review ) );
+		if ( $manual_refunds ) {
+			$queues[] = array(
+				'count' => $manual_refunds,
+				'label' => __( 'Refunds to send by hand', 'wp-sell-services' ),
+				'url'   => '#wpss-refunds-manual',
+				'icon'  => 'hand-coins',
+			);
+		}
+		if ( $review_lists ) {
+			$queues[] = array(
+				'count' => array_sum( $review_lists ),
+				'label' => __( 'Refunds that need you', 'wp-sell-services' ),
+				'url'   => '#wpss-refunds-' . array_key_first( $review_lists ),
+				'icon'  => 'receipt',
+			);
+		}
+
+		// Manual payments wait for the owner's Mark as paid; the card goes once none can arrive.
+		$manual_on = array_filter( wpss_manual_gateway_ids(), static fn( $id ) => wpss()->get_payment_gateways()[ $id ]->is_enabled() );
+		if ( ! $payments_to_confirm && ! $manual_on ) {
+			array_shift( $queues );
+		}
 		?>
 		<div class="wrap wpss-dashboard-wrap">
-			<h1 class="wp-heading-inline"><?php esc_html_e( 'WP Sell Services Dashboard', 'wp-sell-services' ); ?></h1>
+			<h1 class="wp-heading-inline"><?php esc_html_e( 'WP Sell Services dashboard', 'wp-sell-services' ); ?></h1>
 			<button type="button" class="page-title-action wpss-tour-replay">
-				<?php esc_html_e( 'Replay guide', 'wp-sell-services' ); ?>
+				<?php esc_html_e( 'Replay tour', 'wp-sell-services' ); ?>
 			</button>
 			<hr class="wp-header-end">
 
 			<div class="wpss-dashboard-grid">
+				<?php $wpss_setup_steps = $this->get_setup_steps(); ?>
+				<?php if ( $wpss_setup_steps ) : ?>
+					<section class="wpss-setup-steps" aria-labelledby="wpss-setup-steps-title">
+						<h2 id="wpss-setup-steps-title" class="wpss-setup-steps__title">
+							<i data-lucide="list-checks" class="wpss-icon" aria-hidden="true"></i>
+							<?php esc_html_e( 'Finish setting up', 'wp-sell-services' ); ?>
+						</h2>
+						<ul class="wpss-setup-steps__list">
+							<?php foreach ( $wpss_setup_steps as $wpss_key => $wpss_step ) : ?>
+								<?php
+								$wpss_dismiss_attrs = isset( $wpss_step['dismiss'] )
+									? sprintf( ' data-notice="%s" data-signature="%s" data-nonce="%s"', esc_attr( $wpss_key ), esc_attr( $wpss_step['dismiss'] ), esc_attr( wp_create_nonce( 'wpss_dismiss_notice' ) ) )
+									: '';
+								?>
+								<li class="wpss-setup-steps__item<?php echo $wpss_dismiss_attrs ? ' wpss-dismissible-notice' : ''; ?>" data-step="<?php echo esc_attr( $wpss_key ); ?>"<?php echo $wpss_dismiss_attrs; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Each value escaped above. ?>>
+									<p class="wpss-setup-steps__text">
+										<?php if ( isset( $wpss_step['title'] ) ) : ?>
+											<strong><?php echo esc_html( $wpss_step['title'] ); ?></strong>
+										<?php endif; ?>
+										<?php echo esc_html( $wpss_step['text'] ); ?>
+									</p>
+									<span class="wpss-setup-steps__actions">
+										<a class="button button-primary" href="<?php echo esc_url( $wpss_step['url'] ); ?>"><?php echo esc_html( $wpss_step['label'] ); ?></a>
+										<?php if ( isset( $wpss_step['extra'] ) ) : ?>
+											<a class="button" href="<?php echo esc_url( $wpss_step['extra']['url'] ); ?>"><?php echo esc_html( $wpss_step['extra']['label'] ); ?></a>
+										<?php endif; ?>
+										<?php if ( isset( $wpss_step['dismiss'] ) ) : ?>
+											<button type="button" class="button-link notice-dismiss-link"><?php esc_html_e( 'Dismiss', 'wp-sell-services' ); ?></button>
+										<?php endif; ?>
+									</span>
+								</li>
+							<?php endforeach; ?>
+						</ul>
+					</section>
+				<?php endif; ?>
+
 				<!-- Daily action items — counts >0 are highlighted, =0 dim out
 					so admin can confirm "nothing on my plate today" at a glance. -->
 				<h2 class="wpss-stats-heading"><?php esc_html_e( 'Action items', 'wp-sell-services' ); ?></h2>
-				<div class="wpss-stats-row wpss-stats-row--action wpss-stats-row--queues">
+				<div class="wpss-stats-grid wpss-stats-grid--queues">
 					<?php foreach ( $queues as $queue ) : ?>
-						<a class="wpss-admin-stat-card wpss-admin-stat-card--action <?php echo $queue['count'] > 0 ? 'is-active' : 'is-empty'; ?>" href="<?php echo esc_url( $queue['url'] ); ?>">
-							<i data-lucide="<?php echo esc_attr( $queue['icon'] ); ?>" class="wpss-icon wpss-stat-icon" aria-hidden="true"></i>
-							<div class="wpss-stat-info">
-								<span class="wpss-stat-number"><?php echo esc_html( number_format_i18n( $queue['count'] ) ); ?></span>
-								<span class="wpss-stat-label"><?php echo esc_html( $queue['label'] ); ?></span>
+						<a class="wpss-stat-card wpss-stat-card--icon wpss-stat-card--link <?php echo $queue['count'] > 0 ? 'is-active' : 'is-empty'; ?>" href="<?php echo esc_url( $queue['url'] ); ?>">
+							<span class="wpss-stat-card__icon" aria-hidden="true"><i data-lucide="<?php echo esc_attr( $queue['icon'] ); ?>" class="wpss-icon"></i></span>
+							<div class="wpss-stat-card__content">
+								<span class="wpss-stat-card__value"><?php echo esc_html( number_format_i18n( $queue['count'] ) ); ?></span>
+								<span class="wpss-stat-card__label"><?php echo esc_html( $queue['label'] ); ?></span>
 							</div>
 						</a>
 					<?php endforeach; ?>
@@ -2034,37 +2048,37 @@ class Admin {
 
 				<!-- Marketplace health (rolling totals — read-only at-a-glance). -->
 				<h2 class="wpss-stats-heading"><?php esc_html_e( 'Marketplace health', 'wp-sell-services' ); ?></h2>
-				<div class="wpss-stats-row">
-					<div class="wpss-admin-stat-card">
-						<i data-lucide="shopping-cart" class="wpss-icon wpss-stat-icon" aria-hidden="true"></i>
-						<div class="wpss-stat-info">
-							<a class="wpss-stat-number" href="<?php echo esc_url( admin_url( 'admin.php?page=wpss-orders&suborder_type=main' ) ); ?>"><?php echo esc_html( (string) $order_stats->total ); ?></a>
-							<span class="wpss-stat-label"><?php esc_html_e( 'Total Orders', 'wp-sell-services' ); ?></span>
+				<div class="wpss-stats-grid">
+					<div class="wpss-stat-card wpss-stat-card--icon">
+						<span class="wpss-stat-card__icon" aria-hidden="true"><i data-lucide="shopping-cart" class="wpss-icon"></i></span>
+						<div class="wpss-stat-card__content">
+							<a class="wpss-stat-card__value" href="<?php echo esc_url( admin_url( 'admin.php?page=wpss-orders' ) ); ?>"><?php echo esc_html( (string) $order_stats->total ); ?></a>
+							<span class="wpss-stat-card__label"><?php esc_html_e( 'Total orders', 'wp-sell-services' ); ?></span>
 						</div>
 					</div>
 
-					<div class="wpss-admin-stat-card">
-						<i data-lucide="clock" class="wpss-icon wpss-stat-icon wpss-stat-icon--pending" aria-hidden="true"></i>
-						<div class="wpss-stat-info">
-							<a class="wpss-stat-number" href="<?php echo esc_url( admin_url( 'admin.php?page=wpss-orders&suborder_type=main&status=in_progress' ) ); ?>"><?php echo esc_html( (string) $order_stats->in_progress ); ?></a>
-							<span class="wpss-stat-label"><?php esc_html_e( 'In Progress', 'wp-sell-services' ); ?></span>
+					<div class="wpss-stat-card wpss-stat-card--icon">
+						<span class="wpss-stat-card__icon wpss-stat-card__icon--warning" aria-hidden="true"><i data-lucide="clock" class="wpss-icon"></i></span>
+						<div class="wpss-stat-card__content">
+							<a class="wpss-stat-card__value" href="<?php echo esc_url( admin_url( 'admin.php?page=wpss-orders&status=in_progress' ) ); ?>"><?php echo esc_html( (string) $order_stats->in_progress ); ?></a>
+							<span class="wpss-stat-card__label"><?php esc_html_e( 'In progress', 'wp-sell-services' ); ?></span>
 						</div>
 					</div>
 
-					<div class="wpss-admin-stat-card">
-						<i data-lucide="check-circle-2" class="wpss-icon wpss-stat-icon wpss-stat-icon--success" aria-hidden="true"></i>
-						<div class="wpss-stat-info">
-							<a class="wpss-stat-number" href="<?php echo esc_url( admin_url( 'admin.php?page=wpss-orders&suborder_type=main&status=completed' ) ); ?>"><?php echo esc_html( (string) $order_stats->completed ); ?></a>
-							<span class="wpss-stat-label"><?php esc_html_e( 'Completed', 'wp-sell-services' ); ?></span>
+					<div class="wpss-stat-card wpss-stat-card--icon">
+						<span class="wpss-stat-card__icon wpss-stat-card__icon--success" aria-hidden="true"><i data-lucide="check-circle-2" class="wpss-icon"></i></span>
+						<div class="wpss-stat-card__content">
+							<a class="wpss-stat-card__value" href="<?php echo esc_url( admin_url( 'admin.php?page=wpss-orders&status=completed' ) ); ?>"><?php echo esc_html( (string) $order_stats->completed ); ?></a>
+							<span class="wpss-stat-card__label"><?php esc_html_e( 'Completed', 'wp-sell-services' ); ?></span>
 						</div>
 					</div>
 
-					<div class="wpss-admin-stat-card">
-						<i data-lucide="banknote" class="wpss-icon wpss-stat-icon wpss-stat-icon--revenue" aria-hidden="true"></i>
-						<div class="wpss-stat-info">
-							<span class="wpss-stat-number"><?php echo esc_html( wpss_format_price( (float) ( $revenue ?? 0 ) ) ); ?></span>
-							<span class="wpss-stat-label"><?php esc_html_e( 'Revenue, all time (paid, net of refunds)', 'wp-sell-services' ); ?></span>
-							<span class="wpss-stat-label">
+					<div class="wpss-stat-card wpss-stat-card--icon">
+						<span class="wpss-stat-card__icon wpss-stat-card__icon--info" aria-hidden="true"><i data-lucide="banknote" class="wpss-icon"></i></span>
+						<div class="wpss-stat-card__content">
+							<span class="wpss-stat-card__value"><?php echo esc_html( wpss_format_price( (float) ( $revenue ?? 0 ) ) ); ?></span>
+							<span class="wpss-stat-card__label"><?php esc_html_e( 'Revenue, all time (paid, net of refunds)', 'wp-sell-services' ); ?></span>
+							<span class="wpss-stat-card__meta">
 								<?php
 								/* translators: %s: platform commission earned on that revenue. */
 								echo esc_html( sprintf( __( 'Your commission: %s', 'wp-sell-services' ), wpss_format_price( (float) ( $order_stats->commission ?? 0 ) ) ) );
@@ -2077,24 +2091,24 @@ class Admin {
 				<div class="wpss-dashboard-columns">
 					<!-- Content Stats -->
 					<div class="wpss-dashboard-box">
-						<h2><?php esc_html_e( 'Content Overview', 'wp-sell-services' ); ?></h2>
+						<h2><?php esc_html_e( 'Content overview', 'wp-sell-services' ); ?></h2>
 						<ul class="wpss-content-stats">
 							<li>
 								<a href="<?php echo esc_url( admin_url( 'edit.php?post_type=wpss_service' ) ); ?>">
 									<span class="count"><?php echo esc_html( $services_count->publish ?? 0 ); ?></span>
-									<?php esc_html_e( 'Published Services', 'wp-sell-services' ); ?>
+									<?php esc_html_e( 'Published services', 'wp-sell-services' ); ?>
 								</a>
 							</li>
 							<li>
 								<a href="<?php echo esc_url( admin_url( 'edit.php?post_type=wpss_service&post_status=draft' ) ); ?>">
 									<span class="count"><?php echo esc_html( $services_count->draft ?? 0 ); ?></span>
-									<?php esc_html_e( 'Draft Services', 'wp-sell-services' ); ?>
+									<?php esc_html_e( 'Draft services', 'wp-sell-services' ); ?>
 								</a>
 							</li>
 							<li>
 								<a href="<?php echo esc_url( admin_url( 'edit.php?post_type=wpss_request' ) ); ?>">
 									<span class="count"><?php echo esc_html( $requests_count->publish ?? 0 ); ?></span>
-									<?php esc_html_e( 'Buyer Requests', 'wp-sell-services' ); ?>
+									<?php esc_html_e( 'Buyer requests', 'wp-sell-services' ); ?>
 								</a>
 							</li>
 						</ul>
@@ -2104,7 +2118,7 @@ class Admin {
 				<!-- Recent Orders -->
 				<div class="wpss-dashboard-box wpss-recent-orders">
 					<h2>
-						<?php esc_html_e( 'Recent Orders', 'wp-sell-services' ); ?>
+						<?php esc_html_e( 'Recent orders', 'wp-sell-services' ); ?>
 						<a href="<?php echo esc_url( admin_url( 'admin.php?page=wpss-orders' ) ); ?>" class="wpss-recent-orders__all"><?php esc_html_e( 'View all orders', 'wp-sell-services' ); ?></a>
 					</h2>
 					<?php if ( ! empty( $recent_orders ) ) : ?>
@@ -2134,7 +2148,7 @@ class Admin {
 												<?php echo esc_html( wpss_get_order_status_label( (string) $order->status ) ); ?>
 											</span>
 										</td>
-										<td data-colname="<?php esc_attr_e( 'Date', 'wp-sell-services' ); ?>"><?php echo esc_html( wpss_date_label( $order->created_at, '—', 'M j, Y' ) ); ?></td>
+										<td data-colname="<?php esc_attr_e( 'Date', 'wp-sell-services' ); ?>"><?php echo esc_html( wpss_date_label( $order->created_at, '—' ) ); ?></td>
 									</tr>
 								<?php endforeach; ?>
 							</tbody>
@@ -2172,19 +2186,21 @@ class Admin {
 		$list_table->prepare_items();
 		// A filter that matches nothing keeps the table (and its filters) so it
 		// can be changed; only a store with no orders at all gets the empty state.
+		// Every filter OrdersListTable::get_filter_sql() reads, so the export file is the list on screen.
+		$filter_keys = array( 'group', 'status', 'm', 'suborder_type', 's', 'vendor_id', 'customer_id', 'payment_method', 'to_confirm' );
 		// phpcs:ignore WordPress.Security.NonceVerification.Recommended -- read-only list filters.
-		$is_filtered = (bool) array_filter( array_intersect_key( $_GET, array_flip( array( 'group', 'status', 'm', 'suborder_type', 's', 'vendor_id', 'customer_id' ) ) ) );
+		$is_filtered = (bool) array_filter( array_intersect_key( $_GET, array_flip( $filter_keys ) ) );
 		$has_items   = ! empty( $list_table->items ) || $is_filtered;
 		?>
 		<div class="wrap">
 			<h1 class="wp-heading-inline"><?php esc_html_e( 'Orders', 'wp-sell-services' ); ?></h1>
 			<?php if ( current_user_can( 'manage_options' ) ) : ?>
 				<a href="<?php echo esc_url( admin_url( 'admin.php?page=wpss-create-order' ) ); ?>" class="page-title-action">
-					<?php esc_html_e( 'Create Order', 'wp-sell-services' ); ?>
+					<?php esc_html_e( 'Create order', 'wp-sell-services' ); ?>
 				</a>
 				<?php
 				// Export the CURRENT filter, so the file is what the owner is looking at.
-				$export_args = array_intersect_key( wp_unslash( $_GET ), array_flip( array( 'group', 'status', 'm', 'suborder_type', 's', 'vendor_id', 'customer_id' ) ) ); // phpcs:ignore WordPress.Security.NonceVerification.Recommended, WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- read-only filters, sanitized in the handler.
+				$export_args = array_intersect_key( wp_unslash( $_GET ), array_flip( $filter_keys ) ); // phpcs:ignore WordPress.Security.NonceVerification.Recommended, WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- read-only filters, sanitized in the handler.
 				$export_url  = wp_nonce_url( add_query_arg( array_merge( array( 'action' => 'wpss_export_orders' ), $export_args ), admin_url( 'admin-post.php' ) ), 'wpss_export_orders' );
 				?>
 				<a href="<?php echo esc_url( $export_url ); ?>" class="page-title-action"><?php esc_html_e( 'Export CSV', 'wp-sell-services' ); ?></a>
@@ -2201,7 +2217,7 @@ class Admin {
 					<div class="wpss-list-card__filters">
 						<?php
 						$list_table->views();
-						$list_table->search_box( __( 'Search Orders', 'wp-sell-services' ), 'order' );
+						$list_table->search_box( __( 'Search orders', 'wp-sell-services' ), 'order' );
 						?>
 					</div>
 					<div class="wpss-list-card__body">
@@ -2616,9 +2632,41 @@ class Admin {
 				?>
 			</h1>
 			<a href="<?php echo esc_url( admin_url( 'admin.php?page=wpss-orders' ) ); ?>" class="page-title-action">
-				<?php esc_html_e( 'Back to Orders', 'wp-sell-services' ); ?>
+				<?php esc_html_e( 'Back to orders', 'wp-sell-services' ); ?>
 			</a>
 			<hr class="wp-header-end">
+
+			<?php
+			// A bank chargeback still open on this order's payment (Basecamp 10553225092). Cleared when the
+			// provider closes it; a lost one then shows as a refund like any other.
+			$wpss_gateways = wpss()->get_payment_gateways();
+			foreach ( current_user_can( 'manage_options' ) ? \WPSellServices\Services\ChargebackService::open_for_order( $order ) : array() as $wpss_cb ) :
+				$wpss_cb_gateway = (string) ( $wpss_cb['gateway'] ?? '' );
+				$wpss_cb_label   = isset( $wpss_gateways[ $wpss_cb_gateway ] ) ? $wpss_gateways[ $wpss_cb_gateway ]->get_name() : ucfirst( $wpss_cb_gateway );
+				?>
+				<div class="notice notice-error wpss-order-chargeback-notice" style="margin-top: 20px;">
+					<p>
+						<strong><?php esc_html_e( 'Chargeback open', 'wp-sell-services' ); ?></strong>
+						&mdash;
+						<?php
+						printf(
+							/* translators: 1: amount with currency, 2: payment provider, e.g. Stripe */
+							esc_html__( '%1$s disputed at %2$s. Nothing has moved yet; answer it from your %2$s dashboard.', 'wp-sell-services' ),
+							esc_html( wpss_format_price( (float) ( $wpss_cb['amount'] ?? 0 ), (string) ( $wpss_cb['currency'] ?? '' ) ) ),
+							esc_html( $wpss_cb_label )
+						);
+						if ( ! empty( $wpss_cb['due_by'] ) ) {
+							echo ' ';
+							printf(
+								/* translators: %s: date */
+								esc_html__( 'Evidence due %s.', 'wp-sell-services' ),
+								esc_html( wpss_date_label( (string) $wpss_cb['due_by'] ) )
+							);
+						}
+						?>
+					</p>
+				</div>
+			<?php endforeach; ?>
 
 			<?php
 			/*
@@ -2680,7 +2728,7 @@ class Admin {
 							(<?php echo esc_html( $wpss_order_dispute->dispute_number ); ?>)
 						<?php endif; ?>
 						<a href="<?php echo esc_url( $wpss_dispute_url ); ?>" class="button button-small" style="margin-inline-start: 8px;">
-							<?php echo $wpss_dispute_live ? esc_html__( 'Open dispute', 'wp-sell-services' ) : esc_html__( 'View Dispute', 'wp-sell-services' ); ?>
+							<?php echo $wpss_dispute_live ? esc_html__( 'Open dispute', 'wp-sell-services' ) : esc_html__( 'View dispute', 'wp-sell-services' ); ?>
 						</a>
 					</p>
 					<?php if ( $wpss_dispute_live && 'completed' === $order->status ) : ?>
@@ -2706,7 +2754,7 @@ class Admin {
 				<div class="wpss-order-main wpss-admin-order__main">
 					<!-- Order Info -->
 					<div class="postbox">
-						<h2 class="hndle"><?php esc_html_e( 'Order Details', 'wp-sell-services' ); ?></h2>
+						<h2 class="hndle"><?php esc_html_e( 'Order details', 'wp-sell-services' ); ?></h2>
 						<div class="inside">
 							<div class="wpss-order-details-grid">
 								<div class="wpss-order-detail-item">
@@ -2753,7 +2801,7 @@ class Admin {
 								if ( ! empty( $order->platform_order_id ) && 'woocommerce' === ( $order->platform ?? '' ) ) :
 									?>
 									<div class="wpss-order-detail-item">
-										<span class="wpss-order-detail-item__label"><?php esc_html_e( 'WooCommerce Order', 'wp-sell-services' ); ?></span>
+										<span class="wpss-order-detail-item__label"><?php esc_html_e( 'WooCommerce order', 'wp-sell-services' ); ?></span>
 										<span class="wpss-order-detail-item__value">
 											<a href="<?php echo esc_url( admin_url( 'admin.php?page=wc-orders&action=edit&id=' . $order->platform_order_id ) ); ?>">#<?php echo esc_html( (string) $order->platform_order_id ); ?></a>
 										</span>
@@ -2765,7 +2813,7 @@ class Admin {
 
 					<!-- Financial Summary -->
 					<div class="postbox wpss-admin-order__money">
-						<h2 class="hndle"><?php esc_html_e( 'Financial Summary', 'wp-sell-services' ); ?></h2>
+						<h2 class="hndle"><?php esc_html_e( 'Financial summary', 'wp-sell-services' ); ?></h2>
 						<div class="inside">
 							<?php
 							// A milestone contract keeps its money on the phases and the parent
@@ -2796,7 +2844,7 @@ class Admin {
 								echo '</tfoot></table>';
 							}
 							?>
-							<?php if ( 'offline' === ( $order->payment_method ?? '' ) && in_array( $order->platform ?? '', array( ServiceOrder::SUB_ORDER_TYPE_TIP, ServiceOrder::SUB_ORDER_TYPE_MILESTONE, ServiceOrder::SUB_ORDER_TYPE_EXTENSION ), true ) && 'paid' !== ( $order->payment_status ?? '' ) && empty( $order->paid_at ) ) : ?>
+							<?php if ( wpss_is_manual_payment_method( (string) ( $order->payment_method ?? '' ) ) && in_array( $order->platform ?? '', array( ServiceOrder::SUB_ORDER_TYPE_TIP, ServiceOrder::SUB_ORDER_TYPE_MILESTONE, ServiceOrder::SUB_ORDER_TYPE_EXTENSION ), true ) && 'paid' !== ( $order->payment_status ?? '' ) && empty( $order->paid_at ) ) : ?>
 								<p class="description"><?php esc_html_e( 'Payment not received. Nothing is credited to the vendor until it is confirmed with Mark as Paid, whatever status this order is given.', 'wp-sell-services' ); ?></p>
 							<?php endif; ?>
 							<table class="wpss-admin-order__figures">
@@ -2825,7 +2873,7 @@ class Admin {
 								<?php endif; ?>
 								<?php if ( isset( $order->vendor_earnings ) && $order->vendor_earnings > 0 ) : ?>
 									<tr>
-										<td><?php esc_html_e( 'Vendor Earning', 'wp-sell-services' ); ?></td>
+										<td><?php esc_html_e( 'Vendor earning', 'wp-sell-services' ); ?></td>
 										<td><?php echo esc_html( wpss_format_price( (float) $order->vendor_earnings, $order->currency ) ); ?></td>
 									</tr>
 								<?php endif; ?>
@@ -2875,7 +2923,7 @@ class Admin {
 								<ol class="wpss-admin-order__activity">
 									<?php foreach ( $wpss_activity as $wpss_event ) : ?>
 										<li>
-											<time datetime="<?php echo esc_attr( (string) $wpss_event['created_at'] ); ?>"><?php echo esc_html( $wpss_event['created_at'] ? wpss_date_label( (string) $wpss_event['created_at'], '—', 'M j, Y g:i a' ) : '—' ); ?></time>
+											<time datetime="<?php echo esc_attr( (string) $wpss_event['created_at'] ); ?>"><?php echo esc_html( $wpss_event['created_at'] ? wpss_datetime_label( (string) $wpss_event['created_at'], '—' ) : '—' ); ?></time>
 											<span><?php echo esc_html( $wpss_event['actor']['name'] ?? __( 'System', 'wp-sell-services' ) ); ?></span>
 											<span><?php echo esc_html( (string) $wpss_event['message'] ); ?></span>
 										</li>
@@ -2955,10 +3003,10 @@ class Admin {
 					<!-- Update Status -->
 					<?php if ( ! in_array( $order->status, array( 'completed', 'cancelled' ), true ) ) : ?>
 						<div class="postbox">
-							<h2 class="hndle" style="padding: 0 12px;"><?php esc_html_e( 'Update Order', 'wp-sell-services' ); ?></h2>
+							<h2 class="hndle" style="padding: 0 12px;"><?php esc_html_e( 'Update order', 'wp-sell-services' ); ?></h2>
 							<div class="inside">
 								<form method="post" class="wpss-order-status-form" action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>"
-									data-wpss-confirm-completed="<?php echo esc_attr__( 'Mark this order as Completed? The vendor is credited for it.', 'wp-sell-services' ); ?>"
+									data-wpss-confirm-completed="<?php echo esc_attr__( 'Mark this order as completed? The vendor is credited for it.', 'wp-sell-services' ); ?>"
 									data-wpss-confirm-cancelled="<?php echo esc_attr__( 'Cancel this order? The buyer is refunded through the gateway (or it is listed for a manual refund) and vendor earnings are taken back.', 'wp-sell-services' ); ?>">
 									<?php wp_nonce_field( 'wpss_update_order', 'wpss_order_nonce' ); ?>
 									<input type="hidden" name="action" value="wpss_update_order">
@@ -2981,7 +3029,7 @@ class Admin {
 										<li><?php esc_html_e( 'Any other status moves no money.', 'wp-sell-services' ); ?></li>
 									</ul>
 
-									<?php submit_button( __( 'Update Status', 'wp-sell-services' ), 'primary', 'submit', false, array( 'id' => 'wpss-order-update-status' ) ); ?>
+									<?php submit_button( __( 'Update status', 'wp-sell-services' ), 'primary', 'submit', false, array( 'id' => 'wpss-order-update-status' ) ); ?>
 								</form>
 							</div>
 						</div>
@@ -3049,7 +3097,7 @@ class Admin {
 						$wpss_refundable_left  = max( 0, (float) $order->total - $wpss_already_refunded );
 						?>
 						<div class="postbox">
-							<h2 class="hndle" style="padding: 0 12px;"><?php esc_html_e( 'Admin Actions', 'wp-sell-services' ); ?></h2>
+							<h2 class="hndle" style="padding: 0 12px;"><?php esc_html_e( 'Admin actions', 'wp-sell-services' ); ?></h2>
 							<div class="inside">
 								<p>
 									<label for="wpss-refund-amount-<?php echo esc_attr( $order_id ); ?>">
@@ -3064,7 +3112,7 @@ class Admin {
 								<button type="button" class="button button-link-delete wpss-process-refund"
 									data-order="<?php echo esc_attr( (string) $order_id ); ?>"
 									data-order-total="<?php echo esc_attr( (string) $wpss_refundable_left ); ?>">
-									<?php esc_html_e( 'Process Refund', 'wp-sell-services' ); ?>
+									<?php esc_html_e( 'Process refund', 'wp-sell-services' ); ?>
 								</button>
 								<p class="description">
 									<?php esc_html_e( 'Leave the amount blank for a full refund. A smaller amount issues a partial refund and claws back the vendor\'s proportional share. The gateway payment is refunded where supported.', 'wp-sell-services' ); ?>
@@ -3106,9 +3154,10 @@ class Admin {
 					<?php endif; ?>
 
 					<?php
-					// A refund the gateway refused. Nothing was recorded - the
-					// order kept its status and the vendor kept the credit - so
-					// the admin fixes the cause at the gateway and retries here.
+					// A refund the gateway refused. No refund was recorded, so the
+					// admin fixes the cause at the gateway and retries here. An
+					// accepted cancellation still stands (origin "cancel"); any other
+					// refund left the order as it was.
 					$wpss_refund_failed = current_user_can( 'manage_options' ) ? OrderWorkflowManager::get_failed_refund( $order_id ) : null;
 
 					if ( null !== $wpss_refund_failed ) :
@@ -3119,8 +3168,11 @@ class Admin {
 								<p>
 									<?php
 									printf(
-										/* translators: 1: amount, 2: payment method, 3: number of attempts */
-										esc_html( _n( '%1$s could not be refunded via %2$s (%3$d attempt). The buyer has not been refunded and the order was not changed.', '%1$s could not be refunded via %2$s (%3$d attempts). The buyer has not been refunded and the order was not changed.', (int) $wpss_refund_failed['attempts'], 'wp-sell-services' ) ),
+										'cancel' === (string) $wpss_refund_failed['origin']
+											/* translators: 1: amount, 2: payment method, 3: number of attempts */
+											? esc_html( _n( '%1$s could not be refunded via %2$s (%3$d attempt). The order was cancelled but the buyer has not been refunded.', '%1$s could not be refunded via %2$s (%3$d attempts). The order was cancelled but the buyer has not been refunded.', (int) $wpss_refund_failed['attempts'], 'wp-sell-services' ) )
+											/* translators: 1: amount, 2: payment method, 3: number of attempts */
+											: esc_html( _n( '%1$s could not be refunded via %2$s (%3$d attempt). The buyer has not been refunded and the order was not changed.', '%1$s could not be refunded via %2$s (%3$d attempts). The buyer has not been refunded and the order was not changed.', (int) $wpss_refund_failed['attempts'], 'wp-sell-services' ) ),
 										'<strong>' . esc_html( wpss_format_price( (float) $wpss_refund_failed['amount'], (string) $order->currency ) ) . '</strong>',
 										esc_html( wpss_get_payment_method_label( (string) $order->payment_method ) ?: __( 'a payment method', 'wp-sell-services' ) ),
 										(int) $wpss_refund_failed['attempts']
@@ -3175,7 +3227,7 @@ class Admin {
 					if ( '' !== $wpss_gateway_actions ) :
 						?>
 						<div class="postbox">
-							<h2 class="hndle" style="padding: 0 12px;"><?php esc_html_e( 'Payment Actions', 'wp-sell-services' ); ?></h2>
+							<h2 class="hndle" style="padding: 0 12px;"><?php esc_html_e( 'Payment actions', 'wp-sell-services' ); ?></h2>
 							<div class="inside">
 								<?php echo $wpss_gateway_actions; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Listener output; each gateway escapes its own markup. ?>
 							</div>
@@ -3247,7 +3299,7 @@ class Admin {
 					<div class="wpss-list-card__filters">
 						<?php
 						$list_table->views();
-						$list_table->search_box( __( 'Search Disputes', 'wp-sell-services' ), 'dispute' );
+						$list_table->search_box( __( 'Search disputes', 'wp-sell-services' ), 'dispute' );
 						?>
 					</div>
 					<div class="wpss-list-card__body">
@@ -3364,7 +3416,7 @@ class Admin {
 		<p>
 			<label for="<?php echo esc_attr( $id ); ?>"><strong><?php esc_html_e( 'Resolution:', 'wp-sell-services' ); ?></strong></label><br>
 			<select name="resolution" id="<?php echo esc_attr( $id ); ?>" class="wpss-dispute-resolution" style="width: 100%;">
-				<option value=""><?php esc_html_e( '— Select Resolution —', 'wp-sell-services' ); ?></option>
+				<option value=""><?php esc_html_e( '— Select resolution —', 'wp-sell-services' ); ?></option>
 				<?php
 				// Five labels, three outcomes (DisputeService::handle_resolution):
 				// the buyer gets everything back, part of it, or nothing and the
@@ -3387,7 +3439,7 @@ class Admin {
 		<p class="wpss-dispute-refund-amount" data-wpss-partial="<?php echo esc_attr( $partial ); ?>"
 			style="<?php echo $partial === $selected ? '' : 'display:none;'; ?>">
 			<label for="<?php echo esc_attr( $id ); ?>_amount">
-				<strong><?php esc_html_e( 'Refund Amount:', 'wp-sell-services' ); ?></strong>
+				<strong><?php esc_html_e( 'Refund amount:', 'wp-sell-services' ); ?></strong>
 			</label><br>
 			<input
 				type="number"
@@ -3416,7 +3468,7 @@ class Admin {
 
 		<p class="wpss-dispute-outcome" aria-live="polite"
 			data-total="<?php echo esc_attr( (string) $total ); ?>"
-			data-currency="<?php echo esc_attr( (string) ( $order->currency ?? wpss_get_currency() ) ); ?>"
+			data-money="<?php echo esc_attr( (string) wp_json_encode( wpss_money_js_config( (string) ( $order->currency ?? '' ) ) ) ); ?>"
 			data-full="<?php /* translators: 1: amount refunded to the buyer */ esc_attr_e( 'The buyer gets %1$s back (a full refund); the vendor keeps nothing.', 'wp-sell-services' ); ?>"
 			data-partial="<?php /* translators: 1: amount refunded to the buyer, 2: amount the vendor keeps */ esc_attr_e( 'The buyer gets %1$s back; the vendor keeps %2$s.', 'wp-sell-services' ); ?>"
 			data-none="<?php /* translators: 2: amount the vendor keeps */ esc_attr_e( 'The buyer gets nothing back; the order completes and the vendor keeps %2$s.', 'wp-sell-services' ); ?>"></p>
@@ -3511,7 +3563,7 @@ class Admin {
 			<div class="wpss-admin-dispute__layout">
 				<div class="wpss-admin-dispute__main">
 					<div class="postbox wpss-admin-dispute__details">
-						<h2 class="hndle"><?php esc_html_e( 'Dispute Details', 'wp-sell-services' ); ?></h2>
+						<h2 class="hndle"><?php esc_html_e( 'Dispute details', 'wp-sell-services' ); ?></h2>
 						<div class="inside">
 							<div class="wpss-order-details-grid">
 								<div class="wpss-order-detail-item">
@@ -3525,7 +3577,7 @@ class Admin {
 									<span class="wpss-order-detail-item__value"><?php echo esc_html( $reasons[ $dispute->reason ] ?? ucwords( str_replace( '_', ' ', (string) $dispute->reason ) ) ); ?></span>
 								</div>
 								<div class="wpss-order-detail-item">
-									<span class="wpss-order-detail-item__label"><?php esc_html_e( 'At Stake', 'wp-sell-services' ); ?></span>
+									<span class="wpss-order-detail-item__label"><?php esc_html_e( 'At stake', 'wp-sell-services' ); ?></span>
 									<span class="wpss-order-detail-item__value"><?php echo $order ? esc_html( wpss_format_price( (float) $order->total, (string) $order->currency ) ) : '&mdash;'; ?></span>
 								</div>
 								<div class="wpss-order-detail-item">
@@ -3568,7 +3620,7 @@ class Admin {
 					<?php if ( $order ) : ?>
 						<?php $wpss_order_model = \WPSellServices\Models\ServiceOrder::find( (int) $order->id ); ?>
 						<div class="postbox wpss-admin-dispute__order">
-							<h2 class="hndle"><?php esc_html_e( 'The Order', 'wp-sell-services' ); ?></h2>
+							<h2 class="hndle"><?php esc_html_e( 'The order', 'wp-sell-services' ); ?></h2>
 							<div class="inside">
 								<div class="wpss-order-details-grid">
 									<div class="wpss-order-detail-item">
@@ -3618,7 +3670,7 @@ class Admin {
 
 				<div class="wpss-admin-dispute__side">
 					<div class="postbox wpss-admin-dispute__parties">
-						<h2 class="hndle"><?php esc_html_e( 'Parties Involved', 'wp-sell-services' ); ?></h2>
+						<h2 class="hndle"><?php esc_html_e( 'Parties involved', 'wp-sell-services' ); ?></h2>
 						<div class="inside">
 							<?php
 							$wpss_dispute_service = new DisputeService();
@@ -3668,7 +3720,7 @@ class Admin {
 									<input type="hidden" name="dispute_id" value="<?php echo esc_attr( (string) $dispute_id ); ?>">
 
 									<p>
-										<label for="dispute_status"><strong><?php esc_html_e( 'Update Status:', 'wp-sell-services' ); ?></strong></label><br>
+										<label for="dispute_status"><strong><?php esc_html_e( 'Update status:', 'wp-sell-services' ); ?></strong></label><br>
 										<select name="dispute_status" id="dispute_status" style="width: 100%;">
 											<?php foreach ( $statuses as $value => $label ) : ?>
 												<option value="<?php echo esc_attr( $value ); ?>" <?php selected( $dispute->status, $value ); ?>>
@@ -3692,7 +3744,7 @@ class Admin {
 										<span class="description"><?php esc_html_e( 'Saved with the decision and shown to both parties. To ask a question first, use the thread.', 'wp-sell-services' ); ?></span>
 									</p>
 
-									<?php submit_button( __( 'Update Dispute', 'wp-sell-services' ), 'primary', 'submit', false ); ?>
+									<?php submit_button( __( 'Update dispute', 'wp-sell-services' ), 'primary', 'submit', false ); ?>
 								</form>
 							</div>
 						</div>
@@ -3712,7 +3764,7 @@ class Admin {
 								<?php endif; ?>
 								<?php if ( ! empty( $dispute->resolved_at ) ) : ?>
 									<p>
-										<strong><?php esc_html_e( 'Resolved At:', 'wp-sell-services' ); ?></strong><br>
+										<strong><?php esc_html_e( 'Resolved at:', 'wp-sell-services' ); ?></strong><br>
 										<?php echo esc_html( wpss_datetime_label( $dispute->resolved_at ) ); ?>
 									</p>
 								<?php endif; ?>

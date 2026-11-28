@@ -293,6 +293,19 @@ class ServicesController extends RestController {
 			)
 		);
 
+		// POST /services/{id}/file - Upload a digital product's file (multipart field `file`); each upload is a new version.
+		register_rest_route(
+			$this->namespace,
+			'/' . $this->rest_base . '/(?P<id>[\d]+)/file',
+			array(
+				array(
+					'methods'             => WP_REST_Server::CREATABLE,
+					'callback'            => array( $this, 'upload_product_file' ),
+					'permission_callback' => array( $this, 'update_item_permissions_check' ),
+				),
+			)
+		);
+
 		// POST /services/{id}/addons - Create addon (vendor only).
 		register_rest_route(
 			$this->namespace,
@@ -448,6 +461,12 @@ class ServicesController extends RestController {
 			);
 		}
 
+		$type_clause = wpss_service_type_meta_query( (string) $request->get_param( 'service_type' ) );
+		if ( $type_clause ) {
+			$args['meta_query']   = $args['meta_query'] ?? array();
+			$args['meta_query'][] = $type_clause;
+		}
+
 		$query    = new WP_Query( $args );
 		$services = array();
 
@@ -533,6 +552,36 @@ class ServicesController extends RestController {
 	}
 
 	/**
+	 * Store an uploaded file as the product's new version.
+	 *
+	 * @since 2.0.0
+	 *
+	 * @param WP_REST_Request $request Request object.
+	 * @return WP_REST_Response|WP_Error
+	 */
+	public function upload_product_file( $request ) {
+		$service_id = (int) $request->get_param( 'id' );
+		$file       = $request->get_file_params()['file'] ?? null;
+
+		if ( ! is_array( $file ) || empty( $file['tmp_name'] ) ) {
+			return new WP_Error( 'wpss_no_file', __( 'Choose a file to upload.', 'wp-sell-services' ), array( 'status' => 400 ) );
+		}
+
+		// wpss_check_upload() names the reason (type or size); the store refuses the same file for the same reason.
+		$refused = wpss_check_upload( $file, 'delivery' );
+
+		if ( $refused ) {
+			return new WP_Error( 'wpss_file_refused', $refused->get_error_message(), array( 'status' => 400 ) );
+		}
+
+		if ( ! wpss_add_product_file( $service_id, $file ) ) {
+			return new WP_Error( 'wpss_file_not_saved', __( 'The file could not be saved. Please try again.', 'wp-sell-services' ), array( 'status' => 500 ) );
+		}
+
+		return new WP_REST_Response( wpss_product_file_for_client( $service_id ), 201 );
+	}
+
+	/**
 	 * Fields that belong on a single service, not on a card in a grid.
 	 *
 	 * @since 1.6.0
@@ -550,10 +599,13 @@ class ServicesController extends RestController {
 		$packages = (array) wpss_get_service_packages( $service_id );
 
 		return array(
+			// A digital product's current file, for its seller and for buyers who paid; null for anyone else.
+			'product_file'   => wpss_service_type_supports( $service_id, 'file' ) && wpss_can_read_file( 'service', $service_id ) ? wpss_product_file_for_client( $service_id ) : null,
 			'content'        => apply_filters( 'the_content', $service->post_content ),
 			'packages'       => array_values( $packages ),
 			'extras'         => array_values( (array) wpss_get_service_extras( $service_id ) ),
 			'requirements'   => array_values( (array) wpss_get_service_requirements( $service_id ) ),
+			'faqs'           => wpss_get_service_faqs( $service_id ),
 			// The full vendor profile, not the compact actor shape already on the
 			// card. A service page shows the seller's tagline, rating and
 			// completed orders; without this a client had to make a second call
@@ -580,7 +632,7 @@ class ServicesController extends RestController {
 		return array(
 			'id'               => $vendor_id,
 			'tagline'          => $profile ? (string) $profile->title : '',
-			'bio'              => $profile ? (string) $profile->bio : '',
+			'bio'              => wpss_get_vendor_bio( $vendor_id ),
 			'country'          => $profile ? (string) $profile->country : '',
 			'is_verified'      => $profile ? (bool) $profile->is_verified : false,
 			'completed_orders' => $profile ? (int) $profile->orders_completed : 0,
@@ -692,9 +744,10 @@ class ServicesController extends RestController {
 		if ( 'draft' !== $post_status ) {
 			$publish_errors = wpss_validate_service_publishable(
 				array(
-					'title'       => (string) $request->get_param( 'title' ),
-					'description' => (string) $request->get_param( 'description' ),
-					'packages'    => (array) $request->get_param( 'packages' ),
+					'title'        => (string) $request->get_param( 'title' ),
+					'description'  => (string) $request->get_param( 'description' ),
+					'packages'     => (array) $request->get_param( 'packages' ),
+					'service_type' => (string) $request->get_param( 'service_type' ),
 				)
 			);
 
@@ -854,11 +907,12 @@ class ServicesController extends RestController {
 		if ( 'publish' === $effective_status ) {
 			$publish_errors = wpss_validate_service_publishable(
 				array(
-					'title'       => $update_data['post_title'] ?? get_the_title( $service_id ),
-					'description' => $update_data['post_content'] ?? (string) get_post_field( 'post_content', $service_id ),
-					'packages'    => $request->has_param( 'packages' )
+					'title'        => $update_data['post_title'] ?? get_the_title( $service_id ),
+					'description'  => $update_data['post_content'] ?? (string) get_post_field( 'post_content', $service_id ),
+					'packages'     => $request->has_param( 'packages' )
 						? (array) $request->get_param( 'packages' )
 						: (array) get_post_meta( $service_id, '_wpss_packages', true ),
+					'service_type' => $request->has_param( 'service_type' ) ? (string) $request->get_param( 'service_type' ) : wpss_get_service_type( $service_id ),
 				)
 			);
 
@@ -892,9 +946,10 @@ class ServicesController extends RestController {
 			if ( $publish_errors && $edits_a_live_listing ) {
 				$existing_errors = wpss_validate_service_publishable(
 					array(
-						'title'       => get_the_title( $service_id ),
-						'description' => (string) get_post_field( 'post_content', $service_id ),
-						'packages'    => (array) get_post_meta( $service_id, '_wpss_packages', true ),
+						'title'        => get_the_title( $service_id ),
+						'description'  => (string) get_post_field( 'post_content', $service_id ),
+						'packages'     => (array) get_post_meta( $service_id, '_wpss_packages', true ),
+						'service_type' => wpss_get_service_type( $service_id ),
 					)
 				);
 
@@ -1176,13 +1231,7 @@ class ServicesController extends RestController {
 			return $this->service_not_found();
 		}
 
-		$faqs = get_post_meta( $service_id, '_wpss_faqs', true );
-
-		if ( ! is_array( $faqs ) ) {
-			$faqs = array();
-		}
-
-		return new WP_REST_Response( $faqs, 200 );
+		return new WP_REST_Response( wpss_get_service_faqs( $service_id ), 200 );
 	}
 
 	/**
@@ -1616,8 +1665,13 @@ class ServicesController extends RestController {
 				'extras'       => wpss_normalize_service_addons( (array) $request->get_param( 'addons' ) ),
 				'requirements' => wpss_normalize_service_requirements( (array) $request->get_param( 'requirements' ) ),
 				'tags'         => (array) $request->get_param( 'tags' ),
+				'faqs'         => (array) $request->get_param( 'faqs' ),
 			)
 		);
+
+		if ( $request->has_param( 'service_type' ) ) {
+			wpss_set_service_type( $service_id, (string) $request->get_param( 'service_type' ) );
+		}
 
 		// Save packages (primary source of truth).
 		if ( $request->has_param( 'packages' ) ) {
@@ -1690,6 +1744,11 @@ class ServicesController extends RestController {
 
 		if ( $request->has_param( 'requirements' ) ) {
 			wpss_save_service_requirements( $service_id, $capped['meta']['requirements'] );
+		}
+
+		// The app edits FAQs here too; `faqs: []` clears them, an absent key leaves them alone.
+		if ( $request->has_param( 'faqs' ) ) {
+			( new \WPSellServices\Services\ServiceManager() )->save_faqs( $service_id, array_values( array_filter( $capped['meta']['faqs'], 'is_array' ) ) );
 		}
 
 		return array_values( $capped['truncated'] );
@@ -1797,6 +1856,11 @@ class ServicesController extends RestController {
 				'minimum'     => 0,
 				'maximum'     => 5,
 			),
+			'service_type'      => array(
+				'description' => __( 'Only services of this type (fixed includes services with no type saved).', 'wp-sell-services' ),
+				'type'        => 'string',
+				'enum'        => array_keys( wpss_get_service_types() ),
+			),
 		);
 	}
 
@@ -1813,28 +1877,34 @@ class ServicesController extends RestController {
 			'properties' => array_merge(
 				$this->get_common_schema_properties(),
 				array(
-					'title'       => array(
+					'title'        => array(
 						'description' => __( 'Service title.', 'wp-sell-services' ),
 						'type'        => 'string',
 						'context'     => array( 'view', 'edit' ),
 						'required'    => true,
 					),
-					'description' => array(
+					'description'  => array(
 						'description' => __( 'Service description.', 'wp-sell-services' ),
 						'type'        => 'string',
 						'context'     => array( 'view', 'edit' ),
 					),
-					'excerpt'     => array(
+					'excerpt'      => array(
 						'description' => __( 'Service excerpt.', 'wp-sell-services' ),
 						'type'        => 'string',
 						'context'     => array( 'view', 'edit' ),
 					),
-					'base_price'  => array(
+					'service_type' => array(
+						'description' => __( 'How buyers pay: fixed (buy a package) or custom (quote first). See the wpss_service_types filter.', 'wp-sell-services' ),
+						'type'        => 'string',
+						'enum'        => array_keys( wpss_get_service_types() ),
+						'context'     => array( 'view', 'edit' ),
+					),
+					'base_price'   => array(
 						'description' => __( 'Base price.', 'wp-sell-services' ),
 						'type'        => 'number',
 						'context'     => array( 'view', 'edit' ),
 					),
-					'categories'  => array(
+					'categories'   => array(
 						// IDs or slugs. /categories hands the client both and
 						// never said which to send back, so rejecting slugs
 						// here meant the API refused half of what it published.
@@ -1843,7 +1913,7 @@ class ServicesController extends RestController {
 						'items'       => array( 'type' => array( 'integer', 'string' ) ),
 						'context'     => array( 'view', 'edit' ),
 					),
-					'tags'        => array(
+					'tags'         => array(
 						'description' => __( 'Tags.', 'wp-sell-services' ),
 						'type'        => 'array',
 						'items'       => array( 'type' => 'string' ),

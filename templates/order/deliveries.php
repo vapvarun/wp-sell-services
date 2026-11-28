@@ -12,7 +12,7 @@
  *
  * @package WPSellServices
  * @since   1.8.0
- * @version 1.9.1
+ * @version 2.0.0
  *
  * @var \WPSellServices\Models\ServiceOrder $wpss_order      The order.
  * @var object[]                            $wpss_deliveries Rows from wpss_deliveries, newest first.
@@ -66,6 +66,28 @@ $wpss_viewer     = $wpss_viewer ?? 'buyer';
 			</h2>
 		</div>
 		<div class="wpss-order-section__body">
+			<?php
+			// The deadline the auto-complete sweep acts on, for both parties (Basecamp 10550841989).
+			$wpss_auto_complete_at = wpss_get_auto_complete_at( $wpss_order );
+			if ( $wpss_auto_complete_at ) :
+				?>
+				<p class="wpss-notice wpss-notice--info wpss-order-auto-complete">
+					<?php
+					if ( 'buyer' !== $wpss_viewer ) {
+						/* translators: %s: date and time the order completes automatically. */
+						$wpss_auto_note = __( 'If the buyer doesn\'t respond by %s, this order completes automatically.', 'wp-sell-services' );
+					} elseif ( $wpss_order->can_request_revision() ) {
+						/* translators: %s: date and time the order completes automatically. */
+						$wpss_auto_note = __( 'If you don\'t accept the delivery or ask for a revision by %s, this order completes automatically.', 'wp-sell-services' );
+					} else {
+						// No revisions to ask for (none left, or a digital product): do not offer one.
+						/* translators: %s: date and time the order completes automatically. */
+						$wpss_auto_note = __( 'If you don\'t accept the delivery by %s, this order completes automatically.', 'wp-sell-services' );
+					}
+					printf( esc_html( $wpss_auto_note ), esc_html( wpss_datetime_label( $wpss_auto_complete_at, '', 'buyer' === $wpss_viewer ? (int) $wpss_order->customer_id : 0 ) ) );
+					?>
+				</p>
+			<?php endif; ?>
 			<?php foreach ( $wpss_deliveries as $delivery ) : ?>
 				<div class="wpss-delivery-item">
 					<div class="wpss-delivery-item__header">

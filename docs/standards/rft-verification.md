@@ -140,8 +140,7 @@ would expect, and you have a screenshot of it.
 
 ### 2.2 Catalog check *(inventory)*
 
-Cross-check the card's subject against `audit/manifest.json` /
-`manifest.summary.json`:
+Cross-check the card's subject against `audit/manifest.json`:
 
 - Feature the card adds → does it appear in the inventory (route, hook, setting,
   table, meta key)?

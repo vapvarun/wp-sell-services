@@ -70,6 +70,151 @@ function wpss_set_service_paused( int $service_id, bool $paused ): void {
 }
 
 /**
+ * The kinds of service a vendor can list, and what each one needs.
+ *
+ * A type decides which wizard steps the vendor sees and whether buyers can pay
+ * for a package straight away. `fixed` is every service listed before types
+ * existed: a missing `_wpss_service_type` reads as fixed, so no migration runs.
+ * `custom` is quote-first: the packages stay as a price guide, buyers message
+ * the vendor or post a request, and the vendor answers with a proposal.
+ *
+ * Each entry: label, description (shown to the vendor), purchasable (false
+ * refuses package checkout on every rail, through wpss_service_unavailable_reason()),
+ * steps (wizard step keys, in order), addons (whether paid add-ons apply) and
+ * delivery (whether the vendor works to a delivery time; missing reads as true).
+ * Another plugin adds a type here without editing WP Sell Services.
+ *
+ * @since 2.0.0
+ *
+ * @return array<string, array{label:string, description:string, purchasable:bool, steps:string[], addons:bool, delivery?:bool}>
+ */
+function wpss_get_service_types(): array {
+	$all = array( 'basic', 'pricing', 'gallery', 'requirements', 'extras', 'review' );
+
+	$defaults = array(
+		'fixed'   => array(
+			'label'       => __( 'Fixed price', 'wp-sell-services' ),
+			'description' => __( 'Buyers choose a package and pay before you start.', 'wp-sell-services' ),
+			'purchasable' => true,
+			'steps'       => $all,
+			'addons'      => true,
+			'delivery'    => true,
+		),
+		'custom'  => array(
+			'label'       => __( 'Custom quote', 'wp-sell-services' ),
+			'description' => __( 'Buyers message you or post a request, and you send them a price. Your packages show as a price guide.', 'wp-sell-services' ),
+			'purchasable' => false,
+			// Requirements and add-ons belong to a package purchase, which a quote never has.
+			'steps'       => array_values( array_diff( $all, array( 'requirements' ) ) ),
+			'addons'      => false,
+			'delivery'    => true,
+		),
+		'digital' => array(
+			'label'       => __( 'Digital product', 'wp-sell-services' ),
+			'description' => __( 'Buyers pay and download your file at once: a template, a preset, an e-book.', 'wp-sell-services' ),
+			'purchasable' => true,
+			// The file replaces the brief, the add-ons and the delivery time: the order is delivered the moment it is paid.
+			'steps'       => array( 'basic', 'pricing', 'gallery', 'file', 'extras', 'review' ),
+			'addons'      => false,
+			'delivery'    => false,
+		),
+	);
+
+	/**
+	 * Filter the service types vendors can choose from.
+	 *
+	 * @since 2.0.0
+	 *
+	 * @param array $types Type id => label, description, purchasable, steps (wizard step keys), addons, delivery (whether the vendor works to a delivery time).
+	 */
+	$types = (array) apply_filters( 'wpss_service_types', $defaults );
+
+	// Fixed is the fallback every reader relies on, so a filter cannot remove it.
+	return $types + array( 'fixed' => $defaults['fixed'] );
+}
+
+/**
+ * A service's type id; 'fixed' when unset or no longer registered.
+ *
+ * @since 2.0.0
+ *
+ * @param int $service_id Service post ID.
+ * @return string
+ */
+function wpss_get_service_type( int $service_id ): string {
+	$type = (string) get_post_meta( $service_id, '_wpss_service_type', true );
+
+	return '' !== $type && isset( wpss_get_service_types()[ $type ] ) ? $type : 'fixed';
+}
+
+/**
+ * Whether a service's type has a wizard step or a feature flag (addons, delivery, purchasable).
+ *
+ * @since 2.0.0
+ *
+ * @param int    $service_id Service post ID.
+ * @param string $feature    A step key, or addons|delivery|purchasable.
+ * @return bool
+ */
+function wpss_service_type_supports( int $service_id, string $feature ): bool {
+	$type = wpss_get_service_types()[ wpss_get_service_type( $service_id ) ];
+
+	// A flag a type leaves out means yes, so a type another plugin adds behaves like fixed unless it says otherwise.
+	if ( in_array( $feature, array( 'addons', 'delivery', 'purchasable' ), true ) ) {
+		return (bool) ( $type[ $feature ] ?? true );
+	}
+
+	return in_array( $feature, (array) ( $type['steps'] ?? array() ), true );
+}
+
+/**
+ * The one writer of _wpss_service_type. An unknown id is ignored.
+ *
+ * @since 2.0.0
+ *
+ * @param int    $service_id Service post ID.
+ * @param string $type       Type id from wpss_get_service_types().
+ * @return void
+ */
+function wpss_set_service_type( int $service_id, string $type ): void {
+	if ( isset( wpss_get_service_types()[ $type ] ) ) {
+		update_post_meta( $service_id, '_wpss_service_type', $type );
+	}
+}
+
+/**
+ * A meta_query clause selecting services of one type, for every listing query.
+ *
+ * Fixed also matches services with no type saved, which is every service from before 2.0.0.
+ *
+ * @since 2.0.0
+ *
+ * @param string $type Type id.
+ * @return array<string, mixed> Empty for an unknown type, so the caller adds no clause.
+ */
+function wpss_service_type_meta_query( string $type ): array {
+	if ( ! isset( wpss_get_service_types()[ $type ] ) ) {
+		return array();
+	}
+
+	$clause = array(
+		'key'   => '_wpss_service_type',
+		'value' => $type,
+	);
+
+	return 'fixed' === $type
+		? array(
+			'relation' => 'OR',
+			$clause,
+			array(
+				'key'     => '_wpss_service_type',
+				'compare' => 'NOT EXISTS',
+			),
+		)
+		: $clause;
+}
+
+/**
  * Get service URL.
  *
  * @param int $service_id Service ID.
@@ -278,11 +423,16 @@ function wpss_service_publish_thresholds(): array {
  *     @type string                         $description  Service description.
  *     @type array<int,array<string,mixed>> $packages     Package rows with price + delivery_days.
  *     @type int                            $thumbnail_id Main image attachment id.
+ *     @type array|null                     $product_file A digital product's current file; null when none is uploaded.
+ *     @type string                         $service_type The service type; a type without delivery (digital) needs no delivery time.
  * }
  * @return string[] User-facing error sentences; empty when the service may go live.
  */
 function wpss_validate_service_publishable( array $service ): array {
 	$errors = array();
+	$types  = wpss_get_service_types();
+	// A digital product has no delivery time: the wizard hides the field (Basecamp 10551449503).
+	$needs_delivery = false !== ( $types[ (string) ( $service['service_type'] ?? '' ) ]['delivery'] ?? true );
 
 	$thresholds = wpss_service_publish_thresholds();
 
@@ -403,7 +553,7 @@ function wpss_validate_service_publishable( array $service ): array {
 						);
 				}
 
-				if ( empty( $package['delivery_days'] ) ) {
+				if ( $needs_delivery && empty( $package['delivery_days'] ) ) {
 					$errors[] = '' !== $label
 						? sprintf(
 							/* translators: %s: package name or tier (e.g. Standard). */
@@ -438,6 +588,10 @@ function wpss_validate_service_publishable( array $service ): array {
 
 	if ( array_key_exists( 'thumbnail_id', $service ) && empty( $service['thumbnail_id'] ) ) {
 		$errors[] = __( 'Please upload a main image.', 'wp-sell-services' );
+	}
+
+	if ( array_key_exists( 'product_file', $service ) && empty( $service['product_file'] ) ) {
+		$errors[] = __( 'Please upload the file buyers download.', 'wp-sell-services' );
 	}
 
 	/**
@@ -507,7 +661,8 @@ function wpss_get_service_publish_errors( int $service_id ): array {
 			'description'  => $post->post_content,
 			'packages'     => (array) get_post_meta( $post->ID, '_wpss_packages', true ),
 			'thumbnail_id' => get_post_thumbnail_id( $post->ID ),
-		)
+			'service_type' => wpss_get_service_type( $post->ID ),
+		) + ( wpss_service_type_supports( $post->ID, 'file' ) ? array( 'product_file' => wpss_get_product_file( $post->ID ) ) : array() )
 	);
 }
 
@@ -730,6 +885,16 @@ function wpss_service_unavailable_reason( int $service_id ): string {
 	// (Basecamp 10375174747). Same words as CheckoutIntentService's refusal.
 	if ( 'paused' === wpss_get_service_status( $service_id ) ) {
 		return __( 'This service is not taking new orders right now.', 'wp-sell-services' );
+	}
+
+	// A quote-first type: the vendor prices the job in a proposal, so no package is sold.
+	if ( ! wpss_service_type_supports( $service_id, 'purchasable' ) ) {
+		return __( 'This service is priced by quote. Message the seller or post a request to get a price.', 'wp-sell-services' );
+	}
+
+	// A digital product sells its file; until one is uploaded there is nothing to deliver.
+	if ( wpss_service_type_supports( $service_id, 'file' ) && ! wpss_get_product_file( $service_id ) ) {
+		return __( 'This product has no file to download yet.', 'wp-sell-services' );
 	}
 
 	$seller_reason = wpss_seller_unavailable_reason( (int) $service->post_author );
@@ -1156,4 +1321,57 @@ function wpss_get_limit_counted_statuses(): array {
 function wpss_user_can_edit_service( ?\WP_Post $service, int $user_id ): bool {
 	return $service && 'wpss_service' === $service->post_type
 		&& ( (int) $service->post_author === $user_id || user_can( $user_id, 'manage_options' ) );
+}
+
+/**
+ * A service's FAQs as buyers see them: only rows with both a question and an answer.
+ *
+ * The one reader for every display door (service page, REST, the Service model). Rows saved before
+ * 1.9.4 could hold a question or an answer alone; the editors still read the raw meta so the vendor
+ * can finish such a row.
+ *
+ * @since 2.0.0
+ *
+ * @param int $service_id Service post ID.
+ * @return array<int, array{question: string, answer: string}>
+ */
+function wpss_get_service_faqs( int $service_id ): array {
+	return wpss_sanitize_service_faqs( (array) ( get_post_meta( $service_id, '_wpss_faqs', true ) ?: array() ) );
+}
+
+/**
+ * The one FAQ rule: a row is kept only when it has both a question and an answer.
+ *
+ * Shared by every writer (wizard, admin metabox, REST, WP-CLI) and by the
+ * service page, which shows a row only when both are present. Three writers
+ * once used three rules, so a half-filled row could be stored and the page
+ * printed an empty "Frequently Asked Questions" box (Basecamp 10545978302).
+ *
+ * @since 1.9.4
+ *
+ * @param array<int,mixed> $faqs Raw FAQ rows.
+ * @return array<int,array{question:string,answer:string}> Sanitised, complete rows.
+ */
+function wpss_sanitize_service_faqs( array $faqs ): array {
+	$clean = array();
+
+	foreach ( $faqs as $faq ) {
+		if ( ! is_array( $faq ) ) {
+			continue;
+		}
+
+		$question = sanitize_text_field( (string) ( $faq['question'] ?? '' ) );
+		$answer   = wp_kses_post( (string) ( $faq['answer'] ?? '' ) );
+
+		if ( '' === $question || '' === trim( wp_strip_all_tags( $answer ) ) ) {
+			continue;
+		}
+
+		$clean[] = array(
+			'question' => $question,
+			'answer'   => $answer,
+		);
+	}
+
+	return $clean;
 }

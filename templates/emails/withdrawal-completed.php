@@ -9,7 +9,7 @@
  *
  * @package WPSellServices\Templates\Emails
  * @since   1.2.0
- * @version 1.9.0
+ * @version 2.0.0
  *
  * @var WP_User $recipient      Recipient (vendor) user object.
  * @var string  $email_heading  Email heading.
@@ -23,7 +23,7 @@
 
 defined( 'ABSPATH' ) || exit;
 
-$base_color = $base_color ?? '#7f54b3';
+$base_color = $base_color ?? '#4f46e5';
 
 do_action( 'wpss_email_content_before', 'withdrawal_completed', $recipient );
 ?>
@@ -70,7 +70,7 @@ do_action( 'wpss_email_content_before', 'withdrawal_completed', $recipient );
 
 <p style="text-align: center; margin: 30px 0;">
 	<a href="<?php echo esc_url( $dashboard_url ); ?>" style="display: inline-block; background-color: <?php echo esc_attr( $base_color ); ?>; color: #ffffff; padding: 12px 24px; text-decoration: none; border-radius: 4px; font-weight: 600;">
-		<?php esc_html_e( 'View Earnings', 'wp-sell-services' ); ?>
+		<?php esc_html_e( 'View earnings', 'wp-sell-services' ); ?>
 	</a>
 </p>
 

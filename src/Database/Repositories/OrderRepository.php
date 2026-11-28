@@ -225,7 +225,7 @@ class OrderRepository extends AbstractRepository {
 			'status__in' => array(),
 			'search'     => '',
 			'platform'   => '',
-			'date_from'  => '', // Y-m-d H:i:s site time - orders created at or after (VS10 from plans/ORDER-FLOW-AUDIT.md).
+			'date_from'  => '', // Y-m-d H:i:s site time - orders created at or after (VS10 from the 1.1 order-flow audit).
 			'orderby'    => 'created_at',
 			'order'      => 'DESC',
 			'limit'      => 20,

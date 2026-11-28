@@ -32,6 +32,13 @@
 	--wpss-admin-radius-sm: 4px;
 	--wpss-admin-radius-md: 6px;
 	--wpss-admin-radius-lg: 8px;
+	/* One box look across wp-admin: the core .postbox (owner, 2026-11-28). Every admin box reads these;
+	   tests/test-admin-box-contract.php fails a box rule that sets its own border, radius or shadow. */
+	--wpss-admin-box-border: 1px solid var(--wpss-wp-admin-border, #c3c4c7);
+	--wpss-admin-box-radius: 0;
+	--wpss-admin-box-shadow: 0 1px 1px rgba(0, 0, 0, 0.04);
+	--wpss-admin-box-pad: 20px;
+	--wpss-admin-box-gap: 20px;
 	--wpss-admin-font: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
 }
 
@@ -158,7 +165,6 @@
    mouse click (ux-foundation Rule 14). */
 .wpss-btn:focus-visible,
 .wpss-action-btn:focus-visible,
-.wpss-admin-stat-card--action:focus-visible,
 .wpss-package-toggle:focus-visible,
 .wpss-package-nav-btn:focus-visible,
 .wpss-detail-tab:focus-visible,
@@ -173,10 +179,10 @@
 
 .wpss-card {
 	background: var(--wpss-admin-white);
-	border: 1px solid var(--wpss-admin-border);
-	border-radius: var(--wpss-admin-radius-lg);
-	box-shadow: var(--wpss-admin-shadow-sm);
-	margin-bottom: 16px;
+	border: var(--wpss-admin-box-border);
+	border-radius: var(--wpss-admin-box-radius);
+	box-shadow: var(--wpss-admin-box-shadow);
+	margin-bottom: var(--wpss-admin-box-gap);
 	overflow: hidden;
 }
 
@@ -338,8 +344,8 @@ h2.wpss-settings-subhead__title {
 
 .wpss-package-item {
 	background: var(--wpss-bg-subtle, #f6f7f7);
-	border: 1px solid var(--wpss-admin-border);
-	border-radius: 4px;
+	border: var(--wpss-admin-box-border);
+	border-radius: var(--wpss-admin-box-radius);
 	padding: 15px;
 	margin-bottom: 10px;
 }
@@ -389,8 +395,8 @@ h2.wpss-settings-subhead__title {
 
 .wpss-faq-item {
 	background: var(--wpss-bg-subtle, #f6f7f7);
-	border: 1px solid var(--wpss-admin-border);
-	border-radius: 4px;
+	border: var(--wpss-admin-box-border);
+	border-radius: var(--wpss-admin-box-radius);
 	padding: 15px;
 	margin-bottom: 10px;
 }
@@ -434,6 +440,71 @@ h2.wpss-settings-subhead__title {
 	gap: 20px;
 }
 
+/* Finish setting up (Basecamp 10550887795): derived from setup health, hidden when empty. */
+.wpss-setup-steps {
+	background: var(--wpss-admin-white);
+	border: var(--wpss-admin-box-border);
+	border-inline-start: 4px solid var(--wpss-admin-warning); /* box-ok: core .notice edge */
+	border-radius: var(--wpss-admin-box-radius);
+	box-shadow: var(--wpss-admin-box-shadow);
+	padding: 16px 20px;
+}
+
+.wpss-setup-steps__title {
+	display: flex;
+	align-items: center;
+	gap: 8px;
+	font-size: 15px;
+	font-weight: 600;
+	margin: 0 0 8px;
+	color: var(--wpss-admin-text);
+}
+
+.wpss-setup-steps__list {
+	margin: 0;
+	padding: 0;
+	list-style: none;
+}
+
+.wpss-setup-steps__item {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: 16px;
+	margin: 0;
+	padding: 12px 0;
+	border-top: 1px solid var(--wpss-admin-border);
+}
+
+.wpss-setup-steps__item:first-child {
+	border-top: 0;
+}
+
+.wpss-setup-steps__text {
+	margin: 0;
+	color: var(--wpss-admin-text);
+}
+
+.wpss-setup-steps__actions {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 8px;
+	flex-shrink: 0;
+}
+
+@media (max-width: 782px) {
+	.wpss-setup-steps {
+		padding: 12px 16px;
+	}
+
+	.wpss-setup-steps__item {
+		flex-direction: column;
+		align-items: flex-start;
+		gap: 8px;
+	}
+}
+
 /* Stats Row */
 .wpss-stats-heading {
 	font-size: 13px;
@@ -444,87 +515,8 @@ h2.wpss-settings-subhead__title {
 	margin: 8px 0 4px;
 }
 
-.wpss-stats-row {
-	display: grid;
-	grid-template-columns: repeat(4, 1fr);
-	gap: 20px;
-}
-
-.wpss-admin-stat-card {
-	background: var(--wpss-admin-white);
-	border: 1px solid var(--wpss-admin-border);
-	border-radius: 4px;
-	padding: 20px;
-	display: flex;
-	align-items: center;
-	gap: 15px;
-}
-
-/* Action-item tile variant. Highlight when there's something to do (.is-active),
-   dim out when count is 0 (.is-empty) so the row keeps its shape but the admin
-   can confirm "nothing on my plate" at a glance. */
-.wpss-admin-stat-card--action {
-	text-decoration: none;
-	color: inherit;
-	transition: border-color 0.15s ease, background-color 0.15s ease;
-}
-
-.wpss-admin-stat-card--action:hover,
-.wpss-admin-stat-card--action:focus {
-	border-color: var(--wpss-admin-primary, #2271b1);
-	background: var(--wpss-wp-admin-bg-alt, #f6f7f7);
-	color: inherit;
-}
-
-.wpss-admin-stat-card--action.is-active {
-	border-left: 3px solid var(--wpss-admin-primary, #2271b1);
-}
-
-.wpss-admin-stat-card--action.is-empty {
-	opacity: 0.55;
-}
-
-.wpss-stat-icon {
-	font-size: 36px;
-	width: 36px;
-	height: 36px;
-	color: var(--wpss-admin-primary);
-}
-
-/* Stat-icon semantics. These three carried inline hex colours in the markup,
-   which put a literal #1dbf73 on the revenue icon and kept the retired accent
-   alive on the dashboard no matter what the tokens said. Colour belongs to the
-   status, not to the element: amber for work in flight, green for a completed
-   outcome (a genuine success signal, not the brand accent), and the accent
-   itself for revenue. */
 .wpss-stat-icon--pending {
 	color: var(--wpss-warning, #dba617);
-}
-
-.wpss-stat-icon--success {
-	color: var(--wpss-success, #10b981);
-}
-
-.wpss-stat-icon--revenue {
-	color: var(--wpss-primary-accent, #4f46e5);
-}
-
-.wpss-stat-info {
-	display: flex;
-	flex-direction: column;
-}
-
-.wpss-stat-number {
-	font-size: 24px;
-	font-weight: 600;
-	color: var(--wpss-admin-text);
-	line-height: 1.2;
-}
-
-.wpss-stat-label {
-	font-size: 13px;
-	color: var(--wpss-admin-text-light);
-	margin-top: 2px;
 }
 
 /* Dashboard Columns */
@@ -537,9 +529,10 @@ h2.wpss-settings-subhead__title {
 /* Dashboard Box */
 .wpss-dashboard-box {
 	background: var(--wpss-admin-white);
-	border: 1px solid var(--wpss-admin-border);
-	border-radius: 4px;
-	padding: 20px;
+	border: var(--wpss-admin-box-border);
+	border-radius: var(--wpss-admin-box-radius);
+	box-shadow: var(--wpss-admin-box-shadow);
+	padding: var(--wpss-admin-box-pad);
 }
 
 .wpss-dashboard-box h2 {
@@ -725,7 +718,8 @@ h2.wpss-settings-subhead__title {
 .wpss-status-open,
 .wpss-status-requirements-submitted,
 .wpss-status-cancellation-requested,
-.wpss-status-withdrawn {
+.wpss-status-in-review,
+.wpss-status-pending-review {
 	background: var(--wpss-status-pending-bg, #fff3cd);
 	color: var(--wpss-status-pending-fg, #856404);
 }
@@ -734,7 +728,8 @@ h2.wpss-settings-subhead__title {
 .wpss-status-in-progress,
 .wpss-status-accepted,
 .wpss-status-processing,
-.wpss-status-escalated {
+.wpss-status-escalated,
+.wpss-status-future {
 	background: var(--wpss-status-in-progress-bg, #e0e7ff);
 	color: var(--wpss-status-in-progress-fg, #3730a3);
 }
@@ -756,7 +751,9 @@ h2.wpss-settings-subhead__title {
 .wpss-status-approved,
 .wpss-status-active,
 .wpss-status-resolved,
-.wpss-status-closed {
+.wpss-status-closed,
+.wpss-status-hired,
+.wpss-status-publish {
 	background: var(--wpss-status-completed-bg, #d4edda);
 	color: var(--wpss-status-completed-fg, #155724);
 }
@@ -765,9 +762,22 @@ h2.wpss-settings-subhead__title {
 .wpss-status-cancelled,
 .wpss-status-rejected,
 .wpss-status-failed,
-.wpss-status-suspended {
+.wpss-status-suspended,
+.wpss-status-declined,
+.wpss-status-upheld {
 	background: var(--wpss-status-rejected-bg, #f8d7da);
 	color: var(--wpss-status-rejected-fg, #721c24);
+}
+
+/* Grey — inactive: not live, no longer in play */
+.wpss-status-draft,
+.wpss-status-paused,
+.wpss-status-private,
+.wpss-status-expired,
+.wpss-status-withdrawn,
+.wpss-status-dismissed {
+	background: var(--wpss-status-on-hold-bg, #e5e7eb);
+	color: var(--wpss-status-on-hold-fg, #374151);
 }
 
 /* Orange — disputed */
@@ -983,17 +993,35 @@ h2.wpss-settings-subhead__title {
 
 .wpss-detail-card {
 	background: var(--wpss-surface, #fff);
-	border: 1px solid var(--wpss-admin-border);
-	border-radius: 8px;
-	padding: 20px;
+	border: var(--wpss-admin-box-border);
+	border-radius: var(--wpss-admin-box-radius);
+	box-shadow: var(--wpss-admin-box-shadow);
+	padding: var(--wpss-admin-box-pad);
 	display: flex;
 	gap: 15px;
-	transition: border-color 0.2s ease, box-shadow 0.2s ease;
+	transition: border-color 0.2s ease;
+}
+
+/* A card for some service types only (data-wpss-for-types) is hidden while another type is chosen. */
+.wpss-detail-card[hidden] {
+	display: none;
+}
+
+.wpss-no-delivery .wpss-package-row--delivery {
+	display: none;
+}
+
+.wpss-product-file-current__meta {
+	display: block;
+}
+
+.wpss-product-file-current {
+	margin: 0 0 8px;
+	overflow-wrap: anywhere;
 }
 
 .wpss-detail-card:hover {
 	border-color: var(--wpss-gray-400, #b4b9be);
-	box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06);
 }
 
 .wpss-detail-icon {
@@ -1085,18 +1113,14 @@ h2.wpss-settings-subhead__title {
 /* Package Card Item */
 .wpss-package-item {
 	background: var(--wpss-surface, #fff);
-	border: 1px solid var(--wpss-admin-border);
-	border-radius: 8px;
+	border: var(--wpss-admin-box-border);
+	border-radius: var(--wpss-admin-box-radius);
 	overflow: hidden;
-	transition: border-color 0.2s ease, box-shadow 0.2s ease;
+	transition: border-color 0.2s ease;
 }
 
 .wpss-package-item:hover {
 	border-color: var(--wpss-admin-primary);
-}
-
-.wpss-package-item:first-child {
-	border-left: 3px solid var(--wpss-admin-primary);
 }
 
 /* Package Header */
@@ -1307,6 +1331,15 @@ h2.wpss-settings-subhead__title {
 	font-size: 14px;
 }
 
+.wpss-input-with-prefix.wpss-money-after {
+	flex-direction: row-reverse;
+}
+
+.wpss-input-with-prefix.wpss-money-after .wpss-input-prefix {
+	border-right: none;
+	border-left: 1px solid var(--wpss-text-muted, #8c8f94);
+}
+
 .wpss-input-with-prefix input {
 	border: none;
 	flex: 1;
@@ -1352,17 +1385,15 @@ h2.wpss-settings-subhead__title {
 
 #wpss-faqs-list .wpss-faq-item {
 	background: var(--wpss-surface, #fff);
-	border: 1px solid var(--wpss-admin-border);
-	border-radius: 8px;
+	border: var(--wpss-admin-box-border);
+	border-radius: var(--wpss-admin-box-radius);
 	padding: 15px;
 	margin-bottom: 12px;
-	box-shadow: 0 1px 3px rgba(0, 0, 0, 0.04);
-	transition: box-shadow 0.2s ease, border-color 0.2s ease;
+	transition: border-color 0.2s ease;
 }
 
 #wpss-faqs-list .wpss-faq-item:hover {
 	border-color: var(--wpss-gray-400, #b4b9be);
-	box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
 }
 
 #wpss-faqs-list .wpss-faq-item:last-child {
@@ -1430,17 +1461,15 @@ h2.wpss-settings-subhead__title {
 
 #wpss-requirements-list .wpss-requirement-item {
 	background: var(--wpss-surface, #fff);
-	border: 1px solid var(--wpss-admin-border);
-	border-radius: 8px;
+	border: var(--wpss-admin-box-border);
+	border-radius: var(--wpss-admin-box-radius);
 	padding: 15px;
 	margin-bottom: 12px;
-	box-shadow: 0 1px 3px rgba(0, 0, 0, 0.04);
-	transition: box-shadow 0.2s ease, border-color 0.2s ease;
+	transition: border-color 0.2s ease;
 }
 
 #wpss-requirements-list .wpss-requirement-item:hover {
 	border-color: var(--wpss-gray-400, #b4b9be);
-	box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
 }
 
 #wpss-requirements-list .wpss-requirement-item:last-child {
@@ -1555,8 +1584,8 @@ h2.wpss-settings-subhead__title {
 .wpss-requirement-choices {
 	background: var(--wpss-bg-subtle, #f8f9fa);
 	padding: 12px;
-	border-radius: 6px;
-	border: 1px solid var(--wpss-border, #e2e4e7);
+	border-radius: var(--wpss-admin-box-radius);
+	border: var(--wpss-admin-box-border);
 }
 
 .wpss-requirement-choices input {
@@ -1637,7 +1666,7 @@ h2.wpss-settings-subhead__title {
 
 .wpss-stats-wrapper .wpss-stat-item {
 	background: var(--wpss-bg-subtle, #f8f9fa);
-	border-radius: 8px;
+	border-radius: var(--wpss-admin-box-radius);
 	padding: 12px;
 	display: flex;
 	align-items: center;
@@ -1712,17 +1741,15 @@ h2.wpss-settings-subhead__title {
 
 .wpss-addon-item {
 	background: var(--wpss-surface, #fff);
-	border: 1px solid var(--wpss-admin-border);
-	border-radius: 8px;
+	border: var(--wpss-admin-box-border);
+	border-radius: var(--wpss-admin-box-radius);
 	margin-bottom: 12px;
-	box-shadow: 0 1px 3px rgba(0, 0, 0, 0.04);
-	transition: box-shadow 0.2s ease, border-color 0.2s ease;
+	transition: border-color 0.2s ease;
 	overflow: hidden;
 }
 
 .wpss-addon-item:hover {
 	border-color: var(--wpss-gray-400, #b4b9be);
-	box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
 }
 
 .wpss-addon-item:last-child {
@@ -1870,47 +1897,6 @@ h2.wpss-settings-subhead__title {
 .wpss-listing-page {
 	max-width: 1400px;
 }
-
-.wpss-listing-stats {
-	display: grid;
-	grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
-	gap: 15px;
-	margin: 20px 0;
-}
-
-.wpss-listing-stats .wpss-admin-stat-card {
-	display: block;
-	text-align: center;
-}
-
-.wpss-listing-stats .wpss-stat-number {
-	display: block;
-	font-size: 28px;
-	font-weight: 600;
-	color: var(--wpss-admin-text);
-}
-
-.wpss-listing-stats .wpss-stat-label {
-	display: block;
-	font-size: 13px;
-	color: var(--wpss-admin-text-light);
-	margin-top: 5px;
-}
-
-.wpss-listing-stats .wpss-stat-amount {
-	display: block;
-	font-size: 13px;
-	color: var(--wpss-admin-text-light);
-	margin-top: 3px;
-}
-
-/* Shared status color accents for listing stat cards. */
-.wpss-listing-stats .wpss-stat-active .wpss-stat-number    { color: var(--wpss-admin-success); }
-.wpss-listing-stats .wpss-stat-approved .wpss-stat-number  { color: var(--wpss-admin-primary); }
-.wpss-listing-stats .wpss-stat-completed .wpss-stat-number { color: var(--wpss-admin-success); }
-.wpss-listing-stats .wpss-stat-pending .wpss-stat-number   { color: var(--wpss-admin-warning); }
-.wpss-listing-stats .wpss-stat-suspended .wpss-stat-number,
-.wpss-listing-stats .wpss-stat-rejected .wpss-stat-number  { color: var(--wpss-admin-danger); }
 
 /* Keep bulk-actions block inline with the filter row (canonical filter
    layout lives further down under `.wpss-list-card__filters`). */
@@ -2262,25 +2248,8 @@ h2.wpss-settings-subhead__title {
 	margin: 0 0 5px;
 }
 
-.wpss-vendor-stats-grid {
-	display: grid;
-	grid-template-columns: repeat(4, 1fr);
-	gap: 15px;
-	margin-bottom: 20px;
-}
 
-.wpss-vendor-stat {
-	background: var(--wpss-bg-subtle, #f6f7f7);
-	padding: 15px;
-	border-radius: 4px;
-	text-align: center;
-}
 
-.wpss-vendor-stat strong {
-	display: block;
-	font-size: 20px;
-	margin-bottom: 5px;
-}
 
 /* ==========================================================================
    Vendor Detail Page
@@ -2329,10 +2298,11 @@ h2.wpss-settings-subhead__title {
 	align-items: flex-start;
 	gap: 24px;
 	background: var(--wpss-admin-white);
-	padding: 24px;
-	border: 1px solid var(--wpss-admin-border);
-	border-radius: 4px;
-	margin-bottom: 20px;
+	padding: var(--wpss-admin-box-pad);
+	border: var(--wpss-admin-box-border);
+	border-radius: var(--wpss-admin-box-radius);
+	box-shadow: var(--wpss-admin-box-shadow);
+	margin-bottom: var(--wpss-admin-box-gap);
 }
 
 .wpss-detail-avatar {
@@ -2385,45 +2355,15 @@ h2.wpss-settings-subhead__title {
 	color: var(--wpss-admin-text-light);
 }
 
-/* Stats Row */
-.wpss-detail-stats-row {
-	display: grid;
-	grid-template-columns: repeat(5, 1fr);
-	gap: 15px;
-	margin-bottom: 20px;
-}
-
-.wpss-detail-stat-card {
-	background: var(--wpss-admin-white);
-	border: 1px solid var(--wpss-admin-border);
-	border-radius: 4px;
-	padding: 20px;
-	text-align: center;
-}
-
-.wpss-detail-stat-number {
-	display: block;
-	font-size: 28px;
-	font-weight: 600;
-	color: var(--wpss-admin-text);
-}
-
-.wpss-detail-stat-label {
-	display: block;
-	font-size: 13px;
-	color: var(--wpss-admin-text-light);
-	margin-top: 5px;
-}
-
 /* Tab Navigation */
 .wpss-detail-tabs {
 	display: flex;
 	flex-wrap: wrap; /* Eight tabs overflowed an 820px screen by 41px; wrapping only started at 640px. */
 	gap: 0;
 	background: var(--wpss-admin-white);
-	border: 1px solid var(--wpss-admin-border);
+	border: var(--wpss-admin-box-border);
 	border-bottom: none;
-	border-radius: 4px 4px 0 0;
+	border-radius: var(--wpss-admin-box-radius);
 }
 
 .wpss-detail-tab {
@@ -2451,9 +2391,9 @@ h2.wpss-settings-subhead__title {
 /* Tab Content */
 .wpss-detail-tab-content {
 	background: var(--wpss-admin-white);
-	border: 1px solid var(--wpss-admin-border);
+	border: var(--wpss-admin-box-border);
 	border-top: none;
-	border-radius: 0 0 4px 4px;
+	border-radius: var(--wpss-admin-box-radius);
 	padding: 24px;
 	min-height: 400px;
 }
@@ -2551,7 +2491,7 @@ h2.wpss-settings-subhead__title {
 .wpss-earnings-card {
 	background: var(--wpss-bg-subtle, #f6f7f7);
 	padding: 15px;
-	border-radius: 4px;
+	border-radius: var(--wpss-admin-box-radius);
 	text-align: center;
 }
 
@@ -2566,7 +2506,8 @@ h2.wpss-settings-subhead__title {
    spots a debt without having to read the sign. */
 .wpss-earnings-card--owed {
 	background: var(--wpss-danger-light, #fef2f2);
-	border: 1px solid var(--wpss-danger-border, #fecaca);
+	border: var(--wpss-admin-box-border);
+	border-color: var(--wpss-danger-border, #fecaca);
 }
 
 .wpss-earnings-card--owed strong {
@@ -2576,9 +2517,9 @@ h2.wpss-settings-subhead__title {
 /* Commission Form */
 .wpss-commission-form {
 	background: var(--wpss-bg-subtle, #f6f7f7);
-	padding: 20px;
-	border-radius: 4px;
-	margin-bottom: 20px;
+	padding: var(--wpss-admin-box-pad);
+	border-radius: var(--wpss-admin-box-radius);
+	margin-bottom: var(--wpss-admin-box-gap);
 }
 
 .wpss-commission-form h4 {
@@ -2602,9 +2543,9 @@ h2.wpss-settings-subhead__title {
 /* Settings Section */
 .wpss-settings-section {
 	background: var(--wpss-bg-subtle, #f6f7f7);
-	padding: 20px;
-	border-radius: 4px;
-	margin-bottom: 20px;
+	padding: var(--wpss-admin-box-pad);
+	border-radius: var(--wpss-admin-box-radius);
+	margin-bottom: var(--wpss-admin-box-gap);
 }
 
 .wpss-settings-section h4 {
@@ -2672,9 +2613,6 @@ h2.wpss-settings-subhead__title {
 	margin: 0;
 }
 
-/* Vendor Page Responsive (stats grid handled by shared .wpss-listing-stats
-   auto-fit; filter-row stacking handled by shared .wpss-list-card__filters). */
-
 /* ==========================================================================
    Shared empty-state block for admin list screens
    Used on Orders, Disputes, Vendors, Withdrawals, and Moderation pages when
@@ -2689,9 +2627,9 @@ h2.wpss-settings-subhead__title {
 
 .wpss-list-card {
 	background: var(--wpss-admin-white);
-	border: 1px solid var(--wpss-admin-border);
-	border-radius: var(--wpss-admin-radius-lg);
-	box-shadow: var(--wpss-admin-shadow-sm);
+	border: var(--wpss-admin-box-border);
+	border-radius: var(--wpss-admin-box-radius);
+	box-shadow: var(--wpss-admin-box-shadow);
 	margin: 16px 0;
 	overflow: hidden;
 }
@@ -2765,9 +2703,9 @@ h2.wpss-settings-subhead__title {
 	text-align: center;
 	padding: 56px 24px 48px;
 	background: var(--wpss-admin-white);
-	border: 1px solid var(--wpss-admin-border);
-	border-radius: var(--wpss-admin-radius-lg);
-	box-shadow: var(--wpss-admin-shadow-sm);
+	border: var(--wpss-admin-box-border);
+	border-radius: var(--wpss-admin-box-radius);
+	box-shadow: var(--wpss-admin-box-shadow);
 	margin: 16px 0;
 }
 
@@ -2843,10 +2781,6 @@ h2.wpss-settings-subhead__title {
 
 .wpss-audit-stats {
 	margin-bottom: 16px;
-}
-
-.wpss-audit-stats .wpss-stat-forced .wpss-stat-number {
-	color: var(--wpss-admin-danger);
 }
 
 .wpss-audit-filters form {
@@ -3033,14 +2967,6 @@ h2.wpss-settings-subhead__title {
    ========================================================================== */
 
 @media (max-width: 1024px) {
-	.wpss-stats-row {
-		grid-template-columns: repeat(2, 1fr);
-	}
-
-	.wpss-detail-stats-row {
-		grid-template-columns: repeat(3, 1fr);
-	}
-
 	.wpss-earnings-summary {
 		grid-template-columns: repeat(2, 1fr);
 	}
@@ -3057,10 +2983,6 @@ h2.wpss-settings-subhead__title {
 	}
 
 	.wpss-package-body {
-		grid-template-columns: 1fr;
-	}
-
-	.wpss-stats-row {
 		grid-template-columns: 1fr;
 	}
 
@@ -3162,10 +3084,6 @@ h2.wpss-settings-subhead__title {
 
 	.wpss-detail-status-row {
 		justify-content: center;
-	}
-
-	.wpss-detail-stats-row {
-		grid-template-columns: repeat(2, 1fr);
 	}
 
 	.wpss-detail-tabs {
@@ -3427,8 +3345,6 @@ h2.wpss-settings-subhead__title {
 	background: var(--wpss-bg-subtle, #f0f0f1);
 	color: var(--wpss-text-muted, #50575e);
 	font-size: 11px;
-	text-transform: uppercase;
-	letter-spacing: 0.03em;
 }
 
 .wpss-reports-table .wpss-badge--warning {
@@ -3936,6 +3852,42 @@ button.wpss-change-status:focus {
 	margin-bottom: 20px;
 }
 
+/* The timeline, requirements and deliveries templates are shared with the
+   member's order page. In wp-admin they read as postboxes, like their
+   neighbours: square, no tinted head, no icon. The member page is unchanged. */
+.wpss-admin-order__blocks .wpss-order-section {
+	margin: 0 0 20px;
+	border: var(--wpss-admin-box-border);
+	border-radius: var(--wpss-admin-box-radius);
+	box-shadow: var(--wpss-admin-box-shadow);
+}
+
+.wpss-admin-order__blocks .wpss-order-section__header {
+	padding: 8px 12px;
+	background: transparent;
+	border-bottom: 0;
+}
+
+.wpss-admin-order__blocks .wpss-order-section__header .wpss-icon {
+	display: none;
+}
+
+.wpss-admin-order__blocks .wpss-order-section__title {
+	font-size: 1.3em; /* the size wp-admin gives a postbox .hndle */
+	line-height: 1.4;
+}
+
+.wpss-admin-order__blocks .wpss-order-section__body {
+	padding: 0 12px 12px;
+}
+
+/* The billing partial draws its own card; inside a postbox that was a box in a box. */
+.wpss-billing-postbox .wpss-billing-summary {
+	margin: 0;
+	padding: 0;
+	border: 0;
+}
+
 .wpss-admin-order__activity {
 	margin: 0;
 	list-style: none;
@@ -4052,10 +4004,73 @@ button.wpss-change-status:focus {
 	.wpss-admin-dispute__parties { order: 5; }
 }
 
-/* Dashboard (Basecamp 10337159668): five owner queues fill the row at any
+/* Dashboard (Basecamp 10337159668): the owner queues (up to eight) fill the row at any
    width; Content Overview is the one box left in its row. */
-.wpss-stats-row.wpss-stats-row--queues {
-	grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+.wpss-stats-grid.wpss-stats-grid--queues {
+	grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+}
+
+/* Admin deltas on the shared stat card (design-system.css section 13 stays as it is).
+   One tile anatomy on every admin screen: the postbox frame, icon and figure on one
+   centred row, the label below at full width, one height for every tile row. A queue
+   with work keeps its coloured icon; an empty one goes grey. State never changes the
+   border, so no tile shifts. A figure that links reads as the figure until hovered. */
+.wp-admin .wpss-stat-card {
+	min-height: 96px;
+	padding: 16px;
+	border: var(--wpss-admin-box-border);
+	border-radius: var(--wpss-admin-box-radius);
+	box-shadow: var(--wpss-admin-box-shadow);
+}
+
+.wp-admin .wpss-stat-card--icon {
+	display: grid;
+	grid-template-columns: auto minmax(0, 1fr);
+	align-content: start;
+	align-items: center;
+	gap: 8px 12px;
+}
+
+.wp-admin .wpss-stat-card--icon > .wpss-stat-card__content {
+	display: contents;
+}
+
+.wp-admin .wpss-stat-card--icon .wpss-stat-card__icon {
+	width: 36px;
+	height: 36px;
+}
+
+.wp-admin .wpss-stat-card--icon .wpss-stat-card__label,
+.wp-admin .wpss-stat-card--icon .wpss-stat-card__meta,
+.wp-admin .wpss-stat-card--icon .wpss-stat-card__trend {
+	grid-column: 1 / -1;
+	justify-self: start;
+}
+
+/* Labels wrap between words, never inside one ("Payment s"). */
+.wp-admin .wpss-stat-card__label {
+	overflow-wrap: normal;
+	hyphens: manual;
+}
+
+.wpss-stat-card--link.is-empty .wpss-stat-card__icon {
+	background: var(--wpss-bg-subtle);
+	color: var(--wpss-text-muted);
+}
+
+.wpss-stat-card--link.is-empty .wpss-stat-card__value {
+	color: var(--wpss-text-muted);
+}
+
+a.wpss-stat-card__value {
+	color: var(--wpss-text);
+	text-decoration: none;
+}
+
+a.wpss-stat-card__value:hover,
+a.wpss-stat-card__value:focus {
+	color: var(--wpss-primary-accent);
+	text-decoration: underline;
 }
 
 .wpss-dashboard-wrap .wpss-dashboard-columns {

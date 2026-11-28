@@ -13,9 +13,9 @@ PayPal lets buyers pay with their PayPal balance, linked bank account, or credit
 1. Create a PayPal Business account at [paypal.com/business](https://paypal.com/business) (if you do not have one)
 2. Go to the [PayPal Developer Dashboard](https://developer.paypal.com/dashboard/)
 3. Create an app to get your **Client ID** and **Secret**
-4. In WordPress, go to **Sell Services > Settings > Payment Gateways**
+4. In WordPress, go to **Sell Services > Settings > Payment gateways**
 5. Check **Enable PayPal** and paste your credentials
-6. Click **Save Changes**
+6. Click **Save changes**
 
 ### Sandbox (Test) Mode
 
@@ -26,7 +26,7 @@ PayPal provides a full sandbox environment for testing without real money.
 3. Click **Apps & Credentials** and make sure **Sandbox** tab is selected (not Live)
 4. Create a sandbox app or use the default one
 5. Copy the **Client ID** and **Secret** from the sandbox app
-6. In WP Sell Services settings, check **Sandbox Mode** and paste the sandbox credentials
+6. In WP Sell Services settings, check **Sandbox mode** and paste the sandbox credentials
 7. Use the sandbox personal account email to test buyer checkout
 
 **Sandbox test credentials:**
@@ -40,8 +40,8 @@ PayPal provides a full sandbox environment for testing without real money.
 ### Setting Up PayPal Webhooks
 
 1. In PayPal Developer Dashboard, go to **Webhooks**
-2. Add your endpoint: `https://yoursite.com/wpss-payment/paypal/callback`
-3. Select events: `PAYMENT.CAPTURE.COMPLETED` and `PAYMENT.CAPTURE.REFUNDED`
+2. Add your endpoint: `https://yoursite.com/wpss-payment/paypal/callback`. With Plain permalinks (Settings > Permalinks) the URL is `https://yoursite.com/?wpss_payment_callback=1&wpss_gateway=paypal` instead; the gateway's setup guide always shows the right one for your site.
+3. Select events: `PAYMENT.CAPTURE.COMPLETED`, `PAYMENT.CAPTURE.REFUNDED`, `PAYMENT.CAPTURE.REVERSED`, `CUSTOMER.DISPUTE.CREATED` and `CUSTOMER.DISPUTE.RESOLVED`. The two dispute events email you when a buyer opens a chargeback or PayPal claim and mark the order **Chargeback open** until it is resolved; a lost one moves money only through `PAYMENT.CAPTURE.REVERSED`.
 4. Save and copy the **Webhook ID** to your WP Sell Services settings
 
 ### How Checkout Works
@@ -86,9 +86,9 @@ Razorpay is the go-to payment gateway for marketplaces serving buyers in India. 
 1. Create a Razorpay account at [razorpay.com](https://razorpay.com)
 2. Complete the KYC process (PAN, GSTIN, bank details)
 3. Get your API keys from **Settings > API Keys** in the Razorpay Dashboard
-4. In WordPress, go to **Sell Services > Settings > Payment Gateways**
+4. In WordPress, go to **Sell Services > Settings > Payment gateways**
 5. Check **Enable Razorpay** and enter your Key ID and Key Secret
-6. Click **Save Changes**
+6. Click **Save changes**
 
 **Keeping the secrets out of the database:** define `WPSS_RAZORPAY_LIVE_KEY_SECRET`, `WPSS_RAZORPAY_TEST_KEY_SECRET` and `WPSS_RAZORPAY_WEBHOOK_SECRET` in `wp-config.php`. Each constant wins over the saved value, its field is locked, and the next save clears the stored copy. The Key IDs stay on the settings screen.
 
@@ -111,9 +111,12 @@ Razorpay provides test mode keys for development.
 ### Razorpay Webhooks
 
 1. In Razorpay Dashboard, go to **Webhooks**
-2. Add endpoint: `https://yoursite.com/wpss-payment/razorpay/callback`
-3. Select events: `payment.authorized`, `payment.captured`, `payment.failed`, `refund.created`
+2. Add endpoint: `https://yoursite.com/wpss-payment/razorpay/callback`. With Plain permalinks (Settings > Permalinks) the URL is `https://yoursite.com/?wpss_payment_callback=1&wpss_gateway=razorpay` instead; the gateway's setup guide always shows the right one for your site.
+3. Select events: `order.paid`, `payment.failed`, `refund.created`, `payment.dispute.created`, `payment.dispute.won`, `payment.dispute.lost`, `payment.dispute.closed`. An opened dispute emails you and marks the order **Chargeback open**; won or closed clears it; lost also records the refund.
 4. Copy the Webhook Secret to your WP Sell Services settings
+
+`order.paid` also creates the order when a buyer pays and closes the page before checkout finishes, so
+no buyer is charged without an order. Without the webhook, that buyer has paid and has no order.
 
 Razorpay sends every event on an account to every site connected to it. Since
 1.8.0 your site acts only on Razorpay orders it created itself, so a staging
@@ -142,11 +145,11 @@ Offline payments let you accept bank transfers, checks, or any manual payment me
 
 ### Setting Up Offline Payments
 
-1. Go to **Sell Services > Settings > Payment Gateways**
+1. Go to **Sell Services > Settings > Payment gateways**
 2. Check **Enable Offline Payments**
 3. Set a title like "Bank Transfer" or "Pay by Check"
 4. In the **Instructions** field, add your payment details (bank name, account number, routing number, etc.)
-5. Click **Save Changes**
+5. Click **Save changes**
 
 ### How It Works
 
@@ -154,8 +157,10 @@ Offline payments let you accept bank transfers, checks, or any manual payment me
 2. Order is created with **Pending Payment** status
 3. Buyer sees your payment instructions and sends money
 4. You check your bank statement and verify the payment
-5. In the order, click **Confirm Payment**
-6. Order moves to **In Progress** and the vendor is notified to begin work
+5. In the order, click **Mark as paid**
+6. Order moves to **In progress** and the vendor is notified to begin work
+
+Orders waiting for you are counted on the **Sell Services > Dashboard** under Action items as **Payments to confirm**, and on the **Orders** menu item. The card links to the Orders list filtered to those orders.
 
 ### When to Use Offline Payments
 
@@ -178,23 +183,22 @@ You can enable as many gateways as you like. Buyers will see all enabled options
 | Best for | Global buyers | India | High-trust / manual |
 | Transaction fees | 2.9-4.4% | 0-3% | None |
 
-## Test Gateway (Development Only)
+## Test Gateway
 
-WP Sell Services includes a built-in **Test Gateway** for developers. It auto-completes payments instantly -- no external accounts, API keys, or webhooks needed.
+WP Sell Services includes a built-in **Test gateway** for developers. It auto-completes payments instantly -- no external accounts, API keys, or webhooks needed.
 
-### Enabling the Test Gateway
+### When the Test Gateway Appears
 
-The Test Gateway only appears when `WP_DEBUG` is enabled in `wp-config.php`:
+It appears in two cases:
 
-```php
-define( 'WP_DEBUG', true );
-```
+- **Demo payments on a new store.** Until the store has taken or can take real money, a store with no payment method turned on offers the Test Gateway so you can try the whole buying flow. A notice says demo payments are on, with a **Turn demo payments off** link.
+- **Developer sites.** With `WP_DEBUG` on, you can enable it from its settings at any time.
 
-Once enabled, "Test Gateway" appears as a payment option at checkout with a "Development Mode" banner.
+Demo payments switch off for good the first time the store is live: a gateway such as Stripe, PayPal or Razorpay is turned on with its keys, or a real (non-test) order exists. They do not come back if you later turn every method off, for example to rotate keys; checkout then shows that no payment method is available. Offline payments, which are on from installation, do not count as live.
 
 ### How It Works
 
-1. Buyer selects "Test Gateway" at checkout
+1. Buyer selects "Test gateway" at checkout
 2. Clicks "Pay" -- no card details needed
 3. Payment is instantly marked as successful
 4. Order is created and moved to "Pending Requirements"
@@ -207,7 +211,7 @@ Once enabled, "Test Gateway" appears as a payment option at checkout with a "Dev
 - **QA testing** -- rapid order creation for testing requirements, delivery, disputes
 - **Demo sites** -- showcase the marketplace without real payment credentials
 
-**Important:** The Test Gateway is NOT available on production sites where `WP_DEBUG` is `false`. It cannot be enabled via settings -- only via `wp-config.php`.
+**Important:** On a live store the Test Gateway is available only with `WP_DEBUG` on. Never leave `WP_DEBUG` on in production.
 
 ## Troubleshooting
 
@@ -219,7 +223,7 @@ Once enabled, "Test Gateway" appears as a payment option at checkout with a "Dev
 | Razorpay webhook failing | Verify the Webhook Secret matches. Razorpay webhooks require the exact URL with no trailing slash changes. |
 | Offline payment order stuck at "Pending" | Admin must manually confirm payment in Sell Services > Orders > click "Confirm Payment". |
 | Test Gateway not showing | Enable `WP_DEBUG` in wp-config.php. The Test Gateway is hidden on production sites. |
-| Gateway not appearing at checkout | Go to Settings > Payment Gateways and verify the gateway is checked as "Enabled". |
+| Gateway not appearing at checkout | Go to Settings > Payment gateways and verify the gateway is checked as "Enabled". |
 | Currency not supported | Check your gateway's supported currencies. Some gateways (Razorpay) only support certain currencies. |
 | "This payment was not made on this site" | The payment was started on a different site that shares the gateway account, or (PayPal) before the site was updated to 1.8.0. Ask the buyer to start the payment again on this site. |
 

@@ -474,20 +474,15 @@ class ServiceManager {
 	/**
 	 * Save service FAQs.
 	 *
+	 * Also the REST services writer (ServicesController::save_service_meta).
+	 * Callers cap the list with wpss_enforce_service_limits() first.
+	 *
 	 * @param int                        $service_id Service post ID.
 	 * @param array<array<string,mixed>> $faqs       FAQ data.
 	 * @return void
 	 */
-	private function save_faqs( int $service_id, array $faqs ): void {
-		// Sanitize FAQs before saving.
-		$sanitized_faqs = array();
-		foreach ( $faqs as $faq ) {
-			$sanitized_faqs[] = array(
-				'question' => sanitize_text_field( $faq['question'] ?? '' ),
-				'answer'   => wp_kses_post( $faq['answer'] ?? '' ),
-			);
-		}
-		update_post_meta( $service_id, '_wpss_faqs', $sanitized_faqs );
+	public function save_faqs( int $service_id, array $faqs ): void {
+		update_post_meta( $service_id, '_wpss_faqs', wpss_sanitize_service_faqs( $faqs ) );
 	}
 
 	/**

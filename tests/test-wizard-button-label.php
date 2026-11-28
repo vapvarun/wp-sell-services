@@ -28,9 +28,9 @@ $render = static function ( string $status ) use ( $id ): string {
 };
 
 $draft = $render( 'draft' );
-$check( 'draft says Publish Service', str_contains( $draft, 'Publish Service' ) && ! str_contains( $draft, 'Update Service' ) );
+$check( 'draft says Publish service', str_contains( $draft, 'Publish service' ) && ! str_contains( $draft, 'Update service' ) );
 $live = $render( 'publish' );
-$check( 'published says Update Service', str_contains( $live, 'Update Service' ) && ! str_contains( $live, 'Publish Service' ) );
+$check( 'published says Update service', str_contains( $live, 'Update service' ) && ! str_contains( $live, 'Publish service' ) );
 
 wp_delete_post( $id, true );
 exit( $fails ? 1 : 0 );

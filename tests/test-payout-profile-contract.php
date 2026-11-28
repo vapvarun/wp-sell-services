@@ -72,7 +72,7 @@ try {
 	$r = $post( array( 'amount' => $min, 'method' => 'paypal' ) );
 	$check( sprintf( 'with a saved profile, a request without details uses it (%s)', $code( $r ) ), 201 === $r->get_status() );
 
-	$check( 'vendor-facing destination masks the account number', 'Bank Transfer · Jo · Big Bank · ***6789' === EarningsService::format_payout_destination( 'bank_transfer', array( 'account_name' => 'Jo', 'bank_name' => 'Big Bank', 'account_number' => '123456789' ) ) );
+	$check( 'vendor-facing destination masks the account number', 'Bank transfer · Jo · Big Bank · ***6789' === EarningsService::format_payout_destination( 'bank_transfer', array( 'account_name' => 'Jo', 'bank_name' => 'Big Bank', 'account_number' => '123456789' ) ) );
 
 	// A profile saved as a plain array before 1.8.0 still reads.
 	update_user_meta( $vendor, 'wpss_payout_details', array( 'email' => 'legacy@example.test' ) );

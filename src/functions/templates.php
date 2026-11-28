@@ -53,6 +53,30 @@ function wpss_status_class( string $status ): string {
 }
 
 /**
+ * The label for a service's post status, the same on the vendor dashboard and in admin.
+ *
+ * @since 2.0.0
+ *
+ * @param string $status Post status (publish, pending, draft, paused, rejected...).
+ * @return string
+ */
+function wpss_service_status_label( string $status ): string {
+	$labels = array(
+		'pending'  => __( 'Pending review', 'wp-sell-services' ),
+		'paused'   => __( 'Paused', 'wp-sell-services' ),
+		'rejected' => __( 'Rejected', 'wp-sell-services' ),
+	);
+
+	if ( isset( $labels[ $status ] ) ) {
+		return $labels[ $status ];
+	}
+
+	$status_obj = get_post_status_object( $status );
+
+	return $status_obj ? (string) $status_obj->label : ucfirst( $status );
+}
+
+/**
  * Render a five-star rating row.
  *
  * The ONE star renderer. Every surface that showed a rating used to draw its
@@ -249,6 +273,19 @@ function wpss_get_header(): void {
 	if ( ! has_action( 'wp_head', '_block_template_render_title_tag' ) && ! current_theme_supports( 'title-tag' ) ) {
 		add_action( 'wp_head', '_block_template_render_title_tag', 1 );
 	}
+	// Core prints the script-module import map in <head> for block themes because its canvas renders
+	// the template first. Here the header part renders after wp_head(), so its modules (the navigation
+	// block's) would miss the map and fail. Print them in the footer, as core does for classic rendering.
+	// wp_script_modules() arrived in WP 6.5; on 6.4 there are no modules to move.
+	$modules = function_exists( 'wp_script_modules' ) ? wp_script_modules() : null;
+	foreach ( $modules ? array( 'print_import_map', 'print_script_module_preloads', 'print_head_enqueued_script_modules' ) : array() as $method ) {
+		if ( false !== has_action( 'wp_head', array( $modules, $method ) ) ) {
+			remove_action( 'wp_head', array( $modules, $method ) );
+			if ( 'print_head_enqueued_script_modules' !== $method ) {
+				add_action( 'wp_footer', array( $modules, $method ), 9 ); // Before print_enqueued_script_modules (10).
+			}
+		}
+	}
 	?>
 <!DOCTYPE html>
 <html <?php language_attributes(); ?>>
@@ -387,7 +424,7 @@ function wpss_render_breadcrumb( array $crumbs ): void {
 function wpss_request_breadcrumb( int $request_id ): void {
 	wpss_render_breadcrumb(
 		array(
-			array( __( 'Buyer Requests', 'wp-sell-services' ), (string) get_post_type_archive_link( 'wpss_request' ) ),
+			array( __( 'Buyer requests', 'wp-sell-services' ), (string) get_post_type_archive_link( 'wpss_request' ) ),
 			array( (string) get_post_field( 'post_title', $request_id ), '' ),
 		)
 	);
@@ -408,7 +445,8 @@ add_action( 'wpss_single_request_header', 'wpss_request_breadcrumb', 5 );
  * @return string
  */
 function wpss_time_ago( string $datetime ): string {
-	$timestamp = strtotime( $datetime . ' UTC' );
+	// strtotime( ' UTC' ) is "now": an empty date would read as "1 second ago".
+	$timestamp = '' === trim( $datetime ) ? false : strtotime( $datetime . ' UTC' );
 
 	if ( ! $timestamp ) {
 		return '';
@@ -715,7 +753,24 @@ function wpss_render_message_row( object $message, int $current_user_id ): strin
 					<?php echo get_avatar( $sender_id, 32 ); ?>
 				</div>
 			<?php endif; ?>
-			<div class="wpss-messaging__message-content">
+			<?php $offer = 'offer' === $type ? wpss_private_offer_for_client( (int) ( wpss_message_metadata( $message )['proposal_id'] ?? 0 ), $current_user_id ) : null; ?>
+			<div class="wpss-messaging__message-content<?php echo $offer ? ' wpss-messaging__message-content--offer' : ''; ?>">
+				<?php if ( $offer ) : ?>
+					<?php // The offer is its own card, outside the bubble, so it reads the same to both people. ?>
+					<?php if ( ! $is_own ) : ?>
+						<span class="wpss-messaging__sender"><?php echo esc_html( $sender_name ); ?></span>
+					<?php endif; ?>
+					<?php
+					wpss_get_template_part(
+						'partials/offer-card',
+						'',
+						array(
+							'offer'   => $offer,
+							'user_id' => $current_user_id,
+						)
+					);
+					?>
+				<?php else : ?>
 				<div class="wpss-messaging__bubble">
 					<?php if ( ! $is_own ) : ?>
 						<span class="wpss-messaging__sender"><?php echo esc_html( $sender_name ); ?></span>
@@ -744,7 +799,7 @@ function wpss_render_message_row( object $message, int $current_user_id ): strin
 								// Stored records have no URL; the gated endpoint link is
 								// built at render time. Legacy rows still carry one and
 								// get it back unchanged.
-								$file_url  = wpss_get_order_file_url( (array) $attachment );
+								$file_url  = wpss_get_order_file_url( (array) $attachment + array( 'conversation_id' => (int) ( $message->conversation_id ?? 0 ) ) );
 								$file_name = $attachment['name'] ?? ( $attachment['filename'] ?? basename( (string) $file_url ) );
 								$file_type = $attachment['type'] ?? '';
 								$is_image  = 0 === strpos( (string) $file_type, 'image/' );
@@ -767,6 +822,7 @@ function wpss_render_message_row( object $message, int $current_user_id ): strin
 						</div>
 					<?php endif; ?>
 				</div>
+				<?php endif; ?>
 				<span class="wpss-messaging__message-time">
 					<?php echo esc_html( $time_text ); ?>
 					<?php $is_read = ! empty( array_diff_key( (array) $read_by, array( $current_user_id => '' ) ) ); ?>

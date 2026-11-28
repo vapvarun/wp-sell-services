@@ -36,6 +36,9 @@
 
 .wpss-dashboard {
 	display: flex;
+	/* Base type for unclassed text: block themes set body to their own display size (TT5: 22px/300). */
+	font-size: 1rem;
+	font-weight: 400;
 	min-height: 600px;
 	background: var(--wpss-gray-50);
 	border-radius: var(--wpss-radius-lg);
@@ -201,6 +204,13 @@
 }
 
 /* Pending Vendor Notice */
+/* In the sidebar the closed notice sits where the Start selling form was. */
+.wpss-dashboard__sidebar .wpss-vendor-closed {
+	margin: var(--wpss-space-4, 16px) var(--wpss-space-5, 20px);
+	padding: var(--wpss-space-3, 12px) var(--wpss-space-4, 16px);
+	font-size: var(--wpss-text-sm, 13px);
+}
+
 .wpss-dashboard__pending-notice {
 	padding: 16px 20px;
 	border-top: 1px solid var(--wpss-gray-100);
@@ -560,37 +570,7 @@
 .wpss-service-card__status {
 	position: absolute;
 	top: 8px;
-	left: 8px;
-	padding: 4px 10px;
-	font-size: 11px;
-	font-weight: 600;
-	border-radius: 4px;
-	text-transform: uppercase;
-}
-
-.wpss-service-card__status--publish {
-	background: var(--wpss-success-light);
-	color: var(--wpss-success-dark, #065f46);
-}
-
-.wpss-service-card__status--draft {
-	background: var(--wpss-gray-200);
-	color: var(--wpss-gray-600);
-}
-
-.wpss-service-card__status--paused {
-	background: var(--wpss-info-light, #eff6ff);
-	color: var(--wpss-info-dark, #1e40af);
-}
-
-.wpss-service-card__status--pending {
-	background: var(--wpss-warning-light);
-	color: var(--wpss-warning-dark, #92400e);
-}
-
-.wpss-service-card__status--rejected {
-	background: var(--wpss-status-rejected-bg, #f8d7da);
-	color: var(--wpss-status-rejected-fg, #721c24);
+	inset-inline-end: 8px;
 }
 
 .wpss-service-card__body {
@@ -627,6 +607,12 @@
 	gap: 8px;
 	padding: 12px 16px;
 	border-top: 1px solid var(--wpss-gray-100);
+}
+
+/* Edit, View, Pause and Delete on one line in a two-column grid: at iPad width
+   the default button padding pushed Delete onto a line of its own. */
+.wpss-service-card__actions .wpss-btn--sm {
+	padding-inline: var(--wpss-space-3, 12px);
 }
 
 /* ==========================================================================
@@ -680,7 +666,7 @@
 
 .wpss-dashboard .wpss-request-card__actions {
 	/* Footer action row: a hairline separates it from the content above; the
-	   status badge pins to the start and the icon buttons flow to the end. */
+	   status badge pins to the start and the buttons flow to the end. */
 	display: flex;
 	flex-wrap: wrap;
 	align-items: center;
@@ -696,46 +682,10 @@
 	white-space: nowrap;
 }
 
-/* Status is state, not an action — hold the left edge so the icon buttons
+/* Status is state, not an action — hold the left edge so the buttons
    collect at the right of the footer. */
 .wpss-dashboard .wpss-request-card__actions > .wpss-status {
 	margin-inline-end: auto;
-}
-
-/* Compact icon actions — the fix for Basecamp #9985554351.
-   Five text buttons (status + View Offers + Close/Reopen + Edit + Delete) total
-   ~400px. On a wide card they sprawled with a dead gap; on a narrow card the
-   base rule's `flex-shrink: 0` sized __actions to its content and OVERFLOWED,
-   clipping Delete off the right edge. Collapsing every action to an icon button
-   (~40px) keeps the whole set on ONE tidy line at every width — desktop, iPad,
-   and mobile alike — while the label survives in the DOM for assistive tech and
-   as a hover tooltip (title attr). */
-.wpss-dashboard .wpss-request-card__actions .wpss-btn--action {
-	gap: 0;
-	padding-inline: 0;
-	min-width: 40px;
-	min-height: 40px;
-	justify-content: center;
-	flex-shrink: 0;
-}
-
-.wpss-dashboard .wpss-request-card__actions .wpss-btn--action .wpss-icon {
-	width: 18px;
-	height: 18px;
-}
-
-/* Visually hide the label but keep it for screen readers (the icon carries the
-   meaning visually; aria-label + title name the control for AT and on hover). */
-.wpss-dashboard .wpss-request-card__actions .wpss-btn--action .wpss-btn__label {
-	position: absolute;
-	width: 1px;
-	height: 1px;
-	padding: 0;
-	margin: -1px;
-	overflow: hidden;
-	clip: rect(0, 0, 0, 0);
-	white-space: nowrap;
-	border: 0;
 }
 
 /* ==========================================================================
@@ -913,7 +863,7 @@
 }
 
 .wpss-section--messages .wpss-conversation-thread__subject {
-	margin-right: auto;
+	margin-inline-start: auto;
 	padding: 6px 10px;
 	font-size: 12px;
 	font-weight: 500;
@@ -1063,13 +1013,30 @@
 		border-radius: 12px;
 	}
 
+	/* Back beside a name over its topic: wrapping the topic onto a row of its
+	   own made the header take 100px of a phone's thread (C11). */
 	.wpss-section--messages .wpss-conversation-thread__header {
-		flex-wrap: wrap;
-		padding: 16px;
+		display: grid;
+		grid-template-columns: auto minmax(0, 1fr);
+		column-gap: var(--wpss-space-3, 12px);
+		row-gap: var(--wpss-space-1, 4px);
+		padding: var(--wpss-space-3, 12px) var(--wpss-space-4, 16px);
+	}
+
+	.wpss-section--messages .wpss-conversation-thread__header > .wpss-btn {
+		grid-row: span 2;
+	}
+
+	.wpss-section--messages .wpss-conversation-thread__header h3 {
+		overflow: hidden;
+		text-overflow: ellipsis;
+		white-space: nowrap;
 	}
 
 	.wpss-section--messages .wpss-conversation-thread__subject {
-		margin-right: 0;
+		justify-self: start;
+		margin-inline-start: 0;
+		padding: 2px var(--wpss-space-2, 8px);
 	}
 
 	.wpss-section--messages .wpss-conversation-thread__messages {
@@ -1391,93 +1358,6 @@
 /* ==========================================================================
    Status Badges
    ========================================================================== */
-
-.wpss-status {
-	display: inline-flex;
-	align-items: center;
-	padding: 4px 10px;
-	font-size: 12px;
-	font-weight: 600;
-	border-radius: 4px;
-	white-space: nowrap;
-}
-
-.wpss-status--pending,
-.wpss-status--pending_requirements,
-.wpss-status--pending_payment {
-	background: var(--wpss-warning-light);
-	color: var(--wpss-warning-dark, #92400e);
-}
-
-.wpss-status--pending_approval {
-	background: var(--wpss-status-pending-approval-bg, #c6e1c6);
-	color: var(--wpss-status-pending-approval-fg, #3f5c13);
-}
-
-.wpss-status--in_progress {
-	background: var(--wpss-status-in-progress-bg, #e0e7ff);
-	color: var(--wpss-status-in-progress-fg, #3730a3);
-}
-
-.wpss-status--completed {
-	background: var(--wpss-success-light);
-	color: var(--wpss-success-dark, #065f46);
-}
-
-.wpss-status--cancelled {
-	background: var(--wpss-danger-light);
-	color: var(--wpss-danger-dark, #991b1b);
-}
-
-.wpss-status--publish {
-	background: var(--wpss-success-light);
-	color: var(--wpss-success-dark, #065f46);
-}
-
-.wpss-status--draft {
-	background: var(--wpss-gray-200);
-	color: var(--wpss-gray-600);
-}
-
-.wpss-status--revision_requested {
-	background: var(--wpss-status-revision-bg, #e0f2fe);
-	color: var(--wpss-status-revision-fg, #075985);
-}
-
-.wpss-status--delivered {
-	background: var(--wpss-status-delivered-bg, #dbeafe);
-	color: var(--wpss-status-delivered-fg, #1e40af);
-}
-
-.wpss-status--disputed {
-	background: var(--wpss-status-disputed-bg, #fed7aa);
-	color: var(--wpss-status-disputed-fg, #9a3412);
-}
-
-.wpss-status--refunded {
-	background: var(--wpss-status-refunded-bg, #f3e8ff);
-	color: var(--wpss-status-refunded-fg, #6b21a8);
-}
-
-.wpss-status--cancellation_requested {
-	background: var(--wpss-danger-light, #fee2e2);
-	color: var(--wpss-danger-dark, #991b1b);
-}
-
-.wpss-status--partially_refunded {
-	background: var(--wpss-status-partially-refunded-bg, #ecfeff);
-	color: var(--wpss-status-partially-refunded-fg, #155e75);
-}
-
-.wpss-status--late {
-	background: var(--wpss-status-late-bg, #fef9c3);
-	color: var(--wpss-status-late-fg, #854d0e);
-}
-
-.wpss-status--on_hold {
-	background: var(--wpss-status-on-hold-bg, #e5e7eb);
-	color: var(--wpss-status-on-hold-fg, #374151);
-}
 
 /* ==========================================================================
    Alerts
@@ -2055,7 +1935,12 @@ select.wpss-input option,
 		white-space: nowrap;
 	}
 
-	.wpss-dashboard__header:not(:has(> :not(.wpss-dashboard__title))) {
+	.wpss-dashboard__header:not(:has(> :not(.wpss-dashboard__title, .wpss-dashboard__tour-replay))) {
+		display: none;
+	}
+
+	/* Replay tour moves into the bar beside Menu (W4: on its own it took a 73px row). */
+	.wpss-dashboard__header .wpss-dashboard__tour-replay {
 		display: none;
 	}
 
@@ -2068,6 +1953,7 @@ select.wpss-input option,
 	}
 
 	.wpss-dashboard__nav-bar-title {
+		flex: 1;
 		min-width: 0;
 		overflow: hidden;
 		text-overflow: ellipsis;
@@ -2076,8 +1962,13 @@ select.wpss-input option,
 		color: var(--wpss-gray-900);
 	}
 
-	.wpss-dashboard__nav-toggle {
+	.wpss-dashboard__nav-toggle,
+	.wpss-dashboard__tour-replay--bar {
 		flex-shrink: 0;
+	}
+
+	.wpss-dashboard__tour-replay--bar {
+		padding-inline: var(--wpss-space-2);
 	}
 
 	.wpss-dashboard__sidebar:not(.wpss-dashboard__sidebar--open) .wpss-dashboard__drawer {
@@ -2269,6 +2160,54 @@ select.wpss-input option,
    Favorites section (Dashboard → Buying → Favorites)
    ========================================================================== */
 
+/* Downloads: a buyer's digital purchases. */
+.wpss-downloads__list {
+	list-style: none;
+	margin: 0;
+	padding: 0;
+}
+
+.wpss-downloads__item {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 0.75rem 1rem;
+	align-items: center;
+	justify-content: space-between;
+	padding-block: 1rem;
+	border-block-end: 1px solid var(--wpss-border, #e5e7eb);
+}
+
+.wpss-downloads__item:last-child {
+	border-block-end: 0;
+}
+
+.wpss-downloads__body {
+	min-width: 0;
+	flex: 1 1 16rem;
+}
+
+.wpss-downloads__title {
+	margin: 0 0 0.25rem;
+	font-size: 1rem;
+	overflow-wrap: anywhere;
+}
+
+.wpss-downloads__meta {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 0.25rem 0.75rem;
+	margin: 0;
+	font-size: 0.875rem;
+	color: var(--wpss-text-muted, #6b7280);
+	overflow-wrap: anywhere;
+}
+
+
+.wpss-downloads__missing {
+	font-size: 0.875rem;
+	color: var(--wpss-text-muted, #6b7280);
+}
+
 .wpss-favorites__count {
 	color: var(--wpss-gray-600);
 	font-size: 14px;
@@ -2419,14 +2358,14 @@ select.wpss-input option,
 
 .wpss-tip-view {
 	/* Column layout so the optional sub-order breadcrumb stacks above the card
-	   instead of sitting beside it. (CB6 fix from plans/ORDER-FLOW-AUDIT.md.) */
+	   instead of sitting beside it. (CB6 fix from the 1.1 order-flow audit.) */
 	display: flex;
 	flex-direction: column;
 	align-items: center;
 	padding: 20px 0;
 }
 
-/* Per-vendor email preferences (VS11 from plans/ORDER-FLOW-AUDIT.md) — vendors
+/* Per-vendor email preferences (VS11 from the 1.1 order-flow audit) — vendors
    mute high-level notification categories from their profile dashboard. */
 .wpss-email-preferences {
 	margin-top: 32px;
@@ -2492,7 +2431,7 @@ select.wpss-input option,
 	font-weight: 500;
 }
 
-/* Sales date-range filter + pagination (VS10 from plans/ORDER-FLOW-AUDIT.md) —
+/* Sales date-range filter + pagination (VS10 from the 1.1 order-flow audit) —
    vendors can scope their order list to last 30/90/365 days or all time, then
    page through history rather than seeing only the 20 most recent. */
 .wpss-sales-filter {
@@ -2598,7 +2537,7 @@ select.wpss-input option,
 	}
 }
 
-/* Empty-state category chips (CB8 from plans/ORDER-FLOW-AUDIT.md) — give first-
+/* Empty-state category chips (CB8 from the 1.1 order-flow audit) — give first-
    time buyers immediate per-category paths in addition to the generic "Browse
    Services" CTA. Chips are softer than buttons so the primary CTA stays clear. */
 .wpss-empty-state__categories {
@@ -2640,15 +2579,11 @@ select.wpss-input option,
 	color: var(--wpss-primary-dark);
 }
 
+/* The dashboard panel is already the box: the receipt sits in it, not in a second one. */
 .wpss-tip-view__card {
-	background: var(--wpss-surface, #fff);
-	border: 1px solid var(--wpss-gray-100);
-	border-radius: 14px;
-	padding: 32px 28px;
 	max-width: 520px;
 	width: 100%;
 	text-align: center;
-	box-shadow: 0 2px 10px rgba(0, 0, 0, 0.03);
 }
 
 .wpss-tip-view__icon {
@@ -2725,11 +2660,6 @@ select.wpss-input option,
 		padding: var(--wpss-space-3, 12px) 0;
 	}
 
-	.wpss-tip-view__card {
-		padding: var(--wpss-space-5, 20px) var(--wpss-space-4, 16px);
-		border-radius: var(--wpss-radius-lg, 12px);
-	}
-
 	.wpss-tip-view__meta > div {
 		grid-template-columns: 1fr;
 		gap: 2px;
@@ -2748,10 +2678,6 @@ select.wpss-input option,
 }
 
 @media (max-width: 390px) {
-	.wpss-tip-view__card {
-		padding: var(--wpss-space-4, 16px) var(--wpss-space-3, 12px);
-	}
-
 	.wpss-tip-view__title {
 		font-size: var(--wpss-text-xl, 18px);
 	}
@@ -2768,8 +2694,6 @@ select.wpss-input option,
 	padding: 2px 8px;
 	font-size: 11px;
 	font-weight: 700;
-	letter-spacing: 0.05em;
-	text-transform: uppercase;
 	color: var(--wpss-badge-tip-fg, #b91c1c);
 	background: var(--wpss-badge-tip-bg, #fee2e2);
 	border-radius: 999px;
@@ -2796,8 +2720,6 @@ select.wpss-input option,
 	padding: 2px 8px;
 	font-size: 11px;
 	font-weight: 700;
-	letter-spacing: 0.05em;
-	text-transform: uppercase;
 	color: var(--wpss-badge-extension-fg, #92400e);
 	background: var(--wpss-badge-extension-bg, #fef3c7);
 	border-radius: 999px;
@@ -2825,8 +2747,6 @@ select.wpss-input option,
 	padding: 2px 8px;
 	font-size: 11px;
 	font-weight: 700;
-	letter-spacing: 0.05em;
-	text-transform: uppercase;
 	color: var(--wpss-badge-milestone-fg, #115e59);
 	background: var(--wpss-badge-milestone-bg, #ccfbf1);
 	border-radius: 999px;
@@ -3254,7 +3174,6 @@ select.wpss-input option,
 	border-radius: 4px;
 	font-size: 12px;
 	font-weight: 500;
-	text-transform: capitalize;
 }
 
 .wpss-status-open {

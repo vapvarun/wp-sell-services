@@ -9,7 +9,7 @@
  *
  * @package WPSellServices\Templates
  * @since   1.0.0
- * @version 1.9.1
+ * @version 2.0.0
  *
  * @var WPSellServices\Models\Service $service Service object.
  * @var int                            $service_id Service post ID.
@@ -34,6 +34,15 @@ $wpss_on_vacation = null !== $wpss_vacation;
 $wpss_paused = isset( $wpss_paused )
 	? (bool) $wpss_paused
 	: ( 'paused' === wpss_get_service_status( $service_id ) );
+
+// Quote-first type: packages are a price guide and the CTA asks for a quote instead of selling one.
+$wpss_by_quote = ! wpss_service_type_supports( $service_id, 'purchasable' );
+// A digital product is delivered the moment it is paid: no delivery time or revisions to show.
+$wpss_instant     = ! wpss_service_type_supports( $service_id, 'delivery' );
+$wpss_request_url = $wpss_by_quote ? wpss_append_dashboard_section( wpss_get_page_url( 'dashboard' ), 'create-request' ) : '';
+// A buyer who already owns this product gets its download first, the same file the Downloads screen links.
+$wpss_owned = $wpss_instant ? ( wpss_get_buyer_downloads( get_current_user_id(), $service_id, 1 )[0] ?? null ) : null;
+$wpss_owned = $wpss_owned ? wpss_buyer_download_for_client( $wpss_owned ) : null;
 
 // If no packages, show single price (omit description to avoid duplicating "About This Service").
 if ( empty( $packages ) ) {
@@ -136,7 +145,15 @@ do_action( 'wpss_before_service_packages', $service_id );
 					// Support both 'delivery_days' (saved by wizard) and 'delivery_time' (legacy).
 					$delivery_days_value = $package['delivery_days'] ?? ( $package['delivery_time'] ?? 0 );
 					?>
-					<?php if ( ! empty( $delivery_days_value ) ) : ?>
+					<?php if ( $wpss_instant ) : ?>
+						<li>
+							<span class="wpss-detail-icon wpss-icon-clock">
+								<i data-lucide="download" class="wpss-icon" aria-hidden="true"></i>
+							</span>
+							<span class="wpss-detail-label"><?php esc_html_e( 'Delivery', 'wp-sell-services' ); ?></span>
+							<span class="wpss-detail-value"><?php esc_html_e( 'Instant download', 'wp-sell-services' ); ?></span>
+						</li>
+					<?php elseif ( ! empty( $delivery_days_value ) ) : ?>
 						<li>
 							<span class="wpss-detail-icon wpss-icon-clock">
 								<i data-lucide="clock" class="wpss-icon" aria-hidden="true"></i>
@@ -155,7 +172,7 @@ do_action( 'wpss_before_service_packages', $service_id );
 						</li>
 					<?php endif; ?>
 
-					<?php if ( isset( $package['revisions'] ) ) : ?>
+					<?php if ( isset( $package['revisions'] ) && ! $wpss_instant ) : ?>
 						<li>
 							<span class="wpss-detail-icon wpss-icon-revision">
 								<i data-lucide="refresh-cw" class="wpss-icon" aria-hidden="true"></i>
@@ -292,6 +309,22 @@ do_action( 'wpss_before_service_packages', $service_id );
 							<p id="<?php echo esc_attr( $wpss_paused_note_id ); ?>" class="wpss-package-vacation-note">
 								<?php esc_html_e( 'This service is paused and not accepting new orders right now.', 'wp-sell-services' ); ?>
 							</p>
+						<?php elseif ( $wpss_by_quote ) : ?>
+							<?php $wpss_quote_note_id = 'wpss-quote-cta-note-' . esc_attr( $index ); ?>
+							<button type="button"
+									class="wpss-btn wpss-btn--primary wpss-btn--block wpss-contact-btn"
+									data-vendor="<?php echo esc_attr( $vendor_id ); ?>"
+									aria-describedby="<?php echo esc_attr( $wpss_quote_note_id ); ?>">
+								<?php esc_html_e( 'Ask for a quote', 'wp-sell-services' ); ?>
+							</button>
+							<?php if ( $wpss_request_url ) : ?>
+								<a href="<?php echo esc_url( $wpss_request_url ); ?>" class="wpss-btn wpss-btn--secondary wpss-btn--block wpss-request-quote-link">
+									<?php esc_html_e( 'Post a request', 'wp-sell-services' ); ?>
+								</a>
+							<?php endif; ?>
+							<p id="<?php echo esc_attr( $wpss_quote_note_id ); ?>" class="wpss-package-quote-note">
+								<?php esc_html_e( 'Priced by quote. The package shows a typical price; the seller sends you an exact one.', 'wp-sell-services' ); ?>
+							</p>
 						<?php elseif ( (float) ( $package['price'] ?? 0 ) <= 0 ) : ?>
 							<?php
 							// A package with no price is not a real, purchasable package
@@ -311,12 +344,23 @@ do_action( 'wpss_before_service_packages', $service_id );
 								<?php esc_html_e( 'This package is not available for purchase yet.', 'wp-sell-services' ); ?>
 							</p>
 						<?php else : ?>
+							<?php if ( $wpss_owned ) : ?>
+								<p class="wpss-package-owned"><?php esc_html_e( 'You own this', 'wp-sell-services' ); ?></p>
+								<?php if ( $wpss_owned['file'] ) : ?>
+									<a class="wpss-btn wpss-btn--primary wpss-btn--block" href="<?php echo esc_url( $wpss_owned['file']['url'] ); ?>">
+										<i data-lucide="download" class="wpss-icon" aria-hidden="true"></i>
+										<?php esc_html_e( 'Download', 'wp-sell-services' ); ?>
+									</a>
+								<?php else : ?>
+									<a class="wpss-btn wpss-btn--primary wpss-btn--block" href="<?php echo esc_url( $wpss_owned['order_url'] ); ?>"><?php esc_html_e( 'View your order', 'wp-sell-services' ); ?></a>
+								<?php endif; ?>
+							<?php endif; ?>
 							<button type="button"
-									class="wpss-btn wpss-btn--primary wpss-btn--block wpss-order-btn"
+									class="wpss-btn <?php echo $wpss_owned ? 'wpss-btn--secondary' : 'wpss-btn--primary'; ?> wpss-btn--block wpss-order-btn"
 									data-service="<?php echo esc_attr( $service_id ); ?>"
 									data-package="<?php echo esc_attr( $index ); ?>"
 									data-price="<?php echo esc_attr( $package['price'] ?? 0 ); ?>">
-								<?php echo esc_html( $button_text ); ?>
+								<?php echo esc_html( $wpss_owned ? __( 'Buy again', 'wp-sell-services' ) : $button_text ); ?>
 								<span class="wpss-btn-price">(<?php echo esc_html( wpss_format_price( (float) ( $package['price'] ?? 0 ) ) ); ?>)</span>
 							</button>
 						<?php endif; ?>
@@ -406,11 +450,10 @@ do_action( 'wpss_before_service_packages', $service_id );
 				<i data-lucide="heart" class="wpss-icon wpss-icon--sm wpss-fav-toggle__icon" aria-hidden="true"></i>
 				<span class="wpss-fav-toggle__label"><?php echo esc_html( $wpss_pkg_fav_label ); ?></span>
 			</button>
-			<div class="wpss-contact-seller">
-				<button type="button" class="wpss-contact-link" data-vendor="<?php echo esc_attr( $vendor_id ); ?>">
-					<?php esc_html_e( 'Contact Vendor', 'wp-sell-services' ); ?>
-				</button>
-			</div>
+			<?php // The same Contact Me button as the seller block and the vendor profile; it opens the contact modal. ?>
+			<button type="button" class="wpss-btn wpss-btn--outline wpss-btn--block wpss-contact-btn" data-vendor="<?php echo esc_attr( $vendor_id ); ?>">
+				<?php esc_html_e( 'Contact me', 'wp-sell-services' ); ?>
+			</button>
 		</div>
 	<?php endif; ?>
 </div>

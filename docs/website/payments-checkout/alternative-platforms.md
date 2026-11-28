@@ -21,7 +21,7 @@ EDD is a popular choice if your site focuses on digital products and services. I
 2. Configure your payment gateways in **Downloads > Settings**
 3. Go to **Sell Services > Settings > General**
 4. Select **Easy Digital Downloads** as your e-commerce platform
-5. Click **Save Changes**
+5. Click **Save changes**
 
 **Where vendors and buyers work:** in the marketplace dashboard, the same as on every other platform. EDD's account page keeps receipts and downloads, and a buyer with service orders sees a link from Order History to their dashboard. The old EDD account addresses (`/service-orders/`, `/my-services/`, `/service-inbox/`, `/service-order/<id>/`) redirect to the matching dashboard section. A service download made in EDD and not linked to a marketplace service is not listed in the dashboard.
 
@@ -41,7 +41,7 @@ FluentCart is a newer, lightweight checkout plugin that focuses on speed and sim
 2. Configure Stripe or PayPal in **FluentCart > Settings**
 3. Go to **Sell Services > Settings > General**
 4. Select **FluentCart** as your e-commerce platform
-5. Click **Save Changes**
+5. Click **Save changes**
 
 FluentCart provides a single-page checkout experience with Stripe and PayPal built in.
 
@@ -76,6 +76,10 @@ Here is a practical guide:
 - **Selling only digital services?** Standalone mode or WooCommerce. EDD is purpose-built for digital products, but its rail is beta and cannot take a catalog purchase yet.
 - **Need the fastest checkout?** Standalone mode. FluentCart is beta and cannot take a catalog purchase yet.
 - **Need subscription billing?** Use WooCommerce with a subscriptions extension. Pro's own recurring services are not available -- every surface is switched off and there is no setting to turn them on.
+
+## Currency on EDD and FluentCart
+
+The shop plugin owns the currency on its route: WP Sell Services uses EDD's or FluentCart's store currency, symbol position and separators (and EDD's decimals), and its own currency fields become read-only. FluentCart's "ISO code before/after" positions show the currency symbol with a space instead.
 
 ## Switching Between Platforms
 

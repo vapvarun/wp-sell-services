@@ -136,7 +136,7 @@ if ( file_exists( $pro_file ) ) {
 	$pro = (string) file_get_contents( $pro_file );
 	$check( 'Pro hands its colour to wpss_brand_color', false !== strpos( $pro, "add_filter( 'wpss_brand_color'" ) );
 	$check( 'Pro sets no --wpss-primary copy of its own', false === strpos( $pro, '--wpss-primary:' ) );
-	$check( 'Pro hands over no colour while White Label is left at its default, so the theme still leads', false !== strpos( $pro, 'strcasecmp( $chosen, (string) WhiteLabelManager::DEFAULTS[\'primary_color\'] )' ) );
+	$check( 'Pro hands over no colour while White Label is left at its default, so the theme still leads', false !== strpos( $pro, "'' === \$chosen ? (string) \$color : \$chosen" ) );
 	foreach ( array( 'dashboard.css', 'analytics.css' ) as $pro_sheet ) {
 		$pro_css = (string) file_get_contents( WP_PLUGIN_DIR . '/wp-sell-services-pro/assets/css/' . $pro_sheet );
 		$check( "Pro {$pro_sheet} draws no fill colour as text and no indigo literal", ! preg_match( '/(?<![-\w])color:\s*var\(--wpss-primary\)|rgba\(\s*79,\s*70,\s*229/', $pro_css ) );

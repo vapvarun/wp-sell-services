@@ -9,7 +9,7 @@ Connect your marketplace to Amazon S3, Google Cloud Storage, or DigitalOcean Spa
 ## Before You Start
 
 You will need:
-- WP Sell Services Pro active and licensed
+- WP Sell Services Pro active
 - An account with your chosen cloud provider
 - Access credentials (API keys or service account) from the provider
 
@@ -30,14 +30,14 @@ You will need:
 1. Go to **IAM > Users > Add User**
 2. Create a user with programmatic access
 3. Attach the **AmazonS3FullAccess** policy (or a custom policy limited to your bucket)
-4. Save the **Access Key ID** and **Secret Access Key**
+4. Save the **Access key ID** and **Secret access key**
 
 ### Step 3: Configure in WP Sell Services
 
 1. Go to **Sell Services > Settings > Integrations**
 2. Select **Amazon S3** as the provider
 3. Enter your Access Key ID, Secret Access Key, bucket name, and region
-4. Click **Test Connection** to verify
+4. Click **Test connection** to verify
 5. Save Changes
 
 ---
@@ -65,7 +65,7 @@ You will need:
 2. Select **Google Cloud Storage** as the provider
 3. Upload or paste your service account JSON key
 4. Enter your bucket name
-5. Click **Test Connection** to verify
+5. Click **Test connection** to verify
 6. Save Changes
 
 ---
@@ -90,7 +90,7 @@ You will need:
 1. Go to **Sell Services > Settings > Integrations**
 2. Select **DigitalOcean Spaces** as the provider
 3. Enter your Key, Secret, Space name, and region
-4. Click **Test Connection** to verify
+4. Click **Test connection** to verify
 5. Save Changes
 
 ---
@@ -108,21 +108,32 @@ after confirming they are a party to that order.
 ### Test It
 
 Upload a delivery on a real order, then check your bucket: the file appears
-under `wpss/{order_id}/delivery/`. That is the end-to-end check.
+under `wpss/{order_id}/delivery/`, named `{file id}-{original name}`. That is the end-to-end check.
 
-**Test Connection** on the settings card verifies credentials, region and
-permissions on their own, which is the faster check when you are first
-setting up.
+**Test connection** on the settings card writes a small test file, downloads it
+through a signed link exactly as a buyer would, and deletes it. It fails if the
+credentials, region or permissions would stop buyers downloading, which is the
+faster check when you are first setting up.
 
 ### Fallback Behavior
 
-The upload endpoint falls back to the media library when the provider is set to
-Local or is not registered. If a **configured** provider fails -- bad
-credentials, network error -- it returns an error rather than silently writing
-locally, so a broken bucket cannot look like a working one.
+If an upload to the bucket fails (bad credentials, network error, outage), the
+file stays on your server and is served from there, so a delivery is never
+lost. The failure is written to the plugin log.
 
-There is no admin warning for a failing provider today. Watch for it in your own
-integration's error handling.
+Files larger than a quarter of PHP's `memory_limit` also stay on your server,
+because uploading them would exhaust memory (on a 256M limit, files over 64 MB).
+Raise `memory_limit` to send bigger files to the bucket, or change the cap with
+the `wpss_cloud_upload_max_bytes` filter.
+
+### Changing Bucket or Region
+
+Each file uploaded since version 2.0.0 remembers its bucket and region, so a
+later change leaves those files downloadable, as long as the old bucket and its
+credentials still exist. Files uploaded before 2.0.0 remember only the provider
+and are read from its current bucket and region: if you change either, copy
+those files to the new bucket first. Saving the settings warns you when such
+files exist.
 
 ---
 

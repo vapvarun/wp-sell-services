@@ -60,7 +60,9 @@
 		this.$dotsContainer = this.$container.find('.wpss-carousel-dots');
 
 		this.options = {
-			autoplay: this.$container.data('autoplay') === true || this.$container.data('autoplay') === 'true',
+			// A visitor who asked the system for less motion never gets autoplay.
+			autoplay: (this.$container.data('autoplay') === true || this.$container.data('autoplay') === 'true') &&
+				!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches),
 			interval: parseInt(this.$container.data('interval')) || 5000,
 			showDots: this.$container.data('dots') === true || this.$container.data('dots') === 'true',
 			showArrows: this.$container.data('arrows') === true || this.$container.data('arrows') === 'true'
@@ -93,22 +95,21 @@
 	};
 
 	/**
-	 * Get number of slides per view based on viewport.
+	 * Number of slides in view, measured from the layout.
+	 *
+	 * The stylesheet sizes slides from the block's Columns and the viewport,
+	 * so reading the result keeps paging in step with what is on screen.
 	 *
 	 * @return {number}
 	 */
 	WPSSBlocks.Carousel.prototype.getSlidesPerView = function() {
-		const viewportWidth = window.innerWidth;
+		const slideWidth = this.$slideItems.first().outerWidth(true);
 
-		if (viewportWidth <= 480) {
+		if (!slideWidth) {
 			return 1;
-		} else if (viewportWidth <= 768) {
-			return 2;
-		} else if (viewportWidth <= 1024) {
-			return 3;
 		}
 
-		return 4;
+		return Math.max(1, Math.round(this.$track.width() / slideWidth));
 	};
 
 	/**
@@ -151,12 +152,32 @@
 			self.goToSlide($(this).data('index'));
 		});
 
-		// Pause autoplay on hover.
+		// Pause autoplay while the pointer is over it or keyboard focus is inside it,
+		// resume only when neither is true.
 		if (this.options.autoplay) {
+			let hovered = false;
+			let focused = false;
+			const resume = function() {
+				if (!hovered && !focused) {
+					self.startAutoplay();
+				}
+			};
 			this.$container.on('mouseenter', function() {
+				hovered = true;
 				self.stopAutoplay();
 			}).on('mouseleave', function() {
-				self.startAutoplay();
+				hovered = false;
+				resume();
+			}).on('focusin', function() {
+				focused = true;
+				self.stopAutoplay();
+			}).on('focusout', function(e) {
+				// Focus moving between slides stays inside: keep paused.
+				if (e.relatedTarget && self.$container[0].contains(e.relatedTarget)) {
+					return;
+				}
+				focused = false;
+				resume();
 			});
 		}
 

@@ -31,8 +31,13 @@ function wpssServiceWizard(existingData = {}) {
 		// Current step
 		currentStep: 'basic',
 
-		// Step order
-		steps: ['basic', 'pricing', 'gallery', 'requirements', 'extras', 'review'],
+		// Step order: the chosen service type decides which steps apply.
+		get steps() {
+			const types = wpssWizard.serviceTypes || {};
+			const type  = types[this.data.service_type] || types.fixed;
+
+			return type && type.steps ? type.steps : ['basic', 'pricing', 'gallery', 'requirements', 'extras', 'review'];
+		},
 
 		// Completed steps tracking
 		completedSteps: new Set(),
@@ -40,6 +45,8 @@ function wpssServiceWizard(existingData = {}) {
 		// Loading states
 		saving: false,
 		publishing: false,
+		fileUploading: false,
+		fileError: '',
 
 		// Active package tab
 		activePackage: 'basic',
@@ -58,6 +65,8 @@ function wpssServiceWizard(existingData = {}) {
 
 		// Service data
 		data: {
+			service_type: 'fixed',
+			product_file: null,
 			title: '',
 			description: '',
 			category: '',
@@ -299,6 +308,12 @@ function wpssServiceWizard(existingData = {}) {
 					this.validationErrors.push(...this.pricingErrors());
 					break;
 
+				case 'file':
+					if (!this.data.product_file) {
+						this.validationErrors.push(wpssWizard.strings.validationFile);
+					}
+					break;
+
 				case 'gallery':
 					if (!this.data.gallery.main) {
 						this.validationErrors.push(wpssWizard.strings.validationImage);
@@ -419,6 +434,11 @@ function wpssServiceWizard(existingData = {}) {
 		extrasErrors() {
 			const errors = [];
 
+			// Add-ons are hidden for a type that sells none, so they cannot block it either.
+			if (!this.typeHasAddons()) {
+				return errors;
+			}
+
 			(this.data.extras || []).forEach((extra, i) => {
 				const title = (extra.title || '').trim();
 				const raw   = extra.price;
@@ -440,6 +460,98 @@ function wpssServiceWizard(existingData = {}) {
 			});
 
 			return errors;
+		},
+
+		/**
+		 * Whether the chosen service type sells paid add-ons.
+		 *
+		 * @return {boolean} True unless the type says otherwise.
+		 */
+		typeHasDelivery() {
+			const type = (wpssWizard.serviceTypes || {})[this.data.service_type];
+
+			return !type || false !== type.delivery;
+		},
+
+		/**
+		 * Upload a digital product's file as its new version (REST, multipart).
+		 * A new service is saved as a draft first, because the file belongs to it.
+		 *
+		 * @param {Event} event Change event of the file input.
+		 */
+		async uploadProductFile(event) {
+			const input = event.target;
+			const file  = input.files && input.files[0];
+
+			if (!file) {
+				return;
+			}
+
+			this.fileError     = '';
+			this.fileUploading = true;
+
+			try {
+				const wizard = document.getElementById('wpss-service-wizard');
+
+				if (!(parseInt(wizard.dataset.serviceId, 10) || 0)) {
+					await this._doSaveDraft();
+				}
+
+				const serviceId = parseInt(wizard.dataset.serviceId, 10) || 0;
+
+				if (!serviceId) {
+					throw new Error(wpssWizard.strings.uploadFailed);
+				}
+
+				const body = new FormData();
+				body.append('file', file);
+
+				const response = await fetch(wpssWizard.restUrl + 'services/' + serviceId + '/file', {
+					method: 'POST',
+					headers: { 'X-WP-Nonce': wpssWizard.restNonce },
+					credentials: 'same-origin',
+					body
+				});
+				const result = await response.json();
+
+				if (!response.ok) {
+					throw new Error(result.message || wpssWizard.strings.uploadFailed);
+				}
+
+				this.data.product_file = result;
+				this.refreshIcons();
+				this.validationErrors  = this.validationErrors.filter((e) => e !== wpssWizard.strings.validationFile);
+			} catch (error) {
+				this.fileError = error.message || wpssWizard.strings.uploadFailed;
+			} finally {
+				this.fileUploading = false;
+				input.value        = '';
+			}
+		},
+
+		/**
+		 * A byte count as buyers read it.
+		 *
+		 * @param {number} bytes Size in bytes.
+		 * @return {string} e.g. "2.4 MB".
+		 */
+		fileSizeLabel(bytes) {
+			const units = ['B', 'KB', 'MB', 'GB'];
+			let size    = Number(bytes) || 0;
+			let unit    = 0;
+
+			while (size >= 1024 && unit < units.length - 1) {
+				size /= 1024;
+				unit++;
+			}
+
+			return (unit ? size.toFixed(1) : size) + ' ' + units[unit];
+		},
+
+		typeHasAddons() {
+			const type = (wpssWizard.serviceTypes || {})[this.data.service_type];
+
+			return !type || false !== type.addons;
 		},
 
 		pricingErrors() {
@@ -483,7 +595,8 @@ function wpssServiceWizard(existingData = {}) {
 			// buyer can't Continue with $1–4.99 and only fail on the Publish AJAX.
 			const minPrice = parseFloat(wpssWizard.minPrice) || 0;
 
-			return !isNaN(price) && price > 0 && price >= minPrice && !isNaN(deliveryTime) && deliveryTime > 0;
+			// A digital product is delivered when paid, so it has no delivery time to check.
+			return !isNaN(price) && price > 0 && price >= minPrice && (!this.typeHasDelivery() || (!isNaN(deliveryTime) && deliveryTime > 0));
 		},
 
 		/**
@@ -705,7 +818,7 @@ function wpssServiceWizard(existingData = {}) {
 			}
 
 			const frame = wp.media({
-				title: type === 'main' ? ((wpssWizard.strings && wpssWizard.strings.selectMainImage) || 'Select Main Image') : ((wpssWizard.strings && wpssWizard.strings.addGalleryImage) || 'Add Gallery Image'),
+				title: type === 'main' ? ((wpssWizard.strings && wpssWizard.strings.selectMainImage) || 'Select main image') : ((wpssWizard.strings && wpssWizard.strings.addGalleryImage) || 'Add gallery image'),
 				multiple: false,
 				library: {
 					type: 'image'
@@ -720,6 +833,8 @@ function wpssServiceWizard(existingData = {}) {
 						id: attachment.id,
 						url: attachment.sizes.medium ? attachment.sizes.medium.url : attachment.url
 					};
+					// The main tile's remove button is drawn by Alpine after load.
+					this.refreshIcons();
 				} else if (type === 'images') {
 					// The gallery strip is keyed on image.id. The same attachment
 					// twice means the same key twice, which breaks Alpine's x-for
@@ -774,6 +889,8 @@ function wpssServiceWizard(existingData = {}) {
 			} else if (type === 'images' && index !== null) {
 				this.data.gallery.images.splice(index, 1);
 			}
+			// Removing the main image brings back the upload placeholder, whose icon Alpine re-adds raw.
+			this.refreshIcons();
 		},
 
 		/**

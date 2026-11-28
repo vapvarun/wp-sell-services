@@ -10,7 +10,7 @@
  *
  * @package WPSellServices\Templates
  * @since   1.0.0
- * @version 1.9.2
+ * @version 2.0.0
  *
  * @var int    $order_id     Order ID.
  * @var object $order        Order object.
@@ -96,6 +96,12 @@ $active_message_statuses = array(
 	'disputed',
 );
 $can_message             = in_array( $order->status, $active_message_statuses, true );
+
+// A finished order nobody wrote in has nothing to read and nowhere to write: no panel at all.
+$wpss_has_words = $has_older || array_filter( $messages, static fn( $m ) => 'system' !== ( $m->type ?? '' ) && (int) $m->sender_id > 0 );
+if ( ! $can_message && ! $wpss_has_words ) {
+	return;
+}
 
 /**
  * Hook: wpss_before_conversation
@@ -185,7 +191,7 @@ do_action( 'wpss_before_conversation', $order );
 				</p>
 			<?php endif; ?>
 			<?php
-			// CB7 (plans/ORDER-FLOW-AUDIT.md): friendlier date dividers so long
+			// CB7 (the 1.1 order-flow audit): friendlier date dividers so long
 			// threads are easy to scan. "Today" / "Yesterday" for the most
 			// common cases, weekday name for the previous 6 days, full date
 			// for older messages. Replaces the previous "April 25, 2026"
@@ -207,7 +213,7 @@ do_action( 'wpss_before_conversation', $order );
 				if ( $message_ts >= $week_threshold_ts ) {
 					return wpss_date_label( $message_ts, '—', $weekday_format );
 				}
-				return wpss_date_label( $message_ts, '—', get_option( 'date_format', 'F j, Y' ) );
+				return wpss_date_label( $message_ts, '—' );
 			};
 
 	foreach ( $messages as $message ) :

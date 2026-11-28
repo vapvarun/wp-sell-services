@@ -1092,6 +1092,626 @@
    "added": "2026-11-16",
    "fails_on": "1.9.3 tree before this commit (reactivated param and the new titles did not exist)",
    "check": "tests/test-smoke-1-9-3-polish.php"
+  },
+  {
+   "card": "10546236606",
+   "title": "the offline gateway text carried fixed light colours, unreadable under a theme's dark mode",
+   "guard": "static:offline-text-readable-in-dark-mode",
+   "added": "2026-11-26",
+   "fails_on": "main 1c1fea32 (4 FAIL)",
+   "check": "tests/test-offline-text-readable-in-dark-mode.php"
+  },
+  {
+   "card": "10545984846",
+   "title": "icons Alpine adds after load were never redrawn, so gallery buttons rendered empty",
+   "guard": "static:gallery-icons-after-select-and-remove",
+   "added": "2026-11-26",
+   "fails_on": "main 1c1fea32 (4 FAIL)",
+   "check": "tests/test-gallery-icons-after-select-and-remove.php"
+  },
+  {
+   "card": "10380882200",
+   "title": "a refused upload was skipped with continue, so the buyer was never told and the order started without it",
+   "guard": "static:requirements-refused-upload-is-reported",
+   "added": "2026-11-26",
+   "fails_on": "main 1c1fea32 (4 FAIL)",
+   "check": "tests/test-requirements-refused-upload-is-reported.php"
+  },
+  {
+   "card": "10546305098",
+   "title": "a write route let the review's buyer rewrite a review the owner decided is final",
+   "guard": "static:review-is-final-for-the-buyer",
+   "added": "2026-11-26",
+   "fails_on": "main 1c1fea32 (PATCH 200, row changed)",
+   "check": "tests/test-review-is-final-for-the-buyer.php"
+  },
+  {
+   "card": "10546305005",
+   "title": "an empty review passed the service and surfaced as a generic 500 instead of a reason",
+   "guard": "static:empty-review-refused-with-reason",
+   "added": "2026-11-26",
+   "fails_on": "main 1c1fea32 (7 FAIL)",
+   "check": "tests/test-empty-review-refused-with-reason.php"
+  },
+  {
+   "card": "10511341034",
+   "title": "three readers used the demo-only key instead of the stored expiry, so every real request showed an em dash",
+   "guard": "static:request-open-until-one-reader",
+   "added": "2026-11-26",
+   "fails_on": "main 1c1fea32 (admin em dash, model empty, API empty)",
+   "check": "tests/test-request-open-until-one-reader.php"
+  },
+  {
+   "card": "10379875093",
+   "title": "a notice told the vendor to start work on a hire that was still unpaid",
+   "guard": "static:proposal-accepted-copy-follows-payment",
+   "added": "2026-11-26",
+   "fails_on": "main 1c1fea32 (2 FAIL)",
+   "check": "tests/test-proposal-accepted-copy-follows-payment.php"
+  },
+  {
+   "card": "10545978302",
+   "title": "a REST writer ignored a field the app sends, so FAQs were silently lost; blank rows were stored",
+   "guard": "static:rest-service-faqs-saved",
+   "added": "2026-11-26",
+   "fails_on": "main 1c1fea32 (4 FAIL); 9a27f122 (blank row stored)",
+   "check": "tests/test-rest-service-faqs-saved.php"
+  },
+  {
+   "card": "10545808114",
+   "title": "block attributes were never passed to the shared card template, so the toggles did nothing",
+   "guard": "static:buyer-requests-block-toggles",
+   "added": "2026-11-26",
+   "fails_on": "main 1c1fea32 (3 FAIL)",
+   "check": "tests/test-buyer-requests-block-toggles.php"
+  },
+  {
+   "card": "10545805738",
+   "title": "one value read by different rules on different surfaces (vendor bio)",
+   "guard": "static:vendor-bio-falls-back-to-wp-profile",
+   "added": "2026-11-26",
+   "fails_on": "main 1c1fea32 (2 FAIL); 05abb617 (REST readers)",
+   "check": "tests/test-vendor-bio-falls-back-to-wp-profile.php"
+  },
+  {
+   "card": "10545808390",
+   "title": "motion that starts by itself was on by default with no keyboard or reduced-motion pause",
+   "guard": "static:featured-carousel-motion",
+   "added": "2026-11-26",
+   "fails_on": "27da5f84^ (7 FAIL)",
+   "check": "tests/test-featured-carousel-motion.php"
+  },
+  {
+   "card": "10545751792",
+   "title": "uninstall called a helper from a file it never loaded, after dropping the tables",
+   "guard": "static:uninstall-loads-what-it-calls",
+   "added": "2026-11-26",
+   "fails_on": "main 1c1fea32 (7 FAIL)",
+   "check": "tests/test-uninstall-loads-what-it-calls.php"
+  },
+  {
+   "card": "10545750765,10545751632",
+   "title": "the confirm step trusted the browser request instead of the charge's stored buyer and selection",
+   "guard": "static:confirm-trusts-stored-metadata",
+   "added": "2026-11-26",
+   "fails_on": "main 1c1fea32 (7 FAIL)",
+   "check": "tests/test-confirm-trusts-stored-metadata.php"
+  },
+  {
+   "card": "10546216275",
+   "title": "a list row offered an action the order page itself withholds (pay an offline order awaiting confirmation)",
+   "guard": "static:offline-order-row-cta",
+   "added": "2026-11-26",
+   "fails_on": "main 1c1fea32 (2 FAIL)",
+   "check": "tests/test-offline-order-row-cta.php"
+  },
+  {
+   "card": "10511340927",
+   "title": "a column was read as the parent order for every order type, so the refusal page's back link was empty",
+   "guard": "static:pay-page-back-link",
+   "added": "2026-11-26",
+   "fails_on": "main 1c1fea32 (proposal link empty)",
+   "check": "tests/test-pay-page-back-link.php"
+  },
+  {
+   "card": "10545751953",
+   "title": "a pay link was offered where the pay page then refuses payment",
+   "guard": "static:pay-link-only-when-payable",
+   "added": "2026-11-26",
+   "fails_on": "1.9.4 tree with the two files at HEAD (6 FAIL)",
+   "check": "tests/test-pay-link-only-when-payable.php"
+  },
+  {
+   "card": "10549241541",
+   "title": "the stylesheet and the script each worked out slides per view from the window width and ignored the block's Columns",
+   "guard": "static:featured-carousel-columns",
+   "added": "2026-11-26",
+   "fails_on": "b18e6ebd (18 FAIL)",
+   "check": "tests/test-featured-carousel-columns.php"
+  },
+  {
+   "card": "10545751953",
+   "title": "a button whose only handler was an inline script on a different page (Decline on the extension page)",
+   "guard": "static:extension-decline-wired",
+   "added": "2026-11-26",
+   "fails_on": "a07607ff (6 FAIL)",
+   "check": "tests/test-extension-decline-wired.php"
+  },
+  {
+   "card": "10549262537",
+   "title": "a one-line flex row with a nowrap child and no wrap, so a narrow card pushed the level badge past its edge",
+   "guard": "static:service-card-badge-wraps",
+   "added": "2026-11-26",
+   "fails_on": "db74e013 (8 FAIL)",
+   "check": "tests/test-service-card-badge-wraps.php"
+  },
+  {
+   "card": "10549276571",
+   "title": "a classic render path inside a block theme kept core's block-theme timing for the script-module import map",
+   "guard": "static:block-theme-shim-prints-module-map",
+   "added": "2026-11-26",
+   "fails_on": "7c06c3bb (4 FAIL)",
+   "check": "tests/test-block-theme-shim-prints-module-map.php"
+  },
+  {
+   "card": "10545751792",
+   "title": "uninstall left wpss caps on administrator and vendors with no role, including when the default role was Vendor",
+   "guard": "static:uninstall-strips-every-cap",
+   "added": "2026-11-26",
+   "fails_on": "b47d93c2 (6 FAIL); 8d0f12ed with default role Vendor (2 FAIL)",
+   "check": "tests/test-uninstall-strips-every-cap.php"
+  },
+  {
+   "card": "10549397728",
+   "title": "closing a request from the dashboard or setting it to Draft in the edit form left its status Open in the admin list",
+   "guard": "static:request-close-records-status",
+   "added": "2026-11-26",
+   "fails_on": "91575683 (2 FAIL); f79ce5a4 edit-form door (1 FAIL)",
+   "check": "tests/test-request-close-records-status.php"
+  },
+  {
+   "card": "10549776724",
+   "title": "the hidden reorder error showed as an empty pink box under Order again",
+   "guard": "static:hidden-notice-stays-hidden",
+   "added": "2026-11-26",
+   "fails_on": "dc2eafb9 (4 FAIL)",
+   "check": "tests/test-hidden-notice-stays-hidden.php"
+  },
+  {
+   "card": "10550073503",
+   "title": "the colour picker's href=\"#\" handle sent Settings back to General",
+   "guard": "static:settings-bare-hash-stays",
+   "added": "2026-11-26",
+   "fails_on": "a604d408 (2 FAIL)",
+   "check": "tests/test-settings-bare-hash-stays.cjs"
+  },
+  {
+   "card": "10549300372",
+   "title": "request cards offered Send Proposal to the request's own buyer and to non-vendors",
+   "guard": "static:request-card-proposal-cta",
+   "added": "2026-11-26",
+   "fails_on": "c6ff2357 (4 FAIL)",
+   "check": "tests/test-request-card-proposal-cta.php"
+  },
+  {
+   "card": "10550832206",
+   "title": "the desktop buyer-request sidebar kept the drawer's z-index and covered the theme's sticky header",
+   "guard": "static:request-sidebar-under-header",
+   "added": "2026-11-26",
+   "fails_on": "cd9fba2c (4 FAIL)",
+   "check": "tests/test-request-sidebar-under-header.php"
+  },
+  {
+   "card": "10550835232",
+   "title": "archive filter columns tucked under the theme's sticky header (fixed 2rem, and an unscoped .admin-bar drawer offset)",
+   "guard": "static:archive-sidebars-clear-header",
+   "added": "2026-11-26",
+   "fails_on": "09b98163 (12 FAIL)",
+   "check": "tests/test-archive-sidebars-clear-header.php"
+  },
+  {
+   "card": "10550842296",
+   "title": "with Plain permalinks the checkout link and the gateway webhook URLs landed on the blog home",
+   "guard": "static:routes-work-on-plain-permalinks",
+   "added": "2026-11-26",
+   "fails_on": "7760b2ef provider (1 FAIL); helpers absent before",
+   "check": "tests/test-routes-work-on-plain-permalinks.php"
+  },
+  {
+   "card": "10550842350",
+   "title": "the wizard promised open vendor sign-up while WordPress registration was off, with no screen saying why",
+   "guard": "static:signup-switch-matches-vendor-registration",
+   "added": "2026-11-26",
+   "fails_on": "664b2155 (3 FAIL)",
+   "check": "tests/test-signup-switch-matches-vendor-registration.php"
+  },
+  {
+   "card": "10550842399",
+   "title": "offline orders waiting for Mark as paid were counted on no Action items card or menu bubble",
+   "guard": "static:offline-payments-to-confirm",
+   "added": "2026-11-26",
+   "fails_on": "88e42ea7 (4 FAIL)",
+   "check": "tests/test-offline-payments-to-confirm.php"
+  },
+  {
+   "card": "10550841989",
+   "title": "buyers and vendors were never told a delivered order completes on its own after auto_complete_days",
+   "guard": "static:auto-complete-date-shown",
+   "added": "2026-11-26",
+   "fails_on": "52e59055 (7 FAIL)",
+   "check": "tests/test-auto-complete-date-shown.php"
+  },
+  {
+   "card": "10550842456",
+   "title": "the dashboard welcome tour auto-started over the service wizard",
+   "guard": "static:tour-waits-on-dashboard-sections",
+   "added": "2026-11-26",
+   "fails_on": "406320ba (6 FAIL)",
+   "check": "tests/test-tour-waits-on-dashboard-sections.php"
+  },
+  {
+   "card": "10550848421",
+   "title": "an empty Services page offered no next step, and Become a Vendor links missed the mapped page",
+   "guard": "static:empty-services-next-step",
+   "added": "2026-11-27",
+   "fails_on": "2c7fb46e (4 FAIL)",
+   "check": "tests/test-empty-services-next-step.php"
+  },
+  {
+   "card": "10550887879",
+   "title": "no screen tied the 0-day clearance default to the dispute window, so disputes could land after a withdrawal unannounced",
+   "guard": "static:clearance-names-dispute-window",
+   "added": "2026-11-27",
+   "fails_on": "09120c15 (5 FAIL)",
+   "check": "tests/test-clearance-names-dispute-window.php"
+  },
+  {
+   "card": "10550887795",
+   "title": "setup work left after the wizard was scattered across notices, with nothing for an empty catalog",
+   "guard": "static:finish-setting-up-block",
+   "added": "2026-11-27",
+   "fails_on": "2d7fa9a0 (7 FAIL)",
+   "check": "tests/test-finish-setting-up-block.php"
+  },
+  {
+   "card": "10550887837",
+   "title": "no reminder before a delivered order auto-completed, so a buyer who missed one email lost their revision",
+   "guard": "static:auto-complete-reminder",
+   "added": "2026-11-27",
+   "fails_on": "b58d2ee1 (8 FAIL)",
+   "check": "tests/test-auto-complete-reminder.php"
+  },
+  {
+   "card": "10550910764",
+   "title": "Vendors, Disputes and Withdrawals menus had no count while their Dashboard cards did",
+   "guard": "static:admin-menu-queue-counts",
+   "added": "2026-11-27",
+   "fails_on": "6b6230e1 (7 FAIL)",
+   "check": "tests/test-admin-menu-queue-counts.php"
+  },
+  {
+   "card": "10550911651",
+   "title": "a vendor with no services was sent from Sales Orders to an empty Services list",
+   "guard": "static:new-vendor-sales-next-step",
+   "added": "2026-11-27",
+   "fails_on": "6b6230e1 (2 FAIL)",
+   "check": "tests/test-new-vendor-sales-next-step.php"
+  },
+  {
+   "card": "10550988379",
+   "title": "webhooks dropped after a checkout route switch; shop refunds stopped syncing; one refund could be recorded twice",
+   "guard": "static:payment-callback-every-rail",
+   "added": "2026-11-27",
+   "fails_on": "6037e037 (8 FAIL)",
+   "check": "tests/test-payment-callback-every-rail.php"
+  },
+  {
+   "card": "10550988379",
+   "title": "shop order sync registered only while that shop was the checkout route",
+   "guard": "static:store-order-sync-off-route",
+   "added": "2026-11-27",
+   "fails_on": "Pro a1fd28c (13 FAIL)",
+   "check": "../wp-sell-services-pro/tests/test-store-order-sync-off-route.php"
+  },
+  {
+   "card": "10550988413",
+   "title": "a gateway switched off mid-payment refused the confirm, leaving a charged card with no order",
+   "guard": "static:finish-payment-on-disabled-gateway",
+   "added": "2026-11-27",
+   "fails_on": "bf988b96 (6 FAIL)",
+   "check": "tests/test-finish-payment-on-disabled-gateway.php"
+  },
+  {
+   "card": "10551462915",
+   "title": "lowercase currency codes from Stripe read as 2 decimals, so JPY/KRW/BHD sales looked underpaid",
+   "guard": "static:currency-decimals-any-case",
+   "added": "2026-11-27",
+   "fails_on": "77c0fb1b (5 FAIL)",
+   "check": "tests/test-currency-decimals-any-case.php"
+  },
+  {
+   "card": "10551462962",
+   "title": "refund lock was a get-then-set transient and rail refunds took none, so concurrent refunds double-booked or lost a clawback",
+   "guard": "static:refund-lock-across-requests",
+   "added": "2026-11-27",
+   "fails_on": "af9902d5 (4 FAIL)",
+   "check": "tests/test-refund-lock-across-requests.php"
+  },
+  {
+   "card": "10550988500",
+   "title": "PayPal and Razorpay webhooks answered 200 and stored the dedup key even when settling failed, so the provider never retried",
+   "guard": "static:webhook-retry-on-failure",
+   "added": "2026-11-27",
+   "fails_on": "c30742a6 / Pro a38c0d4 (8 FAIL)",
+   "check": "tests/test-webhook-retry-on-failure.php"
+  },
+  {
+   "card": "10550988459",
+   "title": "lost chargebacks were never recorded: the order stayed completed and the vendor kept money the platform lost",
+   "guard": "static:chargeback-lost-is-refund",
+   "added": "2026-11-27",
+   "fails_on": "93999b71 / Pro e03ced7 (5 FAIL)",
+   "check": "tests/test-chargeback-lost-is-refund.php"
+  },
+  {
+   "card": "10551463043",
+   "title": "commission reported recorded after a failed vendor credit (Connect then debited it), and the credit was booked in the store currency",
+   "guard": "static:commission-credit-must-land",
+   "added": "2026-11-27",
+   "fails_on": "20b0017a (7 FAIL)",
+   "check": "tests/test-commission-credit-must-land.php"
+  },
+  {
+   "card": "10551463105",
+   "title": "a manual withdrawal could be marked paid while a PayPal batch had the same money in flight",
+   "guard": "static:mark-paid-honours-payout-reservation",
+   "added": "2026-11-27",
+   "fails_on": "73a7915c (3 FAIL)",
+   "check": "tests/test-mark-paid-honours-payout-reservation.php"
+  },
+  {
+   "card": "10551463173",
+   "title": "demo (Test) payments came back on a live store whenever every real method was briefly off",
+   "guard": "static:demo-payments-latch-off-once-live",
+   "added": "2026-11-27",
+   "fails_on": "4c0b9c07 (5 FAIL)",
+   "check": "tests/test-demo-payments-latch-off-once-live.php"
+  },
+  {
+   "card": "10550988589",
+   "title": "Pro REST payment routes created orders on a disabled Razorpay/Offline, dropped quantity/add-ons/pay_order, and offline bank details vanished when Offline was turned off",
+   "guard": "static:rest-payment-routes-honour-enabled",
+   "added": "2026-11-27",
+   "fails_on": "Pro d42c660 + Free 07f07ddc (7 FAIL)",
+   "check": "../wp-sell-services-pro/tests/test-rest-payment-routes-honour-enabled.php"
+  },
+  {
+   "card": "10550988543",
+   "title": "an unlicensed or lapsed Pro switched features off (Razorpay refunds, Connect/plan/recurring webhooks, Pro REST, app, storage, schema migrations)",
+   "guard": "static:licence-updates-only",
+   "added": "2026-11-27",
+   "fails_on": "Pro 310754f (9 FAIL)",
+   "check": "../wp-sell-services-pro/tests/test-licence-updates-only.php"
+  },
+  {
+   "card": "10551464914",
+   "title": "order-file folder above WordPress shared across sites (delete/uninstall took another site's files), served from a web root while reported private, old files 404 after a folder switch, bucket deletes inline",
+   "guard": "static:order-files-folder-safety",
+   "added": "2026-11-27",
+   "fails_on": "6ef3b5e0 (7 FAIL)",
+   "check": "tests/test-order-files-folder-safety.php"
+  },
+  {
+   "card": "10551464875",
+   "title": "two order files with the same name shared a bucket key (second overwrote the first) and stored names were guessable",
+   "guard": "static:order-file-names-unique",
+   "added": "2026-11-27",
+   "fails_on": "bec24492 (3 FAIL)",
+   "check": "tests/test-order-file-names-unique.php"
+  },
+  {
+   "card": "10551464950",
+   "title": "request briefs listed by core REST to visitors, foreign media ids in messages, store ignored upload context, files left on failed saves, '..' resolved to a folder, dead upload/dispute code, dispute timeline leaked storage internals",
+   "guard": "static:file-access-holes",
+   "added": "2026-11-27",
+   "fails_on": "aa5f5eb8 (13 FAIL)",
+   "check": "tests/test-file-access-holes.php"
+  },
+  {
+   "card": "10551464838",
+   "title": "S3/Spaces signed links double-encoded (AWS refused every download), whole-file uploads fataled on big files, records lost their bucket on a settings change, Test connection never signed a link",
+   "guard": "static:cloud-storage-links",
+   "added": "2026-11-27",
+   "fails_on": "c7005c61 + Pro a5f6a1c (13 FAIL)",
+   "check": "../wp-sell-services-pro/tests/test-cloud-storage-links.php"
+  },
+  {
+   "card": "10551488242",
+   "title": "Payment modules keyed by name: an off Test gateway still confirmed payments, manual methods other than 'offline' were swept as abandoned and had no Mark as paid, checkout offered methods that cannot take the currency, Stripe hid itself from ZAR/KWD stores; QA bounce: an unregistered slug counted as manual, so Test (WP_DEBUG off) and Razorpay (Pro off) became manual and the test fataled when Test was unregistered",
+   "guard": "static:payment-module-contract",
+   "added": "2026-11-27",
+   "fails_on": "2e42cdce + Pro 19bf5ee (fatal on missing wpss_gateway_supports; behaviour probe: 3 FAIL); bounce fix fails on 2d37126b (with Razorpay/Test unregistered both read as manual)",
+   "check": "tests/test-payment-module-contract.php"
+  },
+  {
+   "card": "10551474179",
+   "title": "Currency not used uniformly: order amounts in emails, the Pay button and the tip receipt shown in the store currency; 'usd' missed the symbol lookup; the saved decimal places overrode JPY/KWD; USD fallbacks; a second currency door on Manual Order; the currency could change under existing orders; separators fixed at 1,234.56; shop routes kept our formatting",
+   "guard": "static:currency-uniform",
+   "added": "2026-11-27",
+   "fails_on": "08002316 (8 checks fail, then fatal on missing wpss_money_js_config)"
+  },
+  {
+   "card": "10551488326",
+   "title": "No single place to switch payment methods on or off or order them: each method lived in its own card, the checkout listed them in registration order, and a switch had to round-trip each gateway's full settings form",
+   "guard": "static:payment-methods-overview",
+   "added": "2026-11-27",
+   "fails_on": "80aabf60 (fatal on missing wpss_save_payment_methods)"
+  },
+  {
+   "card": "10551488326",
+   "title": "Payment REST had a second path per gateway: Razorpay only on Pro's own routes, who may pay an order differed (Stripe let an admin pay a buyer's order, PayPal did not), Pro's /razorpay/verify answered 200 to a failed signature, and /offline/submit built its own order",
+   "guard": "static:payment-rest-one-path",
+   "added": "2026-11-27",
+   "fails_on": "80aabf60 + Pro 2f63030 (12 checks fail)"
+  },
+  {
+   "card": "10551488386",
+   "title": "Recurring renewals bypassed the one credit path: inserted already paid with no charge id, no paid hook, a duplicate order on every webhook retry, a second wait for requirements, and billing hard-typed to Stripe in four places",
+   "guard": "static:recurring-renewal-one-path",
+   "added": "2026-11-27",
+   "fails_on": "86b14264 + Pro 0a7d115 (pause/resume missing from the interface, no provider resolver; renewal: 6 checks fail)"
+  },
+  {
+   "card": "10551488386",
+   "title": "Payout rails were hard-coded in Pro's coordinator; Stripe Connect was offered with Stripe checkout off; PayPal Payouts had two switches that could disagree and the features screen read a third rule; a vendor who chose bank transfer was still batch-paid at an old PayPal email",
+   "guard": "static:payout-registry",
+   "added": "2026-11-27",
+   "fails_on": "86b14264 + Pro 0a7d115 (registry keys and helpers missing; bank vendor paid at old@example.com)"
+  },
+  {
+   "card": "10551703287",
+   "title": "Templates changed since the last release kept @version 1.9.3 (three emails and single-request), so a theme override of the old copy was never reported outdated; the check compared against the unbumped plugin version and passed them",
+   "guard": "static:template-contract",
+   "added": "2026-11-28",
+   "fails_on": "bfebfc01 (4 templates at 1.9.3, the old rule passed them; 12 more failed it)"
+  },
+  {
+   "card": "10553225092",
+   "title": "An opened bank chargeback (Stripe charge.dispute.created, PayPal CUSTOMER.DISPUTE.CREATED, Razorpay payment.dispute.created) was ignored: the owner heard nothing and the order showed nothing until the money was gone",
+   "guard": "static:chargeback-opened",
+   "added": "2026-11-28",
+   "fails_on": "4b366116 (base, Stripe and PayPal gateways ignore the opened events; 6 checks fail)"
+  },
+  {
+   "card": "10551496924",
+   "title": "Each Pro feature had its own on/off switch in its own settings card (or none: analytics, tiered commission and recurring always booted), so an owner could not see or switch features in one place and nothing stopped a feature running without what it needs",
+   "guard": "static:feature-modules",
+   "added": "2026-11-28",
+   "fails_on": "f3eb15f5 (no wpss_modules registry: the first check fails and the test stops)"
+  },
+  {
+   "card": "10551464986",
+   "title": "Buyer-request briefs and pre-sale contact files sat in wp-content/uploads behind an unlisted URL, so anyone holding the link opened them; order, request and contact files each had their own storage and gate, old message and dispute rows were never migrated, a stored URL to another host was followed, and the download name was mangled",
+   "guard": "static:file-scopes",
+   "added": "2026-11-28",
+   "fails_on": "87990a11 (no wpss_can_read_file: the first check fails and the test stops)"
+  },
+  {
+   "card": "10551449478",
+   "title": "Every service was sold the same way: a vendor who prices by quote had no way to list without a buy button, and nothing stopped a package being bought on such a service through the cart, checkout or REST",
+   "guard": "static:service-types",
+   "added": "2026-11-28",
+   "fails_on": "e22abfbc (no wpss_get_service_types: the first check fails and the test stops)"
+  },
+  {
+   "card": "10551449503",
+   "title": "A file could only be sold as a service the vendor delivered by hand: no product file, no delivery at payment, no buyer downloads list, and nothing kept a buyer of a refunded order or another member from a paid file",
+   "guard": "static:digital-products",
+   "added": "2026-11-28",
+   "fails_on": "2b113edf (no digital type or wpss_add_product_file: the first check fails and the test stops)"
+  },
+  {
+   "card": "10551449528",
+   "title": "A vendor could not make a buyer a private offer from a conversation: a custom price only existed as a public buyer request every member could see and every vendor could bid on",
+   "guard": "static:private-offers",
+   "added": "2026-11-28",
+   "fails_on": "67e0644c (no wpss_send_private_offer: the first check fails and the test stops)"
+  },
+  {
+   "card": "10551488457",
+   "title": "A third-party payment method had no guide and no template, and had to copy Offline's 40-line cart order writer; the contract test checked only our own gateways, and a Razorpay refund fataled when the provider answered without a refund",
+   "guard": "static:payment-module-contract",
+   "added": "2026-11-28",
+   "fails_on": "5ec991f6 (no open_pending_cart_orders: the sample's cart checkout fatals) + Pro 3a7fc34 (TypeError in RazorpayGateway::process_refund on a failed provider call)",
+   "check": "tests/test-payment-module-contract.php"
+  },
+  {
+   "card": "10553802439",
+   "title": "The admin Payment Actions box said 'Offline Payment - Awaiting Confirmation' for every manual gateway, so a bank transfer order was labelled Offline at the moment the owner confirmed it",
+   "guard": "static:payment-module-contract",
+   "added": "2026-11-28",
+   "fails_on": "4a49e053 (heading reads 'Offline Payment - Awaiting Confirmation' on the sample's order)",
+   "check": "tests/test-payment-module-contract.php"
+  },
+  {
+   "card": "10553806039",
+   "title": "A WP-CLI run started with a relative --path computed the private file store from ABSPATH '.../../../' by string, landed in the wrong folder and could not find files the website stored (3 digital-product checks failed that way)",
+   "guard": "static:digital-products",
+   "added": "2026-11-28",
+   "fails_on": "9c2dcd31 run as wp --path=../../.. from the plugin folder (4 FAIL: the store path contains '..', then the stored-bytes and both delete checks)",
+   "check": "tests/test-digital-products.php"
+  },
+  {
+   "card": "",
+   "title": "One order state showed two names (chip 'Awaiting payment', badge 'Pending Payment'), badges came in three cases from CSS text-transform, and statuses with no palette rule (admin 'Hired') rendered as plain text: every status pill now renders through wpss_status_class() from a sentence-case label map, and every status key a badge can show has a colour in both palette copies",
+   "guard": "static:status-badge-contract",
+   "added": "2026-11-28",
+   "fails_on": "1f3aab51 (30 FAIL: missing colours for hired, publish, paused, draft, expired, declined and others; text-transform on featured, pro and status badges)",
+   "check": "tests/test-status-badge-contract.php",
+   "note": "Removed the dashboard's second palette (.wpss-status--*), the service-card and request-badge palettes, and two copied order-status maps"
+  },
+  {
+   "card": "",
+   "title": "wp-admin had no one shell: Pro's licence banner showed on every wp-admin screen, a 'Needs your attention' line repeated on every WPSS page, four tile styles drifted, the Orders All view counted tips and extensions that the Dashboard tile left out, and Service Moderation off showed no list",
+   "guard": "static:admin-shell-contract",
+   "added": "2026-11-28",
+   "fails_on": "eeed16e5 with Pro cdfb4b4 (3 FAIL: licence reminder printed off the Dashboard twice, Orders with no type not filtered to service orders)",
+   "check": "tests/test-admin-shell-contract.php",
+   "note": "Also bin/check-ux-conformance.php rules legacy-admin-tile and legacy-admin-tile-css fail on any retired tile class"
+  },
+  {
+   "card": "10268055975",
+   "title": "Dashboard lists disagreed with themselves: stat tiles beside the chips counted differently (Buyer Requests said 8 Active for a buyer with 1 open request), Requests, Proposals and Disputes had no filter, and Disputes stopped at 50 rows",
+   "guard": "static:dashboard-list-chips",
+   "added": "2026-11-28",
+   "fails_on": "cf0abb77 (orders: no stat tiles FAIL; requests, proposals and disputes have no chips to sum)",
+   "check": "tests/test-sales-active-count.php",
+   "note": "Every chip on orders and sales equals the rows it lists; on every list the chips add up to All"
+  },
+  {
+   "card": "",
+   "title": "Public pages did not share one shell: Buyer Requests had a hand-written heading and no search, Vendors had no search, Log In and Become a Vendor printed two headings, the single service had a plain Contact Vendor link beside the profile's Contact Me button, and a hired request offered visitors a proposal",
+   "guard": "static:public-pages-shell",
+   "added": "2026-11-28",
+   "fails_on": "def958ba (vendor search ignored: a no-match search counted every vendor, 2 FAIL; request toolbar had no search box)",
+   "check": "tests/test-public-pages-shell.php",
+   "note": "Also tests/test-request-archive-toolbar.php: the requests search narrows the real archive query and keeps sort and budget"
+  },
+  {
+   "card": "",
+   "title": "Finished surfaces read as unfinished: emails in WooCommerce purple on every rail, a rejected applicant shown a Start selling button the server refuses, message previews showing status lines, no way to see or filter how a service is sold, an owned digital product offered only as a new purchase, an empty conversation panel and an undated Delivered step on finished orders, a boxed tip receipt, and the finished order page cut off by a fatal in the tip presets",
+   "guard": "static:finished-surfaces",
+   "added": "2026-11-28",
+   "fails_on": "f209ae10 (email colour #7f54b3, white-label default overrides the store colour, no closed-notice helper: 4 FAIL then fatal)",
+   "check": "tests/test-finished-surfaces.php",
+   "note": "The order page fatal came from c84df1f6 removing $currency while the tip modal still read it; the test renders the whole finished order page"
+  },
+  {
+   "card": "",
+   "title": "One moment printed three ways: the order timeline said 'Jun 26, 2026 at 10:00 AM', the order details 'June 26, 2026 10:00 am' and admin tables 'Jun 26' - 23 date labels passed their own format instead of following Settings > General",
+   "guard": "static:time-formatter",
+   "added": "2026-11-28",
+   "fails_on": "551281e2 (timeline.php, conversation.php and 9 admin files carry a literal day format)",
+   "check": "bin/check-time-formatter.php",
+   "note": "Machine formats (Y-m-d keys, input values) and the month-year 'Member since' stay literal; the rule only matches a day format"
+  },
+  {
+   "card": "10554052748",
+   "title": "Admin boxes wore five looks: rounded 8-12px cards, square postboxes, a 3px accent edge on the active queue tile that shifted its content, and labels split mid-word; Pro white label also painted the admin purple from a #7f54b3 default nobody chose",
+   "guard": "static:admin-box-contract",
+   "added": "2026-11-28",
+   "fails_on": "edde222f (6 failures with the HEAD admin CSS of Free and Pro swapped in)",
+   "check": "tests/test-admin-box-contract.php",
+   "note": "Covers every wp-admin-only sheet in Free plus Pro admin.css; shared sheets keep the frontend look and get admin overrides under .wp-admin. A line marked box-ok: is an allowed exception"
+  },
+  {
+   "card": "",
+   "title": "Buttons in mixed case, even within one row: 'View Request' beside 'View order', 'Create Service', 'Contact Vendor' beside 'Save to favorites'",
+   "guard": "static:button-copy-sentence-case",
+   "added": "2026-11-28",
+   "fails_on": "60de9ed5 (templates/content-request-card.php: 'Send Proposal', 'View Request'); e0c0f2f1 (src/Admin/Settings.php: 'Save General Settings', 'Send Test Email')",
+   "check": "tests/test-button-copy-sentence-case.php",
+   "note": "Reads every <button>/<a> with .wpss-btn or .button, and every submit_button() label, across templates and src of Free and Pro (CLI output excluded). Product names, package tiers and acronyms keep their capitals; block titles in the editor follow core's Title Case"
   }
  ]
 }

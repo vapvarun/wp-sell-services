@@ -43,11 +43,13 @@ $service = get_posts(
 	array(
 		'post_type'      => 'wpss_service',
 		'post_status'    => 'publish',
-		'posts_per_page' => 1,
+		'posts_per_page' => 50,
 		'fields'         => 'ids',
 		'author__not_in' => array( 1 ), // The probe buys as user 1, who cannot buy their own service.
 	)
 );
+// A quote-priced or file-less service is refused before any price is read.
+$service = array_values( array_filter( $service, static fn( $id ) => '' === wpss_service_unavailable_reason( (int) $id ) ) );
 
 if ( ! $service ) {
 	echo "  SKIP  no published service on this install\n";
@@ -257,13 +259,14 @@ $two = get_posts(
 	array(
 		'post_type'      => 'wpss_service',
 		'post_status'    => 'publish',
-		'posts_per_page' => 2,
+		'posts_per_page' => 50,
 		'fields'         => 'ids',
 		'author__not_in' => array( 1 ), // The probe buys as user 1, who cannot buy their own service.
 		'meta_key'       => '_wpss_packages', // phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_key
 	)
 );
-$two = array_map( 'intval', $two );
+// Two services that can be bought; a quote-priced line is refused and would drop out of the charge.
+$two = array_slice( array_values( array_filter( array_map( 'intval', $two ), static fn( $id ) => '' === wpss_service_unavailable_reason( $id ) ) ), 0, 2 );
 
 if ( count( $two ) < 1 ) {
 	echo "  SKIP  no service by another author for the cart probe\n";

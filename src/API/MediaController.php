@@ -124,8 +124,7 @@ class MediaController extends RestController {
 		// meant to be seen). Anything that belongs to an order goes through
 		// the private order store on the order routes instead
 		// (Basecamp 10264291163).
-		// 'request': a buyer request is a public page vendors browse, so its
-		// brief and reference files are public by nature too.
+		// 'request': a buyer-request brief, stored in the private store behind the request's read gate.
 		if ( ! in_array( $context, array( 'avatar', 'portfolio', 'service', 'profile', 'request' ), true ) ) {
 			return new WP_Error(
 				'wpss_order_upload_context',
@@ -151,7 +150,10 @@ class MediaController extends RestController {
 		require_once ABSPATH . 'wp-admin/includes/file.php';
 		require_once ABSPATH . 'wp-admin/includes/media.php';
 
-		$attachment_id = media_handle_upload( 'file', 0 );
+		// A request brief goes to the private store: its bytes never sit in wp-content/uploads
+		// (Basecamp 10551464986). Profile and portfolio media stay public.
+		$is_brief      = 'request' === $context;
+		$attachment_id = $is_brief ? wpss_store_request_brief( (array) $files['file'] ) : media_handle_upload( 'file', 0 );
 
 		if ( is_wp_error( $attachment_id ) ) {
 			return new WP_Error(
@@ -333,6 +335,20 @@ class MediaController extends RestController {
 	 * @return array
 	 */
 	private function format_attachment( int $attachment_id ): array {
+		$brief = get_post_meta( $attachment_id, '_wpss_file', true );
+
+		// A private brief has no public address; it is opened from its request (wpss_request_file_url()).
+		if ( is_array( $brief ) && ! empty( $brief ) ) {
+			return array(
+				'id'        => $attachment_id,
+				'url'       => '',
+				'filename'  => wpss_attachment_display_name( $attachment_id ),
+				'filesize'  => (int) ( $brief['size'] ?? 0 ),
+				'mime_type' => (string) ( $brief['type'] ?? '' ),
+				'type'      => wp_ext2type( (string) pathinfo( (string) ( $brief['name'] ?? '' ), PATHINFO_EXTENSION ) ) ?: 'other',
+			);
+		}
+
 		$url       = wp_get_attachment_url( $attachment_id );
 		$metadata  = wp_get_attachment_metadata( $attachment_id );
 		$filepath  = get_attached_file( $attachment_id ) ?: '';
@@ -342,7 +358,7 @@ class MediaController extends RestController {
 		$data = array(
 			'id'        => $attachment_id,
 			'url'       => $url,
-			'filename'  => $filepath ? basename( $filepath ) : '',
+			'filename'  => wpss_attachment_display_name( $attachment_id ),
 			'filesize'  => $file_size ?: 0,
 			'mime_type' => $filetype['type'],
 			'type'      => wp_ext2type( $filetype['ext'] ) ?: 'other',

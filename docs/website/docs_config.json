@@ -36,6 +36,10 @@
           "title": "License Activation & Updates [PRO]"
         },
         {
+          "slug": "whats-new-2-0-0",
+          "title": "What's New in 2.0.0"
+        },
+        {
           "slug": "whats-new-1-9-2",
           "title": "What's New in 1.9.2"
         },
@@ -118,6 +122,10 @@
           "title": "Creating a Service: The 6-Step Wizard"
         },
         {
+          "slug": "digital-products",
+          "title": "Digital Products"
+        },
+        {
           "slug": "pricing-packages",
           "title": "Pricing and Packages"
         },
@@ -163,6 +171,10 @@
         {
           "slug": "proposal-contracts",
           "title": "Proposal Contracts: Fixed vs Milestone"
+        },
+        {
+          "slug": "private-offers",
+          "title": "Private Offers"
         }
       ],
       "description": "Post a request, receive proposals and turn one into an order."
@@ -489,6 +501,10 @@
           "title": "General Settings"
         },
         {
+          "slug": "features",
+          "title": "Features"
+        },
+        {
           "slug": "pages-setup",
           "title": "Pages Setup"
         },
@@ -542,6 +558,10 @@
         {
           "slug": "payments-outside-the-plugin",
           "title": "Take Payments Outside the Plugin"
+        },
+        {
+          "slug": "add-a-payment-method",
+          "title": "Add a Payment Method"
         },
         {
           "slug": "theme-integration",
@@ -647,58 +667,64 @@
           "order": 7
         },
         {
+          "title": "What's New in 2.0.0",
+          "slug": "whats-new-2-0-0-wpss",
+          "file": "getting-started/whats-new-2-0-0.md",
+          "order": 8
+        },
+        {
           "title": "What's New in 1.9.2",
           "slug": "whats-new-1-9-2-wpss",
           "file": "getting-started/whats-new-1-9-2.md",
-          "order": 8
+          "order": 9
         },
         {
           "title": "What's New in 1.9.1",
           "slug": "whats-new-1-9-1-wpss",
           "file": "getting-started/whats-new-1-9-1.md",
-          "order": 9
+          "order": 10
         },
         {
           "title": "What's New in 1.9.0",
           "slug": "whats-new-1-9-0-wpss",
           "file": "getting-started/whats-new-1-9-0.md",
-          "order": 10
+          "order": 11
         },
         {
           "title": "What's New in 1.8.0",
           "slug": "whats-new-1-8-0-wpss",
           "file": "getting-started/whats-new-1-8-0.md",
-          "order": 11
+          "order": 12
         },
         {
           "title": "What's New in 1.6.0",
           "slug": "whats-new-1-6-0-wpss",
           "file": "getting-started/whats-new-1-6-0.md",
-          "order": 12
+          "order": 13
         },
         {
           "title": "What's New in 1.3.0",
           "slug": "whats-new-1-3-0-wpss",
           "file": "getting-started/whats-new-1-3-0.md",
-          "order": 13
+          "order": 14
         },
         {
           "title": "Launch Checklist",
           "slug": "launch-checklist-wpss",
           "file": "getting-started/launch-checklist.md",
-          "order": 14
+          "order": 15
         },
         {
           "title": "Documentation Coverage (what is and is not documented)",
           "slug": "documentation-coverage-wpss",
           "file": "getting-started/documentation-coverage.md",
-          "order": 15
+          "order": 16
         },
         {
           "title": "Feature Catalog",
           "slug": "feature-catalog-wpss",
           "file": "getting-started/feature-catalog.md",
-          "order": 16
+          "order": 17
         }
       ]
     },
@@ -763,40 +789,46 @@
           "order": 1
         },
         {
+          "title": "Digital Products",
+          "slug": "digital-products-wpss",
+          "file": "service-creation/digital-products.md",
+          "order": 2
+        },
+        {
           "title": "Pricing Packages (Basic/Standard/Premium)",
           "slug": "pricing-packages-wpss",
           "file": "service-creation/pricing-packages.md",
-          "order": 2
+          "order": 3
         },
         {
           "title": "Service Add-ons & Extras",
           "slug": "service-addons-wpss",
           "file": "service-creation/service-addons.md",
-          "order": 3
+          "order": 4
         },
         {
           "title": "Service Gallery & Media",
           "slug": "service-media-wpss",
           "file": "service-creation/service-media.md",
-          "order": 4
+          "order": 5
         },
         {
           "title": "Service Requirements & FAQs",
           "slug": "service-requirements-faqs-wpss",
           "file": "service-creation/service-requirements-faqs.md",
-          "order": 5
+          "order": 6
         },
         {
           "title": "Publishing, Moderation & Templates",
           "slug": "publishing-moderation-wpss",
           "file": "service-creation/publishing-moderation.md",
-          "order": 6
+          "order": 7
         },
         {
           "title": "Managing Services: Edit, Pause & Delete",
           "slug": "editing-pausing-services-wpss",
           "file": "service-creation/editing-pausing-services.md",
-          "order": 7
+          "order": 8
         }
       ]
     },
@@ -828,6 +860,12 @@
           "slug": "proposal-contracts-wpss",
           "file": "buyer-requests/proposal-contracts.md",
           "order": 4
+        },
+        {
+          "title": "Private Offers",
+          "slug": "private-offers-wpss",
+          "file": "buyer-requests/private-offers.md",
+          "order": 5
         }
       ]
     },
@@ -1280,34 +1318,40 @@
           "order": 2
         },
         {
+          "title": "Features",
+          "slug": "features-wpss",
+          "file": "platform-settings/features.md",
+          "order": 3
+        },
+        {
           "title": "Payment Gateways Settings",
           "slug": "payment-gateways-settings-wpss",
           "file": "platform-settings/payment-gateways-settings.md",
-          "order": 3
+          "order": 4
         },
         {
           "title": "Commission & Tax Settings",
           "slug": "commission-tax-settings-wpss",
           "file": "platform-settings/commission-tax-settings.md",
-          "order": 4
+          "order": 5
         },
         {
           "title": "Payouts Settings",
           "slug": "payouts-settings-wpss",
           "file": "platform-settings/payouts-settings.md",
-          "order": 5
+          "order": 6
         },
         {
           "title": "White Label Branding [PRO]",
           "slug": "white-label-wpss",
           "file": "platform-settings/white-label.md",
-          "order": 6
+          "order": 7
         },
         {
           "title": "Advanced Settings (Debug, API, Uninstall)",
           "slug": "advanced-settings-wpss",
           "file": "platform-settings/advanced-settings.md",
-          "order": 7
+          "order": 8
         }
       ]
     },
@@ -1350,6 +1394,12 @@
           "title": "Take Payments Outside the Plugin",
           "slug": "payments-outside-the-plugin-wpss",
           "file": "developer-guide/payments-outside-the-plugin.md",
+          "order": 5
+        },
+        {
+          "title": "Add a Payment Method",
+          "slug": "add-a-payment-method-wpss",
+          "file": "developer-guide/add-a-payment-method.md",
           "order": 5
         },
         {

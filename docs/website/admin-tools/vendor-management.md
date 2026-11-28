@@ -6,7 +6,7 @@ The vendor management page gives you a bird's-eye view of everyone selling on yo
 
 ## Where to Find It
 
-Go to **Sell Services > Vendors** in your WordPress admin. You will see a dashboard with key stats at the top and a searchable list of all vendors below.
+Go to **Sell Services > Vendors** in your WordPress admin. You will see a dashboard with key stats at the top and a searchable list of all vendors below. While applications wait for your approval, the Vendors menu shows a count, the same number as the **Vendors awaiting approval** card on the WP Sell Services Dashboard.
 
 ## Dashboard Stats
 
@@ -14,7 +14,7 @@ At the top of the page, four cards summarize your vendor base:
 
 | Card | What It Shows |
 |------|-------------|
-| **Total Vendors** | Everyone who has signed up as a vendor |
+| **Total vendors** | Everyone who has signed up as a vendor |
 | **Active** | Vendors currently able to sell and receive orders |
 | **Pending** | Vendors waiting for your approval (if approval is required) |
 | **Suspended** | Vendors whose accounts are temporarily restricted |
@@ -49,9 +49,9 @@ Click the tabs above the table to filter:
 
 If you want to screen vendors before they can sell, enable vendor verification:
 
-1. Go to **Sell Services > Settings > Vendor Settings**
+1. Go to **Sell Services > Settings > Vendor settings**
 2. Check **Require Verification**
-3. Click **Save Changes**
+3. Click **Save changes**
 
 **When enabled:** New vendors start with "Pending" status and cannot create services until you approve them.
 
@@ -68,7 +68,7 @@ The vendor receives a notification that they can now start selling.
 
 ### Rejecting an Application
 
-Click **Reject** on a pending applicant. The dialog asks for an optional reason. Whatever you type is shown in the rejection email and the applicant's notification, and kept in the audit log, so tell them what to change before they apply again.
+Click **Reject** on a pending applicant. The dialog asks for an optional reason. Whatever you type is shown in the rejection email, the applicant's notification and their dashboard (where the Start selling button was), and kept in the audit log. A rejected applicant cannot apply again on their own: the email and the dashboard ask them to contact you, and you can approve them later from this screen.
 
 ## Custom Commission Per Vendor
 

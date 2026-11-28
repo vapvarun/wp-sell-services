@@ -135,7 +135,7 @@ class BuyerRequest {
 		$request->status         = get_post_meta( $post->ID, '_wpss_status', true ) ?: self::STATUS_OPEN;
 		$request->budget_min     = (float) get_post_meta( $post->ID, '_wpss_budget_min', true );
 		$request->budget_max     = (float) get_post_meta( $post->ID, '_wpss_budget_max', true );
-		$request->deadline       = get_post_meta( $post->ID, '_wpss_deadline', true ) ?: null;
+		$request->deadline       = \WPSellServices\Services\BuyerRequestService::get_expires_at( $post->ID ) ?: null;
 		$request->attachments    = get_post_meta( $post->ID, '_wpss_attachments', true ) ?: [];
 		$request->proposal_count = ( new \WPSellServices\Services\BuyerRequestService() )->get_proposal_count( $post->ID );
 		$request->created_at     = $post->post_date;
@@ -171,27 +171,6 @@ class BuyerRequest {
 
 		$term = get_term( $this->category_id, 'wpss_service_category' );
 		return ! is_wp_error( $term ) ? $term : null;
-	}
-
-	/**
-	 * Get attachment URLs.
-	 *
-	 * @return array
-	 */
-	public function get_attachment_urls(): array {
-		$urls = [];
-		foreach ( $this->attachments as $id ) {
-			$url = wp_get_attachment_url( $id );
-			if ( $url ) {
-				$urls[] = [
-					'id'       => $id,
-					'url'      => $url,
-					'filename' => basename( get_attached_file( $id ) ?: '' ),
-					'type'     => get_post_mime_type( $id ),
-				];
-			}
-		}
-		return $urls;
 	}
 
 	/**
@@ -271,11 +250,6 @@ class BuyerRequest {
 	 * @return array<string, string>
 	 */
 	public static function get_statuses(): array {
-		return [
-			self::STATUS_OPEN    => __( 'Open', 'wp-sell-services' ),
-			self::STATUS_CLOSED  => __( 'Closed', 'wp-sell-services' ),
-			self::STATUS_HIRED   => __( 'Hired', 'wp-sell-services' ),
-			self::STATUS_EXPIRED => __( 'Expired', 'wp-sell-services' ),
-		];
+		return \WPSellServices\Services\BuyerRequestService::get_statuses();
 	}
 }

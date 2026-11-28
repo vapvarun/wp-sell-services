@@ -54,7 +54,7 @@ With a provider active, the flow is:
 3. If an upload fails, the local copy is kept and served instead, so a bucket outage never loses a delivery
 4. When the buyer downloads, a permission-checked link on the order hands out a short-lived signed URL from the provider
 
-Each stored file records which provider holds it, so files uploaded before you switch providers keep downloading from their original bucket.
+Each stored file records which provider, bucket and region holds it, so files keep downloading from where they were uploaded after you switch provider or bucket. Files uploaded before version 2.0.0 record the provider only; see [Changing Bucket or Region](cloud-setup.md#changing-bucket-or-region). Files over a quarter of PHP's memory limit stay on your server (see [Fallback Behavior](cloud-setup.md#fallback-behavior)).
 
 ---
 
@@ -62,8 +62,9 @@ Each stored file records which provider holds it, so files uploaded before you s
 
 Until you enable cloud storage, files are stored locally:
 
-- Order files go to a `wpss-order-files/` folder outside your web root where the host allows it, otherwise to `wp-content/uploads/wpss-order-files/` with access rules added
+- Order files go to a `wpss-order-files/` folder beside your WordPress folder when that is writable and not inside the web root (on a network, each site gets its own `site-N/` subfolder), otherwise to `wp-content/uploads/wpss-order-files/` with access rules added. Files already stored stay readable if that choice later changes
 - Only the buyer, the vendor and site admins can download them
+- Buyer request files and files sent with a message through a vendor's contact form use the same private store: request files open for people allowed to see that request's files, contact files for the two people in that conversation and site admins
 - Storage is limited by your hosting plan
 
 **Tips for managing local storage:**

@@ -79,7 +79,13 @@ function wpss_get_order_requirements_url( int $order_id ): string {
 	}
 
 	$order_slug = apply_filters( 'wpss_service_order_slug', 'service-order' );
-	return home_url( '/' . $order_slug . '/' . $order_id . '/requirements/' );
+	return wpss_route_url(
+		$order_slug . '/' . $order_id . '/requirements/',
+		array(
+			'wpss_service_order' => $order_id,
+			'wpss_order_action'  => 'requirements',
+		)
+	);
 }
 
 /**
@@ -121,13 +127,13 @@ function wpss_requirement_types(): array {
  */
 function wpss_requirement_type_labels(): array {
 	return array(
-		'text'     => __( 'Short Text', 'wp-sell-services' ),
-		'textarea' => __( 'Long Text', 'wp-sell-services' ),
+		'text'     => __( 'Short text', 'wp-sell-services' ),
+		'textarea' => __( 'Long text', 'wp-sell-services' ),
 		'number'   => __( 'Number', 'wp-sell-services' ),
 		'checkbox' => __( 'Yes/No', 'wp-sell-services' ),
 		'select'   => __( 'Dropdown', 'wp-sell-services' ),
-		'radio'    => __( 'Multiple Choice', 'wp-sell-services' ),
-		'file'     => __( 'File Upload', 'wp-sell-services' ),
+		'radio'    => __( 'Multiple choice', 'wp-sell-services' ),
+		'file'     => __( 'File upload', 'wp-sell-services' ),
 		'date'     => __( 'Date', 'wp-sell-services' ),
 	);
 }
@@ -263,11 +269,21 @@ function wpss_get_service_requirements( int $service_id ): array {
 function wpss_order_needs_requirements( object $order ): bool {
 	$service_id = (int) ( $order->service_id ?? 0 );
 
-	if ( ! $service_id || 'request' === (string) ( $order->platform ?? '' ) ) {
-		return true;
-	}
+	// A type with no brief step (a digital product) starts at once even if old questions are still saved.
+	$needs = ! $service_id || 'request' === (string) ( $order->platform ?? '' )
+		|| ( wpss_service_type_supports( $service_id, 'requirements' ) && ! empty( wpss_get_service_requirements( $service_id ) ) );
 
-	return ! empty( wpss_get_service_requirements( $service_id ) );
+	/**
+	 * Filter whether a paid order waits for the buyer's requirements.
+	 *
+	 * Pro answers false for a recurring renewal: the buyer answered them on the first order.
+	 *
+	 * @since 2.0.0
+	 *
+	 * @param bool   $needs Whether the order waits in pending_requirements.
+	 * @param object $order Order row or model.
+	 */
+	return (bool) apply_filters( 'wpss_order_needs_requirements', $needs, $order );
 }
 
 /**

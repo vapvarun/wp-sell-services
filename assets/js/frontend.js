@@ -20,6 +20,7 @@
 		WPSS.initFAQs();
 		WPSS.initMessages();
 		WPSS.initOrderActions();
+		WPSS.initExtensionDecline();
 		WPSS.initReviews();
 		WPSS.initModals();
 		WPSS.initContactVendor();
@@ -1209,7 +1210,7 @@
 				const base = (wpssData.i18n?.confirmAcceptMilestoneProposal || 'Accept this {phases}-phase milestone plan ({total} total)?');
 				message = base.replace('{phases}', phases).replace('{total}', total) +
 					'\n\n' +
-					(wpssData.i18n?.milestoneLockstepNote || 'You pay each phase as the seller finishes the one before it. No parent payment — every phase is its own payment.');
+					(wpssData.i18n?.milestoneLockstepNote || 'You pay each phase as the seller finishes the one before it. No parent payment: every phase is its own payment.');
 			} else {
 				message = (wpssData.i18n?.confirmAcceptFixedProposal || 'Accept this fixed-price proposal ({total})?').replace('{total}', total);
 			}
@@ -1406,9 +1407,7 @@
 			total += parseFloat($(this).find('[data-milestone-amount]').val()) || 0;
 			days  += parseInt($(this).find('[data-milestone-days]').val(), 10) || 0;
 		});
-		const format = (wpssData && wpssData.currencyFormat) || '$%s';
-		const decimals = (wpssData && typeof wpssData.currencyDecimals !== 'undefined') ? wpssData.currencyDecimals : 2;
-		$('#wpss-proposal-modal [data-milestones-total]').text(format.replace('%s', total.toFixed(decimals)));
+		$('#wpss-proposal-modal [data-milestones-total]').text(window.wpssMoney.format(total));
 		$('#wpss-proposal-modal [data-milestones-days]').text(days);
 	};
 
@@ -1612,6 +1611,42 @@
 				$notification.remove();
 			}, 300);
 		}, duration);
+	};
+
+	/**
+	 * Buyer declines a pending extra-work quote.
+	 *
+	 * One handler for every Decline button: the order page and the extension
+	 * page. The button carries the extension request id in data-request.
+	 */
+	WPSS.initExtensionDecline = function() {
+		$(document).on('click', '.wpss-extension-decline-btn', function(e) {
+			e.preventDefault();
+			var $btn = $(this);
+			var i18n = wpssData.i18n || {};
+
+			WPSS.showConfirm(i18n.confirmDeclineExtension, function() {
+				var fail = function(message) {
+					$btn.prop('disabled', false);
+					WPSS.showNotification(message || i18n.declineFailed, 'error');
+				};
+
+				$btn.prop('disabled', true);
+				$.post(wpssData.ajaxUrl, {
+					action: 'wpss_decline_extension',
+					request_id: $btn.data('request') || '',
+					_ajax_nonce: wpssData.declineExtensionNonce
+				}).done(function(res) {
+					if (res && res.success) {
+						location.reload();
+						return;
+					}
+					fail(res && res.data && res.data.message);
+				}).fail(function(xhr) {
+					fail(xhr.responseJSON && xhr.responseJSON.data && xhr.responseJSON.data.message);
+				});
+			}, { tone: 'danger', confirmText: i18n.decline });
+		});
 	};
 
 	/**

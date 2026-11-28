@@ -40,20 +40,30 @@ $check( 'every template header says it can be overridden' . ( $no_note ? ' (' . 
 
 // 1b. A template changed since the last release carries this release's @version, or a theme
 // override of the old copy is never reported outdated (1.9.2 shipped 13 such templates).
+// Compares the tag with the working tree, so it bites before the commit too.
 // shortcut: needs git history and tags; a shallow CI checkout skips it, so it bites locally and at release.
 $git_dir  = escapeshellarg( WPSS_PLUGIN_DIR );
 $last_tag = trim( (string) shell_exec( "git -C {$git_dir} describe --tags --abbrev=0 HEAD 2>/dev/null" ) );
 if ( '' === $last_tag ) {
 	echo "SKIP  templates changed since the last tag carry this @version (no tags in this checkout)\n";
 } else {
-	$unbumped = array();
-	foreach ( array_filter( explode( "\n", (string) shell_exec( "git -C {$git_dir} diff --name-only " . escapeshellarg( $last_tag ) . '..HEAD -- templates' ) ) ) as $rel ) {
+	// Before the cut the plugin still reports the last tag's version, so a changed template must be newer
+	// than that tag; once the version is bumped it must equal it exactly.
+	$tag_version = ltrim( $last_tag, 'v' );
+	$bumped      = version_compare( WPSS_VERSION, $tag_version, '>' );
+	$want        = $bumped ? WPSS_VERSION : 'newer than ' . $tag_version;
+	$unbumped    = array();
+	foreach ( array_filter( explode( "\n", (string) shell_exec( "git -C {$git_dir} diff --name-only " . escapeshellarg( $last_tag ) . ' -- templates' ) ) ) as $rel ) {
 		$path = WPSS_PLUGIN_DIR . $rel;
-		if ( str_ends_with( $rel, '.php' ) && is_file( $path ) && WPSS_VERSION !== wpss_template_version( $path ) ) {
-			$unbumped[] = substr( $rel, strlen( 'templates/' ) ) . ' (' . wpss_template_version( $path ) . ')';
+		if ( ! str_ends_with( $rel, '.php' ) || ! is_file( $path ) ) {
+			continue;
+		}
+		$version = wpss_template_version( $path );
+		if ( $bumped ? WPSS_VERSION !== $version : ! version_compare( $version, $tag_version, '>' ) ) {
+			$unbumped[] = substr( $rel, strlen( 'templates/' ) ) . " ({$version})";
 		}
 	}
-	$check( "templates changed since {$last_tag} carry @version " . WPSS_VERSION . ( $unbumped ? ' (' . implode( ', ', $unbumped ) . ')' : '' ), ! $unbumped );
+	$check( "templates changed since {$last_tag} carry @version {$want}" . ( $unbumped ? ' (' . implode( ', ', $unbumped ) . ')' : '' ), ! $unbumped );
 }
 
 // 2. Emails go through wpss_locate_template(), so the wpss_get_template filter reaches them.

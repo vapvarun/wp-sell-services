@@ -133,7 +133,6 @@ class AjaxHandlers {
 		'wpss_update_cart_item',
 		'wpss_update_portfolio_item',
 		'wpss_update_vendor_profile',
-		'wpss_upload_file',
 	);
 
 	/**
@@ -201,7 +200,6 @@ class AjaxHandlers {
 		add_action( 'wp_ajax_wpss_delete_service', array( $this, 'delete_service' ) );
 
 		// File upload.
-		add_action( 'wp_ajax_wpss_upload_file', array( $this, 'upload_file' ) );
 
 		// Search.
 
@@ -240,7 +238,7 @@ class AjaxHandlers {
 		// Profile.
 		add_action( 'wp_ajax_wpss_update_vendor_profile', array( $this, 'update_vendor_profile' ) );
 
-		// Per-vendor email preferences (VS11 from plans/ORDER-FLOW-AUDIT.md).
+		// Per-vendor email preferences (VS11 from the 1.1 order-flow audit).
 
 		// Portfolio (AJAX fallback for non-REST contexts).
 		add_action( 'wp_ajax_wpss_add_portfolio_item', array( $this, 'add_portfolio_item' ) );
@@ -835,7 +833,7 @@ class AjaxHandlers {
 		$user_id         = get_current_user_id();
 
 		if ( ! $user_id ) {
-			wp_send_json_error( array( 'message' => __( 'Please log in.', 'wp-sell-services' ) ) );
+			wp_send_json_error( array( 'message' => __( 'Please sign in.', 'wp-sell-services' ) ) );
 		}
 
 		if ( ! $conversation_id || ! $content ) {
@@ -1087,6 +1085,10 @@ class AjaxHandlers {
 			)
 		);
 
+		if ( is_wp_error( $review ) ) {
+			wp_send_json_error( array( 'message' => $review->get_error_message() ) );
+		}
+
 		if ( $review ) {
 			wp_send_json_success(
 				array(
@@ -1280,9 +1282,8 @@ class AjaxHandlers {
 				wp_send_json_error( array( 'message' => __( 'Could not store the file.', 'wp-sell-services' ) ) );
 			}
 
-			$evidence_files   = array( $record );
-			$evidence_content = wpss_get_order_file_url( $record );
-			$evidence_type    = 0 === strpos( (string) $record['type'], 'image/' ) ? 'image' : 'file';
+			$evidence_files = array( $record );
+			$evidence_type  = 0 === strpos( (string) $record['type'], 'image/' ) ? 'image' : 'file';
 		}
 
 		// Must have either description or file.
@@ -1295,12 +1296,15 @@ class AjaxHandlers {
 			$dispute_id,
 			$user_id,
 			$evidence_type,
-			$evidence_files ? '' : $evidence_content,
+			$evidence_files ? '' : $evidence_content, // The record is kept, never its URL.
 			$evidence_type !== 'text' ? $description : '',
 			$evidence_files
 		);
 
 		if ( ! $evidence_id ) {
+			foreach ( $evidence_files as $stored ) {
+				wpss_discard_order_file( $stored, (int) $order->id );
+			}
 			wp_send_json_error( array( 'message' => __( 'Failed to add evidence.', 'wp-sell-services' ) ) );
 		}
 
@@ -1414,7 +1418,7 @@ class AjaxHandlers {
 
 		// Verify ownership.
 		$post = get_post( $request_id );
-		if ( ! $post || 'wpss_request' !== $post->post_type || (int) $post->post_author !== $user_id ) {
+		if ( ! $post || 'wpss_request' !== $post->post_type || (int) $post->post_author !== $user_id || wpss_private_offer_locked( $request_id, $user_id ) ) {
 			wp_send_json_error( array( 'message' => __( 'Permission denied.', 'wp-sell-services' ) ) );
 		}
 
@@ -1460,6 +1464,7 @@ class AjaxHandlers {
 					'post_status' => $new_status,
 				)
 			);
+			$this->sync_request_status( $request_id, $new_status );
 		}
 
 		$request_service = new BuyerRequestService();
@@ -1495,7 +1500,7 @@ class AjaxHandlers {
 
 		$post = get_post( $request_id );
 
-		if ( ! $post || 'wpss_request' !== $post->post_type || (int) $post->post_author !== $user_id ) {
+		if ( ! $post || 'wpss_request' !== $post->post_type || (int) $post->post_author !== $user_id || wpss_private_offer_locked( $request_id, $user_id ) ) {
 			wp_send_json_error( array( 'message' => __( 'Permission denied.', 'wp-sell-services' ) ) );
 		}
 
@@ -1511,7 +1516,29 @@ class AjaxHandlers {
 			)
 		);
 
+		$this->sync_request_status( $request_id, $status );
+
 		wp_send_json_success( array( 'message' => __( 'Request updated.', 'wp-sell-services' ) ) );
+	}
+
+	/**
+	 * Record a buyer's draft / publish switch as the request's status, so the admin list does
+	 * not read Open for a request the buyer closed (Basecamp 10549397728). Only open <-> closed:
+	 * a hired or expired request keeps its state.
+	 *
+	 * @param int    $request_id  Request post ID.
+	 * @param string $post_status The post status just set: draft closes, publish reopens.
+	 * @return void
+	 */
+	private function sync_request_status( int $request_id, string $post_status ): void {
+		$service = new BuyerRequestService();
+		$current = (string) get_post_meta( $request_id, '_wpss_status', true );
+
+		if ( 'draft' === $post_status && BuyerRequestService::STATUS_OPEN === $current ) {
+			$service->update_status( $request_id, BuyerRequestService::STATUS_CLOSED );
+		} elseif ( 'publish' === $post_status && BuyerRequestService::STATUS_CLOSED === $current ) {
+			$service->update_status( $request_id, BuyerRequestService::STATUS_OPEN );
+		}
 	}
 
 	/**
@@ -1531,7 +1558,7 @@ class AjaxHandlers {
 
 		$post = get_post( $request_id );
 
-		if ( ! $post || 'wpss_request' !== $post->post_type || (int) $post->post_author !== $user_id ) {
+		if ( ! $post || 'wpss_request' !== $post->post_type || (int) $post->post_author !== $user_id || wpss_private_offer_locked( $request_id, $user_id ) ) {
 			wp_send_json_error( array( 'message' => __( 'Permission denied.', 'wp-sell-services' ) ) );
 		}
 
@@ -1663,7 +1690,7 @@ class AjaxHandlers {
 			$is_milestone_contract = ProposalService::CONTRACT_TYPE_MILESTONE === ( $proposal->contract_type ?? ProposalService::CONTRACT_TYPE_FIXED );
 			if ( $is_milestone_contract ) {
 				$redirect_url = wpss_get_post_checkout_url( (int) $result['order_id'], wpss_get_order_url( (int) $result['order_id'] ), 'ajax' );
-				$message      = __( 'Proposal accepted — your project is set up. Opening the order…', 'wp-sell-services' );
+				$message      = __( 'Proposal accepted. Your project is set up. Opening the order…', 'wp-sell-services' );
 			} else {
 				$redirect_url = wpss_ensure_pay_order( (int) $result['order_id'] );
 				$message      = __( 'Proposal accepted! Redirecting to payment…', 'wp-sell-services' );
@@ -1840,75 +1867,6 @@ class AjaxHandlers {
 	}
 
 	/**
-	 * Upload file.
-	 *
-	 * @return void
-	 */
-	public function upload_file(): void {
-		check_ajax_referer( 'wpss_upload_nonce', 'nonce' );
-
-		if ( ! is_user_logged_in() ) {
-			wp_send_json_error( array( 'message' => __( 'You must be logged in to upload files.', 'wp-sell-services' ) ) );
-		}
-
-		// Rate limiting.
-		if ( RateLimiter::check_and_track( 'file_upload', get_current_user_id() ) ) {
-			RateLimiter::send_error( 'file_upload' );
-		}
-
-		if ( empty( $_FILES['file'] ) ) {
-			wp_send_json_error( array( 'message' => __( 'No file uploaded.', 'wp-sell-services' ) ) );
-		}
-
-		$file = $_FILES['file']; // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized, WordPress.Security.ValidatedSanitizedInput.MissingUnslash -- validated by wpss_check_upload(), stored by media_handle_upload().
-
-		$refused = wpss_check_upload( $file );
-
-		if ( $refused ) {
-			wp_send_json_error( array( 'message' => $refused->get_error_message() ) );
-		}
-
-		require_once ABSPATH . 'wp-admin/includes/file.php';
-		require_once ABSPATH . 'wp-admin/includes/image.php';
-		require_once ABSPATH . 'wp-admin/includes/media.php';
-
-		// Unguessable path: this handler has no owning record to gate on, so the
-		// URL is the only thing protecting the file. See
-		// wpss_obfuscate_public_upload_name().
-		add_filter( 'wp_handle_upload_prefilter', 'wpss_obfuscate_public_upload_name' );
-		$attachment_id = media_handle_upload( 'file', 0 );
-		remove_filter( 'wp_handle_upload_prefilter', 'wpss_obfuscate_public_upload_name' );
-
-		if ( is_wp_error( $attachment_id ) ) {
-			wp_send_json_error( array( 'message' => $attachment_id->get_error_message() ) );
-		}
-
-		// Match how deliveries are stored. A requirement upload is a buyer
-		// handing over a brief, a brand asset or a document, and it was landing
-		// as a public attachment listed in everyone's media library while the
-		// docs told them it was private. Deliveries have used `private` since
-		// 1.0 - the same rule applies to what the buyer sends the other way.
-		//
-		// This hides it from the library and from public listings. The file
-		// itself still sits in the uploads tree, so treat its URL as unlisted
-		// rather than secret; protecting the path is tracked separately.
-		wp_update_post(
-			array(
-				'ID'          => $attachment_id,
-				'post_status' => 'private',
-			)
-		);
-
-		wp_send_json_success(
-			array(
-				'attachment_id' => $attachment_id,
-				'url'           => wp_get_attachment_url( $attachment_id ),
-				'filename'      => basename( get_attached_file( $attachment_id ) ?: '' ),
-			)
-		);
-	}
-
-	/**
 	 * Contact vendor.
 	 *
 	 * Allows logged-in users to send a message to a service vendor.
@@ -1981,17 +1939,6 @@ class AjaxHandlers {
 			}
 		}
 
-		// Pre-sale: there is no order yet, so the shared helper keeps these in
-		// the media library (private) rather than the order store.
-		$attachments = array();
-		$skipped     = array();
-		if ( ! empty( $_FILES['attachments'] ) ) {
-			// phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- Raw $_FILES group is validated/sanitized inside wpss_handle_message_attachments().
-			$uploaded    = wpss_handle_message_attachments( (array) $_FILES['attachments'], 0, 'contact' );
-			$attachments = array_slice( $uploaded['attachments'], 0, 5 );
-			$skipped     = $uploaded['skipped'];
-		}
-
 		// Get sender info.
 		//
 		// Guarded because send_vendor_contact() typehints \WP_User: handing it
@@ -2003,6 +1950,30 @@ class AjaxHandlers {
 		if ( ! $sender instanceof \WP_User ) {
 			wp_send_json_error( array( 'message' => __( 'Your session has expired. Please sign in again.', 'wp-sell-services' ) ) );
 		}
+
+		// The conversation first: its participants are who may open the files (Basecamp 10551464986).
+		$conversation_service = new ConversationService();
+
+		$conv_subject = $service_title
+			? sprintf(
+				/* translators: %s: service title */
+				__( 'Inquiry about "%s"', 'wp-sell-services' ),
+				$service_title
+			)
+			: __( 'Direct message', 'wp-sell-services' );
+
+		$conversation = $conversation_service->create_direct( $user_id, $vendor_id, $conv_subject, $service_id );
+
+		$attachments = array();
+		$skipped     = array();
+		if ( ! empty( $_FILES['attachments'] ) && $conversation ) {
+			// phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- Raw $_FILES group is validated/sanitized inside wpss_handle_message_attachments().
+			$uploaded    = wpss_handle_message_attachments( (array) $_FILES['attachments'], (int) $conversation->id, 'contact' );
+			$attachments = array_slice( $uploaded['attachments'], 0, 5 );
+			$skipped     = $uploaded['skipped'];
+		}
+		// The gated link, never the storage path, for the bell, the email and the action.
+		$shared = array_map( 'wpss_order_file_for_client', $attachments );
 
 		// Create notification for vendor.
 		$notification_service = new \WPSellServices\Services\NotificationService();
@@ -2030,7 +2001,7 @@ class AjaxHandlers {
 			'sender_id'   => $user_id,
 			'service_id'  => $service_id,
 			'message'     => $message,
-			'attachments' => $attachments,
+			'attachments' => $shared,
 		);
 
 		$notification_service->create(
@@ -2043,20 +2014,7 @@ class AjaxHandlers {
 
 		// Send HTML email to vendor using the branded template.
 		$email_service = new EmailService();
-		$email_service->send_vendor_contact( $vendor, $sender, $message, $service_title, $attachments );
-
-		// Create a conversation so the message appears in the dashboard.
-		$conversation_service = new ConversationService();
-
-		$conv_subject = $service_title
-			? sprintf(
-				/* translators: %s: service title */
-				__( 'Inquiry about "%s"', 'wp-sell-services' ),
-				$service_title
-			)
-			: __( 'Direct Message', 'wp-sell-services' );
-
-		$conversation = $conversation_service->create_direct( $user_id, $vendor_id, $conv_subject, $service_id );
+		$email_service->send_vendor_contact( $vendor, $sender, $message, $service_title, $shared );
 
 		if ( $conversation ) {
 			// The bell entry and branded mail above are this inquiry's notice. Without
@@ -2076,7 +2034,7 @@ class AjaxHandlers {
 		 * @param string $message     Message content.
 		 * @param array  $attachments Attachment data.
 		 */
-		do_action( 'wpss_vendor_contacted', $vendor_id, $user_id, $service_id, $message, $attachments );
+		do_action( 'wpss_vendor_contacted', $vendor_id, $user_id, $service_id, $message, $shared );
 
 		$response = array( 'message' => __( 'Your message has been sent successfully!', 'wp-sell-services' ) );
 		if ( ! empty( $skipped ) ) {
@@ -2144,7 +2102,7 @@ class AjaxHandlers {
 
 		wp_send_json_error(
 			array(
-				'message'   => __( 'Please log in to continue to checkout.', 'wp-sell-services' ),
+				'message'   => __( 'Please sign in to continue to checkout.', 'wp-sell-services' ),
 				'login_url' => wp_login_url( $this->guest_return_url( $service_id, $checkout_url ) ),
 			)
 		);
@@ -2516,7 +2474,7 @@ class AjaxHandlers {
 		$user_id = get_current_user_id();
 
 		if ( ! $user_id ) {
-			wp_send_json_error( array( 'message' => __( 'Please log in.', 'wp-sell-services' ) ) );
+			wp_send_json_error( array( 'message' => __( 'Please sign in.', 'wp-sell-services' ) ) );
 		}
 
 		ob_start();
@@ -2726,7 +2684,7 @@ class AjaxHandlers {
 		$user_id = get_current_user_id();
 
 		if ( ! $user_id ) {
-			wp_send_json_error( array( 'message' => __( 'Please log in.', 'wp-sell-services' ) ) );
+			wp_send_json_error( array( 'message' => __( 'Please sign in.', 'wp-sell-services' ) ) );
 		}
 
 		ob_start();
@@ -2758,7 +2716,7 @@ class AjaxHandlers {
 		$user_id = get_current_user_id();
 
 		if ( ! $user_id ) {
-			wp_send_json_error( array( 'message' => __( 'Please log in.', 'wp-sell-services' ) ) );
+			wp_send_json_error( array( 'message' => __( 'Please sign in.', 'wp-sell-services' ) ) );
 		}
 
 		ob_start();
@@ -2790,7 +2748,7 @@ class AjaxHandlers {
 		$user_id = get_current_user_id();
 
 		if ( ! $user_id ) {
-			wp_send_json_error( array( 'message' => __( 'Please log in.', 'wp-sell-services' ) ) );
+			wp_send_json_error( array( 'message' => __( 'Please sign in.', 'wp-sell-services' ) ) );
 		}
 
 		ob_start();
@@ -2824,7 +2782,7 @@ class AjaxHandlers {
 		$user_id = get_current_user_id();
 
 		if ( ! $user_id ) {
-			wp_die( esc_html__( 'Please log in.', 'wp-sell-services' ) );
+			wp_die( esc_html__( 'Please sign in.', 'wp-sell-services' ) );
 		}
 
 		global $wpdb;
@@ -2931,7 +2889,7 @@ class AjaxHandlers {
 		$user_id = get_current_user_id();
 
 		if ( ! $user_id ) {
-			wp_send_json_error( array( 'message' => __( 'Please log in.', 'wp-sell-services' ) ) );
+			wp_send_json_error( array( 'message' => __( 'Please sign in.', 'wp-sell-services' ) ) );
 		}
 
 		// Billing address, display name and avatar — available to ALL users, not
@@ -3223,7 +3181,7 @@ class AjaxHandlers {
 		check_ajax_referer( 'wpss_request_extension' );
 
 		if ( ! is_user_logged_in() ) {
-			wp_send_json_error( array( 'message' => __( 'Please log in.', 'wp-sell-services' ) ), 401 );
+			wp_send_json_error( array( 'message' => __( 'Please sign in.', 'wp-sell-services' ) ), 401 );
 		}
 
 		$order_id   = isset( $_POST['order_id'] ) ? absint( wp_unslash( $_POST['order_id'] ) ) : 0;
@@ -3264,7 +3222,7 @@ class AjaxHandlers {
 		check_ajax_referer( 'wpss_decline_extension' );
 
 		if ( ! is_user_logged_in() ) {
-			wp_send_json_error( array( 'message' => __( 'Please log in.', 'wp-sell-services' ) ), 401 );
+			wp_send_json_error( array( 'message' => __( 'Please sign in.', 'wp-sell-services' ) ), 401 );
 		}
 
 		$request_id = isset( $_POST['request_id'] ) ? absint( wp_unslash( $_POST['request_id'] ) ) : 0;
@@ -3293,7 +3251,7 @@ class AjaxHandlers {
 		check_ajax_referer( 'wpss_propose_milestone' );
 
 		if ( ! is_user_logged_in() ) {
-			wp_send_json_error( array( 'message' => __( 'Please log in.', 'wp-sell-services' ) ), 401 );
+			wp_send_json_error( array( 'message' => __( 'Please sign in.', 'wp-sell-services' ) ), 401 );
 		}
 
 		$order_id     = isset( $_POST['order_id'] ) ? absint( wp_unslash( $_POST['order_id'] ) ) : 0;
@@ -3332,7 +3290,7 @@ class AjaxHandlers {
 		check_ajax_referer( 'wpss_milestone_action' );
 
 		if ( ! is_user_logged_in() ) {
-			wp_send_json_error( array( 'message' => __( 'Please log in.', 'wp-sell-services' ) ), 401 );
+			wp_send_json_error( array( 'message' => __( 'Please sign in.', 'wp-sell-services' ) ), 401 );
 		}
 
 		$milestone_id = isset( $_POST['milestone_id'] ) ? absint( wp_unslash( $_POST['milestone_id'] ) ) : 0;
@@ -3356,7 +3314,7 @@ class AjaxHandlers {
 		check_ajax_referer( 'wpss_milestone_action' );
 
 		if ( ! is_user_logged_in() ) {
-			wp_send_json_error( array( 'message' => __( 'Please log in.', 'wp-sell-services' ) ), 401 );
+			wp_send_json_error( array( 'message' => __( 'Please sign in.', 'wp-sell-services' ) ), 401 );
 		}
 
 		$milestone_id = isset( $_POST['milestone_id'] ) ? absint( wp_unslash( $_POST['milestone_id'] ) ) : 0;
@@ -3381,7 +3339,7 @@ class AjaxHandlers {
 		check_ajax_referer( 'wpss_milestone_action' );
 
 		if ( ! is_user_logged_in() ) {
-			wp_send_json_error( array( 'message' => __( 'Please log in.', 'wp-sell-services' ) ), 401 );
+			wp_send_json_error( array( 'message' => __( 'Please sign in.', 'wp-sell-services' ) ), 401 );
 		}
 
 		$milestone_id = isset( $_POST['milestone_id'] ) ? absint( wp_unslash( $_POST['milestone_id'] ) ) : 0;
@@ -3405,7 +3363,7 @@ class AjaxHandlers {
 		check_ajax_referer( 'wpss_milestone_action' );
 
 		if ( ! is_user_logged_in() ) {
-			wp_send_json_error( array( 'message' => __( 'Please log in.', 'wp-sell-services' ) ), 401 );
+			wp_send_json_error( array( 'message' => __( 'Please sign in.', 'wp-sell-services' ) ), 401 );
 		}
 
 		$milestone_id = isset( $_POST['milestone_id'] ) ? absint( wp_unslash( $_POST['milestone_id'] ) ) : 0;
@@ -3428,7 +3386,7 @@ class AjaxHandlers {
 		check_ajax_referer( 'wpss_milestone_action' );
 
 		if ( ! is_user_logged_in() ) {
-			wp_send_json_error( array( 'message' => __( 'Please log in.', 'wp-sell-services' ) ), 401 );
+			wp_send_json_error( array( 'message' => __( 'Please sign in.', 'wp-sell-services' ) ), 401 );
 		}
 
 		$milestone_id = isset( $_POST['milestone_id'] ) ? absint( wp_unslash( $_POST['milestone_id'] ) ) : 0;

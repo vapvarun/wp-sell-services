@@ -72,7 +72,7 @@ class WithdrawalsPage {
 		$hook = add_submenu_page(
 			'wp-sell-services',
 			__( 'Withdrawals', 'wp-sell-services' ),
-			__( 'Withdrawals', 'wp-sell-services' ),
+			wpss_admin_menu_title( __( 'Withdrawals', 'wp-sell-services' ), wpss_count_withdrawals_to_approve() ),
 			'manage_options',
 			'wpss-withdrawals',
 			array( $this, 'render_page' )
@@ -159,15 +159,13 @@ class WithdrawalsPage {
 			'wpss-admin-withdrawals',
 			'wpssWithdrawals',
 			array(
-				'ajaxUrl'          => admin_url( 'admin-ajax.php' ),
-				'nonce'            => wp_create_nonce( 'wpss_withdrawals_admin' ),
-				'bulkNonce'        => wp_create_nonce( 'wpss_withdrawals_bulk' ),
+				'ajaxUrl'   => admin_url( 'admin-ajax.php' ),
+				'nonce'     => wp_create_nonce( 'wpss_withdrawals_admin' ),
+				'bulkNonce' => wp_create_nonce( 'wpss_withdrawals_bulk' ),
 				// Currency parts for the settlement total shown in the bulk
 				// mark-paid confirmation. Same pair Admin::enqueue_scripts
 				// localizes; wpss_format_price() always prefixes the symbol.
-				'currencyFormat'   => wpss_get_currency_format(),
-				'currencyDecimals' => wpss_get_decimal_places(),
-				'i18n'             => array(
+				'i18n'      => array(
 					'error'        => __( 'An error occurred. Please try again.', 'wp-sell-services' ),
 					'selectFirst'  => __( 'Select at least one withdrawal first.', 'wp-sell-services' ),
 					/* translators: %action%: bulk action label, %count%: number of selected withdrawals. Placeholders are replaced in JS. */
@@ -184,12 +182,12 @@ class WithdrawalsPage {
 						'complete' => __( 'Mark as paid', 'wp-sell-services' ),
 						'reject'   => __( 'Reject', 'wp-sell-services' ),
 					),
-					'noteLabel'    => __( 'Admin Note (Optional)', 'wp-sell-services' ),
+					'noteLabel'    => __( 'Admin note (optional)', 'wp-sell-services' ),
 					'titles'       => array(
-						'approve'  => __( 'Approve Withdrawal', 'wp-sell-services' ),
+						'approve'  => __( 'Approve withdrawal', 'wp-sell-services' ),
 						'complete' => __( 'Mark as paid', 'wp-sell-services' ),
-						'reject'   => __( 'Reject Withdrawal', 'wp-sell-services' ),
-						'fallback' => __( 'Process Withdrawal', 'wp-sell-services' ),
+						'reject'   => __( 'Reject withdrawal', 'wp-sell-services' ),
+						'fallback' => __( 'Process withdrawal', 'wp-sell-services' ),
 					),
 					'descriptions' => array(
 						/* translators: %amount% / %vendor% placeholders are replaced in JS. */
@@ -389,25 +387,25 @@ class WithdrawalsPage {
 			?>
 
 			<!-- Stats Cards -->
-			<div class="wpss-listing-stats wpss-withdrawal-stats">
-				<div class="wpss-admin-stat-card wpss-stat-pending">
-					<span class="wpss-stat-number"><?php echo esc_html( number_format_i18n( $stats['pending'] ) ); ?></span>
-					<span class="wpss-stat-label"><?php esc_html_e( 'Pending', 'wp-sell-services' ); ?></span>
-					<span class="wpss-stat-amount"><?php echo esc_html( wpss_format_price( $stats['pending_amount'] ) ); ?></span>
+			<div class="wpss-stats-grid wpss-withdrawal-stats">
+				<div class="wpss-stat-card">
+					<span class="wpss-stat-card__value"><?php echo esc_html( number_format_i18n( $stats['pending'] ) ); ?></span>
+					<span class="wpss-stat-card__label"><?php esc_html_e( 'Pending', 'wp-sell-services' ); ?></span>
+					<span class="wpss-stat-card__meta"><?php echo esc_html( wpss_format_price( $stats['pending_amount'] ) ); ?></span>
 				</div>
-				<div class="wpss-admin-stat-card wpss-stat-approved">
-					<span class="wpss-stat-number"><?php echo esc_html( number_format_i18n( $stats['approved'] ) ); ?></span>
-					<span class="wpss-stat-label"><?php esc_html_e( 'Approved, not yet paid', 'wp-sell-services' ); ?></span>
-					<span class="wpss-stat-amount"><?php echo esc_html( wpss_format_price( $stats['approved_amount'] ) ); ?></span>
+				<div class="wpss-stat-card">
+					<span class="wpss-stat-card__value"><?php echo esc_html( number_format_i18n( $stats['approved'] ) ); ?></span>
+					<span class="wpss-stat-card__label"><?php esc_html_e( 'Approved, not yet paid', 'wp-sell-services' ); ?></span>
+					<span class="wpss-stat-card__meta"><?php echo esc_html( wpss_format_price( $stats['approved_amount'] ) ); ?></span>
 				</div>
-				<div class="wpss-admin-stat-card wpss-stat-completed">
-					<span class="wpss-stat-number"><?php echo esc_html( number_format_i18n( $stats['completed'] ) ); ?></span>
-					<span class="wpss-stat-label"><?php esc_html_e( 'Completed', 'wp-sell-services' ); ?></span>
-					<span class="wpss-stat-amount"><?php echo esc_html( wpss_format_price( $stats['completed_amount'] ) ); ?></span>
+				<div class="wpss-stat-card">
+					<span class="wpss-stat-card__value"><?php echo esc_html( number_format_i18n( $stats['completed'] ) ); ?></span>
+					<span class="wpss-stat-card__label"><?php esc_html_e( 'Completed', 'wp-sell-services' ); ?></span>
+					<span class="wpss-stat-card__meta"><?php echo esc_html( wpss_format_price( $stats['completed_amount'] ) ); ?></span>
 				</div>
-				<div class="wpss-admin-stat-card wpss-stat-rejected">
-					<span class="wpss-stat-number"><?php echo esc_html( number_format_i18n( $stats['rejected'] ) ); ?></span>
-					<span class="wpss-stat-label"><?php esc_html_e( 'Rejected', 'wp-sell-services' ); ?></span>
+				<div class="wpss-stat-card">
+					<span class="wpss-stat-card__value"><?php echo esc_html( number_format_i18n( $stats['rejected'] ) ); ?></span>
+					<span class="wpss-stat-card__label"><?php esc_html_e( 'Rejected', 'wp-sell-services' ); ?></span>
 				</div>
 			</div>
 
@@ -503,7 +501,7 @@ class WithdrawalsPage {
 				<div class="alignleft actions bulkactions">
 					<label for="bulk-action-selector-top" class="screen-reader-text"><?php esc_html_e( 'Select bulk action', 'wp-sell-services' ); ?></label>
 					<select name="bulk_action" id="bulk-action-selector-top" class="wpss-withdrawals-bulk-select">
-						<option value=""><?php esc_html_e( 'Bulk Actions', 'wp-sell-services' ); ?></option>
+						<option value=""><?php esc_html_e( 'Bulk actions', 'wp-sell-services' ); ?></option>
 						<option value="approve"><?php esc_html_e( 'Approve', 'wp-sell-services' ); ?></option>
 						<option value="complete"><?php esc_html_e( 'Mark as paid', 'wp-sell-services' ); ?></option>
 						<option value="reject"><?php esc_html_e( 'Reject', 'wp-sell-services' ); ?></option>
@@ -649,14 +647,14 @@ class WithdrawalsPage {
 				// Stored in UTC since 1.8.0 (10351460106), shown in site time.
 				// Same short date as the Orders list, full date and time on hover.
 				?>
-				<span title="<?php echo esc_attr( wpss_datetime_label( $withdrawal->created_at ) ); ?>"><?php echo esc_html( wpss_date_label( $withdrawal->created_at, '—', 'M j, Y' ) ); ?></span>
+				<span title="<?php echo esc_attr( wpss_datetime_label( $withdrawal->created_at ) ); ?>"><?php echo esc_html( wpss_date_label( $withdrawal->created_at, '—' ) ); ?></span>
 				<?php if ( ! empty( $withdrawal->processed_at ) ) : ?>
 					<div class="wpss-withdrawal-details">
 						<?php
 						printf(
 							/* translators: %s: date */
 							esc_html__( 'Processed: %s', 'wp-sell-services' ),
-							esc_html( wpss_date_label( $withdrawal->processed_at, '—', 'M j, Y' ) )
+							esc_html( wpss_date_label( $withdrawal->processed_at, '—' ) )
 						);
 						?>
 					</div>
@@ -935,7 +933,7 @@ class WithdrawalsPage {
 						(int) $row->vendor_id,
 						(string) ( $row->vendor_name ?? '' ),
 						(string) ( $row->vendor_email ?? '' ),
-						number_format( (float) $row->amount, 2, '.', '' ),
+						number_format( (float) $row->amount, wpss_get_currency_decimals( $currency ), '.', '' ),
 						$currency,
 						(string) $row->method,
 						(string) ( $details['email'] ?? '' ),

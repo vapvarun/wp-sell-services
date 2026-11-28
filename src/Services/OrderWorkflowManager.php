@@ -70,6 +70,13 @@ class OrderWorkflowManager {
 	public const SWEEP_BATCH = 200;
 
 	/**
+	 * Order meta: the delivery id the buyer was last reminded about before auto-complete.
+	 *
+	 * @var string
+	 */
+	public const AUTO_COMPLETE_REMINDED_META = '_wpss_auto_complete_reminded';
+
+	/**
 	 * Gateway outcome of the last refund attempted per order, this request.
 	 *
 	 * The bool from apply_refund_status() stays for compatibility, so the caller
@@ -381,6 +388,86 @@ class OrderWorkflowManager {
 				[ 'order_id' => $order->id ]
 			);
 		}
+
+		$this->send_auto_complete_reminders();
+	}
+
+	/**
+	 * Remind the buyer the day before a delivered order completes on its own (Basecamp 10550887837).
+	 *
+	 * Runs with the auto-complete sweep (every 12 hours), so every order whose auto-complete time
+	 * falls in the next 24 hours is caught once. Sent once per delivery: the latest delivery id is
+	 * kept in the order's meta, so a revision delivery re-arms it. Nothing when auto-complete is off.
+	 *
+	 * @since 1.9.4
+	 *
+	 * @return void
+	 */
+	public function send_auto_complete_reminders(): void {
+		$days = (int) wpss_get_option( 'orders', 'auto_complete_days' );
+
+		if ( $days <= 0 ) {
+			return;
+		}
+
+		global $wpdb;
+		$orders     = $wpdb->prefix . 'wpss_orders';
+		$deliveries = $wpdb->prefix . 'wpss_deliveries';
+		$now        = current_time( 'mysql', true );
+
+		// Orders already reminded for their latest delivery are left out here, not after the LIMIT, so
+		// a busy day cannot fill the batch with them. The meta table exists once anything was written.
+		$not_reminded = '1.0' === get_option( 'wpss_order_meta_table_version' )
+			? $wpdb->prepare( "AND NOT EXISTS ( SELECT 1 FROM {$wpdb->prefix}wpss_order_meta m WHERE m.order_id = o.id AND m.meta_key = %s AND m.meta_value = CAST( d.id AS CHAR ) )", self::AUTO_COMPLETE_REMINDED_META )
+			: '';
+
+		// phpcs:disable WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- $not_reminded is prepared above.
+		$due = $wpdb->get_results(
+			$wpdb->prepare(
+				"SELECT o.id, o.order_number, o.customer_id, o.status, d.id AS delivery_id
+				FROM {$orders} o
+				INNER JOIN {$deliveries} d ON d.id = ( SELECT d2.id FROM {$deliveries} d2 WHERE d2.order_id = o.id ORDER BY d2.created_at DESC, d2.id DESC LIMIT 1 )
+				WHERE o.status IN (%s, %s)
+				AND d.created_at > DATE_SUB(%s, INTERVAL %d DAY)
+				AND d.created_at <= DATE_SUB(DATE_ADD(%s, INTERVAL 1 DAY), INTERVAL %d DAY)
+				{$not_reminded}
+				ORDER BY o.id ASC
+				LIMIT %d",
+				ServiceOrder::STATUS_PENDING_APPROVAL,
+				ServiceOrder::STATUS_DELIVERED,
+				$now,
+				$days,
+				$now,
+				$days,
+				self::SWEEP_BATCH
+			)
+		);
+		// phpcs:enable
+
+		foreach ( $due as $order ) {
+			$completes_at = wpss_get_auto_complete_at( $order );
+
+			if ( ! $completes_at ) {
+				continue;
+			}
+
+			$sent = $this->notification_service->create(
+				(int) $order->customer_id,
+				'auto_complete_reminder',
+				__( 'Your order completes within 24 hours', 'wp-sell-services' ),
+				sprintf(
+					/* translators: 1: order number, 2: date and time */
+					__( 'Order #%1$s completes automatically on %2$s. Accept the delivery or ask for a revision before then.', 'wp-sell-services' ),
+					$order->order_number,
+					wpss_datetime_label( $completes_at, '', (int) $order->customer_id )
+				),
+				[ 'order_id' => (int) $order->id ]
+			);
+
+			if ( $sent ) {
+				wpss_get_order_provider()->update_item_meta( (int) $order->id, self::AUTO_COMPLETE_REMINDED_META, (int) $order->delivery_id );
+			}
+		}
 	}
 
 	/**
@@ -412,7 +499,7 @@ class OrderWorkflowManager {
 			$this->notification_service->create(
 				(int) $order->vendor_id,
 				'deadline_reminder',
-				__( 'Deadline Approaching', 'wp-sell-services' ),
+				__( 'Deadline approaching', 'wp-sell-services' ),
 				sprintf(
 					/* translators: %d: hours remaining */
 					__( 'Your order deadline is in %d hours. Please ensure timely delivery.', 'wp-sell-services' ),
@@ -460,15 +547,15 @@ class OrderWorkflowManager {
 
 			if ( $days_since_order >= 1 && $reminders_sent < 1 ) {
 				$should_send = true;
-				$subject     = __( 'Submit Your Requirements', 'wp-sell-services' );
+				$subject     = __( 'Submit your requirements', 'wp-sell-services' );
 				$message     = __( 'Your vendor is waiting for your project requirements. Please submit them so work can begin.', 'wp-sell-services' );
 			} elseif ( $days_since_order >= 3 && $reminders_sent < 2 ) {
 				$should_send = true;
-				$subject     = __( 'Reminder: Requirements Needed', 'wp-sell-services' );
+				$subject     = __( 'Reminder: Requirements needed', 'wp-sell-services' );
 				$message     = __( 'Your vendor is still waiting for requirements. Please submit them to avoid delays.', 'wp-sell-services' );
 			} elseif ( $days_since_order >= 5 && $reminders_sent < 3 ) {
 				$should_send = true;
-				$subject     = __( 'Final Reminder: Action Required', 'wp-sell-services' );
+				$subject     = __( 'Final reminder: Action required', 'wp-sell-services' );
 				$message     = __( 'This is your final reminder. Please submit your requirements or contact the vendor if you need assistance.', 'wp-sell-services' );
 			}
 
@@ -495,7 +582,7 @@ class OrderWorkflowManager {
 					$this->notification_service->create(
 						(int) $order->vendor_id,
 						'requirements_pending',
-						__( 'Buyer Requirements Pending', 'wp-sell-services' ),
+						__( 'Buyer requirements pending', 'wp-sell-services' ),
 						__( 'The buyer has not yet submitted requirements. We have sent them a reminder.', 'wp-sell-services' ),
 						[ 'order_id' => $order->id ]
 					);
@@ -560,7 +647,7 @@ class OrderWorkflowManager {
 				$this->notification_service->create(
 					(int) $order->vendor_id,
 					'requirements_timeout',
-					__( 'Order Auto-Started', 'wp-sell-services' ),
+					__( 'Order auto-started', 'wp-sell-services' ),
 					sprintf(
 						/* translators: %d: number of days */
 						__( 'The buyer did not submit requirements within %d days. The order has been auto-started. You may contact the buyer for details.', 'wp-sell-services' ),
@@ -572,7 +659,7 @@ class OrderWorkflowManager {
 				$this->notification_service->create(
 					(int) $order->customer_id,
 					'requirements_timeout',
-					__( 'Order Started Without Requirements', 'wp-sell-services' ),
+					__( 'Order started without requirements', 'wp-sell-services' ),
 					sprintf(
 						/* translators: %d: number of days */
 						__( 'You did not submit requirements within %d days. The order has been started. Please contact the vendor with your project details.', 'wp-sell-services' ),
@@ -915,6 +1002,17 @@ class OrderWorkflowManager {
 			}
 		}
 
+		// A shop plugin's order is reported by that shop. Our own gateway seeing the same charge
+		// (WooCommerce Stripe and ours on one Stripe account) would record the refund twice.
+		if ( isset( wpss()->get_payment_gateways()[ $gateway ] ) ) {
+			foreach ( $orders as $oid => $candidate ) {
+				if ( '' !== wpss_order_money_rail( $candidate ) ) {
+					unset( $orders[ $oid ] );
+					wpss_log( sprintf( 'Order %d: "%s" refund %s skipped; the shop that took the payment reports its refunds.', $oid, $gateway, $transaction_id ), 'info' );
+				}
+			}
+		}
+
 		if ( empty( $orders ) || $amount <= 0 ) {
 			wpss_log( sprintf( 'Gateway refund from "%s" for %s (%s) did not match a service order; nothing applied.', $gateway, $transaction_id, (string) $amount ), 'warning' );
 			return;
@@ -932,10 +1030,18 @@ class OrderWorkflowManager {
 		// has gone, when what we recorded makes our own echo add nothing and anything else still counts.
 		$deferred = (int) ( $context['deferred'] ?? 0 );
 
+		// Hold every gig's refund lock while this event is measured and written, so two events for one
+		// charge on two workers cannot both read the same "already recorded" (Basecamp 10551462962).
+		$held = array();
+
 		foreach ( array_keys( $orders ) as $oid ) {
-			if ( ! OrderService::is_refund_locked( (int) $oid ) ) {
+			if ( OrderService::acquire_refund_lock( (int) $oid ) ) {
+				$held[] = (int) $oid;
 				continue;
 			}
+
+			array_map( array( OrderService::class, 'release_refund_lock' ), $held );
+			$held = array();
 
 			if ( $deferred < 3 ) {
 				Scheduler::schedule_single(
@@ -949,6 +1055,31 @@ class OrderWorkflowManager {
 
 			break; // The lock never cleared: go on, what is already recorded still prevents a double.
 		}
+
+		try {
+			$this->record_gateway_refund( $gateway, $transaction_id, $amount, $context, $orders, $named, $ambiguous, $currency, $decimals, $refund_id );
+		} finally {
+			array_map( array( OrderService::class, 'release_refund_lock' ), $held );
+		}
+	}
+
+	/**
+	 * Record one rail-reported refund on the orders it covers, under their refund locks.
+	 *
+	 * @param string                   $gateway        Rail slug.
+	 * @param string                   $transaction_id Transaction the orders were paid with.
+	 * @param float                    $amount         Amount refunded (see handle_gateway_refund()).
+	 * @param array<string, mixed>     $context        Context (see handle_gateway_refund()).
+	 * @param array<int, ServiceOrder> $orders         Orders the refund covers, by id.
+	 * @param ServiceOrder|null        $named          The gig the rail named, if any.
+	 * @param bool                     $ambiguous      The rail listed candidate gigs but named none.
+	 * @param string                   $currency       Currency code.
+	 * @param int                      $decimals       Currency decimals.
+	 * @param string                   $refund_id      Rail refund id, '' when unknown.
+	 * @return void
+	 */
+	private function record_gateway_refund( string $gateway, string $transaction_id, float $amount, array $context, array $orders, ?ServiceOrder $named, bool $ambiguous, string $currency, int $decimals, string $refund_id ): void {
+		$first = reset( $orders );
 
 		// A refund this site already recorded (one it sent, or an event the rail repeats) adds nothing,
 		// whichever gig of the charge it was recorded on. A rail that reports each refund on its own,
@@ -1613,7 +1744,7 @@ class OrderWorkflowManager {
 
 			$this->notification_service->notify_admins(
 				'refund_pending',
-				__( 'Manual Refund Required', 'wp-sell-services' ),
+				__( 'Manual refund required', 'wp-sell-services' ),
 				sprintf(
 					/* translators: 1: order ID, 2: amount, 3: payment method */
 					__( 'Order #%1$d was paid via %3$s, which cannot refund automatically. Send %2$s to the buyer and mark the refund as sent on the order.', 'wp-sell-services' ),
@@ -1683,7 +1814,7 @@ class OrderWorkflowManager {
 		// Tell every administrator so someone processes it by hand.
 		$this->notification_service->notify_admins(
 			'refund_failed',
-			__( 'Auto-Refund Failed', 'wp-sell-services' ),
+			__( 'Auto-refund failed', 'wp-sell-services' ),
 			sprintf(
 				/* translators: 1: order ID, 2: error message */
 				__( 'Automatic refund failed for order #%1$d. Error: %2$s. Please process the refund manually via the payment gateway dashboard.', 'wp-sell-services' ),
@@ -1781,7 +1912,7 @@ class OrderWorkflowManager {
 			$this->notification_service->create(
 				(int) $order->vendor_id,
 				'cancellation_auto_approved',
-				__( 'Order Auto-Cancelled', 'wp-sell-services' ),
+				__( 'Order auto-cancelled', 'wp-sell-services' ),
 				__( 'The cancellation request was automatically approved because you did not respond within 48 hours.', 'wp-sell-services' ),
 				[ 'order_id' => $order_id ]
 			);
@@ -1866,7 +1997,7 @@ class OrderWorkflowManager {
 			$this->notification_service->create(
 				(int) $order->customer_id,
 				'order_cancelled',
-				__( 'Order Cancelled - Payment Not Received', 'wp-sell-services' ),
+				__( 'Order cancelled - Payment not received', 'wp-sell-services' ),
 				sprintf(
 					/* translators: %d: number of hours */
 					__( 'Your order was automatically cancelled because offline payment was not received within %d hours.', 'wp-sell-services' ),
@@ -1880,7 +2011,7 @@ class OrderWorkflowManager {
 				$this->notification_service->create(
 					(int) $order->vendor_id,
 					'order_cancelled',
-					__( 'Order Cancelled - Payment Not Received', 'wp-sell-services' ),
+					__( 'Order cancelled - Payment not received', 'wp-sell-services' ),
 					sprintf(
 						/* translators: %d: number of hours */
 						__( 'An order was automatically cancelled because the buyer did not complete offline payment within %d hours.', 'wp-sell-services' ),

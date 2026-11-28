@@ -736,7 +736,8 @@ class DisputeService {
 				'type'        => (string) ( $row['message_type'] ?? '' ) ?: 'text',
 				'content'     => $content,
 				'description' => (string) ( $row['description'] ?? '' ),
-				'attachments' => $attachments,
+				// The gated link, never the storage path (Basecamp 10551464986).
+				'attachments' => array_map( static fn( $a ) => is_array( $a ) ? wpss_order_file_for_client( $a ) : $a, $attachments ),
 				'created_at'  => (string) $row['created_at'],
 			);
 		}
@@ -1315,6 +1316,38 @@ class DisputeService {
 	}
 
 	/**
+	 * Disputes a member is party to, counted by status, for the dashboard chips.
+	 *
+	 * Same parties as get_by_user(): opened by them, or on an order they bought or sold.
+	 *
+	 * @since 2.0.0
+	 *
+	 * @param int $user_id User ID.
+	 * @return array<string, int> Status => count.
+	 */
+	public function count_by_user_grouped( int $user_id ): array {
+		global $wpdb;
+
+		// shortcut: the OR across joined tables uses no single index; fine at dispute volumes, add a party column if a member ever has thousands.
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
+		$rows = $wpdb->get_results(
+			$wpdb->prepare(
+				"SELECT d.status, COUNT(*) AS n FROM {$this->table} d LEFT JOIN {$wpdb->prefix}wpss_orders o ON d.order_id = o.id WHERE ( d.initiated_by = %d OR o.customer_id = %d OR o.vendor_id = %d ) GROUP BY d.status", // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared
+				$user_id,
+				$user_id,
+				$user_id
+			)
+		);
+
+		$counts = array();
+		foreach ( (array) $rows as $row ) {
+			$counts[ (string) $row->status ] = (int) $row->n;
+		}
+
+		return $counts;
+	}
+
+	/**
 	 * Count disputes by status.
 	 *
 	 * @return array<string, int> Status counts.
@@ -1365,11 +1398,11 @@ class DisputeService {
 	 */
 	public static function get_resolution_types(): array {
 		return array(
-			self::RESOLUTION_REFUND         => __( 'Full Refund', 'wp-sell-services' ),
-			self::RESOLUTION_PARTIAL_REFUND => __( 'Partial Refund', 'wp-sell-services' ),
-			self::RESOLUTION_FAVOR_VENDOR   => __( 'In Favor of Vendor', 'wp-sell-services' ),
-			self::RESOLUTION_FAVOR_BUYER    => __( 'In Favor of Buyer', 'wp-sell-services' ),
-			self::RESOLUTION_MUTUAL         => __( 'Mutual Agreement', 'wp-sell-services' ),
+			self::RESOLUTION_REFUND         => __( 'Full refund', 'wp-sell-services' ),
+			self::RESOLUTION_PARTIAL_REFUND => __( 'Partial refund', 'wp-sell-services' ),
+			self::RESOLUTION_FAVOR_VENDOR   => __( 'In favor of vendor', 'wp-sell-services' ),
+			self::RESOLUTION_FAVOR_BUYER    => __( 'In favor of buyer', 'wp-sell-services' ),
+			self::RESOLUTION_MUTUAL         => __( 'Mutual agreement', 'wp-sell-services' ),
 		);
 	}
 }
