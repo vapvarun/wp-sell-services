@@ -134,7 +134,9 @@ $check( 'a finished order nobody wrote in renders no conversation', '' === trim(
 $wpdb->update( $f->orders_t, array( 'status' => 'completed' ), array( 'id' => $order_id ) );
 $check( 'a finished order with words keeps its conversation', str_contains( $conv_html( $order_id ), 'wpss-messaging' ) );
 $page = $capture( static fn() => wpss_get_template( 'order/order-view.php', array( 'order_id' => $silent ) ) );
-$check( 'the finished order page renders to the end (tip modal included)', str_contains( $page, 'wpss-tip-form' ) && str_contains( $page, '</form>' ) && ! str_contains( $page, 'wpss-order-section--conversation' ) );
+// Tipping is a Pro feature: without it the page still renders to the end, with no tip form.
+$tips = wpss_tipping_enabled();
+$check( 'the finished order page renders to the end' . ( $tips ? ' (tip modal included)' : ' (tipping off: no tip form)' ), ( $tips ? str_contains( $page, 'wpss-tip-form' ) : ! str_contains( $page, 'wpss-tip-form' ) ) && str_contains( $page, '</form>' ) && ! str_contains( $page, 'wpss-order-section--conversation' ) );
 wp_set_current_user( 0 );
 $check( 'the order view drops the frame when the thread is empty', str_contains( (string) file_get_contents( $root . '/templates/order/order-view.php' ), "'' !== trim( \$wpss_conversation_html )" ) );
 

@@ -4069,7 +4069,7 @@ a.wpss-stat-card__value {
 
 a.wpss-stat-card__value:hover,
 a.wpss-stat-card__value:focus {
-	color: var(--wpss-primary);
+	color: var(--wpss-primary-accent);
 	text-decoration: underline;
 }
 

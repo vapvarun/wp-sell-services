@@ -62,7 +62,7 @@ try {
 	$out = $render( 'vendor', 'in_progress' );
 	$check( 'confirmed: the brief appears once', 1 === substr_count( $out, $brief ), (string) substr_count( $out, $brief ) );
 	$check( 'confirmed: no "Request description" row', ! str_contains( $out, 'Request description' ) );
-	$check( 'confirmed: headed Order Requirements with its date', str_contains( $out, 'Order Requirements' ) && (bool) preg_match( '/Submitted\s/', $out ) );
+	$check( 'confirmed: headed Order requirements with its date', str_contains( $out, 'Order requirements' ) && (bool) preg_match( '/Submitted\s/', $out ) );
 
 	// 3. The buyer edited the brief when confirming: both texts are real and both show.
 	$store( array( 'request_description' => $brief, 'description' => 'QA edited brief, add a menu board.' ) );

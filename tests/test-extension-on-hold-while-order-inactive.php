@@ -78,7 +78,7 @@ $page = static function () use ( $parent, $buyer ): string {
 };
 
 $active = $doors();
-$check( 'active order: the order page offers Accept & Pay (control)', false !== strpos( $page(), 'Accept &amp; Pay' ) );
+$check( 'active order: the order page offers Accept & Pay (control)', false !== strpos( $page(), 'Accept &amp; pay' ) );
 $check( 'active order: the extension is payable', '' === $active['refusal'] && 'ok' === $active['intent'], wp_json_encode( $active ) );
 
 $wpdb->update( $orders, array( 'status' => 'disputed' ), array( 'id' => $parent ) );
@@ -86,7 +86,7 @@ $held = $doors();
 $check( 'disputed order: the rule refuses the extension', '' !== $held['refusal'] );
 $check( 'disputed order: checkout intent says on hold', 'wpss_order_on_hold' === $held['intent'], $held['intent'] );
 $check( 'disputed order: the store-rail seam gives no pay page', false === strpos( $held['url'], 'pay' ) || false !== strpos( $held['url'], 'dashboard' ), $held['url'] );
-$check( 'disputed order: the order page shows no Accept & Pay', false === strpos( $page(), 'Accept &amp; Pay' ) );
+$check( 'disputed order: the order page shows no Accept & Pay', false === strpos( $page(), 'Accept &amp; pay' ) );
 
 $wpdb->update( $orders, array( 'status' => 'in_progress' ), array( 'id' => $parent ) );
 $back = $doors();

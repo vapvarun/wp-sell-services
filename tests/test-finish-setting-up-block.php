@@ -51,12 +51,15 @@ $ucr_was   = get_option( 'users_can_register' );
 $terms_was = get_option( 'wpss_terms_page' );
 $dism_was  = get_user_meta( 1, '_wpss_terms_notice_dismissed', true );
 
+$terms_page = 0;
 try {
 	wp_set_current_user( 1 );
 	delete_user_meta( 1, '_wpss_terms_notice_dismissed' );
 
 	// Start from a ready marketplace: sign-up on, a Terms page, services published.
 	update_option( 'users_can_register', 1 );
+	$terms_page = wp_insert_post( array( 'post_type' => 'page', 'post_status' => 'publish', 'post_title' => 'QA terms' ) );
+	update_option( 'wpss_terms_page', $terms_page );
 	$check( 'A ready marketplace has no setup steps', array() === $steps(), wp_json_encode( $steps() ) );
 	$on( $dash );
 	$check( '  and the Dashboard shows no Finish setting up block', false === strpos( $page(), 'wpss-setup-steps' ) );
@@ -89,12 +92,15 @@ try {
 	$check( 'Sign-up turned on: its row goes', ! in_array( 'signup', $steps(), true ) );
 	remove_filter( 'wp_count_posts', $no_svc, 10 );
 	$check( 'A service published: its row goes', ! in_array( 'services', $steps(), true ) );
-	update_option( 'wpss_terms_page', $terms_was );
+	update_option( 'wpss_terms_page', $terms_page );
 	$check( 'Terms page mapped: nothing left, no block', array() === $steps() && false === strpos( $page(), 'wpss-setup-steps' ), wp_json_encode( $steps() ) );
 } finally {
 	remove_filter( 'wp_count_posts', $no_svc, 10 );
 	update_option( 'users_can_register', $ucr_was );
 	update_option( 'wpss_terms_page', $terms_was );
+	if ( $terms_page ) {
+		wp_delete_post( $terms_page, true );
+	}
 	'' === $dism_was ? delete_user_meta( 1, '_wpss_terms_notice_dismissed' ) : update_user_meta( 1, '_wpss_terms_notice_dismissed', $dism_was );
 	wp_set_current_user( 0 );
 }

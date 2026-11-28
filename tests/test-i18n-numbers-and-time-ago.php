@@ -60,7 +60,7 @@ $hits = $scan( "/\.\s*' '\s*\.\s*__\(\s*'ago'/" );
 $check( 'no "ago" is glued on in English word order', array() === $hits, implode( ', ', $hits ) );
 
 $messages = (string) file_get_contents( WPSS_PLUGIN_DIR . 'templates/dashboard/sections/messages.php' );
-$check( 'the messages list says "ago" through the helper', false !== strpos( $messages, 'wpss_time_ago( (string) $conversation->last_message_at )' ) );
+$check( 'the messages list says "ago" through the helper', false !== strpos( $messages, 'wpss_time_ago( (string) ( $conversation->last_message_created_at' ) );
 
 $list = (string) file_get_contents( WPSS_PLUGIN_DIR . 'templates/partials/notifications-list.php' );
 $check( 'the notifications list reads its UTC time through the helper', false !== strpos( $list, 'wpss_time_ago(' ) && false === strpos( $list, 'human_time_diff(' ) );

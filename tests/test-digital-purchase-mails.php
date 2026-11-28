@@ -91,7 +91,7 @@ try {
 	$check( 'the receipt does not ask for requirements', ! str_contains( $buyer_mail, 'submit your requirements' ) );
 
 	$notes = implode( ' | ', $titles( $oid ) );
-	$check( 'buyer notice: Your Download Is Ready', str_contains( $notes, $f->buyer . ':Your Download Is Ready' ), $notes );
+	$check( 'buyer notice: Your download is ready', str_contains( $notes, $f->buyer . ':Your download is ready' ), $notes );
 	$check( 'vendor notice: New sale', str_contains( $notes, $f->vendor . ':New sale' ), $notes );
 	$check( 'no "started" or "delivery ready" notices', ! preg_match( '/In Progress|ready to start|Delivery Ready/i', $notes ), $notes );
 

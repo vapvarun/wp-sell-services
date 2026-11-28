@@ -53,7 +53,7 @@ $wpss_offer_states = array(
 	</dl>
 	<?php if ( $offer['can_respond'] ) : ?>
 		<div class="wpss-offer-card__actions">
-			<button type="button" class="wpss-btn wpss-btn--primary wpss-btn--sm" data-wpss-offer="accept" data-route="<?php echo esc_attr( $offer['accept_route'] ); ?>"><?php esc_html_e( 'Accept and pay', 'wp-sell-services' ); ?></button>
+			<button type="button" class="wpss-btn wpss-btn--primary wpss-btn--sm" data-wpss-offer="accept" data-route="<?php echo esc_attr( $offer['accept_route'] ); ?>"><?php esc_html_e( 'Accept & pay', 'wp-sell-services' ); ?></button>
 			<button type="button" class="wpss-btn wpss-btn--outline wpss-btn--sm" data-wpss-offer="decline" data-route="<?php echo esc_attr( $offer['decline_route'] ); ?>"><?php esc_html_e( 'Decline', 'wp-sell-services' ); ?></button>
 		</div>
 	<?php elseif ( 'pending' === $offer['state'] ) : ?>

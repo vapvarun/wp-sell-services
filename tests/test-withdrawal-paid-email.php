@@ -67,14 +67,14 @@ wpss_insert_ledger_row(
 try {
 	$earnings->process_withdrawal( $id, EarningsService::WITHDRAWAL_APPROVED );
 	$approve_mail = end( $mails ) ?: array( 'subject' => '', 'message' => '' );
-	$check( 'approving sends an Approved email', false !== strpos( $approve_mail['subject'], 'Approved' ) );
+	$check( 'approving sends an Approved email', false !== strpos( $approve_mail['subject'], 'approved' ) );
 
 	$before = count( $mails );
 	$paid   = $earnings->mark_paid( $id, 'test' );
 	$paid_mail = count( $mails ) > $before ? end( $mails ) : array( 'subject' => '', 'message' => '' );
 	$check( 'marking paid succeeds (' . wp_json_encode( $paid ) . ')', ! empty( $paid['success'] ) );
 	$check( '  and sends exactly one more email', count( $mails ) === $before + 1 );
-	$check( '  whose subject says Paid, not Approved', false !== strpos( $paid_mail['subject'], 'Paid' ) && false === strpos( $paid_mail['subject'], 'Approved' ) );
+	$check( '  whose subject says Paid, not Approved', false !== strpos( $paid_mail['subject'], 'paid' ) && false === strpos( $paid_mail['subject'], 'approved' ) );
 	$check( '  and whose body is the paid heading', false !== strpos( $paid_mail['message'], 'Withdrawal paid' ) && $paid_mail['message'] !== $approve_mail['message'] );
 	$check( 'the paid email has its own template and type', is_file( WPSS_PLUGIN_DIR . 'templates/emails/withdrawal-completed.php' ) && 'withdrawal_completed' === EmailService::TYPE_WITHDRAWAL_COMPLETED );
 

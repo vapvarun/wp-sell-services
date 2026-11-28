@@ -111,9 +111,9 @@ $render = static function ( int $user_id, array $get ): string {
  * @return string[]
  */
 $row_statuses = static function ( string $html ): array {
-	preg_match_all( '/class="wpss-status wpss-status--([a-z_]+)"/', $html, $m );
+	preg_match_all( '/class="wpss-status-badge wpss-status-([a-z-]+)"/', $html, $m );
 
-	return $m[1];
+	return array_map( static fn( $s ) => str_replace( '-', '_', $s ), $m[1] );
 };
 
 // --- 1. Shell: the Menu toggle with its ARIA wiring ------------------------
@@ -126,7 +126,7 @@ $check( 'toggle carries aria-expanded="false"', false !== strpos( $btn, 'aria-ex
 $check( 'toggle carries aria-controls="wpss-dashboard-drawer"', false !== strpos( $btn, 'aria-controls="wpss-dashboard-drawer"' ) );
 $check( 'drawer carries the id the toggle controls', false !== strpos( $html, 'id="wpss-dashboard-drawer"' ) );
 $check( 'drawer has a named close button', false !== strpos( $html, 'wpss-dashboard__drawer-close" aria-label="Close menu"' ) );
-$check( 'collapsed bar names the current section', false !== strpos( $html, 'wpss-dashboard__nav-bar-title">Sales Orders<' ) );
+$check( 'collapsed bar names the current section', false !== strpos( $html, 'wpss-dashboard__nav-bar-title">Sales orders<' ) );
 
 // --- 2. Sales list: shared filter partial + repository filters -------------
 $check( 'sales list renders the status chips', false !== strpos( $html, 'class="wpss-order-filters"' ) );
