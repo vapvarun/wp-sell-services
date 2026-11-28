@@ -342,10 +342,10 @@ function wpss_private_offer_url( int $request_id ): string {
  *
  * @since 2.0.0
  *
- * @param string[] $caps    Primitive caps required.
- * @param string   $cap     Meta cap checked.
- * @param int      $user_id User.
- * @param array    $args    Context; [0] is the post ID.
+ * @param string[]          $caps    Primitive caps required.
+ * @param string            $cap     Meta cap checked.
+ * @param int               $user_id User.
+ * @param array<int, mixed> $args Context; [0] is the post ID.
  * @return string[]
  */
 function wpss_offer_map_read_cap( array $caps, string $cap, int $user_id, array $args ): array {

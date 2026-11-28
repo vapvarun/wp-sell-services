@@ -299,7 +299,7 @@ class OrderTimelineService {
 	 * @since 2.0.0
 	 *
 	 * @param object $order Order.
-	 * @return array<int, array>
+	 * @return array<int, array<string, mixed>>
 	 */
 	private function chargeback_events( object $order ): array {
 		$gateways = wpss()->get_payment_gateways();

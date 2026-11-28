@@ -427,13 +427,13 @@ function wpss_get_ecommerce_adapter( ?string $adapter_id = null ): ?\WPSellServi
 }
 
 /**
- * Get the order provider from the active e-commerce adapter.
+ * The one marketplace order provider, whichever rail takes the payment.
  *
  * @since 1.2.0
  *
- * @return \WPSellServices\Integrations\Contracts\OrderProviderInterface The marketplace order provider.
+ * @return \WPSellServices\Integrations\Standalone\StandaloneOrderProvider The marketplace order provider.
  */
-function wpss_get_order_provider(): \WPSellServices\Integrations\Contracts\OrderProviderInterface {
+function wpss_get_order_provider(): \WPSellServices\Integrations\Standalone\StandaloneOrderProvider {
 	// ONE order authority, always.
 	//
 	// Orders live in wpss_orders and belong to the marketplace. A third-party
@@ -610,7 +610,7 @@ function wpss_verify_gateway_nonce( array $actions ): bool {
  *
  * @since 1.7.0
  *
- * @param object $gateway Gateway exposing is_enabled() and get_name().
+ * @param \WPSellServices\Integrations\Contracts\PaymentGatewayInterface $gateway Gateway exposing is_enabled() and get_name().
  * @return void Sends a JSON error and exits when the gateway is off.
  */
 function wpss_gateway_require_enabled( \WPSellServices\Integrations\Contracts\PaymentGatewayInterface $gateway ): void {
@@ -679,9 +679,9 @@ function wpss_stripe_api_version(): string {
  *
  * @since 1.8.0
  *
- * @param object $gateway  Payment gateway.
- * @param float  $total    Payable total.
- * @param string $currency Currency code.
+ * @param \WPSellServices\Integrations\Contracts\PaymentGatewayInterface $gateway  Payment gateway.
+ * @param float                                                          $total    Payable total.
+ * @param string                                                         $currency Currency code.
  * @return string
  */
 function wpss_checkout_button_label( \WPSellServices\Integrations\Contracts\PaymentGatewayInterface $gateway, float $total, string $currency ): string {

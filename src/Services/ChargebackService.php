@@ -144,7 +144,7 @@ class ChargebackService {
 	 * Every chargeback recorded on an order, keyed by dispute id.
 	 *
 	 * @param object $order Order row or model with a `meta` property.
-	 * @return array<string, array>
+	 * @return array<string, array<string, mixed>>
 	 */
 	public static function for_order( object $order ): array {
 		$meta = $order->meta ?? array();
@@ -158,7 +158,7 @@ class ChargebackService {
 	 * Chargebacks still open on an order.
 	 *
 	 * @param object $order Order row or model.
-	 * @return array<string, array>
+	 * @return array<string, array<string, mixed>>
 	 */
 	public static function open_for_order( object $order ): array {
 		return array_filter( self::for_order( $order ), static fn( $c ): bool => self::STATUS_OPEN === ( $c['status'] ?? '' ) );

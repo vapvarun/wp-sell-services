@@ -92,7 +92,7 @@ function wpss_modules( bool $fresh = false ): array {
  *
  * @since 2.0.0
  *
- * @param array|null $stored Saved switches (id => bool); null reads the option.
+ * @param array<string, mixed>|null $stored Saved switches (id => bool); null reads the option.
  * @return array<string, bool> Module id => switched on (before requirements).
  */
 function wpss_module_switches( ?array $stored = null ): array {
@@ -281,7 +281,7 @@ function wpss_seed_modules(): array {
  *
  * @since 2.0.0
  *
- * @return array<string, array{label: string, modules: array<int, array>}> Group => label and rows.
+ * @return array<string, array{label: string, modules: array<int, array<string, mixed>>}> Group => label and rows.
  */
 function wpss_module_rows(): array {
 	$labels  = array(

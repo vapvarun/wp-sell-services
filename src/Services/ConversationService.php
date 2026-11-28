@@ -311,12 +311,12 @@ class ConversationService {
 	/**
 	 * Send message.
 	 *
-	 * @param int    $conversation_id Conversation ID.
-	 * @param int    $sender_id       Sender user ID.
-	 * @param string $content         Message content.
-	 * @param array  $attachments     Optional attachments.
-	 * @param string $type            Message type.
-	 * @param array  $metadata        Optional structured data (an offer message names its proposal).
+	 * @param int                  $conversation_id Conversation ID.
+	 * @param int                  $sender_id       Sender user ID.
+	 * @param string               $content         Message content.
+	 * @param array                $attachments     Optional attachments.
+	 * @param string               $type            Message type.
+	 * @param array<string, mixed> $metadata        Optional structured data (an offer message names its proposal).
 	 * @return Message|null
 	 */
 	public function send_message(

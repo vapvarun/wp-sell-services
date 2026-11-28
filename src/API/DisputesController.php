@@ -590,7 +590,7 @@ class DisputesController extends RestController {
 
 		if ( ! $result ) {
 			foreach ( $attachments as $stored ) {
-				is_array( $stored ) && wpss_discard_order_file( $stored, (int) ( $stored['order_id'] ?? 0 ) );
+				wpss_discard_order_file( $stored, (int) ( $stored['order_id'] ?? 0 ) );
 			}
 			return new WP_Error(
 				'evidence_add_failed',

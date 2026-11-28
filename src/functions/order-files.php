@@ -755,10 +755,10 @@ function wpss_storage_for_record( object $provider, array $record ): object {
  *
  * @since 2.0.0
  *
- * @param string $provider_id Provider the record named; empty for rows before 1.7.1.
- * @param string $remote_path Object key.
- * @param int    $order_id    Order the file belonged to, for the log.
- * @param array  $location    Bucket/region the record named; empty for rows before 2.0.0.
+ * @param string                $provider_id Provider the record named; empty for rows before 1.7.1.
+ * @param string                $remote_path Object key.
+ * @param int                   $order_id    Order the file belonged to, for the log.
+ * @param array<string, string> $location Bucket/region the record named; empty for rows before 2.0.0.
  * @return void
  */
 function wpss_delete_remote_order_file( string $provider_id, string $remote_path, int $order_id, array $location = array() ): void {

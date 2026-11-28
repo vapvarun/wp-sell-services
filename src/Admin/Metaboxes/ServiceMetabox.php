@@ -1444,7 +1444,7 @@ class ServiceMetabox {
 
 					<?php
 					// Types that sell a file (a digital product); the card follows the Sold as choice live.
-					$wpss_file_types = array_keys( array_filter( $wpss_types, static fn( $wpss_def ) => in_array( 'file', (array) ( $wpss_def['steps'] ?? array() ), true ) ) );
+					$wpss_file_types = array_keys( array_filter( $wpss_types, static fn( $wpss_def ) => in_array( 'file', $wpss_def['steps'], true ) ) );
 					if ( $wpss_file_types ) :
 						$wpss_file         = wpss_product_file_for_client( $post->ID );
 						$wpss_file_refused = (string) get_transient( 'wpss_product_file_refused_' . get_current_user_id() );

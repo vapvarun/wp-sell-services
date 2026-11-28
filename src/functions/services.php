@@ -80,12 +80,13 @@ function wpss_set_service_paused( int $service_id, bool $paused ): void {
  *
  * Each entry: label, description (shown to the vendor), purchasable (false
  * refuses package checkout on every rail, through wpss_service_unavailable_reason()),
- * steps (wizard step keys, in order) and addons (whether paid add-ons apply).
+ * steps (wizard step keys, in order), addons (whether paid add-ons apply) and
+ * delivery (whether the vendor works to a delivery time; missing reads as true).
  * Another plugin adds a type here without editing WP Sell Services.
  *
  * @since 2.0.0
  *
- * @return array<string, array{label:string, description:string, purchasable:bool, steps:string[], addons:bool}>
+ * @return array<string, array{label:string, description:string, purchasable:bool, steps:string[], addons:bool, delivery?:bool}>
  */
 function wpss_get_service_types(): array {
 	$all = array( 'basic', 'pricing', 'gallery', 'requirements', 'extras', 'review' );
@@ -189,7 +190,7 @@ function wpss_set_service_type( int $service_id, string $type ): void {
  * @since 2.0.0
  *
  * @param string $type Type id.
- * @return array Empty for an unknown type, so the caller adds no clause.
+ * @return array<string, mixed> Empty for an unknown type, so the caller adds no clause.
  */
 function wpss_service_type_meta_query( string $type ): array {
 	if ( ! isset( wpss_get_service_types()[ $type ] ) ) {

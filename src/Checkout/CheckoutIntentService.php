@@ -697,9 +697,7 @@ class CheckoutIntentService {
 					return false;
 				}
 
-				// mark_as_paid() is the standalone provider's, not the interface's.
-				$provider = wpss_get_order_provider();
-				$marked   = method_exists( $provider, 'mark_as_paid' ) && (bool) $provider->mark_as_paid( $order_id, $transaction_id, $gateway_id );
+				$marked = wpss_get_order_provider()->mark_as_paid( $order_id, $transaction_id, $gateway_id );
 
 				// A gone or closed order will not become paid however often the event comes; any other
 				// false is a write that failed and is worth another delivery.

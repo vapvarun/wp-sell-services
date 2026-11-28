@@ -548,7 +548,7 @@ class ReviewsController extends RestController {
 
 			// Audited only once stored, and only when the name really changed.
 			$old_name = (string) ( $review->reviewer_name ?? '' );
-			if ( false !== $saved && array_key_exists( 'reviewer_name', $updates ) && (string) $updates['reviewer_name'] !== $old_name ) {
+			if ( false !== $saved && (string) $updates['reviewer_name'] !== $old_name ) {
 				/**
 				 * Fires when an admin edits a stored field on a review.
 				 *

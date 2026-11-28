@@ -1469,7 +1469,7 @@ class StripeGateway extends AbstractPaymentGateway {
 			return $this->settle_webhook_payment(
 				(int) $metadata['order_id'],
 				(string) $payment_intent['id'],
-				$this->parse_amount( (int) ( $payment_intent['amount_received'] ?? $payment_intent['amount'] ?? 0 ), (string) ( $payment_intent['currency'] ?? wpss_get_order( (int) $metadata['order_id'] )?->currency ?? wpss_get_currency() ) ),
+				$this->parse_amount( (int) ( $payment_intent['amount_received'] ?? $payment_intent['amount'] ?? 0 ), (string) ( $payment_intent['currency'] ?? wpss_get_order( (int) $metadata['order_id'] )->currency ?? wpss_get_currency() ) ),
 				(string) ( $payment_intent['currency'] ?? '' )
 			);
 		}

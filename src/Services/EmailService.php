@@ -844,9 +844,9 @@ class EmailService {
 	 *
 	 * @since 2.0.0
 	 *
-	 * @param string $dispute_id Provider dispute id.
-	 * @param int[]  $order_ids  Orders the disputed payment paid for.
-	 * @param array  $record     gateway, amount, currency, due_by (UTC).
+	 * @param string               $dispute_id Provider dispute id.
+	 * @param int[]                $order_ids  Orders the disputed payment paid for.
+	 * @param array<string, mixed> $record gateway, amount, currency, due_by (UTC).
 	 * @return bool
 	 */
 	public function send_chargeback_opened( string $dispute_id, array $order_ids, array $record ): bool {

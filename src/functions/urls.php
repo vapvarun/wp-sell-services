@@ -944,8 +944,8 @@ add_action( 'wp_login_failed', 'wpss_login_failed_redirect' );
  *
  * @since 1.9.4
  *
- * @param string $path  Pretty path, relative to the home URL (e.g. 'checkout/12/').
- * @param array  $query The query vars that path's rewrite rule maps to.
+ * @param string                $path  Pretty path, relative to the home URL (e.g. 'checkout/12/').
+ * @param array<string, scalar> $query The query vars that path's rewrite rule maps to.
  * @return string
  */
 function wpss_route_url( string $path, array $query ): string {
