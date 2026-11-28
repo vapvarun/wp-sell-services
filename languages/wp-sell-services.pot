@@ -2,7 +2,7 @@
 # This file is distributed under the GPL v2 or later.
 msgid ""
 msgstr ""
-"Project-Id-Version: WP Sell Services 1.9.3\n"
+"Project-Id-Version: WP Sell Services 2.0.0\n"
 "Report-Msgid-Bugs-To: https://wbcomdesigns.com/support/\n"
 "Last-Translator: Wbcom Designs <admin@wbcomdesigns.com>\n"
 "Language-Team: Wbcom Designs <admin@wbcomdesigns.com>\n"

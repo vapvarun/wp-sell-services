@@ -2,7 +2,7 @@
     "openapi": "3.1.0",
     "info": {
         "title": "WP Sell Services REST API",
-        "version": "1.9.3",
+        "version": "2.0.0",
         "description": "REST API for the WP Sell Services marketplace (Free + Pro). Every entity is reachable through these endpoints - the same surface the mobile app and integrations use. Namespaced under `wpss/v1` (Free) and `wpss-pro/v1` (Pro).\n\nThis document is generated from the live route registrations, scoped to the WP Sell Services namespaces only, so it never includes routes from other plugins on the same install.\n\nGenerated on the **standalone** rail, which is the default. Two routes under `wpss-pro/v1` are registered only by the FluentCart adapter and therefore only exist when `wpss_general[ecommerce_platform]` is `fluentcart`; regenerate on the standalone rail so the committed spec stays stable, or the freshness check will flip-flop with whatever rail was last active.\n\nEvery path carries `x-wpss-tier`: `free` routes ship with WP Sell Services, `pro` routes exist only when WP Sell Services Pro is active and licensed.",
         "contact": {
             "name": "Wbcom Designs",
@@ -57,6 +57,9 @@
             "name": "Disputes"
         },
         {
+            "name": "Downloads"
+        },
+        {
             "name": "Earnings"
         },
         {
@@ -76,6 +79,9 @@
         },
         {
             "name": "Moderation"
+        },
+        {
+            "name": "Modules"
         },
         {
             "name": "Notifications"
@@ -3285,6 +3291,74 @@
                 }
             }
         },
+        "/wpss/v1/conversations/{id}/offers": {
+            "x-wpss-tier": "free",
+            "post": {
+                "tags": [
+                    "Conversations"
+                ],
+                "operationId": "post_wpss_v1_conversations_id_offers",
+                "security": [
+                    {
+                        "basicAuth": []
+                    },
+                    {
+                        "cookieAuth": [],
+                        "wpNonce": []
+                    }
+                ],
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string"
+                        },
+                        "description": ""
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Success"
+                    },
+                    "401": {
+                        "description": "Authentication required or invalid."
+                    },
+                    "403": {
+                        "description": "Not permitted."
+                    },
+                    "404": {
+                        "description": "Not found."
+                    }
+                },
+                "requestBody": {
+                    "required": false,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "type": "object",
+                                "properties": {
+                                    "contract_type": {
+                                        "type": "string",
+                                        "enum": [
+                                            "fixed",
+                                            "milestone"
+                                        ]
+                                    },
+                                    "milestones": {
+                                        "type": "array",
+                                        "items": {
+                                            "type": "object"
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        },
         "/wpss/v1/conversations/{id}/read": {
             "x-wpss-tier": "free",
             "post": {
@@ -3963,6 +4037,63 @@
                         "required": true,
                         "schema": {
                             "type": "string"
+                        },
+                        "description": ""
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Success"
+                    },
+                    "401": {
+                        "description": "Authentication required or invalid."
+                    },
+                    "403": {
+                        "description": "Not permitted."
+                    },
+                    "404": {
+                        "description": "Not found."
+                    }
+                }
+            }
+        },
+        "/wpss/v1/downloads": {
+            "x-wpss-tier": "free",
+            "get": {
+                "tags": [
+                    "Downloads"
+                ],
+                "operationId": "get_wpss_v1_downloads",
+                "security": [
+                    {
+                        "basicAuth": []
+                    },
+                    {
+                        "cookieAuth": [],
+                        "wpNonce": []
+                    }
+                ],
+                "parameters": [
+                    {
+                        "name": "page",
+                        "in": "query",
+                        "required": false,
+                        "schema": {
+                            "type": "integer",
+                            "minimum": 1,
+                            "default": 1
+                        },
+                        "description": ""
+                    },
+                    {
+                        "name": "per_page",
+                        "in": "query",
+                        "required": false,
+                        "schema": {
+                            "type": "integer",
+                            "minimum": 1,
+                            "maximum": 100,
+                            "default": 20
                         },
                         "description": ""
                     }
@@ -5217,6 +5348,182 @@
                 }
             }
         },
+        "/wpss/v1/modules": {
+            "x-wpss-tier": "free",
+            "get": {
+                "tags": [
+                    "Modules"
+                ],
+                "operationId": "get_wpss_v1_modules",
+                "security": [
+                    {
+                        "basicAuth": []
+                    },
+                    {
+                        "cookieAuth": [],
+                        "wpNonce": []
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Success"
+                    },
+                    "401": {
+                        "description": "Authentication required or invalid."
+                    },
+                    "403": {
+                        "description": "Not permitted."
+                    },
+                    "404": {
+                        "description": "Not found."
+                    }
+                }
+            },
+            "post": {
+                "tags": [
+                    "Modules"
+                ],
+                "operationId": "post_wpss_v1_modules",
+                "security": [
+                    {
+                        "basicAuth": []
+                    },
+                    {
+                        "cookieAuth": [],
+                        "wpNonce": []
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Success"
+                    },
+                    "401": {
+                        "description": "Authentication required or invalid."
+                    },
+                    "403": {
+                        "description": "Not permitted."
+                    },
+                    "404": {
+                        "description": "Not found."
+                    }
+                },
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "type": "object",
+                                "properties": {
+                                    "enabled": {
+                                        "type": "object",
+                                        "description": "Module id => on (true) or off (false)."
+                                    }
+                                },
+                                "required": [
+                                    "enabled"
+                                ]
+                            }
+                        }
+                    }
+                }
+            },
+            "put": {
+                "tags": [
+                    "Modules"
+                ],
+                "operationId": "put_wpss_v1_modules",
+                "security": [
+                    {
+                        "basicAuth": []
+                    },
+                    {
+                        "cookieAuth": [],
+                        "wpNonce": []
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Success"
+                    },
+                    "401": {
+                        "description": "Authentication required or invalid."
+                    },
+                    "403": {
+                        "description": "Not permitted."
+                    },
+                    "404": {
+                        "description": "Not found."
+                    }
+                },
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "type": "object",
+                                "properties": {
+                                    "enabled": {
+                                        "type": "object",
+                                        "description": "Module id => on (true) or off (false)."
+                                    }
+                                },
+                                "required": [
+                                    "enabled"
+                                ]
+                            }
+                        }
+                    }
+                }
+            },
+            "patch": {
+                "tags": [
+                    "Modules"
+                ],
+                "operationId": "patch_wpss_v1_modules",
+                "security": [
+                    {
+                        "basicAuth": []
+                    },
+                    {
+                        "cookieAuth": [],
+                        "wpNonce": []
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Success"
+                    },
+                    "401": {
+                        "description": "Authentication required or invalid."
+                    },
+                    "403": {
+                        "description": "Not permitted."
+                    },
+                    "404": {
+                        "description": "Not found."
+                    }
+                },
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "type": "object",
+                                "properties": {
+                                    "enabled": {
+                                        "type": "object",
+                                        "description": "Module id => on (true) or off (false)."
+                                    }
+                                },
+                                "required": [
+                                    "enabled"
+                                ]
+                            }
+                        }
+                    }
+                }
+            }
+        },
         "/wpss/v1/notifications": {
             "x-wpss-tier": "free",
             "get": {
@@ -5885,6 +6192,22 @@
                             "type": "string"
                         },
                         "description": ""
+                    },
+                    {
+                        "name": "scope",
+                        "in": "query",
+                        "required": false,
+                        "schema": {
+                            "type": "string",
+                            "enum": [
+                                "order",
+                                "conversation",
+                                "request",
+                                "service"
+                            ],
+                            "default": "order"
+                        },
+                        "description": "Whose file: order (default; {id} is the order), conversation ({id} is a pre-sale conversation), request ({id} is a buyer request) or service ({id} is a digital product)."
                     }
                 ],
                 "responses": {
@@ -8030,7 +8353,6 @@
                                 "properties": {
                                     "order": {
                                         "type": "array",
-                                        "default": [],
                                         "items": {
                                             "type": "string"
                                         },
@@ -8038,7 +8360,6 @@
                                     },
                                     "enabled": {
                                         "type": "object",
-                                        "default": [],
                                         "description": "Payment method id => on (true) or off (false)."
                                     }
                                 }
@@ -8084,7 +8405,6 @@
                                 "properties": {
                                     "order": {
                                         "type": "array",
-                                        "default": [],
                                         "items": {
                                             "type": "string"
                                         },
@@ -8092,7 +8412,6 @@
                                     },
                                     "enabled": {
                                         "type": "object",
-                                        "default": [],
                                         "description": "Payment method id => on (true) or off (false)."
                                     }
                                 }
@@ -8138,7 +8457,6 @@
                                 "properties": {
                                     "order": {
                                         "type": "array",
-                                        "default": [],
                                         "items": {
                                             "type": "string"
                                         },
@@ -8146,7 +8464,6 @@
                                     },
                                     "enabled": {
                                         "type": "object",
-                                        "default": [],
                                         "description": "Payment method id => on (true) or off (false)."
                                     }
                                 }
@@ -11138,6 +11455,20 @@
                             "maximum": 5
                         },
                         "description": "Minimum rating filter (0-5)."
+                    },
+                    {
+                        "name": "service_type",
+                        "in": "query",
+                        "required": false,
+                        "schema": {
+                            "type": "string",
+                            "enum": [
+                                "fixed",
+                                "custom",
+                                "digital"
+                            ]
+                        },
+                        "description": "Only services of this type (fixed includes services with no type saved)."
                     }
                 ],
                 "responses": {
@@ -11201,6 +11532,15 @@
                                     "excerpt": {
                                         "type": "string",
                                         "description": "Service excerpt."
+                                    },
+                                    "service_type": {
+                                        "type": "string",
+                                        "enum": [
+                                            "fixed",
+                                            "custom",
+                                            "digital"
+                                        ],
+                                        "description": "How buyers pay: fixed (buy a package) or custom (quote first). See the wpss_service_types filter."
                                     },
                                     "base_price": {
                                         "type": "number",
@@ -11429,6 +11769,15 @@
                                         "type": "string",
                                         "description": "Service excerpt."
                                     },
+                                    "service_type": {
+                                        "type": "string",
+                                        "enum": [
+                                            "fixed",
+                                            "custom",
+                                            "digital"
+                                        ],
+                                        "description": "How buyers pay: fixed (buy a package) or custom (quote first). See the wpss_service_types filter."
+                                    },
                                     "base_price": {
                                         "type": "number",
                                         "description": "Base price."
@@ -11523,6 +11872,15 @@
                                         "type": "string",
                                         "description": "Service excerpt."
                                     },
+                                    "service_type": {
+                                        "type": "string",
+                                        "enum": [
+                                            "fixed",
+                                            "custom",
+                                            "digital"
+                                        ],
+                                        "description": "How buyers pay: fixed (buy a package) or custom (quote first). See the wpss_service_types filter."
+                                    },
                                     "base_price": {
                                         "type": "number",
                                         "description": "Base price."
@@ -11616,6 +11974,15 @@
                                     "excerpt": {
                                         "type": "string",
                                         "description": "Service excerpt."
+                                    },
+                                    "service_type": {
+                                        "type": "string",
+                                        "enum": [
+                                            "fixed",
+                                            "custom",
+                                            "digital"
+                                        ],
+                                        "description": "How buyers pay: fixed (buy a package) or custom (quote first). See the wpss_service_types filter."
                                     },
                                     "base_price": {
                                         "type": "number",
@@ -12248,6 +12615,49 @@
                 ],
                 "operationId": "get_wpss_v1_services_id_faqs",
                 "security": [],
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string"
+                        },
+                        "description": ""
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Success"
+                    },
+                    "401": {
+                        "description": "Authentication required or invalid."
+                    },
+                    "403": {
+                        "description": "Not permitted."
+                    },
+                    "404": {
+                        "description": "Not found."
+                    }
+                }
+            }
+        },
+        "/wpss/v1/services/{id}/file": {
+            "x-wpss-tier": "free",
+            "post": {
+                "tags": [
+                    "Services"
+                ],
+                "operationId": "post_wpss_v1_services_id_file",
+                "security": [
+                    {
+                        "basicAuth": []
+                    },
+                    {
+                        "cookieAuth": [],
+                        "wpNonce": []
+                    }
+                ],
                 "parameters": [
                     {
                         "name": "id",
@@ -15145,7 +15555,7 @@
                                     },
                                     "primary_color": {
                                         "type": "string",
-                                        "description": "Primary brand color as a CSS hex value (e.g. #7f54b3)."
+                                        "description": "Primary brand color as a CSS hex value (e.g. #0e7490). Empty keeps the store colour."
                                     },
                                     "footer_text": {
                                         "type": "string",
@@ -15215,7 +15625,7 @@
                                     },
                                     "primary_color": {
                                         "type": "string",
-                                        "description": "Primary brand color as a CSS hex value (e.g. #7f54b3)."
+                                        "description": "Primary brand color as a CSS hex value (e.g. #0e7490). Empty keeps the store colour."
                                     },
                                     "footer_text": {
                                         "type": "string",
@@ -15285,7 +15695,7 @@
                                     },
                                     "primary_color": {
                                         "type": "string",
-                                        "description": "Primary brand color as a CSS hex value (e.g. #7f54b3)."
+                                        "description": "Primary brand color as a CSS hex value (e.g. #0e7490). Empty keeps the store colour."
                                     },
                                     "footer_text": {
                                         "type": "string",

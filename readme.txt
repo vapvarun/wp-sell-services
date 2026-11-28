@@ -4,7 +4,7 @@ Tags: marketplace, freelance, services, standalone, fiverr
 Requires at least: 6.4
 Tested up to: 7.1
 Requires PHP: 8.1
-Stable tag: 1.9.3
+Stable tag: 2.0.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -267,13 +267,13 @@ Three auto-calculated levels plus one admin-granted: New Vendor (default), Risin
 
 = 2.0.0 - November 2026 =
 
-Digital products, private offers, one payment path for every gateway, and one store currency.
+Digital products, private offers, one payment path for every gateway, one store currency, and one look across every screen.
 
 * New      - Digital products: a service type that sells one file buyers download the moment they pay, with versioned uploads, a Downloads page and a record of every download.
 * New      - Service types: a vendor chooses fixed price or custom quote in the wizard, and a custom-quote service shows Ask for a quote and Post a request instead of an order button.
 * New      - Private offers: a vendor sends one buyer a custom offer from a pre-sale conversation, and the buyer accepts and pays or declines; an accepted offer becomes a normal order at those terms.
 * New      - Settings > Features gives every optional feature one on/off switch, also available to apps through GET and POST /modules; your existing choices carry over on upgrade.
-* New      - A Payment methods table at the top of Settings > Payment Gateways shows each method's status (Ready, Test Mode, Needs setup, Off) with an on/off switch, drag ordering and a Manage link, and checkout follows that order.
+* New      - A Payment methods table at the top of Settings > Payment gateways shows each method's status (Ready, Test mode, Needs setup, Off) with an on/off switch, drag ordering and a Manage link, and checkout follows that order.
 * New      - Chargebacks: an opened Stripe or PayPal dispute emails the site owner and marks the order "Chargeback open" without moving money, and the mark clears when the dispute closes.
 * New      - A lost chargeback is recorded as a refund on the order, and a won one changes nothing.
 * New      - A Finish setting up block on the Dashboard lists what is left after the setup wizard.
@@ -281,6 +281,17 @@ Digital products, private offers, one payment path for every gateway, and one st
 * New      - Every owner queue on the Dashboard (vendors awaiting approval, escalated disputes, withdrawals to approve) has a matching menu bubble.
 * New      - Buyers get a reminder the day before a delivery auto-completes, and both parties see the auto-complete date on the order and in the Delivery Ready email.
 * New      - A developer guide and a sample bank transfer gateway plugin show how to add a payment method.
+* Improve  - Every status badge uses one label and one colour per meaning, and the order chips and badges now read the same.
+* Improve  - Every date shows in your site's date format, on member pages, admin screens and emails.
+* Improve  - Orders, Sales, Buyer Requests, Proposals, My Services and Disputes share one filter row with counts, and Disputes now pages past 50 rows.
+* Improve  - Services, Buyer Requests and Vendors share one archive header, with search on Requests and Vendors.
+* Improve  - Every admin screen uses one page shell and the WordPress box style for notices, tiles, filters and order panels.
+* Improve  - Labels use sentence case and one word per thing, and every settings section saves with Save changes.
+* Improve  - Emails use your store colour: the brand colour when set, WooCommerce's colour on the WooCommerce route, otherwise the plugin default.
+* Improve  - A buyer who owns a digital product sees You own this with Download first, and All Services shows and filters by how each service is sold.
+* Improve  - A rejected or suspended member sees why and how to contact you instead of the Start selling form.
+* Improve  - Messages previews the last thing a person wrote, and a finished order with no messages hides the empty conversation panel.
+* Improve  - On phones and iPads, Replay tour sits beside Menu, the message header is compact, and buttons and filters are at least 40px tall on touch screens.
 * Improve  - One store currency is used everywhere: your symbol position, separators and decimals apply to every price, email and button, and amounts show in the order's own currency.
 * Improve  - The store currency locks after the first order, and on a WooCommerce, EDD or FluentCart route the shop sets the currency and its format, shown read-only in settings.
 * Improve  - Checkout, the order screens and the app ask what a gateway can do instead of checking its name, so a third-party pay-later gateway gets Mark as paid and the Payments to confirm queue.
@@ -318,6 +329,14 @@ Digital products, private offers, one payment path for every gateway, and one st
 * Fix      - The Settings colour picker no longer jumps the page to General, an empty box no longer shows under completed orders, and bank-instruction links stay readable in dark mode.
 * Fix      - On block themes the theme's menu and scripts work on the services archive, single service and buyer request pages.
 * Fix      - The service card level badge stays inside the card, wizard gallery icons show after adding or removing an image, and the wizard step bar centres on phones.
+* Fix      - Paying for a digital product sends one receipt and a new-sale notice, not work-started and delivery-ready messages.
+* Fix      - The wizard no longer publishes a digital product with no file, and digital products no longer claim a one-day delivery time.
+* Fix      - Upload hints state the same size limit the upload enforces.
+* Fix      - Chargebacks show only to the site owner, and Payments to confirm opens the same orders it counts.
+* Fix      - Plugin pages no longer fail on WordPress 6.4 with a block theme, and form fields and dashboard text keep their size on themes with no reset, such as Twenty Twenty-Five.
+* Fix      - Importing demo data no longer switches demo payments off for good.
+* Fix      - A request order shows the brief once, headed Brief to confirm until the buyer confirms it.
+* Fix      - The payment methods table refreshes each gateway card after a change, and the finished order page no longer fails at the tip presets.
 * Security - Buyer request briefs are private with unguessable names, and other members can open a request's files only if they can open the request.
 * Security - Message routes refuse file records built by the client and keep only the sender's own uploads.
 * Dev      - New hooks: wpss_modules, wpss_service_types, wpss_private_offer_fields, wpss_private_offer_sent, wpss_private_offer_accepted, wpss_private_offer_declined, wpss_private_offer_expired, wpss_chargeback_opened, wpss_cloud_upload_max_bytes, wpss_order_needs_requirements and wpss_currency_locked.
@@ -1306,7 +1325,7 @@ Full audit and hardening sprint. Every customer-facing surface rebuilt on the sh
 == Upgrade Notice ==
 
 = 2.0.0 =
-Update Free and Pro together. The store currency now locks after the first order, and your optional features have their own switches under Settings > Features (existing choices carry over). To record chargebacks, add the dispute events listed in the Stripe and PayPal setup guides to your webhooks.
+Update Free and Pro together. The store currency now locks after the first order, and your optional features have their own switches under Settings > Features (existing choices carry over). To record chargebacks, add the dispute events listed in the Stripe and PayPal setup guides to your webhooks. Every screen now shares one look; if your theme overrides plugin templates, update the ones WordPress reports as outdated.
 
 = 1.9.2 =
 Update Free and Pro together. No database change. Gateway and realtime secrets can now be set as wp-config.php constants.

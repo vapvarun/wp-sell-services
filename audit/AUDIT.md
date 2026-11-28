@@ -26,7 +26,7 @@ generated, not written here:
 | Security review of the release | `audit/security/<version>.md` (latest only) |
 
 Measured at 2.0.0: 220 PHP files in Free `src/`, 163 `register_rest_route`
-calls, 22 tables in Free and 7 in Pro (all locked in `audit/tables.lock`),
+calls, 20 tables in Free and 7 in Pro (all locked in `audit/tables.lock`),
 542 distinct `wpss_` hooks, 40 email templates.
 
 ### The 2.0.0 UX unification (shipped)
