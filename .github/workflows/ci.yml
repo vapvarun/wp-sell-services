@@ -193,7 +193,7 @@ jobs:
         run: |
           wp core download --path=wp
           wp config create --path=wp --dbname=wp_tests --dbuser=root --dbpass=root --dbhost=127.0.0.1
-          wp core install --path=wp --url=http://localhost --title=CI --admin_user=admin --admin_password=admin --admin_email=admin@example.com --skip-email
+          wp core install --path=wp --url=http://localhost:8080 --title=CI --admin_user=admin --admin_password=admin --admin_email=admin@example.com --skip-email
           mv plugin "$PLUGIN_DIR"
           # No licence or update request from this install reaches the live store
           # (the contract scripts and the coverage map run admin code). Installed
@@ -213,13 +213,15 @@ jobs:
       # exist to make went unasserted.
       - name: Serve WordPress for the HTTP assertions
         run: |
-          sudo "$(which php)" -S 127.0.0.1:80 -t wp >/dev/null 2>&1 &
+          # As the runner user, not root: files the requests upload must be readable
+          # and removable by the wp-cli scripts that check and clean them up.
+          php -S 127.0.0.1:8080 -t wp >/dev/null 2>&1 &
           for i in $(seq 1 20); do
-            curl -sf http://localhost/ >/dev/null && break
+            curl -sf http://localhost:8080/ >/dev/null && break
             sleep 1
           done
-          curl -sfI http://localhost/ >/dev/null \
-            && echo "serving http://localhost" \
+          curl -sfI http://localhost:8080/ >/dev/null \
+            && echo "serving http://localhost:8080" \
             || echo "::warning::nothing listening; the receipt HTTP assertions will report SKIP"
 
       - name: Install dependencies

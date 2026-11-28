@@ -214,7 +214,7 @@ $rows  = array_column( wpss_payment_method_rows(), 'status', 'id' );
 $check( 'sample: the Payment methods switch turns it on and keeps the account', true === $saved && 'live' === ( $rows['sample_bank_transfer'] ?? '' ) && str_contains( (string) ( get_option( $opt )['account'] ?? '' ), 'IBAN' ), wp_json_encode( $rows ) );
 $check( 'sample: now offered at checkout, with "Place order"', isset( wpss_get_checkout_gateways( 'USD' )['sample_bank_transfer'] ) && 'Place order' === wpss_checkout_button_label( $sample, 10.0, 'USD' ) );
 
-$buyer   = 3;
+$buyer   = wpss_test_fixture_user( 'buyer' ); // A seeded buyer by role, never a fixed id: earlier suites shift ids.
 $service = get_posts( array( 'post_type' => 'wpss_service', 'post_status' => 'publish', 'author__not_in' => array( $buyer ), 'numberposts' => 20, 'fields' => 'ids' ) );
 $service = current( array_filter( $service, static fn( $sid ) => '' === wpss_service_unavailable_reason( (int) $sid ) && 'fixed' === wpss_get_service_type( (int) $sid ) ) );
 $line    = $service ? \WPSellServices\Checkout\CheckoutIntentService::price_service_line( (int) $service, 0, 1, array() ) : null;
@@ -235,8 +235,8 @@ $place = static function ( array $post ) use ( $sample ): array {
 wp_set_current_user( $buyer );
 $was_cart = get_user_meta( $buyer, '_wpss_cart', true );
 
-if ( ! $service || is_wp_error( $line ) ) {
-	echo "SKIP  sample checkout: no published fixed-price service a member can buy\n";
+if ( ! $buyer || ! $service || is_wp_error( $line ) ) {
+	echo "SKIP  sample checkout: no seeded buyer, or no published fixed-price service a member can buy\n";
 } else {
 	$res   = $place( array( 'service_id' => $service, 'package_id' => (int) $line['package_id'] ) );
 	$order = $wpdb->get_row( $wpdb->prepare( "SELECT * FROM {$orders} WHERE customer_id = %d AND payment_method = %s ORDER BY id DESC LIMIT 1", $buyer, 'sample_bank_transfer' ) ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.InterpolatedNotPrepared
