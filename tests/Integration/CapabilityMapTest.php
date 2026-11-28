@@ -262,7 +262,7 @@ class CapabilityMapTest extends TestCase {
 	}
 
 	/**
-	 * TRIPWIRE - Pro grants no capability, so a first grant must be declared here.
+	 * TRIPWIRE - Pro grants no capability outside audit/capability-map.json pro_runtime_grants.
 	 *
 	 * Pro has no role or capability of its own: every check it makes is a Free
 	 * capability or manage_options. A grant added later - add_cap/add_role at
@@ -280,7 +280,13 @@ class CapabilityMapTest extends TestCase {
 		$grants = array();
 		$files  = $this->php_files( $pro );
 
+		$declared = (array) ( $this->map['pro_runtime_grants'] ?? array() );
+
 		foreach ( $files as $file ) {
+			if ( isset( $declared[ basename( $file ) ] ) ) {
+				continue; // Declared with who holds it and why.
+			}
+
 			foreach ( (array) file( $file ) as $n => $line ) {
 				if ( preg_match( "/(?<![\\w$])(add_cap|add_role)\\s*\\(|['\"](user_has_cap|map_meta_cap)['\"]/", (string) $line ) ) {
 					$grants[] = basename( $file ) . ':' . ( $n + 1 ) . ' ' . trim( (string) $line );

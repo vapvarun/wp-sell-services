@@ -45,7 +45,7 @@
 	border-bottom: 1px solid var(--wpss-border, #e5e7eb);
 }
 
-/* Persistent revision count badge (CB3 + VS3 from plans/ORDER-FLOW-AUDIT.md) */
+/* Persistent revision count badge (CB3 + VS3 from the 1.1 order-flow audit) */
 .wpss-revision-badge {
 	display: inline-flex;
 	align-items: center;

@@ -1456,7 +1456,7 @@ article.wpss-service-card:hover {
 	margin-bottom: 20px;
 }
 
-/* Sub-order parent breadcrumb (CB6 from plans/ORDER-FLOW-AUDIT.md) — gives
+/* Sub-order parent breadcrumb (CB6 from the 1.1 order-flow audit) — gives
    buyer / vendor immediate context that a tip / extension / milestone
    sub-order is tied to a parent service order, with a one-click link back. */
 .wpss-suborder-crumb {

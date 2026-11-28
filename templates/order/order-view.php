@@ -170,7 +170,7 @@ do_action( 'wpss_before_order_view', $order );
 			<?php endif; ?>
 
 			<?php
-			// CB3 + VS3 (plans/ORDER-FLOW-AUDIT.md): persistent revision count
+			// CB3 + VS3 (the 1.1 order-flow audit): persistent revision count
 			// badge shown to both buyer and vendor on every order status. Buyer
 			// sees how many revisions they have left to use; vendor sees the
 			// scope they're committed to. Hidden only for completed/cancelled
@@ -1022,7 +1022,7 @@ do_action( 'wpss_before_order_view', $order );
 
 		$reason_label = wpss_get_cancellation_reason_label( (string) $cancel_reason );
 
-		// CB5 + VS7 (plans/ORDER-FLOW-AUDIT.md): visible auto-cancel countdown.
+		// CB5 + VS7 (the 1.1 order-flow audit): visible auto-cancel countdown.
 		// Both buyer and vendor see exactly when the cancellation_requested
 		// state will auto-resolve via the existing 48h cron. Computed from the
 		// requested_at timestamp stored with the cancellation request.

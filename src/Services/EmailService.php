@@ -688,7 +688,7 @@ class EmailService {
 	 * star rating, written review, and a deep link to the public review on
 	 * the service page so the vendor can read + reply.
 	 *
-	 * CB4 from plans/ORDER-FLOW-AUDIT.md.
+	 * CB4 from the 1.1 order-flow audit.
 	 *
 	 * @since 1.1.0
 	 * @param int    $review_id Review row id from wp_wpss_reviews.
@@ -1400,7 +1400,7 @@ class EmailService {
 			wpss_get_platform_name()
 		);
 
-		// VS5 (plans/ORDER-FLOW-AUDIT.md): vendor needs to see both old and new
+		// VS5 (the 1.1 order-flow audit): vendor needs to see both old and new
 		// deadlines side-by-side. Derive old from new - extra_days when caller
 		// supplies the new deadline; otherwise leave both empty so the template
 		// gracefully falls back to the pre-1.1.0-rc3 layout.
@@ -2602,7 +2602,7 @@ class EmailService {
 			return false;
 		}
 
-		// VS11 (plans/ORDER-FLOW-AUDIT.md): per-vendor mute. If the recipient
+		// VS11 (the 1.1 order-flow audit): per-vendor mute. If the recipient
 		// has explicitly opted out of this category in their dashboard, skip
 		// the send. Admin-level setting still wins above (a globally-disabled
 		// type can't be re-enabled by the recipient).
@@ -3122,7 +3122,7 @@ class EmailService {
 	/**
 	 * Map EmailService type constants to per-vendor preference category keys.
 	 *
-	 * VS11 (plans/ORDER-FLOW-AUDIT.md): vendors set high-level categories in
+	 * VS11 (the 1.1 order-flow audit): vendors set high-level categories in
 	 * their dashboard (orders / messages / completion / cancellation / disputes
 	 * / tips / withdrawals / proposals). This array fans out each category to
 	 * the underlying email types so a single "Mute new orders" toggle silences

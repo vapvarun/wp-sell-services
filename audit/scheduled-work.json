@@ -77,6 +77,13 @@
         "WPSellServices\\Services\\DisputeWorkflowManager::auto_open_disputes_for_late_orders"
       ]
     },
+    "wpss_delete_remote_order_file": {
+      "touches": "Deletes a removed order file from the remote storage bucket it was uploaded to, so a failed delete does not block the order screen.",
+      "moves_money": false,
+      "runs": [
+        "wpss_delete_remote_order_file"
+      ]
+    },
     "wpss_email_retry": {
       "touches": "Resends one of this plugin's emails that failed, from a stashed payload.",
       "moves_money": false,

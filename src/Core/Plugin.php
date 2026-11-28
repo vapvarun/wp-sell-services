@@ -1882,7 +1882,7 @@ final class Plugin {
 				);
 				$sub = wpss_get_order( $pay_order_id );
 				if ( $sub ) {
-					// VS5 (plans/ORDER-FLOW-AUDIT.md): pass the parent order's
+					// VS5 (the 1.1 order-flow audit): pass the parent order's
 					// new deadline so the vendor email shows old + new dates
 					// side-by-side instead of a silent push.
 					$parent       = wpss_get_order( $parent_order_id );

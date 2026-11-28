@@ -200,7 +200,7 @@ $orders       = $order_repo->get_by_customer(
 			</a>
 
 			<?php
-			// CB8 (plans/ORDER-FLOW-AUDIT.md): give buyers immediate paths into
+			// CB8 (the 1.1 order-flow audit): give buyers immediate paths into
 			// specific categories rather than dropping them on the full grid.
 			// First-time buyers are more likely to click a familiar category
 			// chip than the generic "Browse Services" button.

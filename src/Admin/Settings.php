@@ -860,7 +860,7 @@ class Settings {
 
 		// clearance_days is stored AND enforced by EarningsService::get_summary()
 		// — reads from wpss_payouts.clearance_days, used in the in_clearance
-		// bucket query. (VS1 from plans/ORDER-FLOW-AUDIT.md.)
+		// bucket query. (VS1 from the 1.1 order-flow audit.)
 		//
 		// OWNER DECISION 2026-07-23: default 0 (no hold); the owner opts in.
 		// How long to hold a vendor's money is a business-policy call, not a

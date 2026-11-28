@@ -285,7 +285,7 @@ function wpss_save_service_addons( int $service_id, array $addons ): void {
  * package fallbacks alike. Meta-query filters cannot use this helper —
  * for those, every write site syncs BOTH keys instead. A full meta-key
  * consolidation is parked for 1.2 — see
- * plans/future-features/from-1.1.0-audit.md.
+ * the 1.1.0 audit.
  *
  * @since 1.2.0
  *
@@ -318,7 +318,7 @@ function wpss_get_service_delivery_days( int $service_id ): int {
  * Unlike the delivery-days helper, 0 ("No revisions") and -1 ("Unlimited")
  * are both valid stored values, so the fallback only triggers when the
  * primary key is truly absent. A full meta-key consolidation is parked
- * for 1.2 - see plans/future-features/from-1.1.0-audit.md.
+ * for 1.2 - see the 1.1.0 audit.
  *
  * @since 1.2.0
  *

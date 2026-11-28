@@ -111,7 +111,8 @@
       "nonce": true,
       "capability": true,
       "rate_limited": false,
-      "anonymous": false
+      "anonymous": false,
+      "conditional_on": "is_admin() - Admin builds OrderScreen only in admin and admin-ajax requests, so a test process never registers it."
     },
     "wp_ajax_wpss_approve_milestone": {
       "callback": "WPSellServices\\Frontend\\AjaxHandlers::ajax_approve_milestone",
@@ -405,7 +406,8 @@
       "nonce": true,
       "capability": true,
       "rate_limited": false,
-      "anonymous": false
+      "anonymous": false,
+      "conditional_on": "is_admin() - Admin builds OrderScreen only in admin and admin-ajax requests, so a test process never registers it."
     },
     "wp_ajax_wpss_search_dashboard": {
       "callback": "WPSellServices\\Frontend\\AjaxHandlers::search_dashboard",
@@ -539,13 +541,6 @@
       "nonce": true,
       "capability": false,
       "rate_limited": false,
-      "anonymous": false
-    },
-    "wp_ajax_wpss_upload_file": {
-      "callback": "WPSellServices\\Frontend\\AjaxHandlers::upload_file",
-      "nonce": true,
-      "capability": false,
-      "rate_limited": true,
       "anonymous": false
     },
     "wp_ajax_wpss_withdraw_proposal": {

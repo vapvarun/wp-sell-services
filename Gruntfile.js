@@ -155,7 +155,6 @@ module.exports = function ( grunt ) {
 							'!run-tests.sh',
 							'!CLAUDE.md',
 							'!README.md',
-							'!REST_API_MAPPING.md',
 							'!SCOPE.md',
 							'!phpstan.neon',
 							'!phpstan-baseline.neon',

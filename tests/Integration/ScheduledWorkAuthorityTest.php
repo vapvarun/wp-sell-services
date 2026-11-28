@@ -154,7 +154,9 @@ class ScheduledWorkAuthorityTest extends TestCase {
 	 */
 	private static function method_source( string $target ): ?string {
 		try {
-			$ref = new \ReflectionMethod( ...explode( '::', $target, 2 ) );
+			$ref = false === strpos( $target, '::' )
+				? new \ReflectionFunction( $target )
+				: new \ReflectionMethod( ...explode( '::', $target, 2 ) );
 		} catch ( \Throwable $e ) {
 			return null;
 		}

@@ -81,7 +81,7 @@ if ( $order_id ) {
 	<?php
 }
 
-// VS10 (plans/ORDER-FLOW-AUDIT.md): paginated sales list with date filter.
+// VS10 (the 1.1 order-flow audit): paginated sales list with date filter.
 // Vendors couldn't see beyond their 20 most recent orders — now they page
 // through history + scope to a date range.
 $order_repo = new OrderRepository();

@@ -265,7 +265,7 @@ do_action( 'wpss_dashboard_section_before', 'profile', $user );
 		<?php endif; ?>
 
 		<?php
-		// VS11 (plans/ORDER-FLOW-AUDIT.md): per-vendor email preferences. Lets each
+		// VS11 (the 1.1 order-flow audit): per-vendor email preferences. Lets each
 		// vendor mute specific notification categories without affecting others on
 		// the platform. Stored in user meta wpss_email_preferences as a key=>bool
 		// array. Missing key OR true = receive; explicit false = mute.

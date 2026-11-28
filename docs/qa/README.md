@@ -13,7 +13,7 @@ One page, in the order QA works. Everything QA needs is linked from here; nothin
 | [`CORE_PATHS.md`](CORE_PATHS.md) | developer | the flows that matter most; a bug there outranks one on an edge |
 | [`smoke-surfaces.json`](smoke-surfaces.json) | developer | which files belong to which walked surface; the release gate re-walks only a changed surface (an unmapped file re-walks everything) |
 | `qa-config.json`, `.qa-results/walks.json` (untracked, local to the tester), `../../audit/escapes.json` | QA | gate config, walk ledger, regression-guard rows |
-| `QA-HANDOFF-1.9.1.md` | developer | what changed this release, by fix group (replaced each release; older ones go to `archive/`) |
+| [`../../audit/AUDIT.md`](../../audit/AUDIT.md) | developer | the one audit: what exists, what is still open, what waits on the owner (rewritten each release) |
 | `OWNER_INVENTORY.md` | generated | what the site owner can see; regenerate, never edit |
 
 Tests all live in Free: `tests/` for the core and `tests/pro/` for Pro features (each skips with a message when Pro is not active). Run any of them with `wp eval-file tests/<file>.php` from the WordPress root.
@@ -70,10 +70,10 @@ Each flow that renders UI is walked under the parameters in `audit/gate-paramete
 
 ## 6. Check the cards
 
-From Ready for Testing, by fix group in `QA-HANDOFF-1.9.1.md`.
+From Ready for Testing. Each card names its fix group and the doors the developer checked.
 
 1. Run the card's acceptance bar literally, as the stated role, then the negative case.
-2. Check every door the handoff lists as fixed, unaffected or not covered. An unlisted door is a question for the developer.
+2. Check every door the card lists as fixed, unaffected or not covered. An unlisted door is a question for the developer.
 3. Follow the documentation for the flow literally. A wrong instruction is a product defect.
 4. Verdict on the card: one group verdict, a full note only on a failure. Move the card and read the column back.
 5. Money cards last, after the Stripe test mode and PayPal sandbox keys are wired.

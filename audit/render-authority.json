@@ -19,7 +19,7 @@
     "wpss_account": {
       "audience": "member",
       "reason": "The member's own account area - orders, downloads, profile. Verified in source on 2026-09-23: StandaloneAccountProvider::render_account_shortcode() returns render_login_form() when ! is_user_logged_in(), so a signed-out caller is shown the log-in form and no member data.",
-      "refuses_with": "log in",
+      "refuses_with": "sign in",
       "conditional_on": "The standalone rail - StandaloneAdapter::init() registers this shortcode; when a cart plugin owns checkout it supplies its own account page instead."
     },
     "wpss_buyer_requests": {
@@ -37,7 +37,7 @@
     "wpss_dashboard": {
       "audience": "member",
       "reason": "The member's own dashboard. Verified signed out on 2026-09-21: returns the log-in notice, not a dashboard.",
-      "refuses_with": "log in"
+      "refuses_with": "sign in"
     },
     "wpss_featured_services": {
       "audience": "public",
@@ -50,17 +50,17 @@
     "wpss_my_orders": {
       "audience": "member",
       "reason": "The member's own orders. Verified signed out: returns the log-in notice.",
-      "refuses_with": "log in"
+      "refuses_with": "sign in"
     },
     "wpss_order_details": {
       "audience": "owner",
       "reason": "One order, resolved from the request. Verified on 2026-09-21 against order 322: anonymous gets the log-in notice, an unrelated member gets 'You do not have permission to view this order', and only the buyer and the vendor render it. manage_options may also view.",
-      "refuses_with": "log in"
+      "refuses_with": "sign in"
     },
     "wpss_post_request": {
       "audience": "member",
       "reason": "Posting a buyer request requires an account. Verified signed out: returns the log-in notice.",
-      "refuses_with": "log in"
+      "refuses_with": "sign in"
     },
     "wpss_register": {
       "audience": "public",
@@ -81,7 +81,7 @@
     "wpss_service_wizard": {
       "audience": "member",
       "reason": "Service creation. Verified signed out: returns the log-in notice; vendor capability is checked inside.",
-      "refuses_with": "log in"
+      "refuses_with": "sign in"
     },
     "wpss_services": {
       "audience": "public",

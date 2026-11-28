@@ -191,7 +191,7 @@ do_action( 'wpss_before_conversation', $order );
 				</p>
 			<?php endif; ?>
 			<?php
-			// CB7 (plans/ORDER-FLOW-AUDIT.md): friendlier date dividers so long
+			// CB7 (the 1.1 order-flow audit): friendlier date dividers so long
 			// threads are easy to scan. "Today" / "Yesterday" for the most
 			// common cases, weekday name for the previous 6 days, full date
 			// for older messages. Replaces the previous "April 25, 2026"

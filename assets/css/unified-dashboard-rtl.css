@@ -2358,14 +2358,14 @@ select.wpss-input option,
 
 .wpss-tip-view {
 	/* Column layout so the optional sub-order breadcrumb stacks above the card
-	   instead of sitting beside it. (CB6 fix from plans/ORDER-FLOW-AUDIT.md.) */
+	   instead of sitting beside it. (CB6 fix from the 1.1 order-flow audit.) */
 	display: flex;
 	flex-direction: column;
 	align-items: center;
 	padding: 20px 0;
 }
 
-/* Per-vendor email preferences (VS11 from plans/ORDER-FLOW-AUDIT.md) — vendors
+/* Per-vendor email preferences (VS11 from the 1.1 order-flow audit) — vendors
    mute high-level notification categories from their profile dashboard. */
 .wpss-email-preferences {
 	margin-top: 32px;
@@ -2431,7 +2431,7 @@ select.wpss-input option,
 	font-weight: 500;
 }
 
-/* Sales date-range filter + pagination (VS10 from plans/ORDER-FLOW-AUDIT.md) —
+/* Sales date-range filter + pagination (VS10 from the 1.1 order-flow audit) —
    vendors can scope their order list to last 30/90/365 days or all time, then
    page through history rather than seeing only the 20 most recent. */
 .wpss-sales-filter {
@@ -2537,7 +2537,7 @@ select.wpss-input option,
 	}
 }
 
-/* Empty-state category chips (CB8 from plans/ORDER-FLOW-AUDIT.md) — give first-
+/* Empty-state category chips (CB8 from the 1.1 order-flow audit) — give first-
    time buyers immediate per-category paths in addition to the generic "Browse
    Services" CTA. Chips are softer than buttons so the primary CTA stays clear. */
 .wpss-empty-state__categories {

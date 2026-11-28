@@ -266,5 +266,8 @@
     "src/API/API.php :: 'can_create_services' => current_user_can( 'wpss_manage_services' ) && wpss_is_vendor( $user_id ),": "Informational flag in the /me payload, not a gate.",
     "src/API/API.php :: 'can_manage_orders'   => current_user_can( 'wpss_vendor_orders' ) || current_user_can( 'wpss_manage_orders' ),": "Informational flag in the /me payload, not a gate.",
     "src/API/ServicesController.php :: if ( ! current_user_can( 'wpss_manage_services' ) ) {": "Entry gate, not object authority: create_item_permissions_check asks only whether the caller may author a service at all, and no service exists yet to own. Every later edit path compares authorship separately."
+  },
+  "pro_runtime_grants": {
+    "RailOrderSync.php": "Grants wpss_manage_orders for one OrderService::update_status() call, then removes the filter in finally. A store rail (WooCommerce, EDD, FluentCart) took the money, so its webhook is the authority for its own order status and the workflow map must not veto it when no admin is signed in. Refunds never take this path."
   }
 }

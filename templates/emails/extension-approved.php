@@ -85,7 +85,7 @@ do_action( 'wpss_email_content_before', 'extension_approved', $extension, $recip
 </table>
 
 <?php
-// VS5 (plans/ORDER-FLOW-AUDIT.md): old deadline → new deadline panel so the
+// VS5 (the 1.1 order-flow audit): old deadline → new deadline panel so the
 // vendor sees exactly how the extension changed their delivery date.
 if ( '' !== $old_deadline && '' !== $new_deadline ) :
 	?>

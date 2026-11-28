@@ -69,7 +69,7 @@ do_action( 'wpss_before_tip_view', $current_order );
 
 <div class="wpss-tip-view">
 	<?php
-	// CB6 (plans/ORDER-FLOW-AUDIT.md): top-of-page breadcrumb gives immediate
+	// CB6 (the 1.1 order-flow audit): top-of-page breadcrumb gives immediate
 	// context that this is a sub-order tied to a parent service order.
 	// Complements the existing "View original order" button at the bottom.
 	if ( $parent_id ) :

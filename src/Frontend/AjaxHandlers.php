@@ -238,7 +238,7 @@ class AjaxHandlers {
 		// Profile.
 		add_action( 'wp_ajax_wpss_update_vendor_profile', array( $this, 'update_vendor_profile' ) );
 
-		// Per-vendor email preferences (VS11 from plans/ORDER-FLOW-AUDIT.md).
+		// Per-vendor email preferences (VS11 from the 1.1 order-flow audit).
 
 		// Portfolio (AJAX fallback for non-REST contexts).
 		add_action( 'wp_ajax_wpss_add_portfolio_item', array( $this, 'add_portfolio_item' ) );

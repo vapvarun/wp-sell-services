@@ -90,7 +90,7 @@ do_action( 'wpss_before_milestone_view', $current_order );
 
 <div class="wpss-tip-view wpss-milestone-view">
 	<?php
-	// CB6 (plans/ORDER-FLOW-AUDIT.md): top breadcrumb to parent service order.
+	// CB6 (the 1.1 order-flow audit): top breadcrumb to parent service order.
 	if ( $parent_id ) :
 		$parent_order = \WPSellServices\Models\ServiceOrder::find( $parent_id );
 		if ( $parent_order ) :
