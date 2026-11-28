@@ -41,74 +41,62 @@ case everywhere; and a phone and iPad pass (Replay tour beside Menu, compact
 message header, a 40px tap floor on any touch screen). Before and after shots
 are in the plan artifact.
 
-## 2. What to improve
+## 2. What to improve (2.1.0 plan)
 
-Each row was checked against the code at 2.0.0. Sizes: S is one file or hook,
-M is a few files.
+The rule for 2.1.0: people must be able to start using the product. A vendor joins and lists, a buyer
+finds and pays, the owner sets up and gets paid, on whatever theme they already run. Work that fixes a
+dead end or a broken promise on that path is in. New features nobody has asked for are not.
 
-### Buyer
+### In 2.1.0: dead ends and broken promises on the first-use path
 
-| Gap | Size | Where |
-|---|---|---|
-| Buyers have no list of their private offers | M | `templates/dashboard/sections/requests.php` lists requests only |
-| An offer expires without telling anyone, and nobody gets a one-day-left notice | S | `wpss_private_offer_expired` has no listener (`BuyerRequestService.php`) |
-| A new version of a bought product is never announced | S | `wpss_product_file_added` has no listener (`functions/downloads.php`) |
-| Blocks cannot filter by service type, tag or vendor; Featured Services prints "Starting at" from raw meta | S | `Blocks/ServiceGrid.php`, `Blocks/FeaturedServices.php` |
-| No blocks for the vendors directory, become-a-vendor or post-a-request | M | `Blocks/BlocksManager.php` |
-| The default offline payment text promises an email nobody sends | S | `Core/Activator.php` seed text |
+| Gap | Who hits it | Size | Where |
+|---|---|---|---|
+| The default offline payment text promises an email nobody sends. Fix the words; do not build the email | buyer at checkout | S | `Core/Activator.php` seed text |
+| Finish setting up does not check a payout method, so vendors can sell before anyone can be paid | owner, first hour | S | `Admin::get_setup_health_problems()` |
+| A product file over the size limit fails with no clear reason; the setting does not show the server cap | vendor listing a digital product | S | `functions/order-files.php`, `Admin/Settings.php` |
+| A sent offer cannot be withdrawn, so a wrong price stays live | vendor | S | `templates/partials/offer-card.php` |
+| An offer expires silently; tell both people once, from the existing hook | buyer and vendor | S | `wpss_private_offer_expired` (`BuyerRequestService.php`) |
+| All Requests cannot tell an offer from a request | owner | S | `Admin/RequestListScreen.php` |
+| Hide the Pro "Coming soon" recurring row; do not advertise what is frozen | owner | S | Pro settings |
 
-### Vendor
+Before writing any of these, walk the first hour on a fresh install as owner, vendor and buyer on
+Twenty Twenty-Five at 390, then in a right-to-left language and dark mode. Those walks have not been done,
+and anything they find on the first-use path outranks this table.
 
-| Gap | Size | Where |
-|---|---|---|
-| No Withdraw on a sent offer card | S | `templates/partials/offer-card.php` |
-| A review is asked for once, in the completion email | M | no order-row badge, no reminder job |
-| Disputes have no "respond by" column | S | `templates/dashboard/sections/disputes.php` |
-| A product row shows no download count or version list | S | `Admin/Metaboxes/ServiceMetabox.php`, vendor services list |
-| Product files share the chat-attachment size limit, and the setting does not show the server cap | S | `functions/order-files.php`, `Admin/Settings.php` |
-| App: vendor sign-up ignores the application-fields setting; no email-preferences route | S | `API/VendorsController.php` |
+### Not now: wait until real sites ask
 
-### Site owner
+Each row works today without it, or affects a site only after it is busy.
 
-| Gap | Size | Where |
-|---|---|---|
-| Open chargebacks have no Dashboard queue row or Orders filter | M | `Admin/Admin.php` queue |
-| Held reviews have no Dashboard row and no bulk approve | M | `Admin/Pages/ReviewModerationPage.php` |
-| Owner emails go to `admin_email` with no setting for another address | S | `NotificationService`, `ModerationService`, `EmailService` |
-| Finish setting up does not check a payout method | S | `Admin::get_setup_health_problems()` |
-| Audit Log has no CSV export | S | `Admin/Pages/AuditLogPage.php` |
-| Admin lists are fixed at 20 rows (only Service Moderation has Screen Options) | S | each list table |
-| All Requests cannot tell an offer from a request | S | `Admin/RequestListScreen.php` |
-| Five vendor-detail tabs use plain tables that do not stack on phones | S | `Admin/Pages/VendorsPage.php` |
-| No admin list of vendor subscriptions; PayPal Payouts status sync has no button; an EDD refund does not reach the order | M | Pro, see `FEATURE-CATALOG.md` |
-| No "pay with wallet credit" gateway | M | Pro wallet |
+| Gap | Why it waits |
+|---|---|
+| Buyer list of private offers | Offers live in the conversation they were sent in |
+| One-day-left offer reminder, review reminders, new-version announcements | Growth features; nobody has asked |
+| Disputes "respond by", chargeback queue, held-review queue and bulk approve | Rare until a site has volume |
+| Separate address for owner emails | WordPress sends to the admin email; mail plugins already redirect it |
+| Audit Log CSV export, Screen Options on admin lists, product download counts and version list | Admin conveniences |
+| Vendor-detail tabs stacking on phones | Owners run admin on desktop |
+| Block filters (type, tag, vendor) and new blocks for vendors, sign-up and requests | The pages and shortcodes exist |
+| App: application fields at vendor sign-up, email-preferences route | App comes after the web product has users |
+| Pro: vendor subscriptions admin list, PayPal Payouts sync button, EDD refund to order, wallet-credit gateway | Only sites using those rails; build when one asks |
+| Email branding settings | Emails already use the brand colour |
 
-### Code health
+### Code health: when the file is touched, never as its own project
 
 | Gap | Where |
 |---|---|
-| 21 inline `<script>` and 9 inline `<style>` blocks in Free templates and classes, 1 each in Pro. They work, but belong in enqueued files | `templates/order/*`, `templates/dashboard/sections/*`, `StandaloneCheckoutProvider`, `OfflineGateway`, Pro `DataExporter` |
+| 21 inline `<script>` and 9 inline `<style>` blocks in Free, 1 each in Pro | `templates/order/*`, `templates/dashboard/sections/*`, `StandaloneCheckoutProvider`, `OfflineGateway`, Pro `DataExporter` |
 | Raw hex colours in four admin stylesheets | `admin.css`, `admin-settings.css`, `admin-upgrade.css` |
 | The delivery-days backfill runs on every filtered archive request | `Frontend/ServiceArchiveView.php` |
 | 103 hooks have no contract test; push notifications have no automated test | `tests/` |
-| No `bin/build-release.sh` or one local-CI script; the release runs through `grunt release` and `bin/run-guards.sh` | `bin/` |
 
-Scanner rows that are safe by design and are not work: external HTTP in the
-payment gateways, realtime and storage test (the request needs the answer);
-interpolated table names in SQL (prefixed constants, never input); the five
-logged-out AJAX handlers (reviews, services grid, add to cart, sign-up,
-checkout account), each reviewed in `audit/security/`.
-
-### Not yet walked in a browser
-
-Dark mode, a real right-to-left language, and a block theme at phone width.
-The 2.0.0 walks covered Reign at 1440, 1024, 820 and 390.
+Scanner rows that are safe by design and are not work: external HTTP in the payment gateways, realtime and
+storage test (the request needs the answer); interpolated table names in SQL (prefixed constants, never
+input); the five logged-out AJAX handlers (reviews, services grid, add to cart, sign-up, checkout account),
+each reviewed in `audit/security/`.
 
 ## 3. Waiting on the owner
 
-- Recurring services: frozen (`PRODUCT-SCOPE.md`), but Pro still shows a "Coming soon" row. Hide it or keep the teaser?
-- Email branding: no logo, colour or footer setting in Free; Pro White Label has a brand colour only. Build it in Free, in Pro, or leave it?
-- Three Suggestion cards on the board (Import Reviews SUG-001, SUG-002, FR-001).
+- Three Suggestion cards on the board (Import Reviews SUG-001, SUG-002, FR-001). Proposed: Not now, same rule as above.
 
 ## How to keep this file
 
