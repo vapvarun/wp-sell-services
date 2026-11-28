@@ -76,7 +76,7 @@ if ( ! $cart_id || 'publish' !== get_post_status( $cart_id ) ) {
 
 	$problems = method_exists( $admin, 'get_setup_health_problems' ) ? $admin->get_setup_health_problems() : array();
 	wpss_t(
-		isset( $problems['pages'] ) && false !== strpos( $problems['pages']['text'], 'Optional page Service Cart is missing or unpublished; links to it are hidden.' ),
+		isset( $problems['pages'] ) && false !== strpos( $problems['pages']['text'], 'Optional page Service cart is missing or unpublished; links to it are hidden.' ),
 		'the setup notice names the optional page and says its links are hidden'
 	);
 

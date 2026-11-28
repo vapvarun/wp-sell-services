@@ -26,18 +26,25 @@ $check = static function ( string $label, bool $ok, string $detail = '' ) use ( 
 
 $free = dirname( __DIR__ ) . '/src/';
 $pro  = dirname( __DIR__, 2 ) . '/wp-sell-services-pro/src/';
+$has_pro = is_dir( $pro );
+if ( ! $has_pro ) {
+	echo "SKIP  Pro is not installed, Razorpay's webhook is not checked\n";
+}
 
 // 1. Every gateway answers its webhook through the one responder; none stores the dedup key itself.
 $callback = static function ( string $file ): string {
 	$src = is_readable( $file ) ? (string) file_get_contents( $file ) : '';
 	return preg_match( '/function handle_webhook_callback\(\): void \{.*?\n\t\}\n/s', $src, $m ) ? $m[0] : '';
 };
-foreach ( array( 'Stripe' => $free . 'Integrations/Stripe/StripeGateway.php', 'PayPal' => $free . 'Integrations/PayPal/PayPalGateway.php', 'Razorpay' => $pro . 'Integrations/Razorpay/RazorpayGateway.php' ) as $name => $file ) {
+foreach ( array( 'Stripe' => $free . 'Integrations/Stripe/StripeGateway.php', 'PayPal' => $free . 'Integrations/PayPal/PayPalGateway.php', 'Razorpay' => $has_pro ? $pro . 'Integrations/Razorpay/RazorpayGateway.php' : '' ) as $name => $file ) {
+	if ( '' === $file ) {
+		continue;
+	}
 	$body = $callback( $file );
 	$check( "{$name} answers through respond_to_webhook()", str_contains( $body, '$this->respond_to_webhook(' ) );
 	$check( "  and does not store the dedup key before knowing it worked", '' !== $body && ! str_contains( $body, 'set_transient(' ) );
 }
-$check( 'Razorpay order.paid goes through settle_webhook_payment() (mismatch is given back)', str_contains( (string) @file_get_contents( $pro . 'Integrations/Razorpay/RazorpayGateway.php' ), 'return $this->settle_webhook_payment(' ) );
+$has_pro && $check( 'Razorpay order.paid goes through settle_webhook_payment() (mismatch is given back)', str_contains( (string) @file_get_contents( $pro . 'Integrations/Razorpay/RazorpayGateway.php' ), 'return $this->settle_webhook_payment(' ) );
 
 // 2. Behaviour of the shared settle step, on PayPal.
 $gateway = wpss()->get_payment_gateways()['paypal'] ?? null;

@@ -16,7 +16,8 @@ $check = static function ( string $label, bool $ok ) use ( &$fails ) {
 	$fails += $ok ? 0 : 1;
 };
 
-$service = get_posts( array( 'post_type' => 'wpss_service', 'post_status' => 'publish', 'numberposts' => 1, 'author__not_in' => array( 1 ) ) )[0] ?? null;
+// A quote-priced or file-less service is refused before any price is read.
+$service = current( array_filter( get_posts( array( 'post_type' => 'wpss_service', 'post_status' => 'publish', 'numberposts' => 50, 'author__not_in' => array( 1 ) ) ), static fn( $p ) => '' === wpss_service_unavailable_reason( (int) $p->ID ) ) ) ?: null;
 if ( ! $service ) {
 	echo "SKIP  needs a published service\n";
 	return;

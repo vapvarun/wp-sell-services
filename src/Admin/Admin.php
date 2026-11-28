@@ -2186,9 +2186,9 @@ class Admin {
 		$list_table->prepare_items();
 		// A filter that matches nothing keeps the table (and its filters) so it
 		// can be changed; only a store with no orders at all gets the empty state.
-		// phpcs:ignore WordPress.Security.NonceVerification.Recommended -- read-only list filters.
 		// Every filter OrdersListTable::get_filter_sql() reads, so the export file is the list on screen.
 		$filter_keys = array( 'group', 'status', 'm', 'suborder_type', 's', 'vendor_id', 'customer_id', 'payment_method', 'to_confirm' );
+		// phpcs:ignore WordPress.Security.NonceVerification.Recommended -- read-only list filters.
 		$is_filtered = (bool) array_filter( array_intersect_key( $_GET, array_flip( $filter_keys ) ) );
 		$has_items   = ! empty( $list_table->items ) || $is_filtered;
 		?>

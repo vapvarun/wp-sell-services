@@ -38,6 +38,7 @@ $ucr_was  = get_option( 'users_can_register' );
 try {
 	$check( 'Become a Vendor links reach the mapped page that signs visitors up', '' !== $page && wpss_get_become_vendor_url() === $page, wpss_get_become_vendor_url() );
 
+	update_option( 'users_can_register', 1 ); // A fresh WordPress has sign-up off; that case is checked below.
 	$check( 'Visitor: Start selling, to that page', array( array( 'Start selling', $page ) ) === $actions( 0 ), wp_json_encode( $actions( 0 ) ) );
 	$check( 'Buyer: Start selling too', array( array( 'Start selling', $page ) ) === $actions( $f->buyer ), wp_json_encode( $actions( $f->buyer ) ) );
 	$check( 'Vendor: Create a Service, as before', array( 'Create a service' ) === array_column( $actions( $f->vendor ), 0 ) );

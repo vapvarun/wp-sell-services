@@ -175,7 +175,9 @@ $cart = (array) get_user_meta( $buyer->ID, '_wpss_cart', true );
 $item = reset( $cart );
 $check( 'on the standalone rail REST answers 201', 201 === $res->get_status() );
 $check( 'the buyer\'s cart holds the service, package and add-on', 1 === count( $cart ) && (int) $item['service_id'] === $service && 1 === (int) $item['package_id'] && array( 0 ) === array_map( 'intval', array_column( $item['addons'], 'id' ) ) );
-$check( 'the checkout URL is the standalone checkout for that service', false !== strpos( (string) ( $res->get_data()['checkout_url'] ?? '' ), '/' . $service . '/' ) );
+$url = (string) ( $res->get_data()['checkout_url'] ?? '' );
+// Pretty permalinks put the id in the path; plain ones in wpss_service_id.
+$check( 'the checkout URL is the standalone checkout for that service', false !== strpos( $url, '/' . $service . '/' ) || false !== strpos( $url, 'wpss_service_id=' . $service . '&' ) );
 $res = $rest( $order->id );
 $check( 'ordering again twice does not stack a duplicate line', 1 === count( (array) get_user_meta( $buyer->ID, '_wpss_cart', true ) ) );
 $prop->setValue( $manager, $original );

@@ -49,7 +49,7 @@ add_filter(
 );
 
 $jobs = static function ( string $hook ): array {
-	return as_get_scheduled_actions( array( 'hook' => $hook, 'status' => ActionScheduler_Store::STATUS_PENDING, 'per_page' => 100 ), 'ids' );
+	return as_get_scheduled_actions( array( 'hook' => $hook, 'status' => ActionScheduler_Store::STATUS_PENDING, 'per_page' => -1 ), 'ids' );
 };
 $before_retry = $jobs( EmailService::RETRY_HOOK );
 

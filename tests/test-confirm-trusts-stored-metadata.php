@@ -197,7 +197,10 @@ try {
 	$pro  = dirname( $root ) . '/wp-sell-services-pro/assets/js/razorpay';
 	$helper = (string) file_get_contents( $root . '/assets/js/checkout.js' );
 	$check( 'checkout.js has one selection collector reading quantity and addon_sel only', false !== strpos( $helper, "window.wpssCheckoutSelection" ) && false !== strpos( $helper, "['quantity', 'addon_sel']" ) );
-	foreach ( array( $root . '/assets/js/stripe', $root . '/assets/js/paypal', $pro ) as $js ) {
+	if ( ! is_dir( dirname( $pro ) ) ) {
+		echo "SKIP  razorpay.js (Pro is not installed)\n";
+	}
+	foreach ( array_filter( array( $root . '/assets/js/stripe', $root . '/assets/js/paypal', is_dir( dirname( $pro ) ) ? $pro : '' ) ) as $js ) {
 		$name = basename( $js );
 		$check( "{$name}.js sends the selection with its create-payment request", false !== strpos( (string) @file_get_contents( $js . '.js' ), 'wpssCheckoutSelection()' ) ); // phpcs:ignore WordPress.PHP.NoSilencedErrors.Discouraged
 		$check( "  and {$name}.min.js is rebuilt with it", false !== strpos( (string) @file_get_contents( $js . '.min.js' ), 'wpssCheckoutSelection' ) ); // phpcs:ignore WordPress.PHP.NoSilencedErrors.Discouraged

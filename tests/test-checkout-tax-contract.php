@@ -43,11 +43,13 @@ $service = get_posts(
 	array(
 		'post_type'      => 'wpss_service',
 		'post_status'    => 'publish',
-		'posts_per_page' => 1,
+		'posts_per_page' => 50,
 		'fields'         => 'ids',
 		'author__not_in' => array( 1 ), // The probe buys as user 1, who cannot buy their own service.
 	)
 );
+// A quote-priced or file-less service is refused before any price is read.
+$service = array_values( array_filter( $service, static fn( $id ) => '' === wpss_service_unavailable_reason( (int) $id ) ) );
 
 if ( ! $service ) {
 	echo "  SKIP  no published service on this install\n";

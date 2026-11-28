@@ -22,6 +22,10 @@ $check = static function ( string $label, bool $ok, string $detail = '' ) use ( 
 
 $free = dirname( __DIR__ ) . '/src/';
 $pro  = dirname( __DIR__, 2 ) . '/wp-sell-services-pro/src/';
+$has_pro = is_dir( $pro );
+if ( ! $has_pro ) {
+	echo "SKIP  Pro is not installed, its Razorpay and payment routes are not checked\n";
+}
 
 // The body of one method, to see which legs call the gate.
 $body = static function ( string $file, string $method ): string {
@@ -34,6 +38,7 @@ $legs = array(
 	array( 'PayPal', $free . 'Integrations/PayPal/PayPalGateway.php', 'ajax_create_order', 'ajax_capture_order' ),
 	array( 'Razorpay', $pro . 'Integrations/Razorpay/RazorpayGateway.php', 'ajax_create_order', 'ajax_verify_payment' ),
 );
+$legs = $has_pro ? $legs : array_slice( $legs, 0, 2 );
 foreach ( $legs as list( $name, $file, $start, $finish ) ) {
 	$s = $body( $file, $start );
 	$f = $body( $file, $finish );
@@ -48,7 +53,7 @@ $routes = static function ( string $file ): array {
 	$gate = strpos( $body, 'wpss_uses_standalone_payments()' );
 	return array( $body, false === $gate ? -1 : $gate );
 };
-foreach ( array( array( $free . 'API/PaymentController.php', array( '/confirm' ), array( '/methods', '/create-intent' ) ), array( $pro . 'API/PaymentController.php', array( '/stripe/confirm', '/paypal/capture', '/razorpay/verify' ), array( '/stripe/create-intent', '/paypal/create-order', '/razorpay/create-order', '/offline/submit' ) ) ) as list( $file, $finish_routes, $start_routes ) ) {
+foreach ( array_filter( array( array( $free . 'API/PaymentController.php', array( '/confirm' ), array( '/methods', '/create-intent' ) ), $has_pro ? array( $pro . 'API/PaymentController.php', array( '/stripe/confirm', '/paypal/capture', '/razorpay/verify' ), array( '/stripe/create-intent', '/paypal/create-order', '/razorpay/create-order', '/offline/submit' ) ) : array() ) ) as list( $file, $finish_routes, $start_routes ) ) {
 	list( $b, $gate ) = $routes( $file );
 	foreach ( $finish_routes as $r ) {
 		$at = strpos( $b, "rest_base . '{$r}'" );
@@ -61,7 +66,7 @@ foreach ( array( array( $free . 'API/PaymentController.php', array( '/confirm' )
 }
 $check( 'Start helper refuses while a shop plugin takes payment', str_contains( $body( $free . 'functions/payments.php', 'wpss_gateway_require_enabled' ), 'wpss_uses_standalone_payments() &&' ) );
 $rz = (string) @file_get_contents( $pro . 'Integrations/Razorpay/RazorpayGateway.php' );
-$check( 'Razorpay verify AJAX is hooked on every route', (bool) preg_match( "/\n\t\tadd_action\( 'wp_ajax_wpss_razorpay_verify_payment'/", $rz ) );
+$has_pro && $check( 'Razorpay verify AJAX is hooked on every route', (bool) preg_match( "/\n\t\tadd_action\( 'wp_ajax_wpss_razorpay_verify_payment'/", $rz ) );
 
 // Live: pretend a shop plugin took over payment, then rebuild the REST server.
 $manager = wpss()->get_integration_manager();

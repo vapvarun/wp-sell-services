@@ -13,6 +13,8 @@
     <exclude-pattern>/languages/*</exclude-pattern>
     <exclude-pattern>/tests/*</exclude-pattern>
     <exclude-pattern>/plans/*</exclude-pattern>
+    <!-- The sample add-on is a separate plugin with its own text domain. -->
+    <exclude-pattern>/docs/*</exclude-pattern>
     <!--
       dist/ is a gitignored BUILD of the whole plugin, so scanning it counted every
       violation twice - once in source, once in a stale copy - and reported hits in
