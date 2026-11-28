@@ -51,6 +51,9 @@ $ucr_was   = get_option( 'users_can_register' );
 $terms_was = get_option( 'wpss_terms_page' );
 $dism_was  = get_user_meta( 1, '_wpss_terms_notice_dismissed', true );
 
+// An idle test site has no visits to run WP-Cron, so the stalled-jobs step would show; it is not under test here.
+$jobs_fresh = static fn() => time();
+add_filter( 'pre_option_wpss_jobs_stall_seen', $jobs_fresh );
 $terms_page = 0;
 try {
 	wp_set_current_user( 1 );
@@ -95,6 +98,7 @@ try {
 	update_option( 'wpss_terms_page', $terms_page );
 	$check( 'Terms page mapped: nothing left, no block', array() === $steps() && false === strpos( $page(), 'wpss-setup-steps' ), wp_json_encode( $steps() ) );
 } finally {
+	remove_filter( 'pre_option_wpss_jobs_stall_seen', $jobs_fresh );
 	remove_filter( 'wp_count_posts', $no_svc, 10 );
 	update_option( 'users_can_register', $ucr_was );
 	update_option( 'wpss_terms_page', $terms_was );
