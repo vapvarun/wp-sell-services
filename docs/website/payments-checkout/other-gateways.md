@@ -115,6 +115,9 @@ Razorpay provides test mode keys for development.
 3. Select events: `order.paid`, `payment.failed`, `refund.created`, `payment.dispute.created`, `payment.dispute.won`, `payment.dispute.lost`, `payment.dispute.closed`. An opened dispute emails you and marks the order **Chargeback open**; won or closed clears it; lost also records the refund.
 4. Copy the Webhook Secret to your WP Sell Services settings
 
+`order.paid` also creates the order when a buyer pays and closes the page before checkout finishes, so
+no buyer is charged without an order. Without the webhook, that buyer has paid and has no order.
+
 Razorpay sends every event on an account to every site connected to it. Since
 1.8.0 your site acts only on Razorpay orders it created itself, so a staging
 copy or a second store on the same Razorpay account cannot mark an order paid
