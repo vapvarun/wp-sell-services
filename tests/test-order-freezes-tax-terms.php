@@ -46,7 +46,7 @@ foreach ( array( 'wpss_tax', 'wbcom_tax_rules', 'wbcom_business_details' ) as $n
 }
 $user_meta = array();
 foreach ( array( $buyer, 1 ) as $uid ) {
-	foreach ( array( 'billing_country', 'billing_state' ) as $key ) {
+	foreach ( array( 'billing_country', 'billing_state', '_wpss_cart' ) as $key ) {
 		$user_meta[ $uid ][ $key ] = get_user_meta( $uid, $key, true );
 	}
 }
@@ -149,6 +149,17 @@ try {
 	$right   = ( new CheckoutIntentService() )->resolve( $request + array( 'expected_total' => (float) $quoted['total'] ), $buyer );
 	$wrong   = ( new CheckoutIntentService() )->resolve( $request + array( 'expected_total' => (float) $quoted['total'] - 1 ), $buyer );
 	$check( 'charge: the shown total is charged; a different one is refused with the new total (409)', ! is_wp_error( $right ) && is_wp_error( $wrong ) && 'wpss_price_changed' === $wrong->get_error_code() && 409 === ( $wrong->get_error_data()['status'] ?? 0 ), is_wp_error( $right ) ? $right->get_error_message() : '' );
+	// The pay-later rails (Offline) place the order through the shared writers: the same refusal, and no order.
+	$offline = wpss()->get_payment_gateways()['offline'];
+	$before  = (int) $wpdb->get_var( $wpdb->prepare( "SELECT COUNT(*) FROM {$wpdb->prefix}wpss_orders WHERE customer_id = %d", $buyer ) ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery
+	$refused = $offline->open_pending_order( $request + array( 'pay_order' => 0, 'expected_total' => (float) $quoted['total'] - 1 ) );
+	update_user_meta( $buyer, '_wpss_cart', array( 'qa' => array( 'service_id' => (int) $service->ID, 'package_id' => 0, 'quantity' => 1, 'total' => (float) $quoted['total'] ) ) );
+	$cart    = $offline->open_pending_cart_orders( $buyer, (float) $quoted['total'] - 1 );
+	$after   = (int) $wpdb->get_var( $wpdb->prepare( "SELECT COUNT(*) FROM {$wpdb->prefix}wpss_orders WHERE customer_id = %d", $buyer ) ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery
+	$check( 'offline: a single order and a cart at a total the page did not show are refused, and no order is placed', is_wp_error( $refused ) && 'wpss_price_changed' === $refused->get_error_code() && is_wp_error( $cart ) && 'wpss_price_changed' === $cart->get_error_code() && $before === $after, wp_json_encode( array( is_wp_error( $refused ) ? $refused->get_error_code() : $refused, is_wp_error( $cart ) ? $cart->get_error_code() : $cart, $before, $after ) ) );
+	$placed = $offline->open_pending_order( $request + array( 'pay_order' => 0, 'expected_total' => (float) $quoted['total'] ) );
+	$orders[] = is_wp_error( $placed ) ? 0 : (int) $placed->id;
+	$check( 'offline: at the shown total the order is placed', ! is_wp_error( $placed ) && wpss_amount_to_minor_units( (float) $placed->total ) === wpss_amount_to_minor_units( (float) $quoted['total'] ), is_wp_error( $placed ) ? $placed->get_error_message() : (string) $placed->total );
 	wp_set_current_user( 1 );
 } finally {
 	foreach ( array_filter( $orders ) as $id ) {

@@ -210,6 +210,11 @@ abstract class AbstractPaymentGateway implements PaymentGatewayInterface {
 	public function open_pending_order( array $request ) {
 		$pay_order = absint( $request['pay_order'] ?? 0 );
 
+		$changed = $this->price_changed( $request );
+		if ( $changed ) {
+			return $changed;
+		}
+
 		if ( ! $pay_order ) {
 			return $this->create_service_order(
 				absint( $request['service_id'] ?? 0 ),
@@ -239,6 +244,25 @@ abstract class AbstractPaymentGateway implements PaymentGatewayInterface {
 	}
 
 	/**
+	 * The page showed a total the server no longer prices (a rate changed behind an open checkout): the
+	 * refusal, so a pay-later order is never placed at a total the buyer did not see. Null when it matches
+	 * or the page sent none. The same check as the paid-now rails (CheckoutIntentService::resolve()).
+	 *
+	 * @since 2.1.0
+	 *
+	 * @param array<string, mixed> $request Checkout request with expected_total.
+	 * @return WP_Error|null
+	 */
+	private function price_changed( array $request ): ?WP_Error {
+		if ( null === ( $request['expected_total'] ?? null ) ) {
+			return null;
+		}
+		$intent = ( new \WPSellServices\Checkout\CheckoutIntentService() )->resolve( $request + array( 'pay_order' => 0 ), get_current_user_id() );
+
+		return is_wp_error( $intent ) && 'wpss_price_changed' === $intent->get_error_code() ? $intent : null;
+	}
+
+	/**
 	 * Open one pending-payment order per line of the buyer's cart, on this rail, and empty the cart.
 	 *
 	 * The cart checkout's writer for every rail that is paid later (Offline, a third-party bank
@@ -247,13 +271,24 @@ abstract class AbstractPaymentGateway implements PaymentGatewayInterface {
 	 *
 	 * @since 2.0.0 Lifted from OfflineGateway so every pay-later gateway has it.
 	 *
-	 * @param int $customer_id Buyer.
+	 * @param int        $customer_id    Buyer.
+	 * @param float|null $expected_total The total the page showed; null = not checked.
 	 * @return int[]|WP_Error Created order ids.
 	 */
-	public function open_pending_cart_orders( int $customer_id ) {
+	public function open_pending_cart_orders( int $customer_id, ?float $expected_total = null ) {
 		$standing = wpss_account_status_block( $customer_id );
 		if ( $standing ) {
 			return $standing;
+		}
+
+		$changed = $this->price_changed(
+			array(
+				'is_multi_checkout' => true,
+				'expected_total'    => $expected_total,
+			)
+		);
+		if ( $changed ) {
+			return $changed;
 		}
 
 		// The one cart reader: it drops services the seller paused or deleted.

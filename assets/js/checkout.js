@@ -245,6 +245,11 @@
 			ensureAccount().then(function() {
 				var formData = new FormData(form);
 				formData.append('action', 'wpss_' + paymentMethod.value + '_process_payment');
+				// The total on screen: a pay-later rail refuses to place the order at another one.
+				var shown = window.wpssCheckoutSelection ? window.wpssCheckoutSelection().expected_total : '';
+				if (shown) {
+					formData.append('expected_total', shown);
+				}
 				// Gateway-specific nonce if the gateway renders one (e.g.
 				// wpss_test_nonce), otherwise the checkout nonce.
 				var gatewayNonce = form.querySelector('[name="wpss_' + paymentMethod.value + '_nonce"]');

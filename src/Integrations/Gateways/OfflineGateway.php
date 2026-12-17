@@ -671,7 +671,7 @@ class OfflineGateway extends AbstractPaymentGateway {
 		// Multi-service checkout: create one order per cart item. An existing order (pay_order) comes first.
 		if ( ! $request['pay_order'] && $request['is_multi_checkout'] ) {
 			$customer_id = get_current_user_id();
-			$order_ids   = $this->open_pending_cart_orders( $customer_id );
+			$order_ids   = $this->open_pending_cart_orders( $customer_id, $request['expected_total'] );
 
 			if ( is_wp_error( $order_ids ) ) {
 				wp_send_json_error( array( 'message' => $order_ids->get_error_message() ) );
