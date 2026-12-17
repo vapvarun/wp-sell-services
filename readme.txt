@@ -279,6 +279,7 @@ Full tax support: rates by country and state, invoices, a tax report, exempt buy
 * New      - Every saved payment secret has a Remove box: tick it and save to clear the key.
 * New      - Admins can approve, reject, suspend or reactivate a vendor over the REST API (POST /wpss/v1/vendors/{id}/status), with the same emails and audit entry as the Vendors screen.
 * New      - AI agents get one ability per outcome, such as start, deliver, complete or cancel an order, answer requirements, handle milestones and disputes, and approve services, and none of them moves money.
+* New      - Suggested privacy policy text under Settings > Privacy > Policy guide, covering billing details, the VIES VAT check, payment providers and what erasure keeps.
 * Improve  - Each order freezes its tax place, rates and buyer details, so its page, emails, invoice and API show the same tax, and milestones, extensions and tips reuse them.
 * Improve  - A refund gives back its share of each tax, and the parts always add up to exactly the tax collected.
 * Improve  - New Stripe, PayPal and Razorpay keys are checked with the processor when you save them, and keys it refuses or cannot confirm stay off checkout until a save passes.

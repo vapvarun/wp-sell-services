@@ -49,9 +49,11 @@ Plugins like **WP All Export Pro** can export custom post types and custom table
 
 ## GDPR and subject-access requests
 
-**The plugin does not add marketplace data to the WordPress privacy tools.** It registers no personal-data exporter or eraser, so **Tools > Export Personal Data** and **Tools > Erase Personal Data** return WordPress core data only -- no orders, messages, reviews, wallet ledger or vendor profile.
+Marketplace data is part of the WordPress privacy tools:
 
-To answer a subject-access or erasure request, export the marketplace tables yourself with the database tools above.
+- **Tools > Export Personal Data** adds the member's billing details, orders, messages, reviews, earnings ledger and vendor profile to the export.
+- **Tools > Erase Personal Data** deletes the member's billing details, vendor profile, portfolio, saved items and notifications. Orders, deliveries, messages, disputes, reviews, proposals, earnings and withdrawals are kept with the member's name removed and their addresses, payout details and notes blanked, because they belong to the other party too and you need them for accounting and tax records. The erase result lists what was removed and what was kept.
+- WordPress's own **Privacy** screen (under the WordPress Settings menu), on its **Policy guide** tab, has a **WP Sell Services** section with suggested text for your privacy policy. It covers what the marketplace stores, the VAT number check sent to the EU's VIES service, the hand-off to payment providers, and what erasure keeps. Copy it into your policy and adjust it to your site.
 
 ---
 

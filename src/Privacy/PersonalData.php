@@ -73,6 +73,35 @@ class PersonalData {
 	public function register(): void {
 		add_filter( 'wp_privacy_personal_data_exporters', array( $this, 'register_exporter' ) );
 		add_filter( 'wp_privacy_personal_data_erasers', array( $this, 'register_eraser' ) );
+		add_action( 'admin_init', array( $this, 'add_policy_text' ) );
+	}
+
+	/**
+	 * Suggested privacy policy text, shown to the owner under Settings > Privacy to copy into their policy.
+	 *
+	 * It names every place the marketplace keeps member data or sends it, and what erasure keeps
+	 * (the erase() message), because a policy that says "everything is removed" would be false.
+	 *
+	 * @since 2.1.0
+	 * @return void
+	 */
+	public function add_policy_text(): void {
+		if ( ! function_exists( 'wp_add_privacy_policy_content' ) ) {
+			return;
+		}
+
+		$paragraphs = array(
+			__( 'When you buy or sell a service on this marketplace, we store the order and everything that belongs to it: the package and price, the requirements you answer, messages between buyer and seller, files and deliveries, revisions, disputes, reviews and tips.', 'wp-sell-services' ),
+			__( 'When you check out, we store your billing details on your account and a copy on the order: name, address, country and, if you give them, your company name and tax or VAT number. They are used to work out tax and to print your invoice.', 'wp-sell-services' ),
+			__( 'If you enter an EU VAT number, we send it with its country code to VIES, the European Commission\'s VAT number check, to confirm it is valid. The number and whether it was confirmed are kept on the order.', 'wp-sell-services' ),
+			__( 'Card and PayPal payments are taken by the payment provider the site uses (such as Stripe or PayPal): you enter your card or PayPal details with them, not with us. We send them the amount and the order reference and keep the payment reference they return, and for PayPal the payer email they report.', 'wp-sell-services' ),
+			__( 'If you sell on this marketplace, we also store your vendor profile, portfolio, earnings, withdrawals and the payout details you give us, such as a PayPal email or bank details.', 'wp-sell-services' ),
+			__( 'When you ask for your data to be erased, your billing details, vendor profile, portfolio, saved items and notifications are deleted. Orders, deliveries, messages, disputes, reviews, proposals, earnings and withdrawals are kept with your name removed and their addresses, payout details and notes blanked, because they belong to the other party as well and the site owner needs them for accounting and tax records.', 'wp-sell-services' ),
+		);
+
+		$content = '<h2>' . esc_html__( 'Marketplace', 'wp-sell-services' ) . '</h2><p>' . implode( '</p><p>', array_map( 'esc_html', $paragraphs ) ) . '</p>';
+
+		wp_add_privacy_policy_content( 'WP Sell Services', $content );
 	}
 
 	/**
