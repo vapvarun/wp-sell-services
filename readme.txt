@@ -287,6 +287,7 @@ Full tax support: rates by country and state, invoices, a tax report, exempt buy
 * Improve  - Analytics revenue, the tax report and invoices leave test sales out, while vendor earnings still count them so a test order can be walked to a payout.
 * Improve  - Order exports and the vendor sales CSV include the tax, and Kuwaiti dinar tax rounds to the 10-fils step.
 * Improve  - The profile State field is a list wherever the country's states are known.
+* Fix      - The sign-in and sign-up shortcodes for a member already signed in, and the order details shortcode without an order, now show a button into the dashboard instead of a bare message.
 * Fix      - Category cards keep their left border; only a featured category gets the coloured accent edge.
 * Fix      - The favorites count after adding or removing a favorite counts only services the member can see, so the dashboard header no longer includes pending or deleted ones.
 * Fix      - The wpss/browse-services ability filters by category: it takes the category ID or slug the route expects instead of a number the route refused.

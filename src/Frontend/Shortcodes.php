@@ -902,7 +902,7 @@ class Shortcodes {
 		$order_id = wpss_resolve_request_order_id();
 
 		if ( ! $order_id ) {
-			return '<div class="wpss-notice wpss-notice--error">' . esc_html__( 'Order not found.', 'wp-sell-services' ) . '</div>';
+			return $this->notice_with_dashboard_link( __( 'Order not found.', 'wp-sell-services' ), __( 'View your orders', 'wp-sell-services' ), 'orders' );
 		}
 
 		global $wpdb;
@@ -915,7 +915,7 @@ class Shortcodes {
 		);
 
 		if ( ! $order ) {
-			return '<div class="wpss-notice wpss-notice--error">' . esc_html__( 'Order not found.', 'wp-sell-services' ) . '</div>';
+			return $this->notice_with_dashboard_link( __( 'Order not found.', 'wp-sell-services' ), __( 'View your orders', 'wp-sell-services' ), 'orders' );
 		}
 
 		$user_id = get_current_user_id();
@@ -937,6 +937,22 @@ class Shortcodes {
 	}
 
 	/**
+	 * A notice that points somewhere: the message plus a button into the dashboard (QA 10618345336).
+	 * Without a dashboard page it is the plain notice.
+	 *
+	 * @param string $message Message, unescaped.
+	 * @param string $label   Button label, unescaped.
+	 * @param string $section Dashboard section, or '' for its start.
+	 * @return string
+	 */
+	private function notice_with_dashboard_link( string $message, string $label, string $section = '' ): string {
+		$url    = wpss_get_dashboard_url( $section );
+		$button = $url ? '<p style="margin-top:12px"><a class="wpss-btn wpss-btn--primary" href="' . esc_url( $url ) . '">' . esc_html( $label ) . '</a></p>' : '';
+
+		return '<div class="wpss-notice"><div><p>' . esc_html( $message ) . '</p>' . $button . '</div></div>';
+	}
+
+	/**
 	 * Login form shortcode.
 	 *
 	 * [wpss_login redirect="/dashboard"]
@@ -948,7 +964,7 @@ class Shortcodes {
 		wpss_enqueue_frontend_assets();
 
 		if ( is_user_logged_in() ) {
-			return '<div class="wpss-notice">' . esc_html__( 'You are already logged in.', 'wp-sell-services' ) . '</div>';
+			return $this->notice_with_dashboard_link( __( 'You are already logged in.', 'wp-sell-services' ), __( 'Go to dashboard', 'wp-sell-services' ) );
 		}
 
 		$atts = shortcode_atts(
@@ -1032,7 +1048,7 @@ class Shortcodes {
 		wpss_enqueue_frontend_assets();
 
 		if ( is_user_logged_in() ) {
-			return '<div class="wpss-notice">' . esc_html__( 'You are already logged in.', 'wp-sell-services' ) . '</div>';
+			return $this->notice_with_dashboard_link( __( 'You are already logged in.', 'wp-sell-services' ), __( 'Go to dashboard', 'wp-sell-services' ) );
 		}
 
 		if ( ! get_option( 'users_can_register' ) ) {
