@@ -923,7 +923,11 @@ class OfflineGateway extends AbstractPaymentGateway {
 						<p><?php esc_html_e( 'Paid by bank transfer or another offline method? Upload your receipt and we will confirm your order once it is checked.', 'wp-sell-services' ); ?></p>
 					<?php endif; ?>
 
-					<form id="wpss-receipt-form" enctype="multipart/form-data">
+					<?php self::enqueue_receipt_script(); ?>
+					<form id="wpss-receipt-form" enctype="multipart/form-data"
+						data-rest-url="<?php echo esc_url( rest_url( 'wpss/v1/orders/' ) ); ?>"
+						data-nonce="<?php echo esc_attr( wp_create_nonce( 'wp_rest' ) ); ?>"
+						data-error="<?php esc_attr_e( 'Could not send that receipt.', 'wp-sell-services' ); ?>">
 						<?php wp_nonce_field( 'wpss_submit_receipt', 'wpss_receipt_nonce' ); ?>
 						<input type="hidden" name="order_id" value="<?php echo esc_attr( (string) $order->id ); ?>">
 						<div class="wpss-form-group">
@@ -937,29 +941,6 @@ class OfflineGateway extends AbstractPaymentGateway {
 						<button type="submit" class="wpss-btn wpss-btn--primary"><?php esc_html_e( 'Send receipt', 'wp-sell-services' ); ?></button>
 					</form>
 
-					<script>
-					jQuery(function($){
-						$('#wpss-receipt-form').on('submit', function(e){
-							e.preventDefault();
-							var $f = $(this), $b = $f.find('button[type="submit"]');
-							$b.prop('disabled', true);
-							$.ajax({
-								url: '<?php echo esc_url_raw( rest_url( 'wpss/v1/orders/' ) ); ?>' + $f.find('[name="order_id"]').val() + '/receipts',
-								method: 'POST',
-								data: new FormData(this),
-								processData: false,
-								contentType: false,
-								beforeSend: function(xhr){ xhr.setRequestHeader('X-WP-Nonce', '<?php echo esc_js( wp_create_nonce( 'wp_rest' ) ); ?>'); },
-								success: function(){ location.reload(); },
-								error: function(xhr){
-									var m = (xhr.responseJSON && xhr.responseJSON.message) || '<?php echo esc_js( __( 'Could not send that receipt.', 'wp-sell-services' ) ); ?>';
-									if (window.wpssToast) { wpssToast(m, 'error'); } else { alert(m); }
-									$b.prop('disabled', false);
-								}
-							});
-						});
-					});
-					</script>
 				<?php endif; ?>
 			</div>
 		</section>
@@ -1024,6 +1005,10 @@ class OfflineGateway extends AbstractPaymentGateway {
 		} else {
 			$paid_ts = $paid_on ? (int) strtotime( (string) $paid_on ) : 0;
 		}
+		// Print-only rules and the Print button handler.
+		wpss_register_design_system();
+		wpss_enqueue_style( 'wpss-offline-receipt', 'assets/css/offline-receipt.css' );
+		self::enqueue_receipt_script();
 		?>
 		<section class="wpss-order-section wpss-payment-receipt" id="wpss-payment-receipt">
 			<div class="wpss-order-section__header">
@@ -1086,20 +1071,21 @@ class OfflineGateway extends AbstractPaymentGateway {
 			</div>
 		</section>
 
-		<style>
-		@media print {
-			body * { visibility: hidden; }
-			#wpss-payment-receipt, #wpss-payment-receipt * { visibility: visible; }
-			#wpss-payment-receipt { position: absolute; left: 0; top: 0; width: 100%; }
-			.wpss-receipt-print { display: none !important; }
-		}
-		</style>
-		<script>
-		jQuery(function($){
-			$('.wpss-receipt-print').on('click', function(){ window.print(); });
-		});
-		</script>
 		<?php
+	}
+
+	/**
+	 * Enqueue the receipt script (proof-of-payment upload and the Print button).
+	 *
+	 * Called by each renderer, so it loads only where that markup renders.
+	 *
+	 * @since 2.1.0
+	 *
+	 * @return void
+	 */
+	private static function enqueue_receipt_script(): void {
+		\WPSellServices\Assets\ScriptRegistry::register_ui();
+		\WPSellServices\Assets\ScriptRegistry::enqueue( 'wpss-offline-receipt', 'assets/js/offline-receipt.js', array( 'jquery', \WPSellServices\Assets\ScriptRegistry::HANDLE_UI ) );
 	}
 
 	/**

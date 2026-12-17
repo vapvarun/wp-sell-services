@@ -1,0 +1,14 @@
+/**
+ * Offline payment receipt: print only the receipt.
+ *
+ * Loaded by OfflineGateway::display_payment_receipt() through wpss_enqueue_style() (min and RTL handled there).
+ *
+ * @since 2.1.0
+ */
+
+@media print {
+	body * { visibility: hidden; }
+	#wpss-payment-receipt, #wpss-payment-receipt * { visibility: visible; }
+	#wpss-payment-receipt { position: absolute; left: 0; top: 0; width: 100%; }
+	.wpss-receipt-print { display: none !important; }
+}

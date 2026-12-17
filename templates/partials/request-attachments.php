@@ -6,6 +6,8 @@
  * control at all, so a buyer could not add or remove a file after posting
  * (Basecamp 10337217098).
  *
+ * Uploads and Remove are handled in assets/js/unified-dashboard.js.
+ *
  * The form carries `attachments_present=1` plus one `attachments[]` per kept
  * file, so the update handler can tell "removed them all" from "not sent".
  *
@@ -13,7 +15,7 @@
  * yourtheme/wp-sell-services/partials/request-attachments.php
  *
  * @package WPSellServices
- * @version 2.0.0
+ * @version 2.1.0
  *
  * @var array<int> $wpss_attachment_ids Attachment IDs already on the request (edit). Optional.
  * @var bool       $wpss_files_locked   A vendor has proposed: the files already on the request stay. Optional.
@@ -34,6 +36,9 @@ $wpss_file_max       = wpss_get_max_upload_size();
 		id="request_attachments"
 		class="wpss-input"
 		multiple
+		data-i18n-uploading="<?php esc_attr_e( 'Uploading...', 'wp-sell-services' ); ?>"
+		data-i18n-remove="<?php esc_attr_e( 'Remove', 'wp-sell-services' ); ?>"
+		data-i18n-failed="<?php esc_attr_e( 'The file could not be uploaded.', 'wp-sell-services' ); ?>"
 		accept="<?php echo esc_attr( implode( ',', array_map( static fn( $ext ) => '.' . $ext, $wpss_file_types ) ) ); ?>"
 	>
 	<ul class="wpss-request-files" aria-live="polite">
@@ -60,47 +65,3 @@ $wpss_file_max       = wpss_get_max_upload_size();
 		?>
 	</p>
 </div>
-<script>
-(function($) {
-	'use strict';
-
-	// Each file is stored privately as soon as it is picked; the form then
-	// carries only the attachment IDs.
-	$('#request_attachments').on('change', function() {
-		var $list = $(this).siblings('.wpss-request-files');
-		Array.prototype.forEach.call(this.files, function(file) {
-			var $item = $('<li class="wpss-request-files__item wpss-request-files__item--uploading"></li>')
-				.append($('<span class="wpss-request-files__name"></span>').text(file.name))
-				.append($('<span class="wpss-request-files__state"></span>').text('<?php echo esc_js( __( 'Uploading...', 'wp-sell-services' ) ); ?>'))
-				.appendTo($list);
-			var body = new FormData();
-			body.append('file', file);
-			body.append('context', 'request');
-			$.ajax({
-				url: wpssUnifiedDashboard.restUrl + 'media',
-				type: 'POST',
-				data: body,
-				processData: false,
-				contentType: false,
-				beforeSend: function(xhr) { xhr.setRequestHeader('X-WP-Nonce', wpssUnifiedDashboard.restNonce); }
-			}).done(function(media) {
-				$item.removeClass('wpss-request-files__item--uploading');
-				$item.find('.wpss-request-files__state').remove();
-				$item.append($('<input type="hidden" name="attachments[]">').val(media.id));
-				$item.append($('<button type="button" class="wpss-btn wpss-btn--ghost wpss-btn--sm wpss-request-files__remove"></button>').text('<?php echo esc_js( __( 'Remove', 'wp-sell-services' ) ); ?>'));
-			}).fail(function(xhr) {
-				$item.remove();
-				var msg = (xhr.responseJSON && xhr.responseJSON.message) || '<?php echo esc_js( __( 'The file could not be uploaded.', 'wp-sell-services' ) ); ?>';
-				if (window.wpssToast) {
-					window.wpssToast(msg, 'error');
-				}
-			});
-		});
-		this.value = '';
-	});
-
-	$(document).on('click', '.wpss-request-files__remove', function() {
-		$(this).closest('.wpss-request-files__item').remove();
-	});
-})(jQuery);
-</script>

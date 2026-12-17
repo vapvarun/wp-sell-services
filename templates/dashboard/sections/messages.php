@@ -7,7 +7,7 @@
  *
  * @package WPSellServices\Templates
  * @since   1.1.0
- * @version 2.0.0
+ * @version 2.1.0
  *
  * @var int            $user_id        Current user ID.
  * @var VendorService  $vendor_service Vendor service instance.
@@ -167,7 +167,8 @@ $active_conversation_id = isset( $_GET['conversation_id'] ) ? absint( wp_unslash
 			<?php endif; ?>
 
 			<?php if ( $active_conversation->can_reply( $user_id ) ) : ?>
-				<form id="wpss-reply-form" class="wpss-conversation-thread__reply">
+				<?php // Sent by UnifiedDashboard.handleReplySubmit() in assets/js/unified-dashboard.js. ?>
+				<form id="wpss-reply-form" class="wpss-conversation-thread__reply" data-i18n-sending="<?php esc_attr_e( 'Sending…', 'wp-sell-services' ); ?>" data-i18n-send-failed="<?php esc_attr_e( 'Failed to send message.', 'wp-sell-services' ); ?>">
 					<?php wp_nonce_field( 'wpss_send_message', 'wpss_message_nonce' ); ?>
 					<input type="hidden" name="conversation_id" value="<?php echo esc_attr( $active_conversation_id ); ?>">
 					<div class="wpss-form-group">
@@ -185,76 +186,6 @@ $active_conversation_id = isset( $_GET['conversation_id'] ) ? absint( wp_unslash
 					</div>
 					<button type="submit" class="wpss-btn wpss-btn--primary wpss-btn--sm"><?php esc_html_e( 'Send', 'wp-sell-services' ); ?></button>
 				</form>
-				<script>
-				jQuery(function($) {
-					$('#wpss-reply-form').on('submit', function(e) {
-						e.preventDefault();
-						var $form = $(this);
-						var $btn = $form.find('button[type="submit"]');
-						var $textarea = $form.find('textarea[name="message"]');
-
-						if (!$textarea.val().trim()) return;
-
-						$btn.prop('disabled', true).text('<?php echo esc_js( __( 'Sending…', 'wp-sell-services' ) ); ?>');
-
-						// REST: POST /conversations/{id}/messages (text-only here).
-						var convId = $form.find('[name="conversation_id"]').val();
-						$.ajax({
-							url: '<?php echo esc_url_raw( rest_url( 'wpss/v1/conversations/' ) ); ?>' + convId + '/messages',
-							method: 'POST',
-							// FormData, not a plain object: the endpoint already parses
-							// multipart attachments (wpss_handle_message_attachments),
-							// the dashboard form simply never sent any.
-							data: (function() {
-								var fd = new FormData();
-								fd.append('content', $textarea.val());
-								var files = $form.find('input[type="file"]')[0];
-								if (files && files.files) {
-									for (var i = 0; i < files.files.length; i++) {
-										fd.append('attachments[]', files.files[i]);
-									}
-								}
-								return fd;
-							})(),
-							processData: false,
-							contentType: false,
-							beforeSend: function(xhr) {
-								xhr.setRequestHeader('X-WP-Nonce', '<?php echo esc_js( wp_create_nonce( 'wp_rest' ) ); ?>');
-							},
-							success: function() {
-								location.reload();
-							},
-							error: function(xhr) {
-								var msg = (xhr.responseJSON && xhr.responseJSON.message)
-									|| '<?php echo esc_js( __( 'Failed to send message.', 'wp-sell-services' ) ); ?>';
-								wpssToast(msg, 'error');
-							},
-							complete: function() {
-								$btn.prop('disabled', false).text('<?php echo esc_js( __( 'Send', 'wp-sell-services' ) ); ?>');
-							}
-						});
-					});
-
-					// Name the files the moment they are picked - a file input that
-					// shows nothing back looks broken.
-					$('#wpss-reply-attachments').on('change', function() {
-						var names = [];
-						for (var i = 0; i < this.files.length; i++) { names.push(this.files[i].name); }
-						$(this).closest('.wpss-form-group').find('.wpss-messaging__composer-attachments').text(names.join(', '));
-					});
-
-					// Auto-scroll to bottom of messages.
-					// Images load after this runs and push the newest message back down, so re-pin on each load.
-					var container = document.getElementById('wpss-messages-container');
-					if (container) {
-						var pinToBottom = function() { container.scrollTop = container.scrollHeight; };
-						pinToBottom();
-						container.querySelectorAll('img').forEach(function(img) {
-							if (!img.complete) img.addEventListener('load', pinToBottom, { once: true });
-						});
-					}
-				});
-				</script>
 			<?php endif; ?>
 		</div>
 	<?php else : ?>

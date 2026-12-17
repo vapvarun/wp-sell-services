@@ -725,21 +725,7 @@ class TemplateLoader {
 		$views = (int) get_user_meta( $vendor_id, '_wpss_profile_views', true );
 		update_user_meta( $vendor_id, '_wpss_profile_views', $views + 1 );
 
-		// Set cookie via JavaScript (headers may already be sent at this point).
-		$cookie_path   = defined( 'COOKIEPATH' ) ? COOKIEPATH : '/';
-		$cookie_domain = defined( 'COOKIE_DOMAIN' ) ? COOKIE_DOMAIN : '';
-		$expires       = gmdate( 'D, d M Y H:i:s T', time() + DAY_IN_SECONDS );
-
-		add_action(
-			'wp_head',
-			static function () use ( $cookie_key, $expires, $cookie_path, $cookie_domain ): void {
-				printf(
-					'<script>document.cookie=%s;</script>',
-					wp_json_encode(
-						esc_js( $cookie_key ) . '=1; expires=' . $expires . '; path=' . $cookie_path . ( $cookie_domain ? '; domain=' . $cookie_domain : '' )
-					)
-				);
-			}
-		);
+		// Set from the browser (headers may already be sent at this point).
+		wpss_set_view_cookie( $cookie_key );
 	}
 }

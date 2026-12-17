@@ -2284,7 +2284,7 @@ h2.wpss-settings-subhead__title {
  * White Label deliberately leaves the status palette alone - so every plugin
  * surface that borrowed it for navigation chrome stayed WordPress blue while
  * the rest of the screen took the brand colour. --wpss-admin-accent defaults
- * to the same #2271b1, so an unbranded site looks identical (Basecamp
+ * to the same WordPress blue (2271b1), so an unbranded site looks identical (Basecamp
  * 10313806241).
  */
 .wpss-back-link {
@@ -3322,9 +3322,9 @@ h2.wpss-settings-subhead__title {
 .wpss-billing-summary__title { margin: 0 0 8px; font-size: 14px; font-weight: 600; }
 .wpss-billing-summary__address { display: flex; flex-direction: column; gap: 2px; font-style: normal; font-size: 13px; line-height: 1.5; }
 .wpss-billing-summary__name, .wpss-billing-summary__company { font-weight: 600; }
-.wpss-billing-summary__contact { margin-top: 6px; color: #646970; }
-.wpss-billing-summary__gst { display: flex; flex-wrap: wrap; gap: 6px; align-items: baseline; margin: 10px 0 0; padding-top: 8px; border-top: 1px solid #dcdcde; font-size: 13px; }
-.wpss-billing-summary__gst-label { color: #646970; }
+.wpss-billing-summary__contact { margin-top: 6px; color: var(--wpss-admin-text-tertiary, #646970); }
+.wpss-billing-summary__gst { display: flex; flex-wrap: wrap; gap: 6px; align-items: baseline; margin: 10px 0 0; padding-top: 8px; border-top: 1px solid var(--wpss-wp-admin-border-light, #dcdcde); font-size: 13px; }
+.wpss-billing-summary__gst-label { color: var(--wpss-admin-text-tertiary, #646970); }
 .wpss-billing-summary__gst-value { font-weight: 600; font-variant-numeric: tabular-nums; }
 
 /* ==========================================================================
@@ -3368,8 +3368,8 @@ h2.wpss-settings-subhead__title {
 }
 
 .wpss-reports-table .wpss-badge--warning {
-	background: #fcf0e4;
-	color: #8a4b08;
+	background: var(--wpss-warning-light, #fcf0e4);
+	color: var(--wpss-warning-dark, #8a4b08);
 }
 
 /* Under 782px the six columns compress to mid-word breaks ("Repor ted",
@@ -3510,7 +3510,7 @@ h2.wpss-settings-subhead__title {
    The accent token is set on body.wp-admin for every plugin screen - that part
    has worked since 1.7.2 - but a token nothing reads changes nothing. The
    action controls the plugin renders inside WordPress list tables were never
-   claimed by our CSS, so they inherited WordPress's own #3858e9 and an owner
+   claimed by our CSS, so they inherited WordPress's own 3858e9 blue and an owner
    who had set a brand colour saw Settings and Analytics rebranded while
    Vendors, Orders and Disputes stayed WordPress blue. Half re-branded is worse
    than not re-branded, because it reads as a bug rather than a default.

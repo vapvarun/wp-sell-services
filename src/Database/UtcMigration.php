@@ -222,7 +222,7 @@ class UtcMigration {
 			if ( $wpdb->get_var( $wpdb->prepare( 'SHOW TABLES LIKE %s', $name ) ) !== $name ) {
 				continue;
 			}
-			$cutover[ $table ] = (int) $wpdb->get_var( "SELECT MAX(id) FROM {$name}" ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.InterpolatedNotPrepared
+			$cutover[ $table ] = (int) $wpdb->get_var( "SELECT MAX(id) FROM {$name}" ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- gate-ok: $name is our own table from a class constant, no input.
 		}
 
 		// A named zone with daylight saving can read 0 now and not in July, so only UTC itself is a no-op.

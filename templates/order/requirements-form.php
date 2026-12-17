@@ -15,7 +15,7 @@
  *
  * @package WPSellServices\Templates
  * @since   1.0.0
- * @version 2.0.0
+ * @version 2.1.0
  *
  * @var int    $order_id        Order ID.
  * @var object $order           Order object (service_id is read).
@@ -43,6 +43,8 @@ wp_localize_script(
 			'files_capped'        => __( 'This field takes up to %1$d. %2$d file was not added.', 'wp-sell-services' ),
 			/* translators: 1: how many files this field accepts, 2: how many of the selected files were refused. */
 			'files_capped_plural' => __( 'This field takes up to %1$d. %2$d files were not added.', 'wp-sell-services' ),
+			/* translators: 1: questions answered, 2: questions required. */
+			'progress_label'      => __( '%1$d of %2$d required answered', 'wp-sell-services' ),
 		),
 	)
 );
@@ -375,87 +377,7 @@ do_action( 'wpss_before_requirements_form_component', $order_id, $order );
 do_action( 'wpss_after_requirements_form_component', $order_id, $order );
 ?>
 
-<style>
-	.wpss-requirements-form__progress {
-		margin-bottom: 24px;
-		padding: 12px 16px;
-		background: var(--wpss-bg-subtle, #f9fafb);
-		border: 1px solid var(--wpss-border, #e5e7eb);
-		border-radius: 8px;
-	}
-	.wpss-requirements-form__progress-text {
-		font-size: 13px;
-		font-weight: 600;
-		color: var(--wpss-text-secondary, #374151);
-		margin-bottom: 8px;
-	}
-	.wpss-requirements-form__progress-bar {
-		width: 100%;
-		height: 6px;
-		background: var(--wpss-border, #e5e7eb);
-		border-radius: 9999px;
-		overflow: hidden;
-	}
-	.wpss-requirements-form__progress-fill {
-		height: 100%;
-		background: linear-gradient( 90deg, var(--wpss-primary, #4f46e5), var(--wpss-primary, #7c3aed) );
-		border-radius: 9999px;
-		transition: width 0.3s ease;
-	}
-	.wpss-requirements-form__progress--complete .wpss-requirements-form__progress-fill {
-		background: linear-gradient( 90deg, var(--wpss-success, #10b981), var(--wpss-success, #059669) );
-	}
-	.wpss-requirements-form__progress--complete .wpss-requirements-form__progress-text {
-		color: var(--wpss-success-dark, #047857);
-	}
-</style>
-
-<script>
-	(function () {
-		var form = document.getElementById( <?php echo wp_json_encode( $form_id ); ?> );
-		if ( ! form ) { return; }
-		var totalRequired = parseInt( form.dataset.requiredCount || '0', 10 );
-		if ( totalRequired === 0 ) { return; }
-		var progressWrap = form.querySelector( '[data-wpss-req-progress]' );
-		var progressLabel = form.querySelector( '[data-wpss-req-progress-label]' );
-		var progressFill = form.querySelector( '[data-wpss-req-progress-fill]' );
-		var progressBar = form.querySelector( '.wpss-requirements-form__progress-bar' );
-		if ( ! progressWrap || ! progressLabel || ! progressFill ) { return; }
-
-		function isFilled( field ) {
-			if ( field.type === 'checkbox' || field.type === 'radio' ) {
-				return form.querySelectorAll( 'input[name="' + field.name + '"]:checked' ).length > 0;
-			}
-			if ( field.type === 'file' ) {
-				return field.files && field.files.length > 0;
-			}
-			return ( field.value || '' ).trim() !== '';
-		}
-
-		function update() {
-			var requiredFields = form.querySelectorAll( '[required]' );
-			var filled = 0;
-			var seenNames = {};
-			requiredFields.forEach( function ( field ) {
-				if ( field.type === 'checkbox' || field.type === 'radio' ) {
-					if ( seenNames[ field.name ] ) { return; }
-					seenNames[ field.name ] = true;
-				}
-				if ( isFilled( field ) ) { filled += 1; }
-			} );
-
-			var capped = Math.min( filled, totalRequired );
-			var pct = Math.round( ( capped / totalRequired ) * 100 );
-			progressFill.style.width = pct + '%';
-			progressLabel.textContent = <?php /* translators: 1: questions answered, 2: questions required. */ echo wp_json_encode( __( '%1$d of %2$d required answered', 'wp-sell-services' ) ); ?>
-				.replace( '%1$d', String( capped ) )
-				.replace( '%2$d', String( totalRequired ) );
-			progressBar.setAttribute( 'aria-valuenow', String( capped ) );
-			progressWrap.classList.toggle( 'wpss-requirements-form__progress--complete', capped >= totalRequired );
-		}
-
-		form.addEventListener( 'input', update );
-		form.addEventListener( 'change', update );
-		update();
-	})();
-</script>
+<?php
+wpss_register_design_system();
+wpss_enqueue_style( 'wpss-requirements-form', 'assets/css/requirements-form.css' );
+?>

@@ -9,7 +9,7 @@
  *
  * @package WPSellServices\Templates
  * @since   1.1.0
- * @version 2.0.0
+ * @version 2.1.0
  *
  * @var int            $user_id        Current user ID.
  * @var VendorService  $vendor_service Vendor service instance.
@@ -88,7 +88,21 @@ do_action( 'wpss_dashboard_section_before', 'edit_request', $user_id );
 		</a>
 	</div>
 
-	<form id="wpss-edit-request-form" class="wpss-profile-form" data-ajax-form="edit-request">
+	<?php
+	// Read by UnifiedDashboard.handleRequestSubmit() in assets/js/unified-dashboard.js.
+	$wpss_request_form = array(
+		'action'      => 'wpss_update_request',
+		'busy'        => __( 'Updating...', 'wp-sell-services' ),
+		'doneTitle'   => __( 'Request updated!', 'wp-sell-services' ),
+		'budgetError' => __( 'Minimum budget cannot be greater than maximum budget.', 'wp-sell-services' ),
+		'uploadWait'  => __( 'Wait for the attachments to finish uploading.', 'wp-sell-services' ),
+		'error'       => __( 'An error occurred.', 'wp-sell-services' ),
+		'errorRetry'  => __( 'An error occurred. Please try again.', 'wp-sell-services' ),
+		'viewLabel'   => __( 'View my requests', 'wp-sell-services' ),
+		'viewUrl'     => wpss_get_dashboard_url( 'requests' ),
+	);
+	?>
+	<form id="wpss-edit-request-form" class="wpss-profile-form" data-ajax-form="edit-request" data-wpss-request-form="<?php echo esc_attr( wp_json_encode( $wpss_request_form ) ); ?>">
 		<?php wp_nonce_field( 'wpss_edit_request', 'wpss_request_nonce' ); ?>
 		<input type="hidden" name="request_id" value="<?php echo esc_attr( $request_id ); ?>">
 
@@ -250,65 +264,6 @@ do_action( 'wpss_dashboard_section_before', 'edit_request', $user_id );
 		</div>
 	</form>
 </div>
-
-<script>
-(function($) {
-	'use strict';
-
-	$('#wpss-edit-request-form').on('submit', function(e) {
-		e.preventDefault();
-
-		var $form = $(this);
-		var $button = $form.find('button[type="submit"]');
-		var originalHtml = $button.html();
-
-		// Validate budget.
-		var minBudget = parseFloat($('#request_budget_min').val()) || 0;
-		var maxBudget = parseFloat($('#request_budget_max').val()) || 0;
-
-		if (maxBudget > 0 && minBudget > maxBudget) {
-			wpssToast('<?php echo esc_js( __( 'Minimum budget cannot be greater than maximum budget.', 'wp-sell-services' ) ); ?>', 'error');
-			return;
-		}
-
-		$button
-			.prop('disabled', true)
-			.html('<span class="wpss-spinner"></span> <?php echo esc_js( __( 'Updating...', 'wp-sell-services' ) ); ?>');
-
-		$.ajax({
-			url: wpssUnifiedDashboard.ajaxUrl,
-			type: 'POST',
-			data: $form.serialize() + '&action=wpss_update_request',
-			success: function(response) {
-				if (response.success) {
-					$form.html(
-						'<div class="wpss-empty-state wpss-empty-state--compact">' +
-							'<div class="wpss-empty-state__icon" style="color: var(--wpss-success);">' +
-								'<i data-lucide="check-circle-2" class="wpss-icon wpss-icon--lg" aria-hidden="true"></i>' +
-							'</div>' +
-							'<h3><?php echo esc_js( __( 'Request updated!', 'wp-sell-services' ) ); ?></h3>' +
-							'<a href="<?php echo esc_url( wpss_get_dashboard_url( 'requests' ) ); ?>" class="wpss-btn wpss-btn--primary">' +
-								'<?php echo esc_js( __( 'View my requests', 'wp-sell-services' ) ); ?>' +
-							'</a>' +
-						'</div>'
-					);
-				} else {
-					wpssToast(response.data.message || '<?php echo esc_js( __( 'An error occurred.', 'wp-sell-services' ) ); ?>', 'error');
-					$button
-						.prop('disabled', false)
-						.html(originalHtml);
-				}
-			},
-			error: function() {
-				wpssToast('<?php echo esc_js( __( 'An error occurred. Please try again.', 'wp-sell-services' ) ); ?>', 'error');
-				$button
-					.prop('disabled', false)
-					.html(originalHtml);
-			}
-		});
-	});
-})(jQuery);
-</script>
 
 <?php
 /**

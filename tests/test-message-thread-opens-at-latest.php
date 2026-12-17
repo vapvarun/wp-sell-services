@@ -35,9 +35,10 @@ foreach ( array( 'unified-dashboard.css', 'unified-dashboard.min.css' ) as $file
 	$check( "{$file}: the message list may shrink so it scrolls inside the thread", 1 === preg_match( '/min-height:\s*0(?![.\d])/', $list ) );
 }
 
-$dash  = (string) file_get_contents( $root . 'templates/dashboard/sections/messages.php' );
-$order = (string) file_get_contents( $root . 'templates/order/conversation.php' );
-$check( 'dashboard thread re-pins to the bottom as images load', str_contains( $dash, "addEventListener('load', pinToBottom" ) );
+// Both thread scripts moved out of the templates in 2.1.0.
+$dash  = (string) file_get_contents( $root . 'assets/js/unified-dashboard.js' );
+$order = (string) file_get_contents( $root . 'assets/js/frontend.js' );
+$check( 'dashboard thread re-pins to the bottom as images load', str_contains( $dash, "addEventListener('load', pin" ) );
 $check( 'order chat re-pins to the bottom as images load', str_contains( $order, "addEventListener('load', scrollToBottom" ) );
 
 echo $fails ? "FAILED: {$fails}\n" : "OK\n";

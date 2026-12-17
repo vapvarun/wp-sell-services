@@ -19,7 +19,8 @@ $check = static function ( string $label, bool $ok ) use ( &$fails ) {
 };
 
 $root = WP_PLUGIN_DIR . '/wp-sell-services/';
-$chat = (string) file_get_contents( $root . 'templates/order/conversation.php' );
+// The order chat script moved from the template to frontend.js in 2.1.0.
+$chat = (string) file_get_contents( $root . 'assets/js/frontend.js' );
 $js   = (string) file_get_contents( $root . 'assets/js/frontend.js' );
 $min  = (string) file_get_contents( $root . 'assets/js/frontend.min.js' );
 

@@ -189,7 +189,7 @@ $wpss_buyer_name   = trim( ( $wpss_buyer['billing_first_name'] ?? '' ) . ' ' . (
 
 	<p class="wpss-invoice__print"><button type="button" data-wpss-invoice-print><?php esc_html_e( 'Print / save as PDF', 'wp-sell-services' ); ?></button></p>
 </main>
-<?php // phpcs:ignore WordPress.WP.EnqueuedResources.NonEnqueuedScript -- a standalone printable page, rendered without wp_footer(). ?>
+<?php // phpcs:ignore WordPress.WP.EnqueuedResources.NonEnqueuedScript -- gate-ok: a standalone printable page, rendered without wp_footer(). ?>
 <script src="<?php echo esc_url( WPSS_PLUGIN_URL . 'assets/js/invoice.min.js?ver=' . WPSS_VERSION ); ?>"></script>
 </body>
 </html>

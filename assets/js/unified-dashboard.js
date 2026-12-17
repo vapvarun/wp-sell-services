@@ -22,6 +22,7 @@
 			this.bindEvents();
 			this.initWalletLedger();
 			this.showFlash();
+			this.pinThreadToBottom();
 		},
 
 		/**
@@ -76,6 +77,16 @@
 			$(document).on('click', '.wpss-close-request', this.handleCloseRequest.bind(this));
 			$(document).on('click', '.wpss-reopen-request', this.handleReopenRequest.bind(this));
 			$(document).on('click', '.wpss-delete-request', this.handleDeleteRequest.bind(this));
+			// Post a request and Edit request: one submit flow, told apart by the form's config.
+			$(document).on('submit', '[data-wpss-request-form]', this.handleRequestSubmit.bind(this));
+			$(document).on('change', '#request_attachments', this.handleRequestFilesPick.bind(this));
+			$(document).on('click', '.wpss-request-files__remove', function () {
+				$(this).closest('.wpss-request-files__item').remove();
+			});
+
+			// Messages section: reply in an open thread.
+			$(document).on('submit', '#wpss-reply-form', this.handleReplySubmit.bind(this));
+			$(document).on('change', '#wpss-reply-attachments', this.handleReplyFilesPick);
 
 			// Portfolio
 			$(document).on('click', '#wpss-portfolio-add-btn', this.handlePortfolioAdd.bind(this));
@@ -1051,6 +1062,195 @@
 				},
 				{ confirmText: wpssUnifiedDashboard.i18n.deleteConfirmBtn, tone: 'danger' }
 			);
+		},
+
+		/**
+		 * Submit the Post a request / Edit request form (wpss_post_request or wpss_update_request).
+		 *
+		 * The form's data-wpss-request-form carries the AJAX action and the strings for its outcome.
+		 *
+		 * @param {Event} e Submit event.
+		 */
+		handleRequestSubmit: function (e) {
+			e.preventDefault();
+
+			var $form = $(e.currentTarget);
+			var cfg = $form.data('wpss-request-form') || {};
+			var $button = $form.find('button[type="submit"]');
+			var originalHtml = $button.html();
+
+			if ($form.find('.wpss-request-files__item--uploading').length) {
+				wpssToast(cfg.uploadWait, 'error');
+				return;
+			}
+
+			var minBudget = parseFloat($form.find('#request_budget_min').val()) || 0;
+			var maxBudget = parseFloat($form.find('#request_budget_max').val()) || 0;
+
+			if (maxBudget > 0 && minBudget > maxBudget) {
+				wpssToast(cfg.budgetError, 'error');
+				return;
+			}
+
+			$button
+				.prop('disabled', true)
+				.html('<span class="wpss-spinner"></span> ')
+				.append(document.createTextNode(cfg.busy));
+
+			$.ajax({
+				url: wpssUnifiedDashboard.ajaxUrl,
+				type: 'POST',
+				data: $form.serialize() + '&action=' + encodeURIComponent(cfg.action),
+				success: function (response) {
+					if (response.success) {
+						var $done = $(
+							'<div class="wpss-empty-state wpss-empty-state--compact">' +
+								'<div class="wpss-empty-state__icon" style="color: var(--wpss-success);">' +
+									'<i data-lucide="check-circle-2" class="wpss-icon wpss-icon--lg" aria-hidden="true"></i>' +
+								'</div>' +
+								'<h3></h3>' +
+							'</div>'
+						);
+						$done.find('h3').text(cfg.doneTitle);
+						if (cfg.doneText) {
+							$('<p>').text(cfg.doneText).appendTo($done);
+						}
+						$('<a class="wpss-btn wpss-btn--primary"></a>')
+							.attr('href', (response.data && response.data.redirect) || cfg.viewUrl)
+							.text(cfg.viewLabel)
+							.appendTo($done);
+						$form.empty().append($done);
+					} else {
+						wpssToast((response.data && response.data.message) || cfg.error, 'error');
+						$button.prop('disabled', false).html(originalHtml);
+					}
+				},
+				error: function () {
+					wpssToast(cfg.errorRetry, 'error');
+					$button.prop('disabled', false).html(originalHtml);
+				}
+			});
+		},
+
+		/**
+		 * Request attachments: store each picked file privately at once; the form then carries only the IDs.
+		 *
+		 * @param {Event} e Change event on #request_attachments.
+		 */
+		handleRequestFilesPick: function (e) {
+			var input = e.currentTarget;
+			var $input = $(input);
+			var $list = $input.siblings('.wpss-request-files');
+
+			Array.prototype.forEach.call(input.files, function (file) {
+				var $item = $('<li class="wpss-request-files__item wpss-request-files__item--uploading"></li>')
+					.append($('<span class="wpss-request-files__name"></span>').text(file.name))
+					.append($('<span class="wpss-request-files__state"></span>').text($input.data('i18n-uploading')))
+					.appendTo($list);
+				var body = new FormData();
+				body.append('file', file);
+				body.append('context', 'request');
+				$.ajax({
+					url: wpssUnifiedDashboard.restUrl + 'media',
+					type: 'POST',
+					data: body,
+					processData: false,
+					contentType: false,
+					beforeSend: function (xhr) { xhr.setRequestHeader('X-WP-Nonce', wpssUnifiedDashboard.restNonce); }
+				}).done(function (media) {
+					$item.removeClass('wpss-request-files__item--uploading');
+					$item.find('.wpss-request-files__state').remove();
+					$item.append($('<input type="hidden" name="attachments[]">').val(media.id));
+					$item.append($('<button type="button" class="wpss-btn wpss-btn--ghost wpss-btn--sm wpss-request-files__remove"></button>').text($input.data('i18n-remove')));
+				}).fail(function (xhr) {
+					$item.remove();
+					var msg = (xhr.responseJSON && xhr.responseJSON.message) || $input.data('i18n-failed');
+					if (window.wpssToast) {
+						window.wpssToast(msg, 'error');
+					}
+				});
+			});
+			input.value = '';
+		},
+
+		/**
+		 * Messages section: send a reply (text plus attachments) to POST /conversations/{id}/messages.
+		 *
+		 * @param {Event} e Submit event.
+		 */
+		handleReplySubmit: function (e) {
+			e.preventDefault();
+			var $form = $(e.currentTarget);
+			var $btn = $form.find('button[type="submit"]');
+			var label = $btn.text();
+			var $textarea = $form.find('textarea[name="message"]');
+
+			if (!$textarea.val().trim()) {
+				return;
+			}
+
+			$btn.prop('disabled', true).text($form.data('i18n-sending'));
+
+			// FormData: the endpoint parses multipart attachments (wpss_handle_message_attachments).
+			var fd = new FormData();
+			fd.append('content', $textarea.val());
+			var files = $form.find('input[type="file"]')[0];
+			if (files && files.files) {
+				for (var i = 0; i < files.files.length; i++) {
+					fd.append('attachments[]', files.files[i]);
+				}
+			}
+
+			$.ajax({
+				url: wpssUnifiedDashboard.restUrl + 'conversations/' + $form.find('[name="conversation_id"]').val() + '/messages',
+				method: 'POST',
+				data: fd,
+				processData: false,
+				contentType: false,
+				beforeSend: function (xhr) {
+					xhr.setRequestHeader('X-WP-Nonce', wpssUnifiedDashboard.restNonce);
+				},
+				success: function () {
+					location.reload();
+				},
+				error: function (xhr) {
+					var msg = (xhr.responseJSON && xhr.responseJSON.message) || $form.data('i18n-send-failed');
+					wpssToast(msg, 'error');
+				},
+				complete: function () {
+					$btn.prop('disabled', false).text(label);
+				}
+			});
+		},
+
+		/**
+		 * Name the reply's files the moment they are picked - a file input that shows nothing back looks broken.
+		 */
+		handleReplyFilesPick: function () {
+			var names = [];
+			for (var i = 0; i < this.files.length; i++) {
+				names.push(this.files[i].name);
+			}
+			$(this).closest('.wpss-form-group').find('.wpss-messaging__composer-attachments').text(names.join(', '));
+		},
+
+		/**
+		 * Open thread in the Messages section: start at the newest message.
+		 *
+		 * Images load after this runs and push the newest message back down, so re-pin on each load.
+		 */
+		pinThreadToBottom: function () {
+			var container = document.querySelector('.wpss-conversation-thread__messages');
+			if (!container || !document.getElementById('wpss-reply-form')) {
+				return;
+			}
+			var pin = function () { container.scrollTop = container.scrollHeight; };
+			pin();
+			container.querySelectorAll('img').forEach(function (img) {
+				if (!img.complete) {
+					img.addEventListener('load', pin, { once: true });
+				}
+			});
 		},
 
 		/**

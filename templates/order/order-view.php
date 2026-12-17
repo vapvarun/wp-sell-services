@@ -57,6 +57,24 @@ wp_add_inline_script(
 	'before'
 );
 
+// Cancel-order and extension-quote modals; reads wpssApi above, so it depends on wp-api-fetch.
+\WPSellServices\Assets\ScriptRegistry::enqueue( 'wpss-order-view', 'assets/js/order-view.js', array( 'wp-api-fetch' ) );
+wp_localize_script(
+	'wpss-order-view',
+	'wpssOrderView',
+	array(
+		'ajaxUrl' => admin_url( 'admin-ajax.php' ),
+		'i18n'    => array(
+			'processing'        => __( 'Processing...', 'wp-sell-services' ),
+			'cancelFailed'      => __( 'Failed to cancel order.', 'wp-sell-services' ),
+			'genericError'      => __( 'An error occurred. Please try again.', 'wp-sell-services' ),
+			'quoteSent'         => __( 'Quote sent.', 'wp-sell-services' ),
+			'quoteFailed'       => __( 'Could not send quote.', 'wp-sell-services' ),
+			'quoteNetworkError' => __( 'Network error. Try again.', 'wp-sell-services' ),
+		),
+	)
+);
+
 $order = wpss_get_order( $order_id );
 
 if ( ! $order ) {
@@ -1279,6 +1297,7 @@ do_action( 'wpss_before_order_view', $order );
 
 	<!-- Milestones timeline (parent order only — request-mode orders) -->
 	<?php if ( $show_milestone_section ) : ?>
+		<?php wpss_enqueue_milestone_actions_script(); ?>
 		<section class="wpss-order-section wpss-order-section--milestones">
 			<div class="wpss-order-section__header">
 				<h2 class="wpss-order-section__title">
@@ -1495,101 +1514,6 @@ do_action( 'wpss_before_order_view', $order );
 			</div>
 		</div>
 
-		<script>
-		(function () {
-			var modal = document.getElementById('wpss-milestone-modal');
-			if (!modal) return;
-			var form = modal.querySelector('.wpss-milestone-form');
-			var feedback = modal.querySelector('.wpss-modal__feedback');
-
-			document.querySelectorAll('.wpss-open-milestone-modal').forEach(function (b) { b.addEventListener('click', function () { window.wpssModal.open(modal); }); });
-
-			form.addEventListener('submit', function (e) {
-				e.preventDefault();
-				var data = new FormData(form);
-				data.append('action', 'wpss_propose_milestone');
-				data.append('order_id', form.dataset.order);
-				data.append('_ajax_nonce', data.get('wpss_milestone_nonce'));
-				var submitBtn = form.querySelector('button[type=submit]');
-				submitBtn.disabled = true;
-				fetch(window.ajaxurl || '<?php echo esc_js( admin_url( 'admin-ajax.php' ) ); ?>', { method: 'POST', credentials: 'include', body: data })
-					.then(function (r) { return r.json(); })
-					.then(function (res) {
-						submitBtn.disabled = false;
-						if (res && res.success) {
-							feedback.hidden = false;
-							feedback.className = 'wpss-modal__feedback wpss-modal__feedback--success';
-							feedback.textContent = (res.data && res.data.message) || '<?php echo esc_js( __( 'Sent', 'wp-sell-services' ) ); ?>';
-							setTimeout(function () { window.location.reload(); }, 700);
-						} else {
-							feedback.hidden = false;
-							feedback.className = 'wpss-modal__feedback wpss-modal__feedback--error';
-							feedback.textContent = (res && res.data && res.data.message) || '<?php echo esc_js( __( 'Error', 'wp-sell-services' ) ); ?>';
-						}
-					})
-					.catch(function () {
-						submitBtn.disabled = false;
-						feedback.hidden = false;
-						feedback.className = 'wpss-modal__feedback wpss-modal__feedback--error';
-						feedback.textContent = '<?php echo esc_js( __( 'Network error.', 'wp-sell-services' ) ); ?>';
-					});
-			});
-		}());
-		</script>
-	<?php endif; ?>
-
-	<?php if ( ! empty( $milestones ) && $is_customer ) : ?>
-		<script>
-		(function () {
-			var ajaxurl = window.ajaxurl || '<?php echo esc_js( admin_url( 'admin-ajax.php' ) ); ?>';
-			var nonce = '<?php echo esc_js( wp_create_nonce( 'wpss_milestone_action' ) ); ?>';
-			document.querySelectorAll('.wpss-milestone-decline-btn').forEach(function (btn) {
-				btn.addEventListener('click', function () {
-					( window.wpssConfirm ? window.wpssConfirm( '<?php echo esc_js( __( 'Decline this phase? Your vendor can propose a revised one.', 'wp-sell-services' ) ); ?>', { tone: 'danger' } ) : Promise.resolve( window.confirm( '<?php echo esc_js( __( 'Decline this phase? Your vendor can propose a revised one.', 'wp-sell-services' ) ); ?>' ) ) ).then(function (ok) {
-						if (!ok) return;
-					btn.disabled = true;
-					var data = new FormData();
-					data.append('action', 'wpss_decline_milestone');
-					data.append('milestone_id', btn.dataset.milestone);
-					data.append('_ajax_nonce', nonce);
-					fetch(ajaxurl, { method: 'POST', credentials: 'include', body: data })
-						.then(function (r) { return r.json(); })
-						.then(function (res) {
-							if (res && res.success) window.location.reload();
-							else { btn.disabled = false; alert((res && res.data && res.data.message) || 'Error'); }
-						});
-					});
-				});
-			});
-		}());
-		</script>
-	<?php endif; ?>
-
-	<?php if ( ! empty( $milestones ) && $is_vendor ) : ?>
-		<script>
-		(function () {
-			var ajaxurl = window.ajaxurl || '<?php echo esc_js( admin_url( 'admin-ajax.php' ) ); ?>';
-			var nonce = '<?php echo esc_js( wp_create_nonce( 'wpss_milestone_action' ) ); ?>';
-			document.querySelectorAll('.wpss-milestone-delete-btn').forEach(function (btn) {
-				btn.addEventListener('click', function () {
-					( window.wpssConfirm ? window.wpssConfirm( '<?php echo esc_js( __( 'Cancel this phase proposal?', 'wp-sell-services' ) ); ?>', { tone: 'danger' } ) : Promise.resolve( window.confirm( '<?php echo esc_js( __( 'Cancel this phase proposal?', 'wp-sell-services' ) ); ?>' ) ) ).then(function (ok) {
-						if (!ok) return;
-					btn.disabled = true;
-					var data = new FormData();
-					data.append('action', 'wpss_delete_milestone');
-					data.append('milestone_id', btn.dataset.milestone);
-					data.append('_ajax_nonce', nonce);
-					fetch(ajaxurl, { method: 'POST', credentials: 'include', body: data })
-						.then(function (r) { return r.json(); })
-						.then(function (res) {
-							if (res && res.success) window.location.reload();
-							else { btn.disabled = false; alert((res && res.data && res.data.message) || 'Error'); }
-						});
-					});
-				});
-			});
-		}());
-		</script>
 	<?php endif; ?>
 
 	<!-- Extension Request (active order only) -->
@@ -2223,123 +2147,6 @@ $can_cancel         = $can_cancel_immediate || $can_cancel_request || $seller_ca
 <?php endif; ?>
 
 
-<script>
-(function() {
-	'use strict';
-
-	// Expand/Collapse is owned by WPSS.initRequirementsView() in frontend.js.
-	// A second handler lived here and toggled .wpss-expanded while the shared
-	// one toggles --collapsed/--expanded, so both fired on every click and the
-	// two class vocabularies disagreed about the resulting state.
-
-	// Copy to clipboard functionality
-	document.querySelectorAll('.wpss-requirement-view__copy-btn').forEach(function(btn) {
-		btn.addEventListener('click', function() {
-			var textToCopy = this.getAttribute('data-copy-text');
-			var button = this;
-
-			if (navigator.clipboard && navigator.clipboard.writeText) {
-				navigator.clipboard.writeText(textToCopy).then(function() {
-					button.classList.add('wpss-copied');
-					setTimeout(function() {
-						button.classList.remove('wpss-copied');
-					}, 2000);
-				});
-			} else {
-				// Fallback for older browsers
-				var textarea = document.createElement('textarea');
-				textarea.value = textToCopy;
-				textarea.style.position = 'fixed';
-				textarea.style.opacity = '0';
-				document.body.appendChild(textarea);
-				textarea.select();
-				try {
-					document.execCommand('copy');
-					button.classList.add('wpss-copied');
-					setTimeout(function() {
-						button.classList.remove('wpss-copied');
-					}, 2000);
-				} catch (err) {
-					console.error('Copy failed', err);
-				}
-				document.body.removeChild(textarea);
-			}
-		});
-	});
-
-	// Image preview click to open in new tab
-	document.querySelectorAll('.wpss-requirement-view__thumbnail').forEach(function(img) {
-		img.addEventListener('click', function() {
-			window.open(this.src, '_blank');
-		});
-	});
-
-	// Cancel button: open modal instead of direct action.
-	document.querySelectorAll('.wpss-cancel-btn').forEach(function(btn) {
-		btn.addEventListener('click', function(e) {
-			e.preventDefault();
-			window.wpssModal.open('wpss-cancel-modal');
-		});
-	});
-
-	// Cancel form submission.
-	var cancelForm = document.getElementById('wpss-cancel-form');
-	if (cancelForm) {
-		// "Other" needs the details; the server refuses it without them too.
-		cancelForm.querySelector('[name="reason"]').addEventListener('change', function() {
-			var other = 'other' === this.value;
-			cancelForm.querySelector('[name="note"]').required = other;
-			cancelForm.querySelector('[data-wpss-note-optional]').hidden = other;
-			cancelForm.querySelector('[data-wpss-note-required]').hidden = ! other;
-		});
-		cancelForm.addEventListener('submit', function(e) {
-			e.preventDefault();
-
-			var orderId = cancelForm.querySelector('[name="order_id"]').value;
-			var reason  = cancelForm.querySelector('[name="reason"]').value;
-			var note    = cancelForm.querySelector('[name="note"]').value;
-			var btn     = cancelForm.querySelector('[type="submit"]');
-
-			if (!reason) {
-				return;
-			}
-
-			btn.disabled = true;
-			btn.textContent = btn.textContent.replace(/\S.+/, 'Processing...');
-
-			fetch(wpssApi.root + 'wpss/v1/orders/' + orderId + '/cancel', {
-				method: 'POST',
-				headers: {
-					'Content-Type': 'application/json',
-					'X-WP-Nonce': wpssApi.nonce
-				},
-				body: JSON.stringify({
-					reason: reason,
-					note: note
-				})
-			})
-			.then(function(response) { return response.json(); })
-			.then(function(data) {
-				if (data.code) {
-					if (typeof WPSS !== 'undefined' && WPSS.showNotification) {
-						WPSS.showNotification(data.message || 'Failed to cancel order.', 'error');
-					}
-					btn.disabled = false;
-				} else {
-					window.location.reload();
-				}
-			})
-			.catch(function() {
-				if (typeof WPSS !== 'undefined' && WPSS.showNotification) {
-					WPSS.showNotification('An error occurred. Please try again.', 'error');
-				}
-				btn.disabled = false;
-			});
-		});
-	}
-})();
-</script>
-
 <?php if ( $is_vendor && in_array( $order->status, $extension_active_statuses, true ) ) : ?>
 	<!-- Request Extension Modal -->
 	<div class="wpss-modal wpss-extension-modal" id="wpss-extension-modal" data-order="<?php echo esc_attr( (int) $order_id ); ?>" role="dialog" aria-modal="true" aria-labelledby="wpss-extension-modal-title" hidden>
@@ -2380,52 +2187,6 @@ $can_cancel         = $can_cancel_immediate || $can_cancel_request || $seller_ca
 			</div>
 		</div>
 	</div>
-
-	<script>
-	(function () {
-		var modal = document.getElementById('wpss-extension-modal');
-		if (!modal) return;
-		var openBtns = document.querySelectorAll('.wpss-open-extension-modal');
-		var form = modal.querySelector('.wpss-extension-form');
-		var feedback = modal.querySelector('.wpss-modal__feedback');
-
-		openBtns.forEach(function (btn) { btn.addEventListener('click', function () { window.wpssModal.open(modal); }); });
-		modal.addEventListener('wpss:modal:close', function () { if (feedback) { feedback.hidden = true; feedback.textContent = ''; feedback.className = 'wpss-modal__feedback'; } });
-
-		form.addEventListener('submit', function (e) {
-			e.preventDefault();
-			var data = new FormData(form);
-			data.append('action', 'wpss_request_extension');
-			data.append('order_id', modal.dataset.order);
-			data.append('_ajax_nonce', data.get('wpss_extension_nonce'));
-			var submitBtn = form.querySelector('button[type=submit]');
-			submitBtn.disabled = true;
-
-			fetch(window.ajaxurl || '<?php echo esc_js( admin_url( 'admin-ajax.php' ) ); ?>', {
-				method: 'POST',
-				credentials: 'include',
-				body: data
-			}).then(function (r) { return r.json(); }).then(function (res) {
-				submitBtn.disabled = false;
-				if (res && res.success) {
-					feedback.hidden = false;
-					feedback.className = 'wpss-modal__feedback wpss-modal__feedback--success';
-					feedback.textContent = (res.data && res.data.message) || '<?php echo esc_js( __( 'Quote sent.', 'wp-sell-services' ) ); ?>';
-					setTimeout(function () { window.location.reload(); }, 800);
-				} else {
-					feedback.hidden = false;
-					feedback.className = 'wpss-modal__feedback wpss-modal__feedback--error';
-					feedback.textContent = (res && res.data && res.data.message) || '<?php echo esc_js( __( 'Could not send quote.', 'wp-sell-services' ) ); ?>';
-				}
-			}).catch(function () {
-				submitBtn.disabled = false;
-				feedback.hidden = false;
-				feedback.className = 'wpss-modal__feedback wpss-modal__feedback--error';
-				feedback.textContent = '<?php echo esc_js( __( 'Network error. Try again.', 'wp-sell-services' ) ); ?>';
-			});
-		});
-	}());
-	</script>
 <?php endif; ?>
 
 <?php

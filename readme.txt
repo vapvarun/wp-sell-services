@@ -2,7 +2,7 @@
 Contributors: wbcomdesigns
 Tags: marketplace, freelance, services, standalone, fiverr
 Requires at least: 6.9
-Tested up to: 7.1
+Tested up to: 7.2
 Requires PHP: 8.1
 Stable tag: 2.1.0
 License: GPLv2 or later
@@ -377,6 +377,7 @@ Full tax support: rates by country and state, invoices, a tax report, exempt buy
 * Dev      - New ServiceOrder::get_price_adjustment(), wpss_tax_settings() returns the invoice prefix, and the unused OrderRepository::get_vendor_tip_stats() is removed.
 * Dev      - Payment gateways draw their settings table through AbstractPaymentGateway::render_settings_rows(), replacing five private copies.
 * Dev      - wpss/manage-orders is replaced by single abilities such as wpss/start-order and wpss/cancel-order.
+* Dev      - Inline styles and scripts in the cart, checkout, order, request, message and notification templates moved into enqueued asset files; themes that override those templates should copy the 2.1.0 versions.
 * Compat   - Requires WordPress 6.9 or later.
 * Compat   - Pro 2.1.0 keeps the tax inside the Stripe Connect application fee. Install both updates together.
 

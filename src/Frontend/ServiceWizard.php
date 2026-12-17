@@ -448,10 +448,9 @@ class ServiceWizard {
 				'parent' => (int) $cat->parent,
 			);
 		}
+		// Read by service-wizard.js for the subcategory filter.
+		wp_add_inline_script( 'wpss-service-wizard', 'window.wpssCategories = ' . wp_json_encode( $categories_data ) . ';', 'before' );
 		?>
-		<script>
-			window.wpssCategories = <?php echo wp_json_encode( $categories_data ); ?>;
-		</script>
 
 		<div class="wpss-wizard__step-header">
 			<h2 class="wpss-wizard__step-title"><?php esc_html_e( 'Basic info', 'wp-sell-services' ); ?></h2>

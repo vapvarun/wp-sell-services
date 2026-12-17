@@ -1,0 +1,321 @@
+/**
+ * Standalone checkout page.
+ *
+ * Loaded by the surface that renders it, through wpss_enqueue_style() (min and RTL handled there).
+ *
+ * @since 2.1.0
+ */
+
+/* Force full-width checkout — hide theme sidebar. */
+body.wpss-checkout-page #secondary,
+body.wpss-checkout-page aside.widget-area,
+body.wpss-checkout-page .left-sidebar,
+body.wpss-checkout-page .right-sidebar { display: none !important; }
+body.wpss-checkout-page .site-content { display: block !important; }
+body.wpss-checkout-page .content-area,
+body.wpss-checkout-page #primary { width: 100% !important; max-width: 100% !important; float: none !important; flex: 1 !important; }
+
+/* Header bar */
+.wpss-co-header {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	padding: var(--wpss-space-4) 0;
+	margin-bottom: var(--wpss-space-6);
+	border-bottom: 1px solid var(--wpss-border-light);
+}
+.wpss-co-header__back {
+	display: inline-flex;
+	align-items: center;
+	gap: var(--wpss-space-2);
+	font-size: var(--wpss-text-base);
+	font-weight: 500;
+	color: var(--wpss-text-muted);
+	text-decoration: none;
+	transition: color var(--wpss-ease);
+}
+.wpss-co-header__back:hover { color: var(--wpss-primary-accent, #4f46e5); text-decoration: none; }
+.wpss-co-header__secure {
+	display: inline-flex;
+	align-items: center;
+	gap: var(--wpss-space-2);
+	font-size: var(--wpss-text-sm);
+	font-weight: 600;
+	color: var(--wpss-success);
+}
+
+/* Service info card */
+.wpss-co-service { display: flex; gap: var(--wpss-space-5); align-items: flex-start; }
+.wpss-co-service__thumb {
+	width: 120px; height: 80px; object-fit: cover;
+	border-radius: var(--wpss-radius); flex-shrink: 0;
+}
+.wpss-co-service__details { flex: 1; min-width: 0; }
+.wpss-co-service__title {
+	font-size: var(--wpss-text-lg); font-weight: 600; color: var(--wpss-text);
+	margin: 0 0 var(--wpss-space-2); line-height: 1.3;
+}
+.wpss-co-vendor {
+	display: flex; align-items: center; gap: var(--wpss-space-2);
+	margin-bottom: var(--wpss-space-3);
+}
+.wpss-co-vendor__avatar {
+	width: 28px; height: 28px; border-radius: var(--wpss-radius-full); object-fit: cover;
+}
+.wpss-co-vendor__name { font-size: var(--wpss-text-sm); color: var(--wpss-text-secondary); font-weight: 500; }
+.wpss-co-meta {
+	display: flex; flex-wrap: wrap; gap: var(--wpss-space-4);
+	font-size: var(--wpss-text-sm); color: var(--wpss-text-muted);
+}
+.wpss-co-meta__item { display: inline-flex; align-items: center; gap: var(--wpss-space-1); }
+.wpss-co-stars { color: var(--wpss-star); fill: currentColor; }
+
+/* Payment method cards */
+.wpss-co-methods { display: flex; flex-direction: column; gap: var(--wpss-space-3); }
+.wpss-co-method {
+	position: relative;
+	border: 2px solid var(--wpss-border);
+	border-radius: var(--wpss-radius-lg);
+	padding: var(--wpss-space-4) var(--wpss-space-5);
+	cursor: pointer;
+	transition: border-color var(--wpss-ease), box-shadow var(--wpss-ease), background var(--wpss-ease);
+}
+.wpss-co-method:hover { border-color: var(--wpss-text-hint); }
+.wpss-co-method.wpss-co-method--active {
+	border-color: var(--wpss-primary);
+	background: var(--wpss-primary-light);
+	box-shadow: 0 0 0 3px var(--wpss-primary-50);
+}
+.wpss-co-method__label {
+	display: flex; align-items: center; gap: var(--wpss-space-3);
+	cursor: pointer; font-size: var(--wpss-text-base); font-weight: 500; color: var(--wpss-text);
+}
+.wpss-co-method__label input[type="radio"] {
+	width: 18px; height: 18px; accent-color: var(--wpss-primary); cursor: pointer; margin: 0; flex-shrink: 0;
+}
+.wpss-co-method__form {
+	margin-top: var(--wpss-space-4);
+	padding-top: var(--wpss-space-4);
+	border-top: 1px solid var(--wpss-border-light);
+}
+
+/* Cart checkout: one row per cart item */
+.wpss-co-multi-item {
+	display: flex;
+	align-items: flex-start;
+	gap: var(--wpss-space-4);
+	padding: var(--wpss-space-4) 0;
+	border-bottom: 1px solid var(--wpss-border-light);
+}
+.wpss-co-multi-item:last-child { border-bottom: none; }
+.wpss-co-multi-item__thumb {
+	width: 80px; height: 56px; object-fit: cover;
+	border-radius: var(--wpss-radius); flex-shrink: 0;
+}
+.wpss-co-multi-item__placeholder {
+	width: 80px; height: 56px;
+	background: var(--wpss-bg-subtle);
+	border-radius: var(--wpss-radius); flex-shrink: 0;
+	display: flex; align-items: center; justify-content: center;
+	font-size: 24px;
+}
+.wpss-co-multi-item__details { flex: 1; min-width: 0; }
+.wpss-co-multi-item__title {
+	font-size: var(--wpss-text-base); font-weight: 600;
+	color: var(--wpss-text); margin: 0 0 var(--wpss-space-1); line-height: 1.3;
+}
+.wpss-co-multi-item__vendor {
+	display: flex; align-items: center; gap: var(--wpss-space-2);
+	font-size: var(--wpss-text-sm); color: var(--wpss-text-secondary);
+	margin-bottom: var(--wpss-space-1);
+}
+.wpss-co-multi-item__vendor img {
+	width: 20px; height: 20px;
+	border-radius: var(--wpss-radius-full); object-fit: cover;
+}
+.wpss-co-multi-item__package {
+	font-size: var(--wpss-text-sm); color: var(--wpss-text-muted);
+}
+.wpss-co-multi-item__price {
+	font-size: var(--wpss-text-base); font-weight: 700;
+	color: var(--wpss-text); white-space: nowrap; flex-shrink: 0;
+}
+
+/* Order summary sidebar */
+.wpss-co-summary-line {
+	display: flex; justify-content: space-between; align-items: center;
+	padding: var(--wpss-space-2) 0;
+	font-size: var(--wpss-text-base); color: var(--wpss-text-secondary);
+}
+.wpss-co-summary-line--addon { font-size: var(--wpss-text-sm); color: var(--wpss-text-muted); }
+.wpss-co-summary-subheading { margin-top: var(--wpss-space-2); font-size: var(--wpss-text-xs); font-weight: 600; letter-spacing: 0.04em; text-transform: uppercase; color: var(--wpss-text-muted); }
+.wpss-co-summary-line--tax { font-size: var(--wpss-text-sm); color: var(--wpss-text-muted); }
+/* Why no tax (exempt, reverse charge) or why a VAT number is taxed: under the label. */
+.wpss-co-summary-line--tax .wpss-caption { display: block; margin-block-start: var(--wpss-space-1, 4px); }
+.wpss-co-summary-total {
+	display: flex; justify-content: space-between; align-items: center;
+	padding: var(--wpss-space-4) 0 0;
+	margin-top: var(--wpss-space-3);
+	border-top: 2px solid var(--wpss-text);
+	font-size: var(--wpss-text-xl); font-weight: 700; color: var(--wpss-text);
+}
+
+/* Trust indicators */
+.wpss-co-trust {
+	display: flex; flex-direction: column; gap: var(--wpss-space-3);
+	padding: var(--wpss-space-4) 0;
+}
+.wpss-co-trust__item {
+	display: flex; align-items: center; gap: var(--wpss-space-3);
+	font-size: var(--wpss-text-sm); color: var(--wpss-text-muted);
+}
+.wpss-co-trust__icon { width: 20px; flex-shrink: 0; }
+
+/* Seller stats */
+.wpss-co-seller-stats {
+	display: grid; grid-template-columns: repeat(auto-fit, minmax(80px, 1fr));
+	gap: var(--wpss-space-3); text-align: center;
+}
+.wpss-co-seller-stat__value {
+	display: block; font-size: var(--wpss-text-xl); font-weight: 700;
+	color: var(--wpss-text); line-height: 1.3;
+}
+.wpss-co-seller-stat__label {
+	display: block; font-size: var(--wpss-text-xs);
+	color: var(--wpss-text-muted); margin-top: 2px;
+}
+
+/* Testimonial */
+.wpss-co-testimonial {
+	margin-top: var(--wpss-space-4); padding-top: var(--wpss-space-4);
+	border-top: 1px solid var(--wpss-border-light);
+}
+.wpss-co-testimonial__text {
+	font-size: var(--wpss-text-sm); color: var(--wpss-text-secondary);
+	font-style: italic; line-height: 1.6; margin: 0 0 var(--wpss-space-2);
+}
+.wpss-co-testimonial__author {
+	font-size: var(--wpss-text-xs); color: var(--wpss-text-muted); font-weight: 500;
+}
+
+/* Guarantee badges — horizontal bar below layout */
+.wpss-co-guarantees-bar {
+	/*
+	 * wrap, because three badges on one line do not fit a phone.
+	 * Without it this bar forced 401px of content into a 390px
+	 * viewport and the whole checkout scrolled sideways - the buyer
+	 * had to pan to read the total (Basecamp 10208392848).
+	 */
+	display: flex; flex-wrap: wrap; justify-content: space-around; gap: var(--wpss-space-6);
+	padding: var(--wpss-space-6);
+	background: var(--wpss-bg-subtle); border-radius: var(--wpss-radius-lg);
+	margin-top: var(--wpss-space-6);
+}
+.wpss-co-guarantees {
+	display: flex; flex-direction: column; gap: var(--wpss-space-4);
+}
+.wpss-co-guarantee {
+	display: flex; align-items: flex-start; gap: var(--wpss-space-3);
+}
+.wpss-co-guarantee > span:first-child {
+	font-size: 20px; line-height: 1; flex-shrink: 0; margin-top: 2px;
+	color: var(--wpss-primary-accent, #4f46e5);
+}
+.wpss-co-guarantee strong {
+	display: block; font-size: var(--wpss-text-sm); font-weight: 600;
+	color: var(--wpss-text); margin-bottom: 1px;
+}
+.wpss-co-guarantee span {
+	font-size: var(--wpss-text-xs); color: var(--wpss-text-muted);
+}
+
+/* What happens next — step indicator */
+.wpss-co-steps { margin-top: var(--wpss-space-8); }
+.wpss-co-steps__track {
+	display: flex; align-items: flex-start; justify-content: space-between;
+	position: relative; padding: 0;
+}
+.wpss-co-steps__track::before {
+	content: '';
+	position: absolute; top: 16px; left: 24px; right: 24px;
+	height: 2px; background: var(--wpss-border);
+}
+.wpss-co-step {
+	display: flex; flex-direction: column; align-items: center;
+	gap: var(--wpss-space-2); position: relative; flex: 1; text-align: center;
+}
+.wpss-co-step__dot {
+	width: 32px; height: 32px; border-radius: var(--wpss-radius-full);
+	background: var(--wpss-bg); border: 2px solid var(--wpss-border);
+	display: flex; align-items: center; justify-content: center;
+	font-size: var(--wpss-text-sm); font-weight: 600; color: var(--wpss-text-muted);
+	position: relative; z-index: 1;
+}
+.wpss-co-step:first-child .wpss-co-step__dot {
+	background: var(--wpss-primary); border-color: var(--wpss-primary); color: var(--wpss-on-primary, #fff);
+}
+.wpss-co-step__label { font-size: var(--wpss-text-xs); color: var(--wpss-text-muted); font-weight: 500; }
+
+/* Login card */
+.wpss-co-login { text-align: center; padding: var(--wpss-space-10) var(--wpss-space-6); }
+.wpss-co-login__actions { display: flex; gap: var(--wpss-space-3); justify-content: center; margin-top: var(--wpss-space-5); }
+
+/*
+ * Stacking order once the sidebar drops below the form.
+ *
+ * .wpss-layout--sidebar-right collapses to one column at 1024px, and
+ * a collapsed grid emits the columns in source order - so the whole
+ * sidebar landed after Payment Method and the buyer chose how to pay
+ * BEFORE seeing what they were paying. Measured at 390: Payment
+ * Method y=2001, Order Summary y=2274 (Basecamp 10304335437).
+ *
+ * display: contents lifts the two columns out of the box tree so all
+ * six cards become siblings that `order` can sequence. The sticky
+ * column has nothing to stick to at this width, so losing position:
+ * sticky here is the intent, not a side effect.
+ */
+/*
+ * The aside sticks as ONE column (Basecamp 10411948180). Sticking only the
+ * summary made it pin at the top while the cards after it scrolled up
+ * through the same space, so they overlapped whatever z-index said. As a
+ * single sticky box the cards stack in flow and can never intersect; when
+ * the column is taller than the viewport it scrolls inside itself, so the
+ * top (total) and the bottom card are both reachable.
+ */
+.wpss-checkout-page .wpss-co-aside { align-self: start; }
+/* Sticky only when the viewport is tall enough to show the whole column: a shorter one would clip the cards below the fold with no scroll cue. */
+@media (min-height: 1100px) { .wpss-checkout-page .wpss-co-aside { position: sticky; top: var(--wpss-sticky-top, 32px); } }
+.wpss-checkout-page .wpss-co-card--summary.wpss-sticky { position: static; }
+
+@media (max-width: 1024px) {
+	.wpss-checkout-page .wpss-layout--sidebar-right { display: flex; flex-direction: column; }
+	.wpss-checkout-page .wpss-layout--sidebar-right > .wpss-stack,
+	.wpss-checkout-page .wpss-layout--sidebar-right > .wpss-co-aside { display: contents; position: static; max-height: none; overflow: visible; }
+	.wpss-checkout-page .wpss-co-card--summary.wpss-sticky { align-self: stretch; }
+	/*
+	 * Service details, the total, what happens next, then the form.
+	 *
+	 * The steps are deliberately shown before the buyer pays. On a
+	 * wide screen the sidebar puts them beside the summary and above
+	 * the payment form for free, but once the columns stack, every
+	 * remaining sidebar card fell below the form - so on a phone the
+	 * one place the explanation mattered most was the one place it
+	 * came too late.
+	 */
+	.wpss-checkout-page .wpss-layout--sidebar-right > .wpss-stack > * { order: 4; }
+	.wpss-checkout-page .wpss-layout--sidebar-right > .wpss-stack > :first-child { order: 1; }
+	.wpss-checkout-page .wpss-layout--sidebar-right > .wpss-co-aside > * { order: 5; }
+	.wpss-checkout-page .wpss-layout--sidebar-right > .wpss-co-aside > .wpss-co-card--summary { order: 2; }
+	.wpss-checkout-page .wpss-layout--sidebar-right > .wpss-co-aside > .wpss-co-steps { order: 3; }
+}
+
+/* Responsive */
+@media (max-width: 768px) {
+	.wpss-co-header { flex-direction: column; gap: var(--wpss-space-2); align-items: flex-start; }
+	.wpss-co-service { flex-direction: column; }
+	.wpss-co-service__thumb { width: 100%; height: 160px; }
+	.wpss-co-steps__track { flex-wrap: wrap; gap: var(--wpss-space-3); }
+	.wpss-co-steps__track::before { display: none; }
+	.wpss-co-step { flex-direction: row; text-align: left; }
+	.wpss-co-guarantees-bar { flex-direction: column; gap: var(--wpss-space-4); }
+}

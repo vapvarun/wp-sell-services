@@ -647,7 +647,6 @@
 }
 
 .wpss-visibility-role__state--hidden {
-	background: #fcf3dc;
 	background: color-mix(in srgb, var(--wpss-admin-warning) 18%, var(--wpss-admin-white));
 	color: var(--wpss-admin-text);
 }
