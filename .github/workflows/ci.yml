@@ -202,6 +202,8 @@ jobs:
           cp "$PLUGIN_DIR/tests/no-live-store.php" wp/wp-content/mu-plugins/wpss-no-live-store.php
           wp eval 'exit( defined( "WPSS_NO_LICENSE_PHONE_HOME" ) && is_wp_error( wp_remote_get( "https://updates.wbcomdesigns.com/" ) ) ? 0 : 1 );' --path=wp
           wp plugin activate wp-sell-services --path=wp
+          # Pretty permalinks, as on a real marketplace: /provider/{user}/ and /{checkout}/{id}/ are rewrite routes.
+          wp rewrite structure '/%postname%/' --path=wp
 
       # Three receipt-privacy assertions are HTTP round trips against the site's
       # own URL: whether a receipt link is refused without a session, whether a

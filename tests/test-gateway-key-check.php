@@ -127,9 +127,12 @@ $check( '  accepted keys add no error, so the save reads "Settings saved."', arr
 
 $row = static function ( string $flag ): array {
 	$f = static fn( $v ) => array_merge( (array) $v, array( 'enabled' => '1', 'verified_test' => $flag, 'verified_live' => $flag ) );
+	// option_ runs only for a stored option, default_option_ only for a missing one (a site that never saved Stripe).
 	add_filter( 'option_wpss_stripe_settings', $f );
+	add_filter( 'default_option_wpss_stripe_settings', $f );
 	$r = current( wp_list_filter( wpss_payment_method_rows(), array( 'id' => 'stripe' ) ) ) ?: array();
 	remove_filter( 'option_wpss_stripe_settings', $f );
+	remove_filter( 'default_option_wpss_stripe_settings', $f );
 	return $r;
 };
 $check( 'Payment methods row: refused keys read "Keys refused"', 'keys_refused' === ( $row( '0' )['status'] ?? '' ) && 'Keys refused' === ( $row( '0' )['status_label'] ?? '' ), wp_json_encode( $row( '0' ) ) );

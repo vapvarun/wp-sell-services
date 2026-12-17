@@ -44,7 +44,7 @@ $sells   = static fn( string $html ): bool => (bool) preg_match( '/class="[^"]*\
 $noindex = static fn( string $html ): bool => (bool) preg_match( '/<meta name=[\'"]robots[\'"][^>]*noindex/i', $html );
 $mapped  = static function () use ( $id ): bool {
 	// The SEO hooks load on front-end requests only, so ask the real core sitemap.
-	$xml = (string) wp_remote_retrieve_body( wp_remote_get( home_url( '/wp-sitemap-posts-wpss_service-1.xml' ), array( 'timeout' => 30 ) ) );
+	$xml = (string) wp_remote_retrieve_body( wp_remote_get( (string) get_sitemap_url( 'posts', 'wpss_service', 1 ), array( 'timeout' => 30 ) ) );
 	return str_contains( $xml, '<loc>' . esc_url( get_permalink( $id ) ) . '</loc>' );
 };
 

@@ -249,7 +249,8 @@ if ( $vendor_user && $vendors_page ) {
 } else {
 	$check( '?vendor= route (no vendor or no directory page on this site to test with)', false );
 }
-$check( 'profile template has a single h1', 1 === substr_count( (string) file_get_contents( WPSS_PLUGIN_DIR . 'templates/vendor/profile.php' ), '<h1' ) );
+// The route prints vendor/profile.php around vendor/profile-content.php; the page as a whole has one h1.
+$check( 'profile template has a single h1', 1 === substr_count( (string) file_get_contents( WPSS_PLUGIN_DIR . 'templates/vendor/profile.php' ) . (string) file_get_contents( WPSS_PLUGIN_DIR . 'templates/vendor/profile-content.php' ), '<h1' ) );
 
 // --- 5. checkout route names the tab after the checkout page ------------------------
 $check( 'standalone checkout route filters the document title', str_contains( (string) file_get_contents( WPSS_PLUGIN_DIR . 'src/Integrations/Standalone/StandaloneAdapter.php' ), "'document_title_parts'" ) );
