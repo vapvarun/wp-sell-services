@@ -265,6 +265,12 @@ function wpss_get_template_overrides( ?array $dirs = null ): array {
  * @return void
  */
 function wpss_get_header(): void {
+	// Inside post content (a shortcode or block including a page template) the page already has its
+	// header. Classic get_header() loads once anyway; the block-theme branch below would print a
+	// second document and wp_footer()'s scripts into the content, mangled by the content filters.
+	if ( doing_filter( 'the_content' ) ) {
+		return;
+	}
 	if ( ! wp_is_block_theme() ) {
 		get_header();
 		return;
@@ -308,6 +314,9 @@ function wpss_get_header(): void {
  * @return void
  */
 function wpss_get_footer(): void {
+	if ( doing_filter( 'the_content' ) ) { // See wpss_get_header().
+		return;
+	}
 	if ( ! wp_is_block_theme() ) {
 		get_footer();
 		return;

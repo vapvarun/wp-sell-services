@@ -97,6 +97,10 @@
     "run": "${WP_CLI:-wp} --require=bin/qa-catalog-admin.php eval-file bin/qa-catalog-check.php ."
    },
    {
+    "id": "template-in-content-no-second-page",
+    "run": "${WP_CLI:-wp} eval-file tests/test-template-in-content-no-second-page.php"
+   },
+   {
     "id": "favorites-count-visible",
     "run": "${WP_CLI:-wp} eval-file tests/test-favorites-count-visible.php"
    },
