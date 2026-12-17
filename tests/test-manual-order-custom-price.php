@@ -78,6 +78,9 @@ try {
 	$check( '  recorded as taxed, each tax kept, so its milestones are taxed the same way', 'taxed' === $meta['tax_treatment'] && 2 === count( $meta['tax_components'] ?? array() ) );
 	$check( '  commission is taken on the net, never on the tax', 5.0 === (float) $taxed['platform_fee'] );
 	$check( 'a two-tax rule left named after its first tax reads "GST + PST"', 'GST + PST' === (string) $line['tax_label'] );
+	$parent = (object) array( 'meta' => wp_json_encode( $meta ), 'currency' => 'USD', 'customer_id' => $buyer );
+	$phase  = \WPSellServices\Checkout\CheckoutIntentService::price_sub_order( 'milestone', 45.00, $service, 1, $parent );
+	$check( '  a 45.00 milestone on it is taxed on top (50.40, net 45.00), like on any order, not "included"', 50.4 === (float) $phase['total'] && empty( $phase['tax_meta']['tax_included'] ) && ! empty( $meta['tax_entered_gross'] ) );
 } finally {
 	update_option( 'wbcom_tax_rules', $saved_rules );
 	update_option( 'wpss_tax', $saved_tax );

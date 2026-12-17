@@ -808,6 +808,7 @@ class ManualOrderPage {
 		// The buyer's billing address picks the rate, not the admin's. An exact total is what the buyer pays,
 		// so the buyer's tax is inside it, recorded and reported (a buyer who pays none is marked Tax exempt).
 		$line = CheckoutIntentService::price_line( $service_id, $subtotal, $addons_total, $vendor_id, $customer_id, $total_override > 0 ? true : null );
+		$line['tax_entered_gross'] = $total_override > 0;
 
 		if ( (float) $line['total'] <= 0 ) {
 			return new \WP_Error( 'wpss_manual_order_no_price', __( 'Enter a price for this order: the package and service have none.', 'wp-sell-services' ) );
