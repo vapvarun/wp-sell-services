@@ -293,9 +293,19 @@ Full tax support: rates by country and state, invoices, a tax report, exempt buy
 * Fix      - Sample-data orders no longer switch demo payments off for good, and an update never publishes a page or replaces an owner's unpublished one.
 * Fix      - Offline tip emails and order pages talk about a tip, and the orders-in-queue count uses the vendor's active orders.
 * Fix      - The refund box shows the remaining amount rounded to the currency.
+* Fix      - Cancelling an order after a partial refund refunds only what is still paid, and a second refund for more than is left is refused.
+* Fix      - A dispute ruling refunds and records what was left on the order, and the buyer's dispute card names the amount.
+* Fix      - A vendor can withdraw exactly the balance the dashboard shows.
+* Fix      - The order page, admin order screen, sales history, REST and orders CSV show the same vendor earnings after a refund made before the vendor was paid.
+* Fix      - A retried earnings credit after a partial refund no longer reduces the vendor's share twice.
+* Fix      - Order emails show the discount the order page and invoice show.
+* Fix      - Balances, the order page, private offers, the admin refund form and checkout keep a three-decimal (KWD) or zero-decimal (JPY) currency's own decimals.
+* Fix      - A milestone contract's paid total counts partial refunds, and a vendor's tips total leaves out refunded and pending tips.
+* Fix      - A vendor's average commission rate is worked out on the amount before tax.
 * Security - The public checkout quote allows 10 new VAT number checks per 10 minutes per user or IP.
 * Dev      - wpss_tax_quote() is the one tax formula and wpss_tax_settings() the one reader, shared with the other Wbcom plugins through the wbcom_tax_rules and wbcom_business_details options.
 * Dev      - New REST routes GET /orders/tax-report and PATCH /orders/{id}/billing, and new helpers wpss_is_test_sale() and wpss_test_sale_sql().
+* Dev      - New ServiceOrder::get_price_adjustment(), wpss_tax_settings() returns the invoice prefix, and the unused OrderRepository::get_vendor_tip_stats() is removed.
 * Compat   - Pro 2.1.0 keeps the tax inside the Stripe Connect application fee. Install both updates together.
 
 = 2.0.0 - November 2026 =
