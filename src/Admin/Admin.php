@@ -431,6 +431,9 @@ class Admin {
 			$this->upgrade_page->init();
 		}
 
+		// Users > Edit user: the Billing details section every Wbcom plugin shares.
+		BillingDetailsSection::init();
+
 		// Missing pages, no gateway, demo payments, inactive rail plugin.
 		add_action( 'admin_notices', array( $this, 'setup_health_notice' ) );
 		add_action( 'admin_notices', array( $this, 'order_files_public_notice' ) );

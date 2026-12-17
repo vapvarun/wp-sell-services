@@ -726,16 +726,17 @@ function wpss_get_billing_address( int $user_id = 0 ): array {
  *
  * @since 1.2.3
  *
- * @param int                   $user_id User ID.
- * @param array<string, string> $address Raw field values.
+ * @param int                   $user_id    User ID.
+ * @param array<string, string> $address    Raw field values.
+ * @param bool                  $all_fields Every known field, not only those checkout asks for (the profile screen).
  * @return bool True when something was written.
  */
-function wpss_save_billing_address( int $user_id, array $address ): bool {
+function wpss_save_billing_address( int $user_id, array $address, bool $all_fields = false ): bool {
 	if ( $user_id <= 0 ) {
 		return false;
 	}
 
-	$fields  = wpss_get_billing_fields();
+	$fields  = $all_fields ? wpss_get_all_billing_field_definitions() : wpss_get_billing_fields();
 	$written = false;
 
 	foreach ( $fields as $key => $definition ) {

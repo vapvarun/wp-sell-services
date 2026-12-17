@@ -86,6 +86,13 @@ class PersonalData {
 			'exporter_friendly_name' => __( 'Marketplace activity', 'wp-sell-services' ),
 			'callback'               => array( $this, 'export' ),
 		);
+		// The billing details on the account belong to the person, not to one plugin: Learnomy,
+		// BuddyNext and ConnectPress read the same billing_* keys, so each registers this under the one
+		// shared id and WordPress runs it once (Wbcom Tax Standard section 12).
+		$exporters[ self::SHARED_BILLING_ID ] = array(
+			'exporter_friendly_name' => __( 'Billing details', 'wp-sell-services' ),
+			'callback'               => array( $this, 'export_billing_profile' ),
+		);
 
 		return $exporters;
 	}
@@ -101,8 +108,86 @@ class PersonalData {
 			'eraser_friendly_name' => __( 'Marketplace activity', 'wp-sell-services' ),
 			'callback'             => array( $this, 'erase' ),
 		);
+		$erasers[ self::SHARED_BILLING_ID ] = array(
+			'eraser_friendly_name' => __( 'Billing details', 'wp-sell-services' ),
+			'callback'             => array( $this, 'erase_billing_profile' ),
+		);
 
 		return $erasers;
+	}
+
+	/** The shared id of the billing-details exporter and eraser. */
+	public const SHARED_BILLING_ID = 'wbcom-billing-profile';
+
+	/** The account keys the shared billing exporter and eraser cover. */
+	private const BILLING_KEYS = array( 'billing_first_name', 'billing_last_name', 'billing_company', 'billing_gst', 'billing_address_1', 'billing_address_2', 'billing_city', 'billing_state', 'billing_postcode', 'billing_country', 'billing_email', 'billing_phone', 'billing_tax_exempt' );
+
+	/**
+	 * Export the billing details kept on the account.
+	 *
+	 * @since 2.1.0
+	 *
+	 * @param string $email Email address being exported.
+	 * @param int    $page  1-indexed page number (one page).
+	 * @return array{data: array<int, array<string, mixed>>, done: bool}
+	 */
+	public function export_billing_profile( string $email, int $page = 1 ): array {
+		unset( $page );
+		$user   = get_user_by( 'email', $email );
+		$labels = wpss_get_all_billing_field_definitions();
+		$rows   = array();
+		if ( $user ) {
+			foreach ( self::BILLING_KEYS as $key ) {
+				$value = (string) get_user_meta( $user->ID, $key, true );
+				if ( '' === $value ) {
+					continue;
+				}
+				$rows[] = array(
+					'name'  => 'billing_tax_exempt' === $key ? __( 'Tax exempt', 'wp-sell-services' ) : (string) ( $labels[ $key ]['label'] ?? $key ),
+					'value' => 'billing_tax_exempt' === $key ? __( 'Yes', 'wp-sell-services' ) : $value,
+				);
+			}
+		}
+
+		return array(
+			'data' => $rows ? array(
+				array(
+					'group_id'    => self::SHARED_BILLING_ID,
+					'group_label' => __( 'Billing details', 'wp-sell-services' ),
+					'item_id'     => 'billing-details-' . $user->ID,
+					'data'        => $rows,
+				),
+			) : array(),
+			'done' => true,
+		);
+	}
+
+	/**
+	 * Erase the billing details kept on the account. Orders keep their own copy of the address and
+	 * tax, anonymised by the marketplace eraser.
+	 *
+	 * @since 2.1.0
+	 *
+	 * @param string $email Email address being erased.
+	 * @param int    $page  1-indexed page number (one page).
+	 * @return array{items_removed: bool, items_retained: bool, messages: string[], done: bool}
+	 */
+	public function erase_billing_profile( string $email, int $page = 1 ): array {
+		unset( $page );
+		$user    = get_user_by( 'email', $email );
+		$removed = false;
+		if ( $user ) {
+			foreach ( self::BILLING_KEYS as $key ) {
+				$removed = delete_user_meta( $user->ID, $key ) || $removed;
+			}
+		}
+
+		return array(
+			'items_removed'  => $removed,
+			'items_retained' => false,
+			'messages'       => array(),
+			'done'           => true,
+		);
 	}
 
 	/**
