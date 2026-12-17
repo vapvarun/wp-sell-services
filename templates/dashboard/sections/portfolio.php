@@ -73,21 +73,8 @@ do_action( 'wpss_dashboard_section_before', 'portfolio', get_userdata( $user_id 
 			<p><?php esc_html_e( 'Showcase your best work to attract more buyers.', 'wp-sell-services' ); ?></p>
 		</div>
 	<?php else : ?>
-		<?php
-		$portfolio_index = 0;
-		$preview_items   = array();
-		?>
 		<div class="wpss-portfolio__grid" id="wpss-portfolio-grid">
 			<?php foreach ( $items as $item ) : ?>
-				<?php
-				$preview_items[] = array(
-					'title'       => $item['title'],
-					'description' => $item['description'] ?? '',
-					'image'       => ! empty( $item['media'] ) ? ( $item['media'][0]['large'] ?? $item['media'][0]['url'] ?? '' ) : '',
-					'tags'        => $item['tags'] ?? array(),
-					'external'    => $item['external_url'] ?? '',
-				);
-				?>
 				<?php
 				$media_ids    = wp_json_encode(
 					array_map(
@@ -117,11 +104,11 @@ do_action( 'wpss_dashboard_section_before', 'portfolio', get_userdata( $user_id 
 					data-media-thumbs="<?php echo esc_attr( $media_thumbs ); ?>"
 				>
 					<?php if ( ! empty( $item['media'] ) ) : ?>
-						<div class="wpss-portfolio__media wpss-portfolio-preview" data-index="<?php echo esc_attr( $portfolio_index ); ?>" aria-hidden="true" style="cursor:pointer;">
+						<div class="wpss-portfolio__media" data-wpss-portfolio-open="wpss-portfolio-dialog-<?php echo esc_attr( (string) $item['id'] ); ?>" aria-hidden="true" style="cursor:pointer;">
 							<img src="<?php echo esc_url( $item['media'][0]['medium'] ?? $item['media'][0]['url'] ?? '' ); ?>" alt="<?php echo esc_attr( $item['title'] ); ?>">
 						</div>
 					<?php else : ?>
-						<div class="wpss-portfolio__media wpss-portfolio__media--placeholder wpss-portfolio-preview" data-index="<?php echo esc_attr( $portfolio_index ); ?>" aria-hidden="true" style="cursor:pointer;">
+						<div class="wpss-portfolio__media wpss-portfolio__media--placeholder" data-wpss-portfolio-open="wpss-portfolio-dialog-<?php echo esc_attr( (string) $item['id'] ); ?>" aria-hidden="true" style="cursor:pointer;">
 							<i data-lucide="image" class="wpss-icon wpss-icon--lg" aria-hidden="true"></i>
 						</div>
 					<?php endif; ?>
@@ -137,7 +124,7 @@ do_action( 'wpss_dashboard_section_before', 'portfolio', get_userdata( $user_id 
 						<?php if ( ! empty( $item['is_featured'] ) ) : ?>
 							<span class="wpss-badge wpss-badge--warning wpss-badge--small wpss-portfolio__badge"><?php esc_html_e( 'Featured', 'wp-sell-services' ); ?></span>
 						<?php endif; ?>
-						<h4 class="wpss-portfolio__title wpss-portfolio-preview" data-index="<?php echo esc_attr( $portfolio_index ); ?>" role="button" tabindex="0" style="cursor:pointer;"><?php echo esc_html( $item['title'] ); ?></h4>
+						<h4 class="wpss-portfolio__title" data-wpss-portfolio-open="wpss-portfolio-dialog-<?php echo esc_attr( (string) $item['id'] ); ?>" role="button" tabindex="0" aria-haspopup="dialog" style="cursor:pointer;"><?php echo esc_html( $item['title'] ); ?></h4>
 						<?php if ( ! empty( $item['description'] ) ) : ?>
 							<p class="wpss-portfolio__desc"><?php echo esc_html( wp_trim_words( $item['description'], 15 ) ); ?></p>
 						<?php endif; ?>
@@ -155,68 +142,16 @@ do_action( 'wpss_dashboard_section_before', 'portfolio', get_userdata( $user_id 
 						</div>
 					</div>
 				</div>
-				<?php ++$portfolio_index; ?>
 			<?php endforeach; ?>
 		</div>
 
-		<!-- Portfolio Preview Lightbox -->
-		<div class="wpss-portfolio-lightbox" id="wpss-dashboard-portfolio-lightbox" role="dialog" aria-modal="true" aria-hidden="true">
-			<div class="wpss-portfolio-lightbox__backdrop"></div>
-			<div class="wpss-portfolio-lightbox__content">
-				<button type="button" class="wpss-portfolio-lightbox__close" aria-label="<?php esc_attr_e( 'Close', 'wp-sell-services' ); ?>">&times;</button>
-				<button type="button" class="wpss-portfolio-lightbox__nav wpss-portfolio-lightbox__prev" aria-label="<?php esc_attr_e( 'Previous', 'wp-sell-services' ); ?>">&#8249;</button>
-				<button type="button" class="wpss-portfolio-lightbox__nav wpss-portfolio-lightbox__next" aria-label="<?php esc_attr_e( 'Next', 'wp-sell-services' ); ?>">&#8250;</button>
-				<div class="wpss-portfolio-lightbox__image-wrap">
-					<img class="wpss-portfolio-lightbox__image" src="" alt="">
-				</div>
-				<div class="wpss-portfolio-lightbox__info">
-					<h3 class="wpss-portfolio-lightbox__title"></h3>
-					<p class="wpss-portfolio-lightbox__desc"></p>
-					<div class="wpss-portfolio-lightbox__tags"></div>
-					<a class="wpss-portfolio-lightbox__link" href="#" target="_blank" rel="noopener noreferrer" style="display:none;">
-						<?php esc_html_e( 'View project', 'wp-sell-services' ); ?> &rarr;
-					</a>
-				</div>
-			</div>
-		</div>
-		<script>
-		(function(){
-			var items=<?php echo wp_json_encode( $preview_items ); ?>;
-			if(!items.length)return;
-			var lb=document.getElementById('wpss-dashboard-portfolio-lightbox');
-			if(!lb)return;
-			var imgEl=lb.querySelector('.wpss-portfolio-lightbox__image');
-			var titleEl=lb.querySelector('.wpss-portfolio-lightbox__title');
-			var descEl=lb.querySelector('.wpss-portfolio-lightbox__desc');
-			var tagsEl=lb.querySelector('.wpss-portfolio-lightbox__tags');
-			var linkEl=lb.querySelector('.wpss-portfolio-lightbox__link');
-			var cur=0;
-			function show(i){
-				cur=i;var it=items[i];
-				imgEl.src=it.image||'';imgEl.alt=it.title;
-				titleEl.textContent=it.title;descEl.textContent=it.description;
-				while(tagsEl.firstChild)tagsEl.removeChild(tagsEl.firstChild);
-				(it.tags||[]).forEach(function(t){var s=document.createElement('span');s.textContent=t;tagsEl.appendChild(s);});
-				if(it.external){linkEl.href=it.external;linkEl.style.display='';}else{linkEl.style.display='none';}
-				lb.setAttribute('aria-hidden','false');document.body.style.overflow='hidden';
-			}
-			function close(){lb.setAttribute('aria-hidden','true');document.body.style.overflow='';}
-			document.querySelectorAll('.wpss-portfolio-preview').forEach(function(el){
-				el.addEventListener('click',function(e){e.stopPropagation();show(parseInt(this.dataset.index,10));});
-				el.addEventListener('keydown',function(e){if('Enter'===e.key||' '===e.key){e.preventDefault();show(parseInt(this.dataset.index,10));}});
-			});
-			lb.querySelector('.wpss-portfolio-lightbox__backdrop').addEventListener('click',close);
-			lb.querySelector('.wpss-portfolio-lightbox__close').addEventListener('click',close);
-			lb.querySelector('.wpss-portfolio-lightbox__prev').addEventListener('click',function(){show((cur-1+items.length)%items.length);});
-			lb.querySelector('.wpss-portfolio-lightbox__next').addEventListener('click',function(){show((cur+1)%items.length);});
-			document.addEventListener('keydown',function(e){
-				if(lb.getAttribute('aria-hidden')!=='false')return;
-				if(e.key==='Escape')close();
-				if(e.key==='ArrowLeft')show((cur-1+items.length)%items.length);
-				if(e.key==='ArrowRight')show((cur+1)%items.length);
-			});
-		})();
-		</script>
+		<?php
+		// The same dialog buyers see on the vendor profile: every image, the text, tags and link.
+		foreach ( $items as $item ) {
+			include wpss_locate_template( 'partials/portfolio-dialog.php' );
+		}
+		\WPSellServices\Assets\ScriptRegistry::enqueue( 'wpss-portfolio-dialog', 'assets/js/portfolio-dialog.js' );
+		?>
 	<?php endif; ?>
 
 	<!-- Add/Edit Portfolio Modal -->

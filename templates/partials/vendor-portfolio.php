@@ -277,39 +277,6 @@ do_action( 'wpss_before_vendor_portfolio', $vendor_id );
 	pointer-events: auto;
 }
 
-.wpss-portfolio-public__dialog {
-	width: min( 720px, calc( 100vw - 32px ) );
-	max-height: calc( 100vh - 32px );
-	padding: var( --wpss-space-5, 20px );
-	border: 1px solid var( --wpss-border, #e5e7eb );
-	border-radius: var( --wpss-radius, 8px );
-	background: var( --wpss-surface, #fff );
-	color: var( --wpss-text, #111827 );
-}
-
-.wpss-portfolio-public__dialog::backdrop {
-	background: rgba( 15, 10, 40, .6 );
-}
-
-.wpss-portfolio-public__dialog-images img {
-	display: block;
-	width: 100%;
-	height: auto;
-	margin-bottom: var( --wpss-space-3, 12px );
-	border-radius: var( --wpss-radius-sm, 6px );
-}
-
-.wpss-portfolio-public__dialog-text {
-	white-space: pre-line;
-	line-height: 1.6;
-}
-
-.wpss-portfolio-public__dialog-close {
-	float: inline-end;
-	min-height: 40px;
-	min-width: 40px;
-}
-
 /* Responsive */
 @media ( max-width: 900px ) {
 	.wpss-portfolio-public {
@@ -330,21 +297,7 @@ do_action( 'wpss_before_vendor_portfolio', $vendor_id );
 
 <div class="wpss-portfolio-public<?php echo count( $portfolio_items ) < 3 ? ' wpss-portfolio-public--list' : ''; ?>">
 	<div class="wpss-portfolio-public__grid">
-		<?php
-		// Collect all items for the lightbox.
-		$lightbox_items = array();
-		?>
 	<?php foreach ( $portfolio_items as $item ) : ?>
-		<?php
-		$lightbox_items[] = array(
-			'id'          => absint( $item['id'] ),
-			'title'       => $item['title'] ?? '',
-			'description' => $item['description'] ?? '',
-			'image'       => ! empty( $item['media'] ) ? ( $item['media'][0]['large'] ?? $item['media'][0]['url'] ?? '' ) : '',
-			'tags'        => $item['tags'] ?? array(),
-			'external'    => $item['external_url'] ?? '',
-		);
-		?>
 			<?php
 			$item_id     = absint( $item['id'] );
 			$title       = $item['title'] ?? '';
@@ -438,33 +391,7 @@ do_action( 'wpss_before_vendor_portfolio', $vendor_id );
 					<?php endif; ?>
 				</div>
 			</div>
-			<dialog class="wpss-portfolio-public__dialog" id="wpss-portfolio-dialog-<?php echo esc_attr( (string) $item_id ); ?>" aria-label="<?php echo esc_attr( $title ); ?>">
-				<button type="button" class="button wpss-portfolio-public__dialog-close" data-wpss-portfolio-close aria-label="<?php esc_attr_e( 'Close', 'wp-sell-services' ); ?>">&times;</button>
-				<h3><?php echo esc_html( $title ); ?></h3>
-				<?php if ( ! empty( $media ) ) : ?>
-					<div class="wpss-portfolio-public__dialog-images">
-						<?php foreach ( $media as $media_entry ) : ?>
-							<?php $m_url = $media_entry['large'] ?? $media_entry['url'] ?? ''; ?>
-							<?php if ( $m_url ) : ?>
-								<img src="<?php echo esc_url( $m_url ); ?>" alt="<?php echo esc_attr( $title ); ?>" loading="lazy">
-							<?php endif; ?>
-						<?php endforeach; ?>
-					</div>
-				<?php endif; ?>
-				<?php if ( $description ) : ?>
-					<p class="wpss-portfolio-public__dialog-text"><?php echo esc_html( $description ); ?></p>
-				<?php endif; ?>
-				<?php if ( ! empty( $tags ) ) : ?>
-					<div class="wpss-portfolio-public__tags">
-						<?php foreach ( $tags as $tag_label ) : ?>
-							<span class="wpss-portfolio-public__tag"><?php echo esc_html( $tag_label ); ?></span>
-						<?php endforeach; ?>
-					</div>
-				<?php endif; ?>
-				<?php if ( $external ) : ?>
-					<a href="<?php echo esc_url( $external ); ?>" target="_blank" rel="noopener noreferrer"><?php esc_html_e( 'View project', 'wp-sell-services' ); ?></a>
-				<?php endif; ?>
-			</dialog>
+			<?php include wpss_locate_template( 'partials/portfolio-dialog.php' ); ?>
 		<?php endforeach; ?>
 	</div>
 </div>

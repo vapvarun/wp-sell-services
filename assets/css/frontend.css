@@ -433,8 +433,6 @@ article.wpss-service-card:hover {
 	font-size: 11px;
 	font-weight: 600;
 	line-height: 1.4;
-	text-transform: uppercase;
-	letter-spacing: 0.02em;
 	border-radius: var(--wpss-radius);
 }
 
@@ -4105,7 +4103,7 @@ a.wpss-back-link:focus {
 .wpss-services-grid[class*="wpss-columns-"],
 .wpss-categories-grid[class*="wpss-columns-"],
 .wpss-vendors-grid[class*="wpss-columns-"] {
-	grid-template-columns: repeat(auto-fill, minmax(max(min(var(--wpss-col-min, 220px), 100%), calc((100% - (var(--wpss-cols) - 1) * 1.5rem) / var(--wpss-cols))), 1fr));
+	grid-template-columns: repeat(auto-fill, minmax(max(min(220px, 100%), calc((100% - (var(--wpss-cols) - 1) * 1.5rem) / var(--wpss-cols))), 1fr));
 }
 
 @media (max-width: 782px) {
@@ -4522,4 +4520,39 @@ a.wpss-order-filter.is-active:focus {
 		max-width: none;
 		margin: 0;
 	}
+}
+
+/* Portfolio project dialog (templates/partials/portfolio-dialog.php): the vendor profile and the
+   vendor's own dashboard preview. */
+.wpss-portfolio-public__dialog {
+	width: min( 720px, calc( 100vw - 32px ) );
+	max-height: calc( 100vh - 32px );
+	padding: var( --wpss-space-5, 20px );
+	border: 1px solid var( --wpss-border, #e5e7eb );
+	border-radius: var( --wpss-radius, 8px );
+	background: var( --wpss-surface, #fff );
+	color: var( --wpss-text, #111827 );
+}
+
+.wpss-portfolio-public__dialog::backdrop {
+	background: rgba( 15, 10, 40, .6 );
+}
+
+.wpss-portfolio-public__dialog-images img {
+	display: block;
+	width: 100%;
+	height: auto;
+	margin-bottom: var( --wpss-space-3, 12px );
+	border-radius: var( --wpss-radius-sm, 6px );
+}
+
+.wpss-portfolio-public__dialog-text {
+	white-space: pre-line;
+	line-height: 1.6;
+}
+
+.wpss-portfolio-public__dialog-close {
+	float: inline-end;
+	min-height: 40px;
+	min-width: 40px;
 }

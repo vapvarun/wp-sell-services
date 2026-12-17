@@ -280,6 +280,7 @@ Full tax support: rates by country and state, invoices, a tax report, exempt buy
 * New      - Admins can approve, reject, suspend or reactivate a vendor over the REST API (POST /wpss/v1/vendors/{id}/status), with the same emails and audit entry as the Vendors screen.
 * New      - AI agents get one ability per outcome, such as start, deliver, complete or cancel an order, answer requirements, handle milestones and disputes, and approve services, and none of them moves money.
 * New      - Suggested privacy policy text under Settings > Privacy > Policy guide, covering billing details, the VIES VAT check, payment providers and what erasure keeps.
+* Improve  - On the Withdrawals screen, Reject is styled as a destructive action and spaced apart from the primary action.
 * Improve  - Block styles and scripts load only on pages that show a marketplace block or a shortcode that draws one, not on every page.
 * Improve  - Each order freezes its tax place, rates and buyer details, so its page, emails, invoice and API show the same tax, and milestones, extensions and tips reuse them.
 * Improve  - A refund gives back its share of each tax, and the parts always add up to exactly the tax collected.
@@ -287,6 +288,8 @@ Full tax support: rates by country and state, invoices, a tax report, exempt buy
 * Improve  - Analytics revenue, the tax report and invoices leave test sales out, while vendor earnings still count them so a test order can be walked to a payout.
 * Improve  - Order exports and the vendor sales CSV include the tax, and Kuwaiti dinar tax rounds to the 10-fils step.
 * Improve  - The profile State field is a list wherever the country's states are known.
+* Fix      - The vendor's portfolio preview in the dashboard shows every image of a project, the same view buyers get on the profile, and has no arrows to nowhere.
+* Fix      - The Messages item in the dashboard sidebar shows the unread message count, like Notifications.
 * Fix      - The service wizard placed with its shortcode works on block themes such as Twenty Twenty-Five, which had broken its checklist and error box with script errors.
 * Fix      - The vendor profile shortcode on a block theme no longer prints a second copy of the page footer scripts into the content, which caused script errors in the browser console.
 * Fix      - The sign-in and sign-up shortcodes for a member already signed in, and the order details shortcode without an order, now show a button into the dashboard instead of a bare message.

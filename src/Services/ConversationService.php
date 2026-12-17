@@ -593,30 +593,8 @@ class ConversationService {
 	 * @return int
 	 */
 	public function get_total_unread_count( int $user_id ): int {
-		global $wpdb;
-		$table = $wpdb->prefix . 'wpss_conversations';
-
-		// Use JSON_CONTAINS for flat arrays [5,3] and JSON_EXTRACT for key-value maps {"5":true}.
-		// phpcs:disable WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.InterpolatedNotPrepared
-		$conversations = $wpdb->get_results(
-			$wpdb->prepare(
-				"SELECT unread_counts FROM {$table}
-				WHERE (JSON_CONTAINS(participants, %s) OR JSON_EXTRACT(participants, %s) IS NOT NULL)
-				AND is_closed = 0",
-				wp_json_encode( $user_id ),
-				'$."' . $user_id . '"'
-			)
-		);
-		// phpcs:enable WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.InterpolatedNotPrepared
-
-		$total = 0;
-		foreach ( $conversations as $conv ) {
-			$unread_counts = json_decode( $conv->unread_counts, true );
-			$unread_counts = $unread_counts ? $unread_counts : array();
-			$total        += (int) ( $unread_counts[ $user_id ] ?? 0 );
-		}
-
-		return $total;
+		// One count for the dashboard banner, the sidebar badge and REST (Basecamp 10585226767).
+		return ( new \WPSellServices\Database\Repositories\ConversationRepository() )->count_unread_for_user( $user_id );
 	}
 
 	/**

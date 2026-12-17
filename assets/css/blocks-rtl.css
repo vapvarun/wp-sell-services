@@ -108,7 +108,7 @@
 
 [class*="wpss-grid-cols-"] .wpss-services-grid,
 [class*="wpss-grid-cols-"] .wpss-categories-list {
-	grid-template-columns: repeat(auto-fill, minmax(max(min(var(--wpss-col-min, 220px), 100%), calc((100% - (var(--wpss-cols) - 1) * 1.5rem) / var(--wpss-cols))), 1fr));
+	grid-template-columns: repeat(auto-fill, minmax(max(min(220px, 100%), calc((100% - (var(--wpss-cols) - 1) * 1.5rem) / var(--wpss-cols))), 1fr));
 }
 
 /* Pagination */

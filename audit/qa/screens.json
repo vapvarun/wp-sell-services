@@ -2011,6 +2011,7 @@
       "admin_pages": [],
       "files": [
         "templates/dashboard/sections/portfolio.php",
+        "templates/partials/portfolio-dialog.php",
         "src/Services/PortfolioService.php",
         "assets/js/portfolio-dialog.js"
       ],
@@ -2522,6 +2523,8 @@
       "files": [
         "templates/vendor/profile.php",
         "templates/partials/vendor-portfolio.php",
+        "templates/partials/portfolio-dialog.php",
+        "assets/js/portfolio-dialog.js",
         "src/Frontend/Shortcodes.php"
       ],
       "symbols": [

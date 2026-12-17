@@ -2133,13 +2133,23 @@ h2.wpss-settings-subhead__title {
 
 .wpss-withdrawal-actions {
 	display: flex;
-	gap: 5px;
+	gap: 8px;
 	flex-wrap: wrap;
 }
 
 .wpss-withdrawal-actions .button {
 	padding: 2px 8px;
 	font-size: 12px;
+}
+
+/* Reject reads as destructive next to the primary action: red outline, as core's delete links
+   (Basecamp 10584965277). Scoped past the plugin's .button[class*="wpss-"] accent rule. */
+.wpss-withdrawal-actions .button.wpss-withdrawal-reject.wpss-process-withdrawal,
+.wpss-withdrawal-actions .button.wpss-withdrawal-reject.wpss-process-withdrawal:hover,
+.wpss-withdrawal-actions .button.wpss-withdrawal-reject.wpss-process-withdrawal:focus {
+	background: transparent;
+	color: var(--wpss-admin-danger);
+	border-color: var(--wpss-admin-danger);
 }
 
 .wpss-withdrawal-details {

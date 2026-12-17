@@ -854,7 +854,17 @@ class UnifiedDashboard {
 												$unread = wpss_count_user_notifications( get_current_user_id(), array( 'unread_only' => true ) );
 												?>
 												<span class="wpss-dashboard__nav-badge" data-wpss-notification-count <?php echo $unread ? '' : 'hidden'; ?>><?php echo esc_html( (string) $unread ); ?></span>
-											<?php endif; ?>
+												<?php
+											elseif ( 'messages' === $item_key ) :
+												// The count the Messages banner shows (Basecamp 10585226767).
+												$unread = ( new \WPSellServices\Services\ConversationService() )->get_unread_count( get_current_user_id() );
+												if ( $unread ) :
+													?>
+													<span class="wpss-dashboard__nav-badge"><?php echo esc_html( (string) $unread ); ?></span>
+													<?php
+												endif;
+											endif;
+											?>
 										</a>
 									</li>
 								<?php endforeach; ?>
