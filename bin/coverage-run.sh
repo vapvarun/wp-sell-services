@@ -36,6 +36,9 @@ trap cleanup EXIT
 mkdir -p "$CONTENT/mu-plugins"
 printf "<?php\n// Temporary: written and removed by wp-sell-services/bin/coverage-run.sh.\nrequire '%s';\n" "$RECORDER" > "$SHIM"
 
+SEQ="$(mktemp)"
+"${WP[@]}" --path="$WP_ROOT" eval-file "$PLUGIN/bin/test-invoice-seq.php" save "$SEQ" 2>/dev/null
+
 FAIL=0
 for SCRIPT in "$PLUGIN"/tests/test-*.php; do
 	if ! "${WP[@]}" --path="$WP_ROOT" --require="$RECORDER" eval-file "$SCRIPT" > /dev/null 2>&1; then
@@ -43,6 +46,8 @@ for SCRIPT in "$PLUGIN"/tests/test-*.php; do
 		FAIL=1
 	fi
 done
+"${WP[@]}" --path="$WP_ROOT" eval-file "$PLUGIN/bin/test-invoice-seq.php" settle "$SEQ" 2>/dev/null
+rm -f "$SEQ"
 
 php -r '
 	[ , $log, $out, $merge, $sha ] = $argv;
