@@ -263,6 +263,46 @@ function wpss_prime_service_card_caches( array $posts ): void {
 }
 
 /**
+ * Which elements a service card shows, from a listing's showRating / showPrice / showSeller.
+ *
+ * One reader for every listing that draws content-service-card.php (the grid and the Featured
+ * Services block), so the toggles and their filter behave the same in both.
+ *
+ * @since 2.1.0
+ *
+ * @param array<string,mixed> $attributes Listing attributes.
+ * @return array<string,bool> wpss_show_rating, wpss_show_price, wpss_show_seller.
+ */
+function wpss_service_card_display( array $attributes ): array {
+	/*
+	 * Display toggles for the card, passed down rather than assumed.
+	 *
+	 * The Service Grid block exposes Show Rating / Show Price / Show Seller and
+	 * this renderer never read them - it always loaded the card template, which
+	 * always printed all three, so the toggles did nothing in the editor preview
+	 * or on the frontend (Basecamp 10308731466). Absent means true, so every
+	 * other caller - [wpss_services], archives, REST - renders exactly as before.
+	 */
+	$wpss_card_display = array(
+		'wpss_show_rating' => ! array_key_exists( 'showRating', $attributes ) || (bool) $attributes['showRating'],
+		'wpss_show_price'  => ! array_key_exists( 'showPrice', $attributes ) || (bool) $attributes['showPrice'],
+		'wpss_show_seller' => ! array_key_exists( 'showSeller', $attributes ) || (bool) $attributes['showSeller'],
+	);
+
+	/**
+	 * Filter which elements a service card renders.
+	 *
+	 * @since 1.7.1
+	 *
+	 * @param array<string,bool>  $wpss_card_display wpss_show_rating, wpss_show_price, wpss_show_seller.
+	 * @param array<string,mixed> $attributes        Grid attributes.
+	 */
+	$wpss_card_display = (array) apply_filters( 'wpss_service_card_display', $wpss_card_display, $attributes );
+
+	return $wpss_card_display;
+}
+
+/**
  * Render a paginated services grid (cards + pagination markup).
  *
  * Single source of truth for the services-block grid: both the REST
@@ -364,30 +404,7 @@ function wpss_render_services_grid( array $attributes, int $page = 1, string $ba
 
 	wpss_prime_service_card_caches( $query->posts );
 
-	/*
-	 * Display toggles for the card, passed down rather than assumed.
-	 *
-	 * The Service Grid block exposes Show Rating / Show Price / Show Seller and
-	 * this renderer never read them - it always loaded the card template, which
-	 * always printed all three, so the toggles did nothing in the editor preview
-	 * or on the frontend (Basecamp 10308731466). Absent means true, so every
-	 * other caller - [wpss_services], archives, REST - renders exactly as before.
-	 */
-	$wpss_card_display = array(
-		'wpss_show_rating' => ! array_key_exists( 'showRating', $attributes ) || (bool) $attributes['showRating'],
-		'wpss_show_price'  => ! array_key_exists( 'showPrice', $attributes ) || (bool) $attributes['showPrice'],
-		'wpss_show_seller' => ! array_key_exists( 'showSeller', $attributes ) || (bool) $attributes['showSeller'],
-	);
-
-	/**
-	 * Filter which elements a service card renders.
-	 *
-	 * @since 1.7.1
-	 *
-	 * @param array<string,bool>  $wpss_card_display wpss_show_rating, wpss_show_price, wpss_show_seller.
-	 * @param array<string,mixed> $attributes        Grid attributes.
-	 */
-	$wpss_card_display = (array) apply_filters( 'wpss_service_card_display', $wpss_card_display, $attributes );
+	$wpss_card_display = wpss_service_card_display( $attributes );
 
 	ob_start();
 	if ( $query->have_posts() ) {

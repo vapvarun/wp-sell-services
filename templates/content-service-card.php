@@ -35,6 +35,8 @@ defined( 'ABSPATH' ) || exit;
 $wpss_show_rating = ! isset( $wpss_show_rating ) || $wpss_show_rating;
 $wpss_show_price  = ! isset( $wpss_show_price ) || $wpss_show_price;
 $wpss_show_seller = ! isset( $wpss_show_seller ) || $wpss_show_seller;
+// A listing of featured services labels its cards (the Featured Services block passes it).
+$wpss_featured_badge = ! empty( $wpss_featured_badge );
 
 $service_id     = get_the_ID();
 $vendor_id      = (int) get_post_field( 'post_author', $service_id );
@@ -106,6 +108,10 @@ do_action( 'wpss_before_service_card', $service_id );
 				<div class="wpss-service-card__placeholder">
 					<i data-lucide="image" class="wpss-icon wpss-service-card__placeholder-icon" aria-hidden="true"></i>
 				</div>
+			<?php endif; ?>
+
+			<?php if ( $wpss_featured_badge ) : ?>
+				<span class="wpss-service-card__badge wpss-service-card__badge--featured"><?php esc_html_e( 'Featured', 'wp-sell-services' ); ?></span>
 			<?php endif; ?>
 
 			<?php

@@ -523,6 +523,12 @@
 	min-width: 0; /* honour the column width; a card's content must not widen it */
 	box-sizing: border-box; /* the padding sits inside the width on content-box themes (TT5) */
 	padding: 0 0.75rem;
+	display: flex; /* the shared card fills the slide, so a row of cards ends level */
+}
+
+.wpss-featured-slide > .wpss-service-card {
+	flex: 1;
+	min-width: 0;
 }
 
 /* Carousel: the block's Columns sets how many slides show (blocks-frontend.js measures this). */
@@ -536,94 +542,6 @@
 
 .wpss-grid-cols-5 .wpss-featured-slide {
 	flex-basis: 20%;
-}
-
-.wpss-featured-card {
-	background: var(--wpss-block-surface);
-	border: 1px solid var(--wpss-block-border);
-	border-radius: var(--wpss-block-radius);
-	overflow: hidden;
-	transition: all 0.2s ease;
-}
-
-.wpss-featured-card:hover {
-	border-color: var(--wpss-block-primary);
-	box-shadow: var(--wpss-block-shadow);
-}
-
-.wpss-featured-card-link {
-	display: block;
-	text-decoration: none;
-	color: inherit;
-}
-
-.wpss-featured-thumbnail {
-	position: relative;
-	aspect-ratio: 16 / 10;
-	overflow: hidden;
-}
-
-.wpss-featured-thumbnail img {
-	width: 100%;
-	height: 100%;
-	object-fit: cover;
-}
-
-.wpss-featured-badge {
-	position: absolute;
-	top: 0.75rem;
-	right: 0.75rem;
-	padding: 0.25rem 0.75rem;
-	background: var(--wpss-block-primary);
-	color: var(--wpss-block-white);
-	font-size: 0.6875rem;
-	font-weight: 600;
-	border-radius: var(--wpss-block-radius);
-}
-
-.wpss-featured-content {
-	padding: 1rem;
-}
-
-.wpss-featured-seller {
-	display: flex;
-	align-items: center;
-	gap: 0.5rem;
-	margin-bottom: 0.5rem;
-	font-size: 0.8125rem;
-	color: var(--wpss-block-text-light);
-}
-
-.wpss-featured-seller img {
-	border-radius: 50%;
-}
-
-/* A long display name wraps inside the card instead of being cut at its edge. */
-.wpss-featured-seller span {
-	min-width: 0;
-	overflow-wrap: anywhere;
-}
-
-.wpss-featured-service-title {
-	margin: 0 0 0.5rem;
-	font-size: 0.9375rem;
-	font-weight: 600;
-	line-height: 1.4;
-	color: var(--wpss-block-text);
-}
-
-.wpss-featured-rating {
-	display: flex;
-	align-items: center;
-	gap: 0.25rem;
-	font-size: 0.875rem;
-}
-
-.wpss-featured-footer {
-	display: flex;
-	justify-content: space-between;
-	padding: 0.75rem 1rem;
-	border-top: 1px solid var(--wpss-block-border);
 }
 
 /* Carousel controls */

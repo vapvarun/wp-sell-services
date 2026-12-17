@@ -329,6 +329,9 @@ Full tax support: rates by country and state, invoices, a tax report, exempt buy
 * Fix      - A service page carries one robots tag, through WordPress's own, instead of two.
 * Fix      - Contact me is hidden for a suspended, banned or rejected seller, who cannot receive messages, on the service page, the vendor profile and the Seller card.
 * Fix      - A cancellation request keeps a reason typed in the buyer's or seller's own words, instead of squashing it into one lowercase word.
+* Fix      - The Featured Services block draws the same service card as every other listing, so card hooks, theme overrides, favourites and the Show rating and Show price toggles apply there too.
+* Fix      - Service cards in a row end level with the price at the bottom, and a narrow card wraps its rating and delivery time instead of cutting them off.
+* Dev      - New wpss_service_card_display() returns a listing's card toggles through the wpss_service_card_display filter; content-service-card.php takes wpss_featured_badge.
 * Dev      - wpss_tax_quote() is the one tax formula and wpss_tax_settings() the one reader, shared with the other Wbcom plugins through the wbcom_tax_rules and wbcom_business_details options.
 * Dev      - New wpss_order_meta_sql() reads one order meta key in SQL; use it instead of LIKE on the meta text.
 * Dev      - New filter wpss_stripe_webhook_retry lets a Stripe webhook listener ask Stripe to resend an event it could not handle yet.
