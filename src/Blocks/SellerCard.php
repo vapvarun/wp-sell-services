@@ -220,9 +220,11 @@ class SellerCard extends AbstractBlock {
 						<a href="<?php echo esc_url( wpss_get_vendor_url( $user_id ) ); ?>" class="wpss-btn wpss-btn--primary">
 							<?php esc_html_e( 'View profile', 'wp-sell-services' ); ?>
 						</a>
-						<a href="<?php echo esc_url( add_query_arg( 'contact', $user_id, wpss_get_vendor_url( $user_id ) ) ); ?>" class="wpss-btn wpss-btn--secondary">
-							<?php esc_html_e( 'Contact', 'wp-sell-services' ); ?>
-						</a>
+						<?php if ( get_current_user_id() !== (int) $user_id ) : ?>
+							<a href="<?php echo esc_url( add_query_arg( 'contact', $user_id, wpss_get_vendor_url( $user_id ) ) ); ?>" class="wpss-btn wpss-btn--secondary">
+								<?php esc_html_e( 'Contact', 'wp-sell-services' ); ?>
+							</a>
+						<?php endif; ?>
 					</div>
 				<?php endif; ?>
 			</div>

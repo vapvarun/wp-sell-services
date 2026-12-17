@@ -850,7 +850,7 @@ add_filter( 'wpss_settings_currencies', function( $currencies ) {
 | `wpss_payout_method_registry` | `$methods` (id => label + fields; optional `render` callable( $user_id ) draws the method's card in the vendor's Payout Methods, `withdrawal` => false keeps a connect-only rail out of the withdrawal choices) | `src/Services/EarningsService.php:1375` |
 | `wpss_order_needs_requirements` | `$needs, $order`: whether a paid order waits in pending_requirements (Pro answers false for a recurring renewal) | `src/functions/requirements.php:285` |
 | `wpss_vendor_reserved_payouts` | `$reserved` (default 0), `$vendor_id`: money a payout rail has committed but not yet debited; counted as a withdrawal in progress | `src/Services/EarningsService.php:175` |
-| `wpss_related_services_args` | `$args, $service` | `src/Frontend/SingleServiceView.php:768` |
+| `wpss_related_services_args` | `$args, $service` | `src/Frontend/SingleServiceView.php:771` |
 | `wpss_cart_checkout` | `$result, $cart, $user_id, $payment_method` | `src/API/CartController.php:435` |
 | `wpss_seller_levels` | `$levels` | `src/API/SellerLevelsController.php:265` |
 | `wpss_rest_service_data` | `$data, $service, $request` | `src/API/ServicesController.php:1643` |

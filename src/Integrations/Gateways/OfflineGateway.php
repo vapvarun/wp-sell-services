@@ -1002,34 +1002,34 @@ class OfflineGateway extends AbstractPaymentGateway {
 				</button>
 			</div>
 			<div class="wpss-order-section__body">
-				<table class="wpss-receipt-table" style="width:100%;border-collapse:collapse;">
+				<table class="wpss-receipt-table">
 					<tbody>
 						<tr>
-							<th style="text-align:left;padding:6px 0;"><?php esc_html_e( 'Receipt for', 'wp-sell-services' ); ?></th>
-							<td style="text-align:right;"><?php echo esc_html( wpss_get_platform_name() ); ?></td>
+							<th><?php esc_html_e( 'Receipt for', 'wp-sell-services' ); ?></th>
+							<td><?php echo esc_html( wpss_get_platform_name() ); ?></td>
 						</tr>
 						<tr>
-							<th style="text-align:left;padding:6px 0;"><?php esc_html_e( 'Order', 'wp-sell-services' ); ?></th>
-							<td style="text-align:right;">#<?php echo esc_html( (string) $order->order_number ); ?></td>
+							<th><?php esc_html_e( 'Order', 'wp-sell-services' ); ?></th>
+							<td>#<?php echo esc_html( (string) $order->order_number ); ?></td>
 						</tr>
 						<tr>
-							<th style="text-align:left;padding:6px 0;"><?php esc_html_e( 'Amount paid', 'wp-sell-services' ); ?></th>
-							<td style="text-align:right;"><?php echo esc_html( wpss_format_price( (float) $order->total, (string) $order->currency ) ); ?></td>
+							<th><?php esc_html_e( 'Amount paid', 'wp-sell-services' ); ?></th>
+							<td><?php echo esc_html( wpss_format_price( (float) $order->total, (string) $order->currency ) ); ?></td>
 						</tr>
 						<tr>
-							<th style="text-align:left;padding:6px 0;"><?php esc_html_e( 'Method', 'wp-sell-services' ); ?></th>
-							<td style="text-align:right;"><?php esc_html_e( 'Offline payment', 'wp-sell-services' ); ?></td>
+							<th><?php esc_html_e( 'Method', 'wp-sell-services' ); ?></th>
+							<td><?php esc_html_e( 'Offline payment', 'wp-sell-services' ); ?></td>
 						</tr>
 						<?php if ( ! empty( $order->transaction_id ) && ! self::is_generated_transaction_id( (string) $order->transaction_id ) ) : ?>
 							<tr>
-								<th style="text-align:left;padding:6px 0;"><?php esc_html_e( 'Reference', 'wp-sell-services' ); ?></th>
-								<td style="text-align:right;"><?php echo esc_html( (string) $order->transaction_id ); ?></td>
+								<th><?php esc_html_e( 'Reference', 'wp-sell-services' ); ?></th>
+								<td><?php echo esc_html( (string) $order->transaction_id ); ?></td>
 							</tr>
 						<?php endif; ?>
 						<?php if ( $paid_ts ) : ?>
 							<tr>
-								<th style="text-align:left;padding:6px 0;"><?php esc_html_e( 'Paid on', 'wp-sell-services' ); ?></th>
-								<td style="text-align:right;"><?php echo esc_html( wpss_date_label( $paid_ts ) ); ?></td>
+								<th><?php esc_html_e( 'Paid on', 'wp-sell-services' ); ?></th>
+								<td><?php echo esc_html( wpss_date_label( $paid_ts ) ); ?></td>
 							</tr>
 						<?php endif; ?>
 						<?php
@@ -1042,8 +1042,8 @@ class OfflineGateway extends AbstractPaymentGateway {
 						?>
 						<?php if ( $verified_ts ) : ?>
 							<tr>
-								<th style="text-align:left;padding:6px 0;"><?php esc_html_e( 'Verified on', 'wp-sell-services' ); ?></th>
-								<td style="text-align:right;"><?php echo esc_html( wpss_date_label( $verified_ts ) ); ?></td>
+								<th><?php esc_html_e( 'Verified on', 'wp-sell-services' ); ?></th>
+								<td><?php echo esc_html( wpss_date_label( $verified_ts ) ); ?></td>
 							</tr>
 						<?php endif; ?>
 					</tbody>

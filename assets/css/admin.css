@@ -3891,10 +3891,10 @@ button.wpss-change-status:focus {
 	padding: 0 12px 12px;
 }
 
-/* The billing partial draws its own card; inside a postbox that was a box in a box. */
+/* The billing partial draws its own card; inside a postbox that was a box in a box. Its 12px padding stays:
+   the postbox .inside has none, so it is the only gutter (Basecamp 10589229837). */
 .wpss-billing-postbox .wpss-billing-summary {
 	margin: 0;
-	padding: 0;
 	border: 0;
 }
 

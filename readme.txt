@@ -316,6 +316,8 @@ Full tax support: rates by country and state, invoices, a tax report, exempt buy
 * Fix      - Abilities for AI agents send each REST route the fields it expects: accepting, delivering and cancelling an order, withdrawals, messages, reviews, service and request posting, price filters and unread notifications all work.
 * Fix      - Every control on the settings page has its own id, so labels and assistive technology reach the right switch (offline payment proof and real-time updates, and each gateway's webhook secret, shared one).
 * Security - The public checkout quote allows 10 new VAT number checks per 10 minutes per user or IP.
+* Fix      - A vendor no longer sees Contact me on their own service or seller card.
+* Fix      - The payment receipt and the admin Billed to card keep a gutter between their text and the card border.
 * Dev      - wpss_tax_quote() is the one tax formula and wpss_tax_settings() the one reader, shared with the other Wbcom plugins through the wbcom_tax_rules and wbcom_business_details options.
 * Dev      - New wpss_order_meta_sql() reads one order meta key in SQL; use it instead of LIKE on the meta text.
 * Dev      - New filter wpss_stripe_webhook_retry lets a Stripe webhook listener ask Stripe to resend an event it could not handle yet.
