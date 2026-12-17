@@ -38,6 +38,10 @@
     "src/functions/tax.php :: wpss_vat_number_check": {
       "target": "constant",
       "reason": "VIES, the EU VAT number register (ec.europa.eu), checked when an EU business buyer enters a VAT number; 10 s timeout, cached a day per number."
+    },
+    "src/Integrations/Gateways/AbstractPaymentGateway.php :: probe_keys": {
+      "target": "constant",
+      "reason": "The key check on save: each gateway passes its own fixed API URL (Stripe /v1/balance, PayPal /v1/oauth2/token, Razorpay /v1/payments)."
     }
   }
 }

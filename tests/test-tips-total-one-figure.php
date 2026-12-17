@@ -52,9 +52,14 @@ try {
 	$service = ( new TippingService() )->get_vendor_tips_total( $f->vendor );
 	$check( 'the service total is 10.00 (refunded and pending tips left out, a service reversal untouched)', wpss_amounts_match( $service, 10.0 ), (string) $service );
 
+	// Tipping is off unless an extension (Pro) turns it on, and its routes register only then: turn it on and
+	// rebuild the REST server so this runs on a Free-only install too.
+	add_filter( 'wpss_tipping_enabled', '__return_true' );
+	$GLOBALS['wp_rest_server'] = null;
 	wp_set_current_user( $f->vendor );
 	$req = new WP_REST_Request( 'GET', '/wpss/v1/vendors/' . $f->vendor . '/tips/total' );
 	$res = rest_do_request( $req );
+	remove_filter( 'wpss_tipping_enabled', '__return_true' );
 	$api = $res->get_data();
 	$check( 'REST reports the same 10.00', 200 === $res->get_status() && wpss_amounts_match( (float) ( $api['total_amount'] ?? -1 ), $service ), $res->get_status() . ' ' . wp_json_encode( $api ) );
 	wp_set_current_user( 0 );

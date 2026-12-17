@@ -30,13 +30,14 @@ $check = static function ( string $label, bool $ok, string $detail = '' ) use ( 
 	$fails += $ok ? 0 : 1;
 };
 
-$service = get_posts(
-	array(
-		'post_type'   => 'wpss_service',
-		'post_status' => 'publish',
-		'numberposts' => 1,
-	)
-)[0] ?? null;
+// A service a buyer can order now: not quote-first, paused or waiting on a file (the seed makes all of those).
+$service = null;
+foreach ( get_posts( array( 'post_type' => 'wpss_service', 'post_status' => 'publish', 'numberposts' => 50 ) ) as $wpss_candidate ) {
+	if ( '' === wpss_service_unavailable_reason( (int) $wpss_candidate->ID ) ) {
+		$service = $wpss_candidate;
+		break;
+	}
+}
 $buyer   = wp_insert_user(
 	array(
 		'user_login' => 'qa_vat_' . wp_generate_password( 6, false ),

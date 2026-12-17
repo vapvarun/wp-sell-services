@@ -691,12 +691,6 @@ parameters:
 			path: src/Blocks/FeaturedServices.php
 
 		-
-			message: '#^Method WPSellServices\\Blocks\\FeaturedServices\:\:render_featured_card\(\) has parameter \$attributes with no value type specified in iterable type array\.$#'
-			identifier: missingType.iterableValue
-			count: 1
-			path: src/Blocks/FeaturedServices.php
-
-		-
 			message: '#^Method WPSellServices\\Blocks\\SellerCard\:\:get_attributes\(\) return type has no value type specified in iterable type array\.$#'
 			identifier: missingType.iterableValue
 			count: 1
@@ -935,150 +929,6 @@ parameters:
 			identifier: missingType.iterableValue
 			count: 1
 			path: src/CLI/wp-cli-stubs.php
-
-		-
-			message: '#^Method WPSellServices\\Core\\AbilitiesRegistrar\:\:execute_browse_services\(\) has parameter \$input with no value type specified in iterable type array\.$#'
-			identifier: missingType.iterableValue
-			count: 1
-			path: src/Core/AbilitiesRegistrar.php
-
-		-
-			message: '#^Method WPSellServices\\Core\\AbilitiesRegistrar\:\:execute_browse_services\(\) return type has no value type specified in iterable type array\.$#'
-			identifier: missingType.iterableValue
-			count: 1
-			path: src/Core/AbilitiesRegistrar.php
-
-		-
-			message: '#^Method WPSellServices\\Core\\AbilitiesRegistrar\:\:execute_create_service\(\) has parameter \$input with no value type specified in iterable type array\.$#'
-			identifier: missingType.iterableValue
-			count: 1
-			path: src/Core/AbilitiesRegistrar.php
-
-		-
-			message: '#^Method WPSellServices\\Core\\AbilitiesRegistrar\:\:execute_create_service\(\) return type has no value type specified in iterable type array\.$#'
-			identifier: missingType.iterableValue
-			count: 1
-			path: src/Core/AbilitiesRegistrar.php
-
-		-
-			message: '#^Method WPSellServices\\Core\\AbilitiesRegistrar\:\:execute_leave_review\(\) has parameter \$input with no value type specified in iterable type array\.$#'
-			identifier: missingType.iterableValue
-			count: 1
-			path: src/Core/AbilitiesRegistrar.php
-
-		-
-			message: '#^Method WPSellServices\\Core\\AbilitiesRegistrar\:\:execute_leave_review\(\) return type has no value type specified in iterable type array\.$#'
-			identifier: missingType.iterableValue
-			count: 1
-			path: src/Core/AbilitiesRegistrar.php
-
-		-
-			message: '#^Method WPSellServices\\Core\\AbilitiesRegistrar\:\:execute_manage_favorites\(\) has parameter \$input with no value type specified in iterable type array\.$#'
-			identifier: missingType.iterableValue
-			count: 1
-			path: src/Core/AbilitiesRegistrar.php
-
-		-
-			message: '#^Method WPSellServices\\Core\\AbilitiesRegistrar\:\:execute_manage_favorites\(\) return type has no value type specified in iterable type array\.$#'
-			identifier: missingType.iterableValue
-			count: 1
-			path: src/Core/AbilitiesRegistrar.php
-
-		-
-			message: '#^Method WPSellServices\\Core\\AbilitiesRegistrar\:\:execute_manage_orders\(\) has parameter \$input with no value type specified in iterable type array\.$#'
-			identifier: missingType.iterableValue
-			count: 1
-			path: src/Core/AbilitiesRegistrar.php
-
-		-
-			message: '#^Method WPSellServices\\Core\\AbilitiesRegistrar\:\:execute_manage_orders\(\) return type has no value type specified in iterable type array\.$#'
-			identifier: missingType.iterableValue
-			count: 1
-			path: src/Core/AbilitiesRegistrar.php
-
-		-
-			message: '#^Method WPSellServices\\Core\\AbilitiesRegistrar\:\:execute_post_buyer_request\(\) has parameter \$input with no value type specified in iterable type array\.$#'
-			identifier: missingType.iterableValue
-			count: 1
-			path: src/Core/AbilitiesRegistrar.php
-
-		-
-			message: '#^Method WPSellServices\\Core\\AbilitiesRegistrar\:\:execute_post_buyer_request\(\) return type has no value type specified in iterable type array\.$#'
-			identifier: missingType.iterableValue
-			count: 1
-			path: src/Core/AbilitiesRegistrar.php
-
-		-
-			message: '#^Method WPSellServices\\Core\\AbilitiesRegistrar\:\:execute_request_withdrawal\(\) has parameter \$input with no value type specified in iterable type array\.$#'
-			identifier: missingType.iterableValue
-			count: 1
-			path: src/Core/AbilitiesRegistrar.php
-
-		-
-			message: '#^Method WPSellServices\\Core\\AbilitiesRegistrar\:\:execute_request_withdrawal\(\) return type has no value type specified in iterable type array\.$#'
-			identifier: missingType.iterableValue
-			count: 1
-			path: src/Core/AbilitiesRegistrar.php
-
-		-
-			message: '#^Method WPSellServices\\Core\\AbilitiesRegistrar\:\:execute_send_message\(\) has parameter \$input with no value type specified in iterable type array\.$#'
-			identifier: missingType.iterableValue
-			count: 1
-			path: src/Core/AbilitiesRegistrar.php
-
-		-
-			message: '#^Method WPSellServices\\Core\\AbilitiesRegistrar\:\:execute_send_message\(\) return type has no value type specified in iterable type array\.$#'
-			identifier: missingType.iterableValue
-			count: 1
-			path: src/Core/AbilitiesRegistrar.php
-
-		-
-			message: '#^Method WPSellServices\\Core\\AbilitiesRegistrar\:\:execute_submit_proposal\(\) has parameter \$input with no value type specified in iterable type array\.$#'
-			identifier: missingType.iterableValue
-			count: 1
-			path: src/Core/AbilitiesRegistrar.php
-
-		-
-			message: '#^Method WPSellServices\\Core\\AbilitiesRegistrar\:\:execute_submit_proposal\(\) return type has no value type specified in iterable type array\.$#'
-			identifier: missingType.iterableValue
-			count: 1
-			path: src/Core/AbilitiesRegistrar.php
-
-		-
-			message: '#^Method WPSellServices\\Core\\AbilitiesRegistrar\:\:execute_view_earnings\(\) has parameter \$input with no value type specified in iterable type array\.$#'
-			identifier: missingType.iterableValue
-			count: 1
-			path: src/Core/AbilitiesRegistrar.php
-
-		-
-			message: '#^Method WPSellServices\\Core\\AbilitiesRegistrar\:\:execute_view_earnings\(\) return type has no value type specified in iterable type array\.$#'
-			identifier: missingType.iterableValue
-			count: 1
-			path: src/Core/AbilitiesRegistrar.php
-
-		-
-			message: '#^Method WPSellServices\\Core\\AbilitiesRegistrar\:\:execute_view_notifications\(\) has parameter \$input with no value type specified in iterable type array\.$#'
-			identifier: missingType.iterableValue
-			count: 1
-			path: src/Core/AbilitiesRegistrar.php
-
-		-
-			message: '#^Method WPSellServices\\Core\\AbilitiesRegistrar\:\:execute_view_notifications\(\) return type has no value type specified in iterable type array\.$#'
-			identifier: missingType.iterableValue
-			count: 1
-			path: src/Core/AbilitiesRegistrar.php
-
-		-
-			message: '#^Method WPSellServices\\Core\\AbilitiesRegistrar\:\:execute_view_service\(\) has parameter \$input with no value type specified in iterable type array\.$#'
-			identifier: missingType.iterableValue
-			count: 1
-			path: src/Core/AbilitiesRegistrar.php
-
-		-
-			message: '#^Method WPSellServices\\Core\\AbilitiesRegistrar\:\:execute_view_service\(\) return type has no value type specified in iterable type array\.$#'
-			identifier: missingType.iterableValue
-			count: 1
-			path: src/Core/AbilitiesRegistrar.php
 
 		-
 			message: '#^Static method WPSellServices\\Core\\Activator\:\:create_wc_carrier_product\(\) is unused\.$#'
@@ -1705,12 +1555,6 @@ parameters:
 			path: src/Integrations/Gateways/OfflineGateway.php
 
 		-
-			message: '#^Method WPSellServices\\Integrations\\Gateways\\OfflineGateway\:\:render_field\(\) has parameter \$field with no value type specified in iterable type array\.$#'
-			identifier: missingType.iterableValue
-			count: 1
-			path: src/Integrations/Gateways/OfflineGateway.php
-
-		-
 			message: '#^Method WPSellServices\\Integrations\\Gateways\\OfflineGateway\:\:sanitize_settings\(\) has parameter \$input with no value type specified in iterable type array\.$#'
 			identifier: missingType.iterableValue
 			count: 1
@@ -1784,12 +1628,6 @@ parameters:
 
 		-
 			message: '#^Method WPSellServices\\Integrations\\Gateways\\TestGateway\:\:process_refund\(\) return type has no value type specified in iterable type array\.$#'
-			identifier: missingType.iterableValue
-			count: 1
-			path: src/Integrations/Gateways/TestGateway.php
-
-		-
-			message: '#^Method WPSellServices\\Integrations\\Gateways\\TestGateway\:\:render_field\(\) has parameter \$field with no value type specified in iterable type array\.$#'
 			identifier: missingType.iterableValue
 			count: 1
 			path: src/Integrations/Gateways/TestGateway.php
@@ -1886,12 +1724,6 @@ parameters:
 
 		-
 			message: '#^Method WPSellServices\\Integrations\\PayPal\\PayPalGateway\:\:process_refund\(\) return type has no value type specified in iterable type array\.$#'
-			identifier: missingType.iterableValue
-			count: 1
-			path: src/Integrations/PayPal/PayPalGateway.php
-
-		-
-			message: '#^Method WPSellServices\\Integrations\\PayPal\\PayPalGateway\:\:render_field\(\) has parameter \$field with no value type specified in iterable type array\.$#'
 			identifier: missingType.iterableValue
 			count: 1
 			path: src/Integrations/PayPal/PayPalGateway.php
@@ -2007,7 +1839,7 @@ parameters:
 		-
 			message: '#^Parameter \#1 \$text of function esc_attr expects string, float given\.$#'
 			identifier: argument.type
-			count: 4
+			count: 1
 			path: src/Integrations/Standalone/StandaloneCheckoutProvider.php
 
 		-
@@ -2210,12 +2042,6 @@ parameters:
 
 		-
 			message: '#^Method WPSellServices\\Integrations\\Stripe\\StripeGateway\:\:process_refund\(\) return type has no value type specified in iterable type array\.$#'
-			identifier: missingType.iterableValue
-			count: 1
-			path: src/Integrations/Stripe/StripeGateway.php
-
-		-
-			message: '#^Method WPSellServices\\Integrations\\Stripe\\StripeGateway\:\:render_field\(\) has parameter \$field with no value type specified in iterable type array\.$#'
 			identifier: missingType.iterableValue
 			count: 1
 			path: src/Integrations/Stripe/StripeGateway.php

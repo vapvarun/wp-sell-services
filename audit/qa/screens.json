@@ -1158,7 +1158,7 @@
         "hash-tab-walk"
       ],
       "verified": {
-        "commit": "7ff9e810",
+        "commit": "99936a0b",
         "date": "2026-12-18"
       },
       "expects": [
@@ -1196,7 +1196,7 @@
         "hash-tab-walk"
       ],
       "verified": {
-        "commit": "7ff9e810",
+        "commit": "99936a0b",
         "date": "2026-12-18"
       },
       "expects": [
@@ -1234,7 +1234,7 @@
         "hash-tab-walk"
       ],
       "verified": {
-        "commit": "7ff9e810",
+        "commit": "99936a0b",
         "date": "2026-12-18"
       },
       "expects": [
@@ -1274,7 +1274,7 @@
         "hash-tab-walk"
       ],
       "verified": {
-        "commit": "7ff9e810",
+        "commit": "99936a0b",
         "date": "2026-12-18"
       },
       "expects": [
@@ -1314,7 +1314,7 @@
         "hash-tab-walk"
       ],
       "verified": {
-        "commit": "7ff9e810",
+        "commit": "99936a0b",
         "date": "2026-12-18"
       },
       "expects": [
@@ -1356,11 +1356,13 @@
         "hash-tab-walk"
       ],
       "verified": {
-        "commit": "7ff9e810",
+        "commit": "99936a0b",
         "date": "2026-12-18"
       },
       "expects": [
-        "The commission rate and tax rules shown are the ones applied to the next order"
+        "The commission rate and tax rules shown are the ones applied to the next order",
+        "Each tax rate row names its country and state in full, each tax on one line with the row total beside it [10618778464]",
+        "While tax is off, the rates table says its rates are not charged until Enable tax is ticked [10618778464]"
       ],
       "agrees_with": [
         {
@@ -1400,7 +1402,7 @@
         "hash-tab-walk"
       ],
       "verified": {
-        "commit": "7ff9e810",
+        "commit": "99936a0b",
         "date": "2026-12-18"
       },
       "expects": [
@@ -1447,7 +1449,7 @@
         "hash-tab-walk"
       ],
       "verified": {
-        "commit": "7ff9e810",
+        "commit": "99936a0b",
         "date": "2026-12-18"
       },
       "expects": [
@@ -1485,7 +1487,7 @@
         "hash-tab-walk"
       ],
       "verified": {
-        "commit": "7ff9e810",
+        "commit": "99936a0b",
         "date": "2026-12-18"
       },
       "expects": [
@@ -1523,7 +1525,7 @@
         "hash-tab-walk"
       ],
       "verified": {
-        "commit": "7ff9e810",
+        "commit": "99936a0b",
         "date": "2026-12-18"
       },
       "expects": [
@@ -1561,7 +1563,7 @@
         "hash-tab-walk"
       ],
       "verified": {
-        "commit": "7ff9e810",
+        "commit": "99936a0b",
         "date": "2026-12-18"
       },
       "expects": [
@@ -1599,7 +1601,7 @@
         "hash-tab-walk"
       ],
       "verified": {
-        "commit": "7ff9e810",
+        "commit": "99936a0b",
         "date": "2026-12-18"
       },
       "expects": [
@@ -1637,7 +1639,7 @@
         "hash-tab-walk"
       ],
       "verified": {
-        "commit": "7ff9e810",
+        "commit": "99936a0b",
         "date": "2026-12-18"
       },
       "requires": "white_label module",
@@ -2171,7 +2173,8 @@
       "expects": [
         "Available to withdraw equals the last running balance in the Export CSV",
         "Clearing from open orders is the same figure the app gets from REST [10618432898]",
-        "A withdrawal is recorded to the cent the screen shows [10618431846]"
+        "A withdrawal is recorded to the cent the screen shows [10618431846]",
+        "On a phone the page title in the top bar is readable in full; a long title wraps, it is never cut [10618792483]"
       ],
       "agrees_with": [
         {
@@ -2970,7 +2973,9 @@
         "templates/order/cancellation.php",
         "templates/order/timeline.php",
         "templates/order/payment.php",
-        "src/Services/OrderService.php"
+        "src/Services/OrderService.php",
+        "templates/order/invoice.php",
+        "assets/css/invoice.css"
       ],
       "symbols": [
         "WPSellServices\\Services\\OrderService"
@@ -2993,7 +2998,8 @@
         "date": "2026-12-18"
       },
       "expects": [
-        "The invoice has a gap-free number with the prefix and the seller's tax number; a visitor cannot open it"
+        "The invoice has a gap-free number with the prefix and the seller's tax number; a visitor cannot open it",
+        "Printed or saved as PDF in any colour scheme, every invoice label is dark on white [10618961899]"
       ],
       "agrees_with": [
         {

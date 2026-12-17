@@ -449,12 +449,12 @@ function wpss_get_currency_decimals( string $currency = '' ): int {
  *
  * @since 1.7.0
  *
- * @param float $base       Pre-tax amount (package price plus add-ons).
- * @param int   $vendor_id  Vendor user ID, for the rate filter.
- * @param int   $service_id Service post ID, for the rate filter.
- * @param int   $buyer_id   Who is buying, whose billing address picks the rate; 0 is the current user.
+ * @param float     $base       Pre-tax amount (package price plus add-ons).
+ * @param int       $vendor_id  Vendor user ID, for the rate filter.
+ * @param int       $service_id Service post ID, for the rate filter.
+ * @param int       $buyer_id   Who is buying, whose billing address picks the rate; 0 is the current user.
  * @param bool|null $inclusive True when $base already includes the tax (an exact total), null for the setting.
- * @return array{rate: float, amount: float, base: float, total: float, net: float, included: bool, label: string, enabled: bool, components: array<int, array<string, mixed>>, country: string, state: string}
+ * @return array{rate: float, amount: float, base: float, total: float, net: float, included: bool, label: string, enabled: bool, components: array<int, array<string, mixed>>, country: string, state: string, exemption: string, tax_number: string, vat_status: string, vat_checked_at: string}
  */
 function wpss_calculate_tax( float $base, int $vendor_id = 0, int $service_id = 0, int $buyer_id = 0, ?bool $inclusive = null ): array {
 	// A thin caller of the one quote (src/functions/tax.php), kept for its callers' shape.
@@ -473,21 +473,21 @@ function wpss_calculate_tax( float $base, int $vendor_id = 0, int $service_id = 
 	);
 
 	return array(
-		'enabled'    => $settings['enabled'],
-		'included'   => $quote['inclusive'] || ( $settings['enabled'] && $settings['inclusive'] ),
-		'label'      => $quote['label'],
-		'rate'       => $quote['rate'],
-		'base'       => $base,
-		'amount'     => $quote['tax'],
+		'enabled'        => $settings['enabled'],
+		'included'       => $quote['inclusive'] || ( $settings['enabled'] && $settings['inclusive'] ),
+		'label'          => $quote['label'],
+		'rate'           => $quote['rate'],
+		'base'           => $base,
+		'amount'         => $quote['tax'],
 		// Inclusive: the tax is already inside the price, so the buyer pays the
 		// base. Exclusive: it is added on top.
-		'total'      => $quote['gross'],
+		'total'          => $quote['gross'],
 		// The price without tax, in both modes - what commission is taken on.
 		// Tax is held for someone else; the platform never takes a cut of it.
-		'net'        => $quote['net'],
-		'components' => $quote['components'],
-		'country'    => $quote['country'],
-		'state'      => $quote['state'],
+		'net'            => $quote['net'],
+		'components'     => $quote['components'],
+		'country'        => $quote['country'],
+		'state'          => $quote['state'],
 		// Why no tax ('exempt', 'reverse_charge'), and the VAT number check (wpss_tax_decision()).
 		'exemption'      => $quote['exemption'],
 		'tax_number'     => $quote['tax_number'],
@@ -563,7 +563,7 @@ function wpss_order_tax_meta( float $rate, float $amount, bool $included, string
  * on one is taxed by the current settings, as it always was.
  *
  * @param object $order Order row (JSON meta string) or ServiceOrder (decoded meta array).
- * @return array{amount: float, rate: float, label: string, included: bool, entered_gross: bool, components: array<int, array<string, mixed>>, country: string, state: string, treatment: string, exemption: string, tax_number: string, vat_status: string, vat_checked_at: string}
+ * @return array{amount: float, rate: float, label: string, included: bool, entered_gross: bool, components: array<int, array<string, mixed>>, country: string, state: string, treatment: string, exemption: string, tax_number: string, vat_status: string, vat_checked_at: string, refunded: float}
  */
 function wpss_get_order_tax( object $order ): array {
 	$meta       = $order->meta ?? array();
@@ -587,20 +587,20 @@ function wpss_get_order_tax( object $order ): array {
 	}
 
 	return array(
-		'amount'     => $amount,
-		'rate'       => $rate,
-		'label'      => $label,
-		'included'   => ! empty( $meta['tax_included'] ),
+		'amount'         => $amount,
+		'rate'           => $rate,
+		'label'          => $label,
+		'included'       => ! empty( $meta['tax_included'] ),
 		// The admin typed this total with the tax inside it; its phases do not inherit "included".
-		'entered_gross' => ! empty( $meta['tax_entered_gross'] ),
-		'components' => array_map(
+		'entered_gross'  => ! empty( $meta['tax_entered_gross'] ),
+		'components'     => array_map(
 			static fn( array $c, int $i ): array => $c + array( 'refunded' => (float) ( $meta['tax_refunded_components'][ $i ] ?? 0 ) ),
 			$components,
 			array_keys( $components )
 		),
-		'country'    => (string) ( $meta['tax_country'] ?? '' ),
-		'state'      => (string) ( $meta['tax_state'] ?? '' ),
-		'treatment'  => in_array( $meta['tax_treatment'] ?? '', array( 'taxed', 'untaxed' ), true ) ? (string) $meta['tax_treatment'] : '',
+		'country'        => (string) ( $meta['tax_country'] ?? '' ),
+		'state'          => (string) ( $meta['tax_state'] ?? '' ),
+		'treatment'      => in_array( $meta['tax_treatment'] ?? '', array( 'taxed', 'untaxed' ), true ) ? (string) $meta['tax_treatment'] : '',
 		// '', 'exempt' or 'reverse_charge', with the number and the VAT check; wpss_tax_exemption_note() words it.
 		'exemption'      => (string) ( $meta['tax_exemption'] ?? '' ),
 		'tax_number'     => (string) ( $meta['tax_number'] ?? '' ),
@@ -692,7 +692,7 @@ function wpss_order_tax_rows( object $order ): array {
  * @param object $order The order before this refund (row or ServiceOrder).
  * @param float  $delta Refunded now.
  * @param bool   $rest  This refund takes the rest of the order.
- * @return array{share: float, meta: array<string, mixed>} The tax in this refund, and the order meta keys to save
+ * @return array{share: float, parts: array<int, float>, meta: array<string, mixed>} The tax in this refund, its share per component, and the order meta keys to save
  *                                                          (tax_refunded, tax_refunded_components; empty with no tax).
  */
 function wpss_refund_tax_share( object $order, float $delta, bool $rest ): array {

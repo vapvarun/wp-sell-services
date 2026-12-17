@@ -190,7 +190,7 @@ class OrderScreen {
 			// Cast to float IS the sanitisation for a money field; there is no
 			// sanitize_* that returns a float. Nonce is verified above.
 			// phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized
-			$amount     = isset( $_POST['refund_amount'] ) ? (float) wp_unslash( $_POST['refund_amount'] ) : 0.0;
+			$amount = isset( $_POST['refund_amount'] ) ? (float) wp_unslash( $_POST['refund_amount'] ) : 0.0;
 			// Partial when less than what is still refundable, compared in the order currency's minor units;
 			// otherwise the rest of the order (the engine refunds what is left for a null amount).
 			$currency   = (string) $order->currency;

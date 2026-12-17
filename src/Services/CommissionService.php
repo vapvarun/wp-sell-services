@@ -372,9 +372,9 @@ class CommissionService {
 	 *
 	 * @since 2.1.0
 	 *
-	 * @param int   $order_id   Order (or sub-order) ID.
-	 * @param array $commission Commission breakdown; vendor_earnings is what was credited.
-	 * @param int   $vendor_id  Vendor credited.
+	 * @param int                  $order_id   Order (or sub-order) ID.
+	 * @param array<string, mixed> $commission Commission breakdown; vendor_earnings is what was credited.
+	 * @param int                  $vendor_id  Vendor credited.
 	 * @return void
 	 */
 	public static function offset_connect_split( int $order_id, array $commission, int $vendor_id ): void {

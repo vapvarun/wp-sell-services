@@ -290,6 +290,8 @@ Full tax support: rates by country and state, invoices, a tax report, exempt buy
 * Improve  - The profile State field is a list wherever the country's states are known.
 * Fix      - With an SEO plugin active, a service checkout and a vendor profile no longer show a blog post's title and schema; both now open as their own page.
 * Fix      - With or without an SEO plugin, each dashboard tab is named for its section (My orders, Favorites), and a Post a request page keeps its own title.
+* Fix      - The tax rates table uses the full width: state names show in full, each tax sits on one line, and it says when tax is off.
+* Fix      - On a phone, a long dashboard page title wraps instead of being cut (Earnings & payouts).
 * Fix      - Cancelling with the reason "Other" asks for the details, so the other side and the admin know why.
 * Fix      - A dispute a vendor opens by declining a cancellation shows the buyer's reason and details.
 * Fix      - The [wpss_vendor_profile] shortcode no longer prints a second page when a page builder or a block template renders it.
@@ -324,6 +326,7 @@ Full tax support: rates by country and state, invoices, a tax report, exempt buy
 * Fix      - The order page, admin order screen, sales history, REST and orders CSV show the same vendor earnings after a refund made before the vendor was paid.
 * Fix      - A retried earnings credit after a partial refund no longer reduces the vendor's share twice.
 * Fix      - Order emails show the discount the order page and invoice show.
+* Fix      - An invoice printed or saved as PDF from a browser in dark mode keeps its labels dark on white, so they stay readable.
 * Fix      - Balances, the order page, private offers, the admin refund form and checkout keep a three-decimal (KWD) or zero-decimal (JPY) currency's own decimals.
 * Fix      - A milestone contract's paid total counts partial refunds, and a vendor's tips total leaves out refunded and pending tips.
 * Fix      - A vendor's average commission rate is worked out on the amount before tax.

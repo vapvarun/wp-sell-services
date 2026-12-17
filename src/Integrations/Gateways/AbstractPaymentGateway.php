@@ -656,9 +656,9 @@ abstract class AbstractPaymentGateway implements PaymentGatewayInterface {
 	 *
 	 * @since 2.1.0
 	 *
-	 * @param array<string, mixed>               $out   Sanitized settings about to be saved.
-	 * @param array<string, mixed>               $saved Settings saved before this submit.
-	 * @param array<string, string[]>            $keys  Mode ('test', 'live') => the setting keys that hold its credentials.
+	 * @param array<string, mixed>                          $out   Sanitized settings about to be saved.
+	 * @param array<string, mixed>                          $saved Settings saved before this submit.
+	 * @param array<string, string[]>                       $keys  Mode ('test', 'live') => the setting keys that hold its credentials.
 	 * @param callable(array<string, mixed>, string): ?bool $probe Asks the processor: true accepted, false refused, null no answer.
 	 * @return array<string, mixed> $out with the flags.
 	 */
@@ -775,9 +775,9 @@ abstract class AbstractPaymentGateway implements PaymentGatewayInterface {
 	 *
 	 * @since 2.1.0
 	 *
-	 * @param string               $option_name The gateway's option.
-	 * @param array<string, mixed> $settings    Its saved settings.
-	 * @param array<string, array> $fields      Field definitions: label, type (text, number, textarea,
+	 * @param string                              $option_name The gateway's option.
+	 * @param array<string, mixed>                $settings    Its saved settings.
+	 * @param array<string, array<string, mixed>> $fields Field definitions: label, type (text, number, textarea,
 	 *                                          checkbox, password), description, default, step, min, max.
 	 * @return void
 	 */
@@ -801,11 +801,11 @@ abstract class AbstractPaymentGateway implements PaymentGatewayInterface {
 	/**
 	 * One gateway settings control.
 	 *
-	 * @param string $option_name The gateway's option.
-	 * @param string $id          Control id.
-	 * @param string $key         Field key.
-	 * @param array  $field       Field definition.
-	 * @param mixed  $value       Saved value.
+	 * @param string               $option_name The gateway's option.
+	 * @param string               $id          Control id.
+	 * @param string               $key         Field key.
+	 * @param array<string, mixed> $field Field definition.
+	 * @param mixed                $value       Saved value.
 	 * @return void
 	 */
 	private function render_settings_control( string $option_name, string $id, string $key, array $field, $value ): void {

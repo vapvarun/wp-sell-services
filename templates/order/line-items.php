@@ -22,11 +22,11 @@ if ( empty( $wpss_order ) ) {
 	return;
 }
 
-$wpss_items     = $wpss_order->get_items();
-$wpss_currency  = (string) $wpss_order->currency;
-$wpss_tax_info  = wpss_get_order_tax( $wpss_order );
-$wpss_tax       = $wpss_tax_info['amount'];
-$wpss_included  = $wpss_tax_info['included'];
+$wpss_items    = $wpss_order->get_items();
+$wpss_currency = (string) $wpss_order->currency;
+$wpss_tax_info = wpss_get_order_tax( $wpss_order );
+$wpss_tax      = $wpss_tax_info['amount'];
+$wpss_included = $wpss_tax_info['included'];
 // One row per tax (GST, PST), or a zero row saying why none was charged (reverse charge, exempt).
 $wpss_tax_rows = wpss_order_tax_rows( $wpss_order );
 // A coupon or a custom price moves the Total away from the lines: the same row the invoice and the emails show.

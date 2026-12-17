@@ -60,7 +60,8 @@ class TaxReportService {
 					$each( self::sale_line( $row ) );
 				}
 			}
-		} while ( count( $rows ) === self::BATCH );
+			$more = self::BATCH === count( $rows );
+		} while ( $more );
 
 		// Refunds: by the date each was made. shortcut: refunded_amount has no index, so this reads every
 		// refunded order paid before the end in id batches; add an index if refunds ever reach the tens of thousands.
@@ -97,7 +98,8 @@ class TaxReportService {
 					}
 				}
 			}
-		} while ( count( $rows ) === self::BATCH );
+			$more = self::BATCH === count( $rows );
+		} while ( $more );
 	}
 
 	/**
@@ -132,13 +134,13 @@ class TaxReportService {
 			$from,
 			$to,
 			static function ( array $line ) use ( &$out ): void {
-				$cur = $line['currency'];
+				$cur           = $line['currency'];
 				$out[ $cur ] ??= array(
 					'rows'    => array(),
 					'untaxed' => array(),
 					'totals'  => array_fill_keys( array( 'sales', 'net', 'tax', 'refunds', 'refunded_tax' ), 0 ),
 				);
-				$sale = 'sale' === $line['type'];
+				$sale          = 'sale' === $line['type'];
 				if ( $sale ) {
 					++$out[ $cur ]['totals']['sales'];
 				} else {
@@ -149,18 +151,18 @@ class TaxReportService {
 				$out[ $cur ]['totals']['tax'] += $line['tax'];
 
 				if ( 'taxed' !== $line['treatment'] ) {
-					$bucket                            = $out[ $cur ]['untaxed'][ $line['treatment'] ] ?? array(
+					$bucket                                       = $out[ $cur ]['untaxed'][ $line['treatment'] ] ?? array(
 						'count' => 0,
 						'net'   => 0,
 					);
-					$bucket['count']                  += $sale ? 1 : 0;
-					$bucket['net']                    += $line['net'];
+					$bucket['count']                             += $sale ? 1 : 0;
+					$bucket['net']                               += $line['net'];
 					$out[ $cur ]['untaxed'][ $line['treatment'] ] = $bucket;
 					return;
 				}
 				foreach ( $line['parts'] as $part ) {
-					$key = $line['country'] . '|' . $line['state'] . '|' . $part['name'] . '|' . $part['rate'];
-					$row = $out[ $cur ]['rows'][ $key ] ?? array(
+					$key             = $line['country'] . '|' . $line['state'] . '|' . $part['name'] . '|' . $part['rate'];
+					$row             = $out[ $cur ]['rows'][ $key ] ?? array(
 						'country'  => $line['country'],
 						'state'    => $line['state'],
 						'name'     => $part['name'],

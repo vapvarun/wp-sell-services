@@ -22,7 +22,7 @@ $check = static function ( string $label, bool $ok, string $detail = '' ) use ( 
 };
 
 // 1. Every surface goes through the partial and none prints its own tier badge.
-foreach ( array( 'content-service-card.php', 'partials/vendor-card.php', 'vendor/profile.php' ) as $tpl ) {
+foreach ( array( 'content-service-card.php', 'partials/vendor-card.php', 'vendor/profile-content.php' ) as $tpl ) {
 	$src = (string) file_get_contents( WPSS_PLUGIN_DIR . 'templates/' . $tpl );
 	$check( "$tpl renders the badge through partials/vendor-level-badge.php", str_contains( $src, "'partials/vendor-level-badge.php'" ) );
 	$check( "$tpl prints no tier badge markup of its own", ! preg_match( '/wpss-seller-badge--<\?php|wpss-seller-badge--new/', $src ) );

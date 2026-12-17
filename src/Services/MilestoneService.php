@@ -986,7 +986,7 @@ class MilestoneService {
 			// Refunded was paid and came back, so it is contracted but no longer paid. What a phase paid, and its
 			// commission and earnings, come from the one revenue reader, so a partly refunded phase counts its net.
 			if ( 'paid' === ( $phase['payment_status'] ?? '' ) && 'refunded' !== $status ) {
-				$money = wpss_get_order_revenue(
+				$money           = wpss_get_order_revenue(
 					(object) array(
 						'id'              => (int) $phase['id'],
 						'status'          => $status,

@@ -2401,7 +2401,7 @@ class Admin {
 			foreach ( $rows as $row ) {
 				$last_id = (int) $row->id;
 				// The row's own currency precision, so a three-decimal or zero-decimal store exports what was charged.
-				$dec = wpss_get_currency_decimals( (string) $row->currency );
+				$dec   = wpss_get_currency_decimals( (string) $row->currency );
 				$tax   = wpss_get_order_tax( $row );
 				$money = wpss_get_order_revenue( $row ); // The one earnings reader, as every screen reads it.
 				wpss_fputcsv(
@@ -3224,7 +3224,7 @@ class Admin {
 						<?php
 						$wpss_already_refunded = wpss_get_order_refunded_amount( $order );
 						// Worked out in minor units (the money rule: compare and subtract stored amounts as integers).
-						$wpss_refundable_left  = wpss_amount_from_minor_units( max( 0, wpss_amount_to_minor_units( (float) $order->total, (string) $order->currency ) - wpss_amount_to_minor_units( $wpss_already_refunded, (string) $order->currency ) ), (string) $order->currency );
+						$wpss_refundable_left = wpss_amount_from_minor_units( max( 0, wpss_amount_to_minor_units( (float) $order->total, (string) $order->currency ) - wpss_amount_to_minor_units( $wpss_already_refunded, (string) $order->currency ) ), (string) $order->currency );
 						?>
 						<div class="postbox">
 							<h2 class="hndle" style="padding: 0 12px;"><?php esc_html_e( 'Admin actions', 'wp-sell-services' ); ?></h2>

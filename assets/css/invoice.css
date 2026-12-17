@@ -31,4 +31,4 @@ body { margin: 0; background: var(--wpss-inv-bg, #fff); }
 	.wpss-invoice__meta { text-align: start; }
 	.wpss-invoice th, .wpss-invoice td { padding: 8px 4px; }
 }
-@media print { .wpss-invoice__print { display: none; } .wpss-invoice { padding: 0; } :root { --wpss-inv-ink: #000; --wpss-inv-bg: #fff; --wpss-inv-accent: #f6f7f7; } }
+@media print { .wpss-invoice__print { display: none; } .wpss-invoice { padding: 0; } :root { --wpss-inv-ink: #000; --wpss-inv-muted: #50575e; --wpss-inv-line: #dcdcde; --wpss-inv-bg: #fff; --wpss-inv-accent: #f6f7f7; } }

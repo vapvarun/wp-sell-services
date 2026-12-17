@@ -108,7 +108,17 @@ class SEO {
 
 		if ( ! empty( $route['noindex'] ) ) {
 			add_filter( 'wp_robots', 'wp_robots_no_robots', 30 );
-			add_filter( 'rank_math/frontend/robots', static fn( $robots ): array => array_merge( (array) $robots, array( 'index' => 'noindex', 'follow' => 'nofollow' ) ), 30 );
+			add_filter(
+				'rank_math/frontend/robots',
+				static fn( $robots ): array => array_merge(
+					(array) $robots,
+					array(
+						'index'  => 'noindex',
+						'follow' => 'nofollow',
+					)
+				),
+				30
+			);
 			return;
 		}
 
