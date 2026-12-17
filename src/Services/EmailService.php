@@ -515,7 +515,15 @@ class EmailService {
 				array(
 					'recipient'     => $vendor,
 					'email_heading' => $is_tip ? __( 'A tip is waiting for payment', 'wp-sell-services' ) : __( 'A new order is waiting for payment', 'wp-sell-services' ),
-					'content'       => $note . ' ' . ( $is_tip ? __( 'You do not need to do anything; we will email you when it is credited.', 'wp-sell-services' ) : __( 'You do not need to do anything yet; we will email you when work can start.', 'wp-sell-services' ) ),
+					'content'       => $is_tip
+						? sprintf(
+							/* translators: 1: order number, 2: service title, 3: total */
+							__( 'Tip #%1$s on %2$s (%3$s) was sent with offline payment and is waiting for payment. You do not need to do anything; we will email you when it is credited to you.', 'wp-sell-services' ),
+							esc_html( $order->order_number ),
+							esc_html( $title ),
+							esc_html( $total )
+						)
+						: $note . ' ' . __( 'You do not need to do anything yet; we will email you when work can start.', 'wp-sell-services' ),
 					'button_url'    => wpss_get_order_url( $order_id ),
 					'button_text'   => __( 'View order', 'wp-sell-services' ),
 					'order'         => $order,

@@ -45,6 +45,7 @@ try {
 	$check( 'tip: three emails (buyer, owner, vendor)', 3 === count( $tip ), (string) count( $tip ) );
 	$check( 'tip: no email says the work starts', false === stripos( $all, 'starts' ) && false === stripos( $all, 'work can start' ), substr( $all, 0, 300 ) );
 	$check( 'tip: they say the vendor is credited', substr_count( $all, 'credited' ) >= 3, (string) substr_count( $all, 'credited' ) );
+	$check( 'tip: the vendor is spoken to as "you", not "the vendor"', false === stripos( (string) end( $tip ), 'the vendor is credited' ) && false !== stripos( (string) end( $tip ), 'credited to you' ), (string) end( $tip ) );
 
 	$service = implode( ' | ', $send( '' ) );
 	$check( 'service order: keeps "It starts" wording', false !== stripos( $service, 'starts as soon as your payment is confirmed' ) && false !== stripos( $service, 'work can start' ) );
