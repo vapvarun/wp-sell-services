@@ -349,12 +349,31 @@ function wpss_store_is_live(): bool {
 		}
 	}
 
+	return wpss_store_has_real_order();
+}
+
+/**
+ * Whether an order exists that was paid some other way than the Test gateway and is not sample data.
+ *
+ * @since 2.1.0
+ *
+ * @return bool
+ */
+function wpss_store_has_real_order(): bool {
 	global $wpdb;
 
 	// An order with no payment method yet (demo-seeded or an unpaid checkout) proves nothing: only one paid some other way than Test does.
+	// Demo orders do not count whatever method they carry: sample data made before 2.0.0 recorded 'standalone', so a site
+	// updated with sample orders latched demo payments off and checkout offered nothing (Basecamp 10560538394). A demo
+	// order is one on a service the sample data marked with _wpss_demo_content.
 	// shortcut: unindexed on payment_method, but LIMIT 1 stops at the first real order and the answer latches; index it if demo stores grow huge.
 	// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
-	return (bool) $wpdb->get_var( "SELECT 1 FROM {$wpdb->prefix}wpss_orders WHERE payment_method <> 'test' LIMIT 1" );
+	return (bool) $wpdb->get_var(
+		"SELECT 1 FROM {$wpdb->prefix}wpss_orders o
+		WHERE o.payment_method <> 'test'
+		AND NOT EXISTS ( SELECT 1 FROM {$wpdb->postmeta} m WHERE m.post_id = o.service_id AND m.meta_key = '_wpss_demo_content' )
+		LIMIT 1"
+	);
 }
 
 /**
