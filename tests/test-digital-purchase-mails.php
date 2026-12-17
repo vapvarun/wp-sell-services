@@ -100,7 +100,8 @@ try {
 	$oid  = $pay();
 	$subj = $subjects();
 	$check( 'without a file the order waits in progress', 'in_progress' === wpss_get_order( $oid )->status );
-	$check( 'and both sides get the in progress email, not a download receipt', false !== stripos( $subj, 'in progress' ) && ! str_contains( $subj, 'New sale' ), $subj );
+	// Paid straight into work, so both sides get the new-order emails (2551b974), not a download receipt.
+	$check( 'and both sides get the new-order emails, not a download receipt', str_contains( $subj, 'Order confirmed' ) && str_contains( $subj, 'New service order' ) && ! str_contains( $subj, 'New sale' ), $subj );
 } finally {
 	$order_ids = array_map( 'intval', $f->orders );
 	if ( $order_ids ) {
