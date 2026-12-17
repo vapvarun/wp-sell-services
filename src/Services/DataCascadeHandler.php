@@ -285,6 +285,10 @@ class DataCascadeHandler {
 			'withdrawals'         => array( 'vendor_id' => array( 'details' ) ),
 			'proposals'           => array( 'vendor_id' => array() ),
 			'deliveries'          => array( 'vendor_id' => array() ),
+			'payment_receipts'    => array(
+				'uploaded_by' => array( 'note' ),
+				'verified_by' => array(),
+			),
 			'messages'            => array( 'sender_id' => array() ),
 			'dispute_messages'    => array( 'sender_id' => array() ),
 			'disputes'            => array(
@@ -337,6 +341,9 @@ class DataCascadeHandler {
 
 		// Delete deliveries.
 		$this->delete_where( 'deliveries', 'order_id', $order_id );
+
+		// Delete payment receipts; their files went with wpss_delete_order_files() above.
+		$this->delete_where( 'payment_receipts', 'order_id', $order_id );
 
 		// Delete extension requests.
 		$this->delete_where( 'extension_requests', 'order_id', $order_id );

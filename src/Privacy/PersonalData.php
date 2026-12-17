@@ -96,7 +96,7 @@ class PersonalData {
 			__( 'If you enter an EU VAT number, we send it with its country code to VIES, the European Commission\'s VAT number check, to confirm it is valid. The number and whether it was confirmed are kept on the order.', 'wp-sell-services' ),
 			__( 'Card and PayPal payments are taken by the payment provider the site uses (such as Stripe or PayPal): you enter your card or PayPal details with them, not with us. We send them the amount and the order reference and keep the payment reference they return, and for PayPal the payer email they report.', 'wp-sell-services' ),
 			__( 'If you sell on this marketplace, we also store your vendor profile, portfolio, earnings, withdrawals and the payout details you give us, such as a PayPal email or bank details.', 'wp-sell-services' ),
-			__( 'When you ask for your data to be erased, your billing details, vendor profile, portfolio, saved items and notifications are deleted. Orders, deliveries, messages, disputes, reviews, proposals, earnings and withdrawals are kept with your name removed and their addresses, payout details and notes blanked, because they belong to the other party as well and the site owner needs them for accounting and tax records.', 'wp-sell-services' ),
+			__( 'When you ask for your data to be erased, your billing details, vendor profile, portfolio, saved items and notifications are deleted. Orders, deliveries, payment receipts, messages, disputes, reviews, proposals, earnings and withdrawals are kept with your name removed and their addresses, payment references, payout details and notes blanked, because they belong to the other party as well and the site owner needs them for accounting and tax records.', 'wp-sell-services' ),
 		);
 
 		$content = '<h2>' . esc_html__( 'Marketplace', 'wp-sell-services' ) . '</h2><p>' . implode( '</p><p>', array_map( 'esc_html', $paragraphs ) ) . '</p>';
@@ -348,7 +348,7 @@ class PersonalData {
 			'items_retained' => true,
 			'messages'       => array(
 				__( 'Removed: the account, vendor profile, portfolio, saved items, notifications, devices, app passwords and sessions, and abuse reports filed by or about this member. Listings were taken down.', 'wp-sell-services' ),
-				__( 'Kept and anonymised: orders, deliveries, requirement answers, messages, disputes, reviews, proposals, the earnings ledger and withdrawals. The member is shown on them as a deleted user, and their billing address, reviewer name, vendor notes and payout details on those rows were blanked. They belong to the other party as well, and the marketplace owner needs them for accounting and tax records.', 'wp-sell-services' ),
+				__( 'Kept and anonymised: orders, deliveries, payment receipts and their files, requirement answers, messages, disputes, reviews, proposals, the earnings ledger and withdrawals. The member is shown on them as a deleted user, and their billing address, payment reference, reviewer name, vendor notes and payout details on those rows were blanked. They belong to the other party as well, and the marketplace owner needs them for accounting and tax records.', 'wp-sell-services' ),
 			),
 			'done'           => true,
 		);
@@ -398,6 +398,19 @@ class PersonalData {
 					'version'    => __( 'Version', 'wp-sell-services' ),
 					'status'     => __( 'Status', 'wp-sell-services' ),
 					'created_at' => __( 'Delivered', 'wp-sell-services' ),
+				),
+			),
+			// Proof of an offline payment: often a bank statement, the most personal file a buyer uploads.
+			'receipts'         => array(
+				'label'  => __( 'Marketplace payment receipts', 'wp-sell-services' ),
+				'sql'    => "SELECT * FROM {$p}payment_receipts WHERE uploaded_by = %d ORDER BY id DESC",
+				'params' => 1,
+				'fields' => array(
+					'order_id'    => __( 'Order', 'wp-sell-services' ),
+					'note'        => __( 'Payment reference', 'wp-sell-services' ),
+					'attachments' => array( __( 'Files', 'wp-sell-services' ), array( $this, 'file_names' ) ),
+					'status'      => __( 'Status', 'wp-sell-services' ),
+					'created_at'  => __( 'Uploaded', 'wp-sell-services' ),
 				),
 			),
 			'requirements'     => array(
@@ -532,6 +545,20 @@ class PersonalData {
 		}
 
 		return $items;
+	}
+
+	/**
+	 * The names of the files in a stored attachments list.
+	 *
+	 * @since 2.1.0
+	 *
+	 * @param string $json JSON list of file records.
+	 * @return string
+	 */
+	public function file_names( string $json ): string {
+		$files = json_decode( $json, true );
+
+		return is_array( $files ) ? implode( ', ', array_filter( array_map( static fn( $file ): string => is_array( $file ) ? (string) ( $file['name'] ?? '' ) : '', $files ) ) ) : '';
 	}
 
 	/**
