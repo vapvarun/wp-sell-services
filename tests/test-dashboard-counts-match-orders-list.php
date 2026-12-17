@@ -46,7 +46,8 @@ $check( 'Completed tile = its list', (int) $agg->completed === $list_total( arra
 
 global $wpdb;
 $all = (int) $wpdb->get_var( "SELECT COUNT(*) FROM {$wpdb->prefix}wpss_orders" ); // phpcs:ignore WordPress.DB
-$check( 'the unfiltered list still shows every row', $all === $list_total( array() ) );
+// The default view is service orders; "All types" is the unfiltered one.
+$check( 'the All types list still shows every row', $all === $list_total( array( 'suborder_type' => 'all' ) ), $all . ' vs ' . $list_total( array( 'suborder_type' => 'all' ) ) );
 
 $_GET = array();
 echo $fails ? "FAILED {$fails}\n" : "OK\n";

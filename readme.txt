@@ -313,7 +313,7 @@ Full tax support: rates by country and state, invoices, a tax report, exempt buy
 * Fix      - The audit log row for a plan Stripe would not cancel shows the subscription id, Stripe's reason, and the deleted account's user id.
 * Fix      - Paid digital purchases show in the buyer's downloads again, and the abandoned-milestone sweep never cancels a contract milestone, after an order's details were updated.
 * Fix      - Each vendor profile gives search engines its own canonical link and title instead of the Vendors page, and theme builders treat profile and single-service checkout pages as real pages; the checkout is kept out of search.
-* Fix      - The order abilities for AI agents can accept and cancel an order, and the withdrawal ability reaches its route.
+* Fix      - Abilities for AI agents send each REST route the fields it expects: accepting, delivering and cancelling an order, withdrawals, messages, reviews, service and request posting, price filters and unread notifications all work.
 * Dev      - wpss_tax_quote() is the one tax formula and wpss_tax_settings() the one reader, shared with the other Wbcom plugins through the wbcom_tax_rules and wbcom_business_details options.
 * Dev      - New wpss_order_meta_sql() reads one order meta key in SQL; use it instead of LIKE on the meta text.
 * Dev      - New filter wpss_stripe_webhook_retry lets a Stripe webhook listener ask Stripe to resend an event it could not handle yet.

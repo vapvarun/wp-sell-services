@@ -1913,6 +1913,13 @@ class ServicesController extends RestController {
 						'items'       => array( 'type' => array( 'integer', 'string' ) ),
 						'context'     => array( 'view', 'edit' ),
 					),
+					'packages'     => array(
+						// Read on create and update and returned on every read; it was never declared.
+						'description' => __( 'Pricing packages: name, description, price, delivery_days, revisions.', 'wp-sell-services' ),
+						// A list or keyed by tier: clients send both.
+						'type'        => array( 'array', 'object' ),
+						'context'     => array( 'view', 'edit' ),
+					),
 					'tags'         => array(
 						'description' => __( 'Tags.', 'wp-sell-services' ),
 						'type'        => 'array',

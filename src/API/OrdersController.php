@@ -291,8 +291,12 @@ class OrdersController extends RestController {
 							'type'        => 'string',
 							'required'    => true,
 						),
-						'reason' => array(
+						'reason'  => array(
 							'description' => __( 'Reason for action (required for reject, cancel, dispute).', 'wp-sell-services' ),
+							'type'        => 'string',
+						),
+						'message' => array(
+							'description' => __( 'deliver only: the delivery note. A delivery needs a note or files.', 'wp-sell-services' ),
 							'type'        => 'string',
 						),
 						'amount' => array(

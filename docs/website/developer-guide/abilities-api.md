@@ -52,20 +52,23 @@ All are exposed to REST (`show_in_rest`) and none are marked destructive.
 | `wpss/browse-services` | Public | Yes | `search`, `category`, `min_price`, `max_price`, `sort_by`, `page`, `per_page` |
 | `wpss/view-service` | Public | Yes | `id` |
 | `wpss/create-service` | `wpss_manage_services` | No | `title`, `description`, `category`, `packages[]` |
-| `wpss/manage-orders` | Logged in | No | `action` (`list`, `view`, `accept`, `deliver`, `complete`, `cancel`), `order_id`, `reason` (required for `cancel`), `status`, `page`, `per_page` |
+| `wpss/manage-orders` | Logged in | No | `action` (`list`, `view`, `accept`, `deliver`, `complete`, `cancel`), `order_id`, `reason` (required for `cancel`), `message` (required for `deliver`), `status`, `page`, `per_page` |
 | `wpss/send-message` | Logged in | No | `order_id`, `message` |
-| `wpss/view-earnings` | `wpss_manage_services` | Yes | `period` |
-| `wpss/request-withdrawal` | `wpss_manage_services` | No | `amount`, `method` |
+| `wpss/view-earnings` | `wpss_manage_services` | Yes | none (all-time summary) |
+| `wpss/request-withdrawal` | `wpss_manage_services` | No | `amount`, `method` (both required) |
 | `wpss/post-buyer-request` | Logged in | No | `title`, `description`, `budget`, `category`, `deadline` |
 | `wpss/submit-proposal` | `wpss_respond_to_requests` | No | `request_id`, `price`, `delivery_days`, `cover_letter` |
-| `wpss/leave-review` | Logged in | No | `order_id`, `rating`, `comment` |
+| `wpss/leave-review` | Logged in | No | `order_id`, `rating`, `comment` (all required) |
 | `wpss/view-notifications` | Logged in | Yes | `unread_only`, `page`, `per_page` |
-| `wpss/manage-favorites` | Logged in | No | `action`, `service_id` |
+| `wpss/manage-favorites` | Logged in | No | `action`, `service_id` (for `add` and `remove`) |
 
 `wpss/browse-services` and `wpss/view-service` are the only two with a permission
 callback that returns `true` unconditionally -- they expose the same public
 catalog a visitor can already see. Everything else requires at least a logged-in
 user.
+
+Every ability sends its route exactly the fields that route declares; `tests/test-abilities-reach-real-routes.php`
+checks this for each one.
 
 `wpss/manage-orders` and `wpss/manage-favorites` take an `action` enum rather
 than splitting into one ability per verb, which keeps the surface small for

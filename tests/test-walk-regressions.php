@@ -232,6 +232,8 @@ if ( $vendor_user && $vendors_page ) {
 	$_GET['vendor']       = $vendor_user->user_nicename;
 	$GLOBALS['wp_query']  = new WP_Query( array( 'page_id' => $vendors_page ) );
 	$GLOBALS['wp_query']->the_post();
+	// A real request runs both: the route's identity (and title) on `wp`, then the template.
+	( new \WPSellServices\SEO\SEO() )->align_route_identity();
 	$template = ( new TemplateLoader() )->template_include( 'page.php' );
 	$check( '?vendor= on the directory page renders the profile route', str_ends_with( $template, 'vendor/profile.php' ) );
 	$check( '  document title names the vendor', str_contains( wp_get_document_title(), wpss_get_member_display_name( $vendor_id ) ) );

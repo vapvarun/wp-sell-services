@@ -316,6 +316,10 @@ class AbilitiesRegistrar {
 							'type'        => 'string',
 							'description' => __( 'Why the order is cancelled (required for cancel).', 'wp-sell-services' ),
 						),
+						'message'  => array(
+							'type'        => 'string',
+							'description' => __( 'The delivery note (required for deliver).', 'wp-sell-services' ),
+						),
 						'order_id' => array(
 							'type'        => 'integer',
 							'description' => __( 'The order ID (required for single-order actions).', 'wp-sell-services' ),
@@ -421,13 +425,7 @@ class AbilitiesRegistrar {
 				'category'            => 'wpss-marketplace',
 				'input_schema'        => array(
 					'type'                 => 'object',
-					'properties'           => array(
-						'period' => array(
-							'type'        => 'string',
-							'enum'        => array( '7d', '30d', '90d', '1y', 'all' ),
-							'description' => __( 'Time period for earnings summary.', 'wp-sell-services' ),
-						),
-					),
+					'properties'           => new \stdClass(),
 					'additionalProperties' => false,
 				),
 				'output_schema'       => array(
@@ -474,7 +472,7 @@ class AbilitiesRegistrar {
 				'category'            => 'wpss-marketplace',
 				'input_schema'        => array(
 					'type'                 => 'object',
-					'required'             => array( 'amount' ),
+					'required'             => array( 'amount', 'method' ),
 					'properties'           => array(
 						'amount' => array(
 							'type'        => 'number',
@@ -650,7 +648,7 @@ class AbilitiesRegistrar {
 				'category'            => 'wpss-marketplace',
 				'input_schema'        => array(
 					'type'                 => 'object',
-					'required'             => array( 'order_id', 'rating' ),
+					'required'             => array( 'order_id', 'rating', 'comment' ),
 					'properties'           => array(
 						'order_id' => array(
 							'type'        => 'integer',
@@ -766,7 +764,7 @@ class AbilitiesRegistrar {
 				'category'            => 'wpss-marketplace',
 				'input_schema'        => array(
 					'type'                 => 'object',
-					'required'             => array( 'action', 'service_id' ),
+					'required'             => array( 'action' ),
 					'properties'           => array(
 						'action'     => array(
 							'type'        => 'string',
@@ -814,12 +812,18 @@ class AbilitiesRegistrar {
 		$input = is_array( $input ) ? $input : array();
 
 		$request = new \WP_REST_Request( 'GET', '/' . self::API_NAMESPACE . '/services' );
-		$request->set_query_params(
+		// Leave out filters the caller did not give: the price params are numbers and refuse ''.
+		$filters = array_filter(
 			array(
-				'search'    => $input['search'] ?? '',
-				'category'  => $input['category'] ?? '',
-				'min_price' => $input['min_price'] ?? '',
-				'max_price' => $input['max_price'] ?? '',
+				'search'    => $input['search'] ?? null,
+				'category'  => $input['category'] ?? null,
+				'min_price' => $input['min_price'] ?? null,
+				'max_price' => $input['max_price'] ?? null,
+			),
+			static fn( $value ): bool => null !== $value && '' !== $value
+		);
+		$request->set_query_params(
+			$filters + array(
 				// REST reads orderby/order, not sort_by: translate the ability's names.
 				'orderby'   => array(
 					'price_low'  => 'price',
@@ -875,6 +879,11 @@ class AbilitiesRegistrar {
 		$input = is_array( $input ) ? $input : array();
 
 		$request = new \WP_REST_Request( 'POST', '/' . self::API_NAMESPACE . '/services' );
+		// The route reads a categories list; the ability takes one category.
+		if ( isset( $input['category'] ) ) {
+			$input['categories'] = array( (int) $input['category'] );
+			unset( $input['category'] );
+		}
 		$request->set_body_params( $input );
 
 		$response = rest_do_request( $request );
@@ -915,9 +924,15 @@ class AbilitiesRegistrar {
 			// The order action route names accepting an order 'start'.
 			$route   = 'accept' === $action ? 'start' : sanitize_key( $action );
 			$request = new \WP_REST_Request( 'POST', '/' . self::API_NAMESPACE . '/orders/' . (int) $input['order_id'] . '/' . $route );
-			if ( isset( $input['reason'] ) ) {
-				$request->set_body_params( array( 'reason' => (string) $input['reason'] ) );
-			}
+			$request->set_body_params(
+				array_filter(
+					array(
+						'reason'  => isset( $input['reason'] ) ? (string) $input['reason'] : null,
+						'message' => isset( $input['message'] ) ? (string) $input['message'] : null,
+					),
+					'is_string'
+				)
+			);
 		}
 
 		$response = rest_do_request( $request );
@@ -943,7 +958,7 @@ class AbilitiesRegistrar {
 		}
 
 		$request = new \WP_REST_Request( 'POST', '/' . self::API_NAMESPACE . '/orders/' . (int) $input['order_id'] . '/messages' );
-		$request->set_body_params( array( 'content' => $input['message'] ) );
+		$request->set_body_params( array( 'message' => $input['message'] ) );
 
 		$response = rest_do_request( $request );
 
@@ -963,10 +978,8 @@ class AbilitiesRegistrar {
 	public function execute_view_earnings( $input = array() ) {
 		$input = is_array( $input ) ? $input : array();
 
+		// The summary is all-time: the route takes no period.
 		$request = new \WP_REST_Request( 'GET', '/' . self::API_NAMESPACE . '/earnings/summary' );
-		if ( ! empty( $input['period'] ) ) {
-			$request->set_query_params( array( 'period' => $input['period'] ) );
-		}
 
 		$response = rest_do_request( $request );
 
@@ -994,7 +1007,7 @@ class AbilitiesRegistrar {
 		$request->set_body_params(
 			array(
 				'amount' => $input['amount'],
-				'method' => $input['method'] ?? '',
+				'method' => (string) ( $input['method'] ?? '' ),
 			)
 		);
 
@@ -1017,6 +1030,12 @@ class AbilitiesRegistrar {
 		$input = is_array( $input ) ? $input : array();
 
 		$request = new \WP_REST_Request( 'POST', '/' . self::API_NAMESPACE . '/buyer-requests' );
+		// The route takes a budget range; the ability's single budget is a fixed price.
+		if ( isset( $input['budget'] ) ) {
+			$input['budget_min'] = (float) $input['budget'];
+			$input['budget_max'] = (float) $input['budget'];
+			unset( $input['budget'] );
+		}
 		$request->set_body_params( $input );
 
 		$response = rest_do_request( $request );
@@ -1075,8 +1094,8 @@ class AbilitiesRegistrar {
 		$request = new \WP_REST_Request( 'POST', '/' . self::API_NAMESPACE . '/orders/' . (int) $input['order_id'] . '/review' );
 		$request->set_body_params(
 			array(
-				'rating'  => $input['rating'],
-				'comment' => $input['comment'] ?? '',
+				'rating' => $input['rating'],
+				'review' => $input['comment'] ?? '',
 			)
 		);
 
@@ -1101,10 +1120,9 @@ class AbilitiesRegistrar {
 		$request = new \WP_REST_Request( 'GET', '/' . self::API_NAMESPACE . '/notifications' );
 		$request->set_query_params(
 			array(
-				'unread_only' => ! empty( $input['unread_only'] ),
-				'page'        => $input['page'] ?? 1,
-				'per_page'    => $input['per_page'] ?? 10,
-			)
+				'page'     => $input['page'] ?? 1,
+				'per_page' => $input['per_page'] ?? 10,
+			) + ( empty( $input['unread_only'] ) ? array() : array( 'is_read' => false ) )
 		);
 
 		$response = rest_do_request( $request );
