@@ -32,7 +32,8 @@ $format = static function ( float $amt ) use ( $currency ): string {
 
 // The tax inside what the buyer paid is held for the tax office, not a platform fee.
 $wpss_tax     = isset( $milestone ) ? wpss_get_order_tax( $milestone ) : array( 'amount' => 0.0, 'label' => '' );
-$platform_fee = max( 0.0, $gross_amount - (float) $wpss_tax['amount'] - $net_amount );
+// The fee recorded when the commission was split, not re-derived here.
+$platform_fee = isset( $milestone->platform_fee ) ? (float) $milestone->platform_fee : max( 0.0, $gross_amount - (float) $wpss_tax['amount'] - $net_amount ); // not-money: fallback for an order with no recorded split.
 $dashboard    = wpss_get_dashboard_url() ?: wpss_get_page_url( 'dashboard' );
 $order_url    = add_query_arg(
 	array(

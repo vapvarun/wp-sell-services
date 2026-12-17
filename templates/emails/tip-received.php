@@ -40,7 +40,8 @@ $format = static function ( float $amount ) use ( $currency ): string {
 
 // The tax inside what the buyer paid is held for the tax office, not a platform fee.
 $wpss_tax     = isset( $tip_order ) ? wpss_get_order_tax( $tip_order ) : array( 'amount' => 0.0, 'label' => '' );
-$platform_fee = max( 0.0, $gross_amount - (float) $wpss_tax['amount'] - $net_amount );
+// The fee recorded when the commission was split, not re-derived here.
+$platform_fee = isset( $tip_order->platform_fee ) ? (float) $tip_order->platform_fee : max( 0.0, $gross_amount - (float) $wpss_tax['amount'] - $net_amount ); // not-money: fallback for an order with no recorded split.
 $earnings_url = wpss_get_dashboard_url( 'wallet' ) ?: ( wpss_get_dashboard_url() ?: wpss_get_page_url( 'dashboard' ) );
 ?>
 
