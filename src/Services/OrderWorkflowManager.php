@@ -1597,15 +1597,22 @@ class OrderWorkflowManager {
 		// refund after an earlier partial returns the remainder. "Partial"
 		// means the order is not fully refunded once this event lands, which
 		// is what decides whether the payment closes below.
-		$order_total   = (float) $order->total;
-		$cumulative    = wpss_get_order_refunded_amount( $order );
-		$remaining     = null === $amount ? $order_total : $order_total - max( 0.0, $cumulative - $amount );
-		$refund_amount = ( null === $amount || $amount <= 0 || $amount > $remaining )
-			? $remaining
-			: $amount;
-		$is_partial    = null !== $amount && $cumulative < $order_total;
+		// In minor units (the money rule). With no amount (the cancel path) the refund is what is still paid,
+		// never the whole total again after an earlier partial refund. With an amount, the event already counts
+		// it in the cumulative refunded, so what was paid before it is total minus the rest.
+		$currency      = (string) $order->currency;
+		$total_m       = wpss_amount_to_minor_units( (float) $order->total, $currency );
+		$cumulative_m  = wpss_amount_to_minor_units( wpss_get_order_refunded_amount( $order ), $currency );
+		$amount_m      = null === $amount ? 0 : wpss_amount_to_minor_units( $amount, $currency );
+		$remaining_m   = max( 0, null === $amount ? $total_m - $cumulative_m : $total_m - max( 0, $cumulative_m - $amount_m ) );
+		$refund_m      = ( $amount_m <= 0 || $amount_m > $remaining_m ) ? $remaining_m : $amount_m;
+		$is_partial    = null !== $amount && $cumulative_m < $total_m;
 
-		return $this->refund_at_gateway( $order, (float) $refund_amount, $is_partial );
+		if ( 0 === $refund_m ) {
+			return null; // Nothing left to refund.
+		}
+
+		return $this->refund_at_gateway( $order, wpss_amount_from_minor_units( $refund_m, $currency ), $is_partial );
 	}
 
 	/**
