@@ -253,6 +253,9 @@ class Shortcodes {
 		// when a caller does not prime.
 		$service_counts = wpss_get_category_service_counts( wp_list_pluck( $categories, 'term_id' ) );
 
+		// The category card is styled by the block stylesheet (see below).
+		wp_enqueue_style( 'wpss-blocks' );
+
 		ob_start();
 		?>
 		<div class="wpss-categories-grid wpss-columns-<?php echo esc_attr( $atts['columns'] ); ?>">

@@ -888,7 +888,7 @@ Since 1.9.3, 26 admin-ajax actions are deprecated. The plugin's own screens and 
 
 **API Version**: v1
 **Documented against**: WP Sell Services 1.4.0 (free) + WP Sell Services Pro 1.4.0
-**WordPress Version**: Requires WordPress 6.4+ with REST API enabled
+**WordPress Version**: Requires WordPress 6.9+ with REST API enabled
 
 The API has changed since 1.0.0 -- routes were added, `accept`/`reject` order
 actions were removed in 1.4.0, and `/payments/*` became conditional on the

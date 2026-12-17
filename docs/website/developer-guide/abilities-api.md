@@ -20,10 +20,8 @@ knowing:
 
 ## Requirements
 
-The Abilities API is part of **WordPress 6.9 and later**. WP Sell Services
-supports WordPress 6.4+, so on 6.4-6.8 the registrar detects that
-`wp_register_ability()` is absent and **registers nothing**. No error, no notice:
-the marketplace works exactly as before, and the abilities simply are not there.
+The Abilities API is part of **WordPress 6.9 and later**, which is also the
+minimum WP Sell Services requires, so the abilities are there on every supported site.
 
 To check on a given site:
 

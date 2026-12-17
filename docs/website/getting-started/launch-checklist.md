@@ -8,7 +8,7 @@ what does not suit you.
 
 ## 1. Install
 
-- [ ] WordPress 6.4+, PHP 8.1+ -- [Installation](installation.md)
+- [ ] WordPress 6.9+, PHP 8.1+ -- [Installation](installation.md)
 - [ ] Free plugin installed and activated
 - [ ] Pro installed and **license activated** at **Sell Services > License** (if you bought Pro). Pro features do not load without it -- [License Activation](pro-license.md)
 - [ ] Run `wp wpss preflight` if you have WP-CLI. Every check should print PASS

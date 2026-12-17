@@ -46,10 +46,6 @@ class AbilitiesRegistrar {
 	 * @return void
 	 */
 	public function register_categories(): void {
-		if ( ! function_exists( 'wp_register_ability_category' ) ) {
-			return;
-		}
-
 		wp_register_ability_category(
 			'wpss-marketplace',
 			array(
@@ -65,10 +61,6 @@ class AbilitiesRegistrar {
 	 * @return void
 	 */
 	public function register_abilities(): void {
-		if ( ! function_exists( 'wp_register_ability' ) ) {
-			return;
-		}
-
 		$this->register_browse_services();
 		$this->register_view_service();
 		$this->register_create_service();
@@ -109,10 +101,6 @@ class AbilitiesRegistrar {
 	 * @return void
 	 */
 	public static function register_route_ability( string $name, array $spec ): void {
-		if ( ! function_exists( 'wp_register_ability' ) ) {
-			return;
-		}
-
 		preg_match_all( '/\{(\w+)\}/', $spec['route'], $ids );
 		$properties = (array) ( $spec['input'] ?? array() );
 		foreach ( $ids[1] as $id ) {

@@ -3393,18 +3393,12 @@ final class Plugin {
 	/**
 	 * Define WordPress Abilities API hooks.
 	 *
-	 * Registers marketplace abilities for AI assistant integration.
-	 * Only activates on WordPress 6.9+ which includes the Abilities API.
+	 * Registers marketplace abilities for AI assistant integration (WordPress 6.9 Abilities API).
 	 *
 	 * @since 1.4.0
 	 * @return void
 	 */
 	private function define_abilities_hooks(): void {
-		// Abilities API is available in WP 6.9+.
-		if ( ! function_exists( 'wp_register_ability' ) ) {
-			return;
-		}
-
 		$this->abilities_registrar = new AbilitiesRegistrar();
 		$this->abilities_registrar->init();
 	}

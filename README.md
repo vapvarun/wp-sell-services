@@ -33,7 +33,7 @@ Site owners building a freelance, coaching, tutoring or agency services marketpl
 
 ## Requirements
 
-- WordPress 6.4 or later
+- WordPress 6.9 or later
 - PHP 8.1 or later
 
 ## Installation

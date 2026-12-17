@@ -1,7 +1,7 @@
 === WP Sell Services ===
 Contributors: wbcomdesigns
 Tags: marketplace, freelance, services, standalone, fiverr
-Requires at least: 6.4
+Requires at least: 6.9
 Tested up to: 7.1
 Requires PHP: 8.1
 Stable tag: 2.0.0
@@ -280,6 +280,7 @@ Full tax support: rates by country and state, invoices, a tax report, exempt buy
 * New      - Admins can approve, reject, suspend or reactivate a vendor over the REST API (POST /wpss/v1/vendors/{id}/status), with the same emails and audit entry as the Vendors screen.
 * New      - AI agents get one ability per outcome, such as start, deliver, complete or cancel an order, answer requirements, handle milestones and disputes, and approve services, and none of them moves money.
 * New      - Suggested privacy policy text under Settings > Privacy > Policy guide, covering billing details, the VIES VAT check, payment providers and what erasure keeps.
+* Improve  - Block styles and scripts load only on pages that show a marketplace block or a shortcode that draws one, not on every page.
 * Improve  - Each order freezes its tax place, rates and buyer details, so its page, emails, invoice and API show the same tax, and milestones, extensions and tips reuse them.
 * Improve  - A refund gives back its share of each tax, and the parts always add up to exactly the tax collected.
 * Improve  - New Stripe, PayPal and Razorpay keys are checked with the processor when you save them, and keys it refuses or cannot confirm stay off checkout until a save passes.
@@ -333,6 +334,7 @@ Full tax support: rates by country and state, invoices, a tax report, exempt buy
 * Fix      - Service cards in a row end level with the price at the bottom, and a narrow card wraps its rating and delivery time instead of cutting them off.
 * Fix      - A buyer's offline payment receipts are in the personal data export, and erasing the buyer keeps the receipt for the accounts with the payment reference blanked.
 * Fix      - Deleting an order's data also removes its payment receipt records, not only their files.
+* Dev      - The WordPress 6.4-6.8 fallbacks are removed: the Abilities API and script modules are always present on 6.9.
 * Dev      - New wpss_service_card_display() returns a listing's card toggles through the wpss_service_card_display filter; content-service-card.php takes wpss_featured_badge.
 * Dev      - wpss_tax_quote() is the one tax formula and wpss_tax_settings() the one reader, shared with the other Wbcom plugins through the wbcom_tax_rules and wbcom_business_details options.
 * Dev      - New wpss_order_meta_sql() reads one order meta key in SQL; use it instead of LIKE on the meta text.
@@ -342,6 +344,7 @@ Full tax support: rates by country and state, invoices, a tax report, exempt buy
 * Dev      - New ServiceOrder::get_price_adjustment(), wpss_tax_settings() returns the invoice prefix, and the unused OrderRepository::get_vendor_tip_stats() is removed.
 * Dev      - Payment gateways draw their settings table through AbstractPaymentGateway::render_settings_rows(), replacing five private copies.
 * Dev      - wpss/manage-orders is replaced by single abilities such as wpss/start-order and wpss/cancel-order.
+* Compat   - Requires WordPress 6.9 or later.
 * Compat   - Pro 2.1.0 keeps the tax inside the Stripe Connect application fee. Install both updates together.
 
 = 2.0.0 - November 2026 =

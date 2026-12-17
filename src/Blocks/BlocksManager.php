@@ -57,9 +57,10 @@ class BlocksManager {
 		// Register blocks.
 		$this->register_blocks();
 
-		// Enqueue block assets.
+		// Block assets are registered here and enqueued by AbstractBlock::start_render(), so only a page that
+		// renders a block loads them; enqueue_block_assets loaded them on every page.
+		$this->register_block_assets();
 		add_action( 'enqueue_block_editor_assets', [ $this, 'enqueue_editor_assets' ] );
-		add_action( 'enqueue_block_assets', [ $this, 'enqueue_block_assets' ] );
 
 		// Register block category.
 		add_filter( 'block_categories_all', [ $this, 'register_block_category' ], 10, 2 );
@@ -168,17 +169,15 @@ class BlocksManager {
 	}
 
 	/**
-	 * Enqueue frontend block assets.
+	 * Register the frontend block style and script (handle wpss-blocks).
+	 *
+	 * Registered, not enqueued: AbstractBlock::start_render() enqueues it when a block renders
+	 * (Basecamp 10545808637).
 	 *
 	 * @return void
 	 */
-	public function enqueue_block_assets(): void {
-		// Only enqueue on frontend when blocks are used.
-		if ( is_admin() ) {
-			return;
-		}
-
-		wp_enqueue_style(
+	public function register_block_assets(): void {
+		wp_register_style(
 			'wpss-blocks',
 			\WPSS_PLUGIN_URL . 'assets/css/blocks.css',
 			[],
@@ -186,7 +185,7 @@ class BlocksManager {
 		);
 		wp_style_add_data( 'wpss-blocks', 'rtl', 'replace' );
 
-		wp_enqueue_script(
+		wp_register_script(
 			'wpss-blocks',
 			\WPSS_PLUGIN_URL . 'assets/js/blocks-frontend.js',
 			[ 'jquery' ],

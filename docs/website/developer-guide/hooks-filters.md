@@ -242,7 +242,7 @@ add_action( 'wpss_before_cascade_delete_service', function( $service_id ) {
 | `wpss_pre_vendor_register` | `array $profile_data, int $user_id` | `VendorService.php` |
 | `wpss_vendor_profile_allowed_fields` | `array $allowed_fields` | `VendorService.php` |
 | `wpss_vendor_pitch_stats` | `array $stats` | `src/functions/vendors.php:996` |
-| `wpss_vendor_pitch_steps` | `array $steps` | `src/Frontend/Shortcodes.php:1406` |
+| `wpss_vendor_pitch_steps` | `array $steps` | `src/Frontend/Shortcodes.php:1409` |
 
 | Hook | Parameters | File |
 |------|-----------|------|
@@ -833,7 +833,7 @@ add_filter( 'wpss_settings_currencies', function( $currencies ) {
 | `wpss_batch_max_requests` | `$max` (default 25) | `src/API/API.php:1422` |
 | `wpss_api_cors_origins` | `$origins` | `src/API/API.php:1495` |
 | `wpss_settings_tabs` | `$tabs` | `src/Admin/Settings.php:256` |
-| `wpss_blocks` | `$blocks` | `src/Blocks/BlocksManager.php:95` |
+| `wpss_blocks` | `$blocks` | `src/Blocks/BlocksManager.php:96` |
 | `wpss_rate_limits` | `$limits, $action` | `src/Core/RateLimiter.php:290` |
 
 ### Miscellaneous Filters
