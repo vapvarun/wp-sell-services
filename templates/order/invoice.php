@@ -32,10 +32,7 @@ if ( $wpss_items ) {
 $wpss_revised   = InvoiceService::revised_at( $wpss_order );
 $wpss_countries = wpss_get_countries();
 $wpss_paid_at   = $wpss_order->paid_at ? $wpss_order->paid_at->format( 'Y-m-d H:i:s' ) : '';
-$wpss_lines_sum = array_sum( array_column( $wpss_items, 'total' ) ) + ( $wpss_tax_info['included'] ? 0 : $wpss_tax_info['amount'] );
-// In minor units, so a 3-decimal currency (KWD) is compared to its own last digit.
-$wpss_gap_minor = wpss_amount_to_minor_units( (float) $wpss_order->total, $wpss_currency ) - wpss_amount_to_minor_units( $wpss_lines_sum, $wpss_currency );
-$wpss_gap       = wpss_amount_from_minor_units( $wpss_gap_minor, $wpss_currency );
+$wpss_gap       = $wpss_order->get_price_adjustment(); // The same Discount row as the order page and the emails.
 $wpss_refunded  = wpss_get_order_refunded_amount( $wpss_order );
 
 $wpss_place = static function ( array $who, string $prefix ) use ( $wpss_countries ): array {
@@ -145,7 +142,7 @@ $wpss_buyer_name   = trim( ( $wpss_buyer['billing_first_name'] ?? '' ) . ' ' . (
 					<td class="wpss-invoice__num"><?php echo esc_html( wpss_format_price( (float) $wpss_item['total'], $wpss_currency ) ); ?></td>
 				</tr>
 			<?php endforeach; ?>
-			<?php if ( 0 !== $wpss_gap_minor && (float) $wpss_order->total > 0 ) : ?>
+			<?php if ( 0.0 !== $wpss_gap ) : ?>
 				<tr>
 					<td colspan="2"><?php echo $wpss_gap < 0 ? esc_html__( 'Discount', 'wp-sell-services' ) : esc_html__( 'Price adjustment', 'wp-sell-services' ); ?></td>
 					<td class="wpss-invoice__num"><?php echo esc_html( ( $wpss_gap < 0 ? '-' : '' ) . wpss_format_price( abs( $wpss_gap ), $wpss_currency ) ); ?></td>

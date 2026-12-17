@@ -53,6 +53,26 @@ ob_start();
 wpss_get_template_part( 'order/line-items', '', array( 'wpss_order' => $jpy ) );
 $check( 'JPY order whose lines match: no adjustment row', ! str_contains( (string) ob_get_clean(), 'Price adjustment' ) );
 
+// 2b. The order emails show the same Discount row as the order page and the invoice.
+$coupon = wpss_get_order(
+	( $f->order )(
+		array(
+			'status'         => 'in_progress',
+			'payment_status' => 'paid',
+			'currency'       => 'USD',
+			'subtotal'       => 100,
+			'total'          => 90,
+		)
+	)
+);
+ob_start();
+wpss_get_template_part( 'emails/tax-rows', '', array( 'wpss_order' => $coupon ) );
+$mail = (string) ob_get_clean();
+ob_start();
+wpss_get_template_part( 'order/line-items', '', array( 'wpss_order' => $coupon ) );
+$page = (string) ob_get_clean();
+$check( 'a 100.00 order sold for 90.00: the email shows the Discount of 10.00 the order page shows', str_contains( $mail, 'Discount' ) && str_contains( $mail, wpss_format_price( 10, 'USD' ) ) && str_contains( $page, 'Discount' ), wp_strip_all_tags( $mail ) );
+
 // 3. A balance is negative only by a whole minor unit of the store currency.
 $check( 'a -0.004 float on a 2-decimal store is not a debt', 'zero' === EarningsService::classify_balance( -0.004 ) || 3 === wpss_get_currency_decimals() );
 $check( 'a -0.01 balance on a 2-decimal store is a debt', 'negative' === EarningsService::classify_balance( -0.01 ) || 2 !== wpss_get_currency_decimals() );

@@ -29,6 +29,17 @@ if ( '' !== $wpss_invoice_url ) :
 	<?php
 endif;
 
+// A coupon or custom price: the same Discount row the order page and the invoice show, so the lines above add up.
+$wpss_gap = $wpss_order instanceof \WPSellServices\Models\ServiceOrder ? $wpss_order->get_price_adjustment() : 0.0;
+if ( 0.0 !== $wpss_gap ) :
+	?>
+	<tr>
+		<th style="padding: 12px; text-align: left; border-bottom: 1px solid #e5e5e5; font-weight: 600;"><?php echo $wpss_gap < 0 ? esc_html__( 'Discount', 'wp-sell-services' ) : esc_html__( 'Price adjustment', 'wp-sell-services' ); ?></th>
+		<td style="padding: 12px; border-bottom: 1px solid #e5e5e5;"><?php echo wp_kses_post( ( $wpss_gap < 0 ? '-' : '' ) . wpss_format_price( abs( $wpss_gap ), (string) $wpss_order->currency ) ); ?></td>
+	</tr>
+	<?php
+endif;
+
 $wpss_tax_info = wpss_get_order_tax( $wpss_order );
 // Tax on top: the subtotal the taxes were added to, so the rows add up to the Total below them.
 if ( $wpss_tax_info['amount'] > 0 && ! $wpss_tax_info['included'] ) :

@@ -1082,6 +1082,23 @@ class ServiceOrder {
 	}
 
 	/**
+	 * What was charged against what the lines add up to: negative for a discount (Pro's coupon, meta.discount),
+	 * positive for a price adjustment, zero when they match. Counted in the order currency's minor units, so the
+	 * order page, the invoice and the emails show the same row on a 3- or 0-decimal currency.
+	 *
+	 * @since 2.1.0
+	 *
+	 * @return float The difference, in the order currency.
+	 */
+	public function get_price_adjustment(): float {
+		$tax   = wpss_get_order_tax( $this );
+		$lines = array_sum( array_column( $this->get_items(), 'total' ) ) + ( $tax['included'] ? 0 : $tax['amount'] );
+		$gap   = wpss_amount_to_minor_units( (float) $this->total, (string) $this->currency ) - wpss_amount_to_minor_units( $lines, (string) $this->currency );
+
+		return (float) $this->total > 0 ? wpss_amount_from_minor_units( $gap, (string) $this->currency ) : 0.0;
+	}
+
+	/**
 	 * Get order line items (constructed from package + addons).
 	 *
 	 * @return array<array{name: string, description: string, quantity: int, price: float, total: float}>
