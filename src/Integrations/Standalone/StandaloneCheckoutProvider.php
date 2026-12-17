@@ -1235,14 +1235,13 @@ class StandaloneCheckoutProvider implements CheckoutProviderInterface {
 							if ( $vendor_id_for_stats ) :
 								global $wpdb;
 								$orders_table      = $wpdb->prefix . 'wpss_orders';
-								$reviews_table     = $wpdb->prefix . 'wpss_reviews';
 								$vendor_orders     = (int) $wpdb->get_var( $wpdb->prepare( "SELECT COUNT(*) FROM {$orders_table} WHERE vendor_id = %d AND status = 'completed' AND " . wpss_order_rows_sql(), $vendor_id_for_stats ) ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery,WordPress.DB.PreparedSQL.InterpolatedNotPrepared
 								$vendor_member_obj = get_userdata( $vendor_id_for_stats );
 								// The profile row's date, the one the vendor profile and card show.
 								$vendor_joined = $vendor_member_obj ? wpss_date_label( ( new \WPSellServices\Services\VendorService() )->get_profile( (int) $vendor_id_for_stats )->created_at ?? $vendor_member_obj->user_registered, '—', 'M Y' ) : '';
 
-								// Get latest review for this vendor.
-								$latest_review = $wpdb->get_row( $wpdb->prepare( "SELECT r.review as content, r.rating, COALESCE(NULLIF(u.display_name, ''), r.reviewer_name) as reviewer_display_name FROM {$reviews_table} r LEFT JOIN {$wpdb->users} u ON r.customer_id = u.ID WHERE r.vendor_id = %d AND r.status = 'approved' ORDER BY r.created_at DESC LIMIT 1", $vendor_id_for_stats ) ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery,WordPress.DB.PreparedSQL.InterpolatedNotPrepared
+								// Latest review OF this vendor, from the one reader: a vendor's review of a buyer is not one.
+								$latest_review = ( new \WPSellServices\Database\Repositories\ReviewRepository() )->get_by_vendor( (int) $vendor_id_for_stats, array( 'limit' => 1 ) )[0] ?? null;
 								?>
 							<div class="wpss-card" style="margin-top: var(--wpss-space-4);">
 								<div class="wpss-card__header">
@@ -1278,8 +1277,8 @@ class StandaloneCheckoutProvider implements CheckoutProviderInterface {
 
 									<?php if ( $latest_review ) : ?>
 									<div class="wpss-co-testimonial">
-										<p class="wpss-co-testimonial__text">&ldquo;<?php echo esc_html( wp_trim_words( $latest_review->content ?? $latest_review->review ?? '', 30 ) ); ?>&rdquo;</p>
-										<span class="wpss-co-testimonial__author">&mdash; <?php echo esc_html( $latest_review->reviewer_display_name ?? __( 'Verified buyer', 'wp-sell-services' ) ); ?></span>
+										<p class="wpss-co-testimonial__text">&ldquo;<?php echo esc_html( wp_trim_words( (string) $latest_review->review, 30 ) ); ?>&rdquo;</p>
+										<span class="wpss-co-testimonial__author">&mdash; <?php echo esc_html( \WPSellServices\Models\Review::from_db( $latest_review )->get_reviewer_name() ); ?></span>
 									</div>
 									<?php endif; ?>
 								</div>

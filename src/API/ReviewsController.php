@@ -411,16 +411,8 @@ class ReviewsController extends RestController {
 			);
 		}
 
-		// Check if already reviewed.
-		$reviews_table = $wpdb->prefix . 'wpss_reviews';
-		$existing      = $wpdb->get_var(
-			$wpdb->prepare(
-				"SELECT id FROM {$reviews_table} WHERE order_id = %d",
-				$order_id
-			)
-		);
-
-		if ( $existing ) {
+		// The buyer's own review only: the vendor reviewing the buyer does not use up the buyer's.
+		if ( ( new ReviewRepository() )->order_has_review( $order_id ) ) {
 			return new WP_Error(
 				'rest_already_reviewed',
 				__( 'You have already reviewed this order.', 'wp-sell-services' ),

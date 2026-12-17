@@ -76,9 +76,30 @@ try {
 	foreach ( $before as $key => $value ) {
 		$check( "{$key} unchanged by a vendor-to-buyer review", $value === $after[ $key ], wp_json_encode( array( $value, $after[ $key ] ) ) );
 	}
+	// The checkout "About the vendor" card reads the one vendor-review reader, which skips this newer row.
+	$latest = $repo->get_by_vendor( $vendor, array( 'limit' => 1 ) )[0] ?? null;
+	$check( 'the latest review OF the vendor is not the vendor\'s review of a buyer', $latest && 'customer_to_vendor' === $latest->review_type && (int) $latest->id !== $row );
+	$co = file_get_contents( dirname( __DIR__ ) . '/src/Integrations/Standalone/StandaloneCheckoutProvider.php' );
+	$check( '  and checkout uses that reader, with no review SQL of its own', false !== strpos( $co, '->get_by_vendor( (int) $vendor_id_for_stats' ) && false === strpos( $co, 'wpss_reviews' ) );
 } finally {
 	$wpdb->delete( $table, array( 'id' => $row ) );
 }
+
+// The vendor reviewing the buyer must not use up the buyer's own review of the order.
+require_once __DIR__ . '/fixtures.php';
+$fx    = wpss_test_fixtures();
+$order = ( $fx->order )( array( 'status' => 'completed', 'completed_at' => gmdate( 'Y-m-d H:i:s' ) ) );
+$wpdb->insert( $table, array( 'order_id' => $order, 'service_id' => 0, 'vendor_id' => $fx->vendor, 'customer_id' => $fx->buyer, 'reviewer_id' => $fx->vendor, 'rating' => 1, 'review' => 'qa vendor-to-buyer', 'review_type' => 'vendor_to_customer', 'status' => 'approved', 'created_at' => gmdate( 'Y-m-d H:i:s' ) ) );
+$prior = get_current_user_id();
+wp_set_current_user( $fx->buyer );
+$req = new WP_REST_Request( 'POST', "/wpss/v1/orders/{$order}/review" );
+$req->set_body_params( array( 'rating' => 5, 'review' => 'qa buyer review after the vendor reviewed me' ) );
+$res = rest_do_request( $req );
+wp_set_current_user( $prior );
+$code = $res->is_error() ? (string) $res->as_error()->get_error_code() : 'ok';
+$check( 'the buyer can still review an order the vendor has reviewed', 'ok' === $code, $code . ' ' . wp_json_encode( $res->get_data() ) );
+$wpdb->delete( $table, array( 'order_id' => $order ) );
+$wpdb->delete( $wpdb->prefix . 'wpss_orders', array( 'id' => $order ) );
 
 // One status list for both start-work doors.
 $src = file_get_contents( dirname( __DIR__ ) . '/src/Frontend/AjaxHandlers.php' ) . file_get_contents( dirname( __DIR__ ) . '/src/API/OrdersController.php' );
