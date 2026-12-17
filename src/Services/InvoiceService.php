@@ -72,8 +72,8 @@ class InvoiceService {
 
 		return in_array( (string) ( $order->payment_status ?? '' ), self::INVOICED, true )
 			&& (float) ( $order->total ?? 0 ) > 0
-			&& 'test' !== (string) ( $order->payment_method ?? '' )
-			&& empty( self::meta( $order )['test_mode'] )
+			&& ! wpss_is_test_sale( $order )
+			// Sample data: no money moved, so no invoice (our seeder's demo_txn_, the Wbcom Demo Installer's demo-).
 			&& ! str_starts_with( $transaction, 'demo_txn_' ) && ! str_starts_with( $transaction, 'demo-' )
 			&& ! in_array( (string) ( $order->platform ?? '' ), self::SHOP_PLATFORMS, true )
 			&& '' === wpss_order_money_rail( $order );

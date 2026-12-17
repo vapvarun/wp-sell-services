@@ -126,8 +126,9 @@ class EarningsService {
 		// 10336467813).
 		$pending = (float) ( wpss_get_revenue(
 			array(
-				'vendor_id'  => $vendor_id,
-				'uncredited' => true,
+				'vendor_id'    => $vendor_id,
+				'uncredited'   => true,
+				'include_test' => true, // Earnings count test sales, so a test checkout walks to a payout.
 			)
 		)[0]->vendor_earnings ?? 0 );
 

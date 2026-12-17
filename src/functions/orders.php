@@ -623,6 +623,36 @@ function wpss_get_sub_order_platforms(): array {
 }
 
 /**
+ * Whether an order is a test sale: paid with the Test gateway or in a gateway's test mode.
+ *
+ * Reports, invoices and the tax report leave these out; vendor earnings still count them, so an owner can walk
+ * a test checkout to a payout (owner, 2026-12-17). wpss_test_sale_sql() is the same rule for a query. Sample
+ * data is not a test sale: it keeps the analytics of a demo store alive (invoices skip it on their own rule).
+ *
+ * @since 2.1.0
+ *
+ * @param object $order Order row or model.
+ * @return bool
+ */
+function wpss_is_test_sale( object $order ): bool {
+	$meta = $order->meta ?? array();
+	$meta = is_string( $meta ) ? (array) json_decode( $meta, true ) : (array) $meta;
+
+	return 'test' === (string) ( $order->payment_method ?? '' ) || ! empty( $meta['test_mode'] );
+}
+
+/**
+ * wpss_is_test_sale() as a predicate on the orders table: true for a test sale.
+ *
+ * @since 2.1.0
+ *
+ * @return string SQL to AND (or AND NOT) into a WHERE clause on wpss_orders.
+ */
+function wpss_test_sale_sql(): string {
+	return "( COALESCE( payment_method, '' ) = 'test' OR COALESCE( JSON_UNQUOTE( JSON_EXTRACT( meta, '$.test_mode' ) ), '' ) IN ( 'true', '1' ) )";
+}
+
+/**
  * SQL predicate that keeps only real orders: no tips, extensions or milestones.
  *
  * Every "how many orders" count reads this one list, so the seller card, the

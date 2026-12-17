@@ -1091,6 +1091,8 @@ class OrderRepository extends AbstractRepository {
 	 *     @type string $platform  Only this order platform (e.g. 'tip', 'milestone'). Optional.
 	 *     @type bool   $uncredited Only orders the vendor has not been credited for yet (no
 	 *                              ledger credit): the vendor's Clearing. Optional.
+	 *     @type bool   $include_test Count test sales (wpss_is_test_sale()) too. For vendor earnings only; every
+	 *                                report leaves them out (owner, 2026-12-17). Optional.
 	 *     @type string $group_by  '' (one row), 'day', 'vendor', 'service' or 'currency'.
 	 *     @type int    $limit     Rows to return when grouped, largest revenue first. 0 = all.
 	 * }
@@ -1105,6 +1107,7 @@ class OrderRepository extends AbstractRepository {
 				'vendor_id'  => 0,
 				'platform'   => '',
 				'uncredited' => false,
+				'include_test' => false,
 				'group_by'   => '',
 				'limit'      => 0,
 			)
@@ -1159,6 +1162,10 @@ class OrderRepository extends AbstractRepository {
 		// the ledger's (reference_type, reference_id, type) unique index.
 		if ( ! empty( $args['uncredited'] ) ) {
 			$where[] = "NOT {$credited}";
+		}
+
+		if ( empty( $args['include_test'] ) ) {
+			$where[] = 'NOT ' . wpss_test_sale_sql();
 		}
 
 		$groups = array(

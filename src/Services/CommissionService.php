@@ -543,7 +543,13 @@ class CommissionService {
 	public function get_vendor_summary( int $vendor_id ): array {
 		// The one revenue definition: paid orders net of refunds, commission
 		// and earnings scaled by what was not refunded (wpss_get_revenue()).
-		$revenue = wpss_get_revenue( array( 'vendor_id' => $vendor_id ) )[0] ?? null;
+		// Test sales included, as in the vendor's earnings (EarningsService) this summary must agree with.
+		$revenue = wpss_get_revenue(
+			array(
+				'vendor_id'    => $vendor_id,
+				'include_test' => true,
+			)
+		)[0] ?? null;
 
 		return array(
 			'total_orders'        => (int) ( $revenue->orders ?? 0 ),
