@@ -38,10 +38,13 @@ function wpss_get_ledger_debit_types(): array {
 			'withdrawal',
 			'debit',
 			'dispute_refund',
-			// Payout rails that settle the vendor OUTSIDE this wallet register
-			// their own debit types through the filter below — Pro's Stripe
-			// Connect adds 'connect_transfer'. Free pays vendors manually, so
-			// its own list stays rail-free.
+			// Payout rails that settle the vendor outside this wallet. Listed
+			// here, not only by the rail through the filter, because the rows
+			// outlive the plugin that wrote them: with Pro off, a settled payout
+			// read as a credit added twice the payout to the vendor's balance
+			// (Basecamp 10615695336). New rails still register through the filter.
+			'connect_transfer',
+			'paypal_payout',
 		)
 	);
 
