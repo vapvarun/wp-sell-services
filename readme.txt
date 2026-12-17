@@ -308,6 +308,7 @@ Full tax support: rates by country and state, invoices, a tax report, exempt buy
 * Fix      - Earnings and wallet rows name the order by its order number, and the commission they show is on the amount it was taken from.
 * Fix      - The admin cancel confirmation says how much goes back to the buyer, or that an unpaid order has nothing to refund.
 * Fix      - Payment gateways whose keys were refused or could not be checked say so in the Payment methods status, on the method's card and in the save message, not as Needs setup.
+* Fix      - After a partial refund, the platform fee and the vendor's earnings add up to the amount the earning row names; the vendor gets the cent that rounding used to drop.
 * Dev      - wpss_tax_quote() is the one tax formula and wpss_tax_settings() the one reader, shared with the other Wbcom plugins through the wbcom_tax_rules and wbcom_business_details options.
 * Dev      - New REST routes GET /orders/tax-report and PATCH /orders/{id}/billing, and new helpers wpss_is_test_sale() and wpss_test_sale_sql().
 * Dev      - The notification label and icon registry filter is now wpss_notification_type_registry, so it no longer shares a name with the Settings > Emails list, and the new wpss_notification_type_settings filter lets an add-on map its types to its own checkbox.

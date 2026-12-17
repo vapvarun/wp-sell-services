@@ -77,11 +77,26 @@ class CommissionService {
 		$refunded = (float) ( $order->refunded_amount ?? 0 );
 		$kept     = ( $refunded > 0 && $total > 0 ) ? 1 - ( min( $refunded, $total ) / $total ) : 1.0;
 
+		if ( $kept >= 1.0 ) {
+			return array(
+				'order_total'     => round( $base, $decimals ),
+				'commission_rate' => (float) $order->commission_rate,
+				'platform_fee'    => round( (float) ( $order->platform_fee ?? 0 ), $decimals ),
+				'vendor_earnings' => round( (float) $order->vendor_earnings, $decimals ),
+			);
+		}
+
+		// After a refund, round the kept base and the fee once and give the vendor the rest, as
+		// compute_breakdown() does, so fee + earnings is exactly the base the row names.
+		$currency = (string) ( $order->currency ?? '' );
+		$base_m   = wpss_amount_to_minor_units( $base * $kept, $currency );
+		$fee_m    = min( $base_m, wpss_amount_to_minor_units( (float) ( $order->platform_fee ?? 0 ) * $kept, $currency ) );
+
 		return array(
-			'order_total'     => round( $base * $kept, $decimals ),
+			'order_total'     => wpss_amount_from_minor_units( $base_m, $currency ),
 			'commission_rate' => (float) $order->commission_rate,
-			'platform_fee'    => round( (float) ( $order->platform_fee ?? 0 ) * $kept, $decimals ),
-			'vendor_earnings' => round( (float) $order->vendor_earnings * $kept, $decimals ),
+			'platform_fee'    => wpss_amount_from_minor_units( $fee_m, $currency ),
+			'vendor_earnings' => wpss_amount_from_minor_units( $base_m - $fee_m, $currency ),
 		);
 	}
 
