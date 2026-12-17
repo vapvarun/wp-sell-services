@@ -48,7 +48,7 @@ $mapped  = static function () use ( $id, &$map_why ): bool {
 	$url      = (string) get_sitemap_url( 'posts', 'wpss_service', 1 );
 	$response = wp_remote_get( $url, array( 'timeout' => 30 ) );
 	$xml      = (string) wp_remote_retrieve_body( $response );
-	$map_why  = sprintf( '%s answered %s with %d <loc>; looking for %s', $url, wp_remote_retrieve_response_code( $response ), substr_count( $xml, '<loc>' ), get_permalink( $id ) );
+	$map_why  = sprintf( '%s answered %s with %d <loc>; looking for %s', $url, wp_remote_retrieve_response_code( $response ), substr_count( $xml, '<loc>' ), get_permalink( $id ) ) . ' | ' . substr( trim( wp_strip_all_tags( $xml ) ), 0, 80 );
 	return str_contains( $xml, '<loc>' . esc_url( get_permalink( $id ) ) . '</loc>' );
 };
 

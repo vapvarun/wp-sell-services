@@ -37,7 +37,12 @@ if ( $vendor && ( new \WPSellServices\Services\EarningsService() )->count_open_w
 		$saved   = \WPSellServices\Services\EarningsService::save_payout_profile( $vendor->ID, $method, $details );
 		$check( "fixture payout method saved ({$method}" . ( is_wp_error( $saved ) ? ': ' . $saved->get_error_message() : '' ) . ')', ! is_wp_error( $saved ) );
 	}
-	$service   = new \WPSellServices\Services\EarningsService();
+	$service = new \WPSellServices\Services\EarningsService();
+	// A fresh site's demo vendor has no balance; credit one above the minimum and remove it by reference after.
+	$credited = (float) $service->get_summary( $vendor->ID )['available_balance'] < \WPSellServices\Services\EarningsService::get_min_withdrawal_amount() + 1;
+	if ( $credited ) {
+		wpss_insert_ledger_row( array( 'user_id' => $vendor->ID, 'type' => 'credit', 'amount' => \WPSellServices\Services\EarningsService::get_min_withdrawal_amount() + 50.25, 'description' => 'QA fraction balance', 'reference_type' => 'qa_fraction_balance', 'reference_id' => $vendor->ID ) );
+	}
 	$available = (float) $service->get_summary( $vendor->ID )['available_balance'];
 	$writer    = new ReflectionMethod( $service, 'write_withdrawal' );
 	$result = $writer->invoke( $service, $vendor->ID, $available + 0.004, '', array(), false );
@@ -69,6 +74,9 @@ if ( $vendor && ( new \WPSellServices\Services\EarningsService() )->count_open_w
 	$check( 'POST /withdrawals answers 201', 201 === $res->get_status() );
 	$check( "the 201 body has the stored amount ({$available}, got " . ( $body['amount'] ?? '?' ) . ')', isset( $body['amount_minor'] ) && wpss_amount_to_minor_units( $available ) === (int) $body['amount_minor'] && abs( (float) $body['amount'] - $available ) < 0.0001 );
 	$check( 'the 201 body is the list shape (status, details, created_at)', isset( $body['status'], $body['details'], $body['created_at'], $body['vendor_id'] ) );
+	if ( $credited ) {
+		$wpdb->delete( $wpdb->prefix . 'wpss_wallet_transactions', array( 'reference_type' => 'qa_fraction_balance', 'reference_id' => $vendor->ID ) );
+	}
 	if ( ! $had_profile ) {
 		delete_user_meta( $vendor->ID, 'wpss_payout_method' );
 		delete_user_meta( $vendor->ID, 'wpss_payout_details' );
