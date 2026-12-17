@@ -667,6 +667,30 @@ function wpss_get_country_name( string $value ): string {
 }
 
 /**
+ * A buyer's billing details as an invoice prints them, frozen on the order when it is made, so a later
+ * profile edit never rewrites a past invoice (an admin revises one through "Edit billing details").
+ *
+ * @since 2.1.0
+ *
+ * @param int $user_id The buyer.
+ * @return array<string, string> Non-empty billing_* values, with the account's name and email as fallbacks.
+ */
+function wpss_billing_snapshot( int $user_id ): array {
+	if ( $user_id <= 0 ) {
+		return array();
+	}
+	$saved = array();
+	foreach ( array_keys( wpss_get_all_billing_field_definitions() ) as $key ) {
+		$value = trim( (string) get_user_meta( $user_id, $key, true ) );
+		if ( '' !== $value ) {
+			$saved[ $key ] = $value;
+		}
+	}
+
+	return $saved + array_filter( array_map( 'strval', wpss_get_billing_address( $user_id ) ) );
+}
+
+/**
  * Read a user's saved billing address.
  *
  * Reads the WooCommerce-compatible user meta, so on a Woo site this returns the

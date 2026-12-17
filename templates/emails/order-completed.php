@@ -8,7 +8,7 @@
  *
  * @package WPSellServices\Templates\Emails
  * @since   1.0.0
- * @version 2.0.0
+ * @version 2.1.0
  *
  * @var WPSellServices\Models\ServiceOrder $order Service order object.
  * @var WP_User $recipient     Recipient user object.
@@ -88,6 +88,7 @@ do_action( 'wpss_email_content_before', 'order_completed', $order, $recipient );
 			<td style="padding: 12px; border-bottom: 1px solid #e5e5e5;"><?php echo esc_html( $customer_name ); ?></td>
 		</tr>
 		<?php endif; ?>
+		<?php wpss_get_template_part( 'emails/tax-rows', '', array( 'wpss_order' => $order ) ); ?>
 		<tr>
 			<th style="padding: 12px; text-align: left; border-bottom: 1px solid #e5e5e5; font-weight: 600;"><?php esc_html_e( 'Total', 'wp-sell-services' ); ?></th>
 			<td style="padding: 12px; border-bottom: 1px solid #e5e5e5;"><?php echo wp_kses_post( wpss_format_price( (float) $order->total, (string) $order->currency ) ); ?></td>

@@ -153,6 +153,7 @@ class StandaloneOrderProvider implements OrderProviderInterface {
 									'tax_number'     => $tax['tax_number'] ?? '',
 									'vat_status'     => $tax['vat_status'] ?? '',
 									'vat_checked_at' => $tax['vat_checked_at'] ?? '',
+									'buyer_id'       => (int) $order_data['customer_id'],
 								)
 							),
 							'package_snapshot' => $package_snapshot,

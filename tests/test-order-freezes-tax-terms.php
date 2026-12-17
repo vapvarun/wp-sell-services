@@ -159,6 +159,8 @@ try {
 	$check( 'offline: a single order and a cart at a total the page did not show are refused, and no order is placed', is_wp_error( $refused ) && 'wpss_price_changed' === $refused->get_error_code() && is_wp_error( $cart ) && 'wpss_price_changed' === $cart->get_error_code() && $before === $after, wp_json_encode( array( is_wp_error( $refused ) ? $refused->get_error_code() : $refused, is_wp_error( $cart ) ? $cart->get_error_code() : $cart, $before, $after ) ) );
 	$placed = $offline->open_pending_order( $request + array( 'pay_order' => 0, 'expected_total' => (float) $quoted['total'] ) );
 	$orders[] = is_wp_error( $placed ) ? 0 : (int) $placed->id;
+	$frozen = is_wp_error( $placed ) ? array() : (array) ( wpss_get_order( (int) $placed->id )->meta['buyer'] ?? array() );
+	$check( 'the order freezes the buyer\'s billing for its invoice (country and state as at the sale)', 'CA' === ( $frozen['billing_country'] ?? '' ) && 'BC' === ( $frozen['billing_state'] ?? '' ), wp_json_encode( $frozen ) );
 	$check( 'offline: at the shown total the order is placed', ! is_wp_error( $placed ) && wpss_amount_to_minor_units( (float) $placed->total ) === wpss_amount_to_minor_units( (float) $quoted['total'] ), is_wp_error( $placed ) ? $placed->get_error_message() : (string) $placed->total );
 	wp_set_current_user( 1 );
 } finally {

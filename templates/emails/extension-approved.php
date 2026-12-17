@@ -11,7 +11,7 @@
  *
  * @package WPSellServices\Templates\Emails
  * @since   1.1.0
- * @version 2.0.0
+ * @version 2.1.0
  *
  * @var \WPSellServices\Models\ServiceOrder $extension
  * @var \WP_User                            $recipient Vendor.
@@ -40,7 +40,9 @@ $format_date = static function ( string $utc ) use ( $recipient ): string {
 	return wpss_deadline_label( $utc, '', (int) ( $recipient->ID ?? 0 ) );
 };
 
-$platform_fee = max( 0.0, $gross_amount - $net_amount );
+// The tax inside what the buyer paid is held for the tax office, not a platform fee.
+$wpss_tax     = isset( $extension ) ? wpss_get_order_tax( $extension ) : array( 'amount' => 0.0, 'label' => '' );
+$platform_fee = max( 0.0, $gross_amount - (float) $wpss_tax['amount'] - $net_amount );
 $dashboard    = wpss_get_dashboard_url() ?: wpss_get_page_url( 'dashboard' );
 $parent_id    = (int) ( $extension->platform_order_id ?? 0 );
 $order_url    = $parent_id ? add_query_arg(
@@ -73,6 +75,9 @@ do_action( 'wpss_email_content_before', 'extension_approved', $extension, $recip
 	<tr>
 		<td style="padding: 16px 20px; background: #f0fdf4; border-radius: 6px; border-left: 3px solid #22c55e; font-size: 14px; color: #3c3c3c; line-height: 1.6;">
 			<div style="margin-bottom: 8px;"><strong><?php esc_html_e( 'Buyer paid:', 'wp-sell-services' ); ?></strong> <?php echo esc_html( $format( $gross_amount ) ); ?></div>
+			<?php if ( $wpss_tax['amount'] > 0 ) : ?>
+				<div style="margin-bottom: 8px; color: #666;"><strong><?php echo esc_html( wpss_tax_line_label( (string) $wpss_tax['label'] ) ); ?>:</strong> &minus;<?php echo esc_html( $format( (float) $wpss_tax['amount'] ) ); ?></div>
+			<?php endif; ?>
 			<?php if ( $platform_fee > 0 ) : ?>
 				<div style="margin-bottom: 8px; color: #666;"><strong><?php esc_html_e( 'Platform fee:', 'wp-sell-services' ); ?></strong> &minus;<?php echo esc_html( $format( $platform_fee ) ); ?></div>
 			<?php endif; ?>

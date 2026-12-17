@@ -190,6 +190,15 @@ milestone and extension events, and payment events -- as a single list. It is
 what an order-detail screen renders instead of stitching four endpoints
 together.
 
+Every order carries `tax`:
+- `amount`, `amount_minor`, `rate`, `label` and `included`: the tax inside `total`.
+- `lines`: what the order page shows. That is one row per tax (`GST (5%)`, `PST (7%)`), or for a sale charged no tax one zero row whose `note` says why ("Reverse charge: ...", "Tax exempt."). Each row has `label`, `rate`, `amount`, `amount_minor`, `refunded` and `note`.
+- `country` and `state`: where the sale was taxed.
+- `exemption`: `''`, `exempt` or `reverse_charge`.
+- `tax_number`: the buyer's tax number.
+- `refunded`: the tax handed back by refunds.
+- Administrators also get `vat_status` (`valid`, `invalid` or `not_verified`) and `vat_checked_at`: the EU VIES answer behind a reverse charge.
+
 ### Paying an order or a phase
 
 `POST /orders/{id}/pay` and `POST /milestones/{id}/pay` do **not** take money.

@@ -1863,24 +1863,8 @@ class StandaloneCheckoutProvider implements CheckoutProviderInterface {
 	 * @return array
 	 */
 	public static function tax_summary_line( string $label, ?float $rate, float $amount, bool $included = false ): array {
-		$label = '' !== trim( $label ) ? $label : __( 'Tax', 'wp-sell-services' );
-
-		if ( null === $rate ) {
-			return array(
-				'label'  => $included
-					/* translators: %s: tax label, e.g. VAT. */
-					? sprintf( __( '%s (included)', 'wp-sell-services' ), $label )
-					: $label,
-				'amount' => $amount,
-				'type'   => 'tax',
-			);
-		}
-
 		return array(
-			'label'  => $included
-				/* translators: 1: tax label, e.g. VAT. 2: tax rate in percent. */
-				? sprintf( __( '%1$s (%2$s%%, included)', 'wp-sell-services' ), $label, $rate )
-				: sprintf( '%s (%s%%)', $label, $rate ),
+			'label'  => wpss_tax_line_label( $label, $rate, $included ),
 			'amount' => $amount,
 			'type'   => 'tax',
 		);

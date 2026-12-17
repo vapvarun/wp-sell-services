@@ -2206,19 +2206,39 @@ class OrdersController extends RestController {
 	 *
 	 * @since 1.9.1
 	 *
+	 * @since 2.1.0 Adds the rows the order page shows (one per tax, or why none), the place, the buyer's tax
+	 *              number, the refunded tax, and for admins the VIES result.
+	 *
 	 * @param object $order Order.
-	 * @return array{amount: float, amount_minor: int, rate: float, label: string, included: bool}
+	 * @return array<string, mixed>
 	 */
 	private function get_tax_payload( object $order ): array {
-		$tax = wpss_get_order_tax( $order );
-
-		return array(
+		$tax      = wpss_get_order_tax( $order );
+		$currency = (string) $order->currency;
+		$payload  = array(
 			'amount'       => $tax['amount'],
-			'amount_minor' => wpss_amount_to_minor_units( $tax['amount'], (string) $order->currency ),
+			'amount_minor' => wpss_amount_to_minor_units( $tax['amount'], $currency ),
 			'rate'         => $tax['rate'],
 			'label'        => $tax['label'],
 			'included'     => $tax['included'],
+			// What the order page, emails and receipt show, in the same words (wpss_order_tax_rows()).
+			'lines'        => array_map(
+				static fn( array $row ): array => $row + array( 'amount_minor' => wpss_amount_to_minor_units( $row['amount'], $currency ) ),
+				wpss_order_tax_rows( $order )
+			),
+			'country'      => $tax['country'],
+			'state'        => $tax['state'],
+			'exemption'    => $tax['exemption'],
+			'tax_number'   => $tax['tax_number'],
+			'refunded'     => $tax['refunded'],
 		);
+		// The VIES answer is the owner's evidence for a reverse charge.
+		if ( current_user_can( 'manage_options' ) ) {
+			$payload['vat_status']     = $tax['vat_status'];
+			$payload['vat_checked_at'] = $tax['vat_checked_at'];
+		}
+
+		return $payload;
 	}
 
 	/**
@@ -2625,7 +2645,7 @@ class OrdersController extends RestController {
 						'readonly'    => true,
 					),
 					'tax'          => array(
-						'description' => __( 'Tax included in the total: amount, amount_minor, rate, label and whether the price already included it.', 'wp-sell-services' ),
+						'description' => __( 'Tax included in the total: amount, amount_minor, rate, label, whether the price already included it, the rows the order shows (one per tax, or why none was charged), the place, the buyer\'s tax number and the refunded tax.', 'wp-sell-services' ),
 						'type'        => 'object',
 						'context'     => array( 'view', 'edit' ),
 						'readonly'    => true,

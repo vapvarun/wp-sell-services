@@ -8,7 +8,7 @@
  *
  * @package WPSellServices\Templates\Emails
  * @since   1.1.0
- * @version 2.0.0
+ * @version 2.1.0
  *
  * @var WPSellServices\Models\ServiceOrder      $tip_order     The paid tip sub-order.
  * @var WPSellServices\Models\ServiceOrder|null $parent_order  Parent service order (may be null if deleted).
@@ -38,7 +38,9 @@ $format = static function ( float $amount ) use ( $currency ): string {
 	return wpss_format_price( $amount, $currency );
 };
 
-$platform_fee = max( 0.0, $gross_amount - $net_amount );
+// The tax inside what the buyer paid is held for the tax office, not a platform fee.
+$wpss_tax     = isset( $tip_order ) ? wpss_get_order_tax( $tip_order ) : array( 'amount' => 0.0, 'label' => '' );
+$platform_fee = max( 0.0, $gross_amount - (float) $wpss_tax['amount'] - $net_amount );
 $earnings_url = wpss_get_dashboard_url( 'wallet' ) ?: ( wpss_get_dashboard_url() ?: wpss_get_page_url( 'dashboard' ) );
 ?>
 
@@ -76,6 +78,9 @@ $earnings_url = wpss_get_dashboard_url( 'wallet' ) ?: ( wpss_get_dashboard_url()
 				<strong><?php esc_html_e( 'Tip amount:', 'wp-sell-services' ); ?></strong>
 				<?php echo esc_html( $format( $gross_amount ) ); ?>
 			</div>
+			<?php if ( $wpss_tax['amount'] > 0 ) : ?>
+				<div style="margin-bottom: 8px; color: #666;"><strong><?php echo esc_html( wpss_tax_line_label( (string) $wpss_tax['label'] ) ); ?>:</strong> &minus;<?php echo esc_html( $format( (float) $wpss_tax['amount'] ) ); ?></div>
+			<?php endif; ?>
 			<?php if ( $platform_fee > 0 ) : ?>
 				<div style="margin-bottom: 8px; color: #666;">
 					<strong><?php esc_html_e( 'Platform fee:', 'wp-sell-services' ); ?></strong>
