@@ -161,7 +161,7 @@ class CheckoutIntentService {
 				continue;
 			}
 
-			$line = self::price_service_line( $service_id, (int) ( $item['package_id'] ?? 0 ), max( 1, (int) ( $item['quantity'] ?? 1 ) ), $item['addons'] ?? array() );
+			$line = self::price_service_line( $service_id, (int) ( $item['package_id'] ?? 0 ), max( 1, (int) ( $item['quantity'] ?? 1 ) ), $item['addons'] ?? array(), $buyer_id );
 
 			// A line whose package or required add-on no longer resolves stops
 			// the checkout with the reason, rather than dropping out of the
@@ -248,11 +248,13 @@ class CheckoutIntentService {
 	 * @param int   $package_ref Stable package id, or legacy index.
 	 * @param int   $quantity    How many of the package.
 	 * @param mixed $selection   Add-on selection (see wpss_normalize_addon_selection()).
+	 * @param int   $buyer_id    Who is buying; their billing address picks the tax. 0 = the current user. A webhook has
+	 *                           no current user, so the settle path passes the buyer or it would price another tax.
 	 * @return array<string, mixed>|\WP_Error Line: service_id, vendor_id, package_id (index), package, quantity,
 	 *                                        subtotal, addons, addons_total, delivery_days_extra, tax, tax_rate,
 	 *                                        net, tax_included, total.
 	 */
-	public static function price_service_line( int $service_id, int $package_ref, int $quantity, $selection ) {
+	public static function price_service_line( int $service_id, int $package_ref, int $quantity, $selection, int $buyer_id = 0 ) {
 		// Paused: the page stays up but no new order is taken. The service page
 		// only hid its button, so /service-checkout/{id}/ still sold a paused
 		// service (Basecamp 10337190248, order 6962). Every purchase path prices
@@ -291,7 +293,7 @@ class CheckoutIntentService {
 		}
 
 		$vendor_id = (int) get_post_field( 'post_author', $service_id );
-		$line      = self::price_line( $service_id, $subtotal, (float) $addons['addons_total'], $vendor_id );
+		$line      = self::price_line( $service_id, $subtotal, (float) $addons['addons_total'], $vendor_id, $buyer_id );
 
 		return array(
 			'service_id'          => $service_id,
@@ -427,7 +429,7 @@ class CheckoutIntentService {
 		// what the buyer was shown (Basecamp 10254444011) - the template, this
 		// intent and the order row all read the same line.
 		$selection = self::request_selection( $request );
-		$line      = self::price_service_line( $service_id, absint( $request['package_id'] ?? 0 ), max( 1, absint( $request['quantity'] ?? 1 ) ), $selection );
+		$line      = self::price_service_line( $service_id, absint( $request['package_id'] ?? 0 ), max( 1, absint( $request['quantity'] ?? 1 ) ), $selection, $buyer_id );
 
 		if ( is_wp_error( $line ) ) {
 			return $line;

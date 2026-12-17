@@ -221,7 +221,7 @@ class StandaloneOrderProvider implements OrderProviderInterface {
 			// Determine package price from live post meta so we never trust client-side values.
 			// Priced from ids by the one line pricer - never from the prices
 			// the cart stored when the item was added.
-			$line = \WPSellServices\Checkout\CheckoutIntentService::price_service_line( $service_id, $package_id, $quantity, $item['addons'] ?? array() );
+			$line = \WPSellServices\Checkout\CheckoutIntentService::price_service_line( $service_id, $package_id, $quantity, $item['addons'] ?? array(), $customer_id );
 
 			if ( is_wp_error( $line ) ) {
 				continue;

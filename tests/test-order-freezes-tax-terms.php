@@ -124,6 +124,17 @@ try {
 	update_user_meta( $buyer, 'billing_state', 'BC' );
 	$line = CheckoutIntentService::price_line( (int) $service->ID, 100.00, 0.0, (int) $service->post_author, $buyer );
 	$check( 'manual order: priced by the buyer (12.00), the admin is in NY', 12.0 === $line['tax'] && 'BC' === $line['tax_state'], wp_json_encode( $line ) );
+
+	// 5. A webhook settles with no one signed in: the buyer's address still picks the tax (CA/BC 5 + 20),
+	// not an address-less site rate (10%), or the recovered charge would not match and be refunded.
+	update_option( 'wpss_tax', $rules( 20 ) );
+	update_user_meta( $buyer, 'billing_country', 'CA' );
+	update_user_meta( $buyer, 'billing_state', 'BC' );
+	wp_set_current_user( 0 );
+	$intent = ( new CheckoutIntentService() )->resolve( array( 'service_id' => (int) $service->ID, 'package_id' => 0, 'quantity' => 1 ), $buyer );
+	$rate   = ! is_wp_error( $intent ) && $intent->taxable_base > 0 ? round( $intent->tax / $intent->taxable_base * 100 ) : -1;
+	$check( 'webhook settle (no current user): priced at the buyer\'s 25%, not the site 10%', 25.0 === (float) $rate, is_wp_error( $intent ) ? $intent->get_error_message() : (string) $rate );
+	wp_set_current_user( 1 );
 } finally {
 	foreach ( array_filter( $orders ) as $id ) {
 		$wpdb->delete( $wpdb->prefix . 'wpss_orders', array( 'id' => $id ), array( '%d' ) ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery

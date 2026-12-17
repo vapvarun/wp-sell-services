@@ -2694,7 +2694,10 @@ class Settings {
 		$parts   = $parts ? $parts : array( array() );
 
 		echo '<tr data-wpss-tax-row data-index="' . esc_attr( $index ) . '">';
-		echo '<td data-label="' . esc_attr__( 'Country', 'wp-sell-services' ) . '"><select name="' . esc_attr( $name . '[country]' ) . '" aria-label="' . esc_attr__( 'Country', 'wp-sell-services' ) . '" data-wpss-tax-country>';
+		echo '<td data-label="' . esc_attr__( 'Country', 'wp-sell-services' ) . '">';
+		// The rule's own label is kept: other plugins share these rules and print it (HST over GST + PST).
+		printf( '<input type="hidden" name="%s" value="%s">', esc_attr( $name . '[label]' ), esc_attr( (string) ( $rule['label'] ?? '' ) ) );
+		echo '<select name="' . esc_attr( $name . '[country]' ) . '" aria-label="' . esc_attr__( 'Country', 'wp-sell-services' ) . '" data-wpss-tax-country>';
 		echo '<option value="">' . esc_html__( 'Choose a country', 'wp-sell-services' ) . '</option>';
 		foreach ( $countries as $code => $label ) {
 			printf( '<option value="%s"%s>%s</option>', esc_attr( $code ), selected( $country, $code, false ), esc_html( $label ) );
@@ -4518,7 +4521,7 @@ class Settings {
 
 		if ( isset( $input['business'] ) && is_array( $input['business'] ) ) {
 			// The logo is kept: this tab has no logo field.
-			update_option( WPSS_SHARED_BUSINESS_OPTION, wpss_business_details_clean( wp_unslash( $input['business'] ) + wpss_business_details() ) );
+			update_option( WPSS_SHARED_BUSINESS_OPTION, wpss_business_details_clean( $input['business'] + wpss_business_details() ) );
 		}
 
 		return $sanitized;
@@ -4535,7 +4538,7 @@ class Settings {
 	 *
 	 * @since 2.1.0
 	 *
-	 * @param mixed $raw Rows as posted: [ { country, state, label, components: [ { name, rate, compound } ] } ].
+	 * @param mixed $raw Rows as posted and already unslashed by options.php: [ { country, state, label, components: [ { name, rate, compound } ] } ].
 	 * @return array{rules: array<int, array{country:string, state:string, label:string, components:array<int, array{name:string, rate:float, compound:bool}>}>, refused: string[]}
 	 */
 	public static function sanitize_tax_rules( $raw ): array {
@@ -4548,8 +4551,8 @@ class Settings {
 			if ( ! is_array( $row ) ) {
 				continue;
 			}
-			$country    = strtoupper( sanitize_text_field( wp_unslash( (string) ( $row['country'] ?? '' ) ) ) );
-			$state      = strtoupper( trim( sanitize_text_field( wp_unslash( (string) ( $row['state'] ?? '' ) ) ) ) );
+			$country    = strtoupper( sanitize_text_field( (string) ( $row['country'] ?? '' ) ) );
+			$state      = strtoupper( trim( sanitize_text_field( (string) ( $row['state'] ?? '' ) ) ) );
 			$components = array();
 			$bad_part   = false;
 			foreach ( (array) ( $row['components'] ?? array() ) as $part ) {
@@ -4557,7 +4560,7 @@ class Settings {
 					continue;
 				}
 				$part_rate = trim( (string) ( $part['rate'] ?? '' ) );
-				$part_name = sanitize_text_field( wp_unslash( (string) ( $part['name'] ?? '' ) ) );
+				$part_name = sanitize_text_field( (string) ( $part['name'] ?? '' ) );
 				if ( '' === $part_rate && '' === $part_name ) {
 					continue;
 				}
@@ -4589,10 +4592,12 @@ class Settings {
 			}
 			$seen[ $country . '|' . $state ] = true;
 
+			$label   = sanitize_text_field( (string) ( $row['label'] ?? '' ) );
 			$rules[] = array(
 				'country'    => $country,
 				'state'      => $state,
-				'label'      => $components[0]['name'],
+				// One tax: the rule is named by it. Several: the rule keeps its own name (HST), else the first tax's.
+				'label'      => ( 1 === count( $components ) && '' !== $components[0]['name'] ) || '' === $label ? $components[0]['name'] : $label,
 				'components' => $components,
 			);
 		}

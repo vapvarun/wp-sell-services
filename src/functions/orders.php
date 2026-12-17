@@ -1198,7 +1198,7 @@ function wpss_get_reorder_plan( \WPSellServices\Models\ServiceOrder $order, int 
 	}
 
 	$selection = wpss_normalize_addon_selection( $order->addons );
-	$line      = \WPSellServices\Checkout\CheckoutIntentService::price_service_line( $service_id, (int) $resolved['index'], $quantity, $selection );
+	$line      = \WPSellServices\Checkout\CheckoutIntentService::price_service_line( $service_id, (int) $resolved['index'], $quantity, $selection, $viewer_id );
 
 	if ( is_wp_error( $line ) ) {
 		return $line;

@@ -214,6 +214,8 @@ try {
 	$places  = array_map( static fn( $r ) => $r['country'] . '/' . $r['state'], $clean['rules'] );
 	$check( 'rules: Canada/BC and Germany kept, sorted by country name', array( 'CA/BC', 'DE/' ) === $places, wp_json_encode( $places ) );
 	$check( 'rules: a state name, a duplicate, a rate over 100 and an unknown country are refused by name', 4 === count( $clean['refused'] ) && in_array( 'Germany (twice)', $clean['refused'], true ) && in_array( 'Canada / ONTARIO', $clean['refused'], true ), wp_json_encode( $clean['refused'] ) );
+	$kept = \WPSellServices\Admin\Settings::sanitize_tax_rules( array( array( 'country' => 'CA', 'state' => 'ON', 'label' => 'HST', 'components' => array( array( 'name' => 'GST', 'rate' => '5' ), array( 'name' => 'PST', 'rate' => '8' ) ) ), array( 'country' => 'DE', 'label' => 'Old', 'components' => array( array( 'name' => 'MwSt', 'rate' => '19' ) ) ), array( 'country' => 'FR', 'components' => array( array( 'name' => 'TVA \\ test', 'rate' => '20' ) ) ) ) )['rules'];
+	$check( 'rules: a shared rule keeps its own label (HST) when it has several taxes; one tax names its rule', 'HST' === $kept[0]['label'] && 'MwSt' === $kept[2]['label'] && 'TVA \\ test' === $kept[1]['label'], wp_json_encode( $kept ) );
 	$check( 'rules: a blank row is dropped quietly, the first tax is never compound, a later one can be', ! $clean['rules'][1]['components'][0]['compound'] && $clean['rules'][0]['components'][1]['compound'] );
 
 	// b. Following the shared rules: the tab writes them; WPSS's own keys keep their values.
