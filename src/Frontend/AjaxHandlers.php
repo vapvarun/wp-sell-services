@@ -604,21 +604,13 @@ class AjaxHandlers {
 		}
 
 		// Escalate to dispute.
-		$dispute_service = new DisputeService();
-		$dispute_result  = $dispute_service->open(
-			$order_id,
-			$user_id,
-			// A reason KEY, not a translated sentence - see OrdersController,
-			// which had the same mistake and was fixed first.
-			\WPSellServices\Models\Dispute::REASON_OTHER,
-			__( 'Vendor disputed the buyer cancellation request.', 'wp-sell-services' )
-		);
+		$disputed = $order_service->dispute_cancellation( $order_id, $user_id );
 
-		if ( $dispute_result ) {
+		if ( $disputed['success'] ) {
 			wp_send_json_success( array( 'message' => __( 'Cancellation disputed. The order has been escalated for admin review.', 'wp-sell-services' ) ) );
-		} else {
-			wp_send_json_error( array( 'message' => $dispute_service->last_error() ?: __( 'Failed to create dispute. Please try again.', 'wp-sell-services' ) ) );
 		}
+
+		wp_send_json_error( array( 'message' => $disputed['message'] ) );
 	}
 
 	/**

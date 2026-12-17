@@ -577,7 +577,8 @@ class Shortcodes {
 			return '<p class="wpss-notice wpss-notice--error">' . esc_html__( 'Vendor not found.', 'wp-sell-services' ) . '</p>';
 		}
 
-		$template = wpss_locate_template( 'vendor/profile.php' );
+		// The body alone: the page this sits on already has its header and footer.
+		$template = wpss_locate_template( 'vendor/profile-content.php' );
 
 		ob_start();
 		if ( file_exists( $template ) ) {
@@ -922,7 +923,7 @@ class Shortcodes {
 
 		// Check permission.
 		if ( ! wpss_user_can_view_order( $order, $user_id ) ) {
-			return '<div class="wpss-notice wpss-notice--error">' . esc_html__( 'You do not have permission to view this order.', 'wp-sell-services' ) . '</div>';
+			return $this->notice_with_dashboard_link( __( 'You do not have permission to view this order.', 'wp-sell-services' ), __( 'View your orders', 'wp-sell-services' ), 'orders' );
 		}
 
 		// Render the canonical full order view. order-view.php is self-contained

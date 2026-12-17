@@ -87,6 +87,7 @@ class AbilitiesRegistrar {
 	 *     @type array  $fixed       Optional params always sent, e.g. array( 'status' => 'closed' ).
 	 *     @type callable $map       Optional: renames the ability's input to the route's params.
 	 *     @type callable $can       Optional: a narrower permission than $who (a capability).
+	 *     @type bool   $list        Optional: the route returns a list. A paged input ($page) implies it.
 	 * }
 	 * @return void
 	 */
@@ -122,7 +123,8 @@ class AbilitiesRegistrar {
 				'description'         => $spec['description'],
 				'category'            => 'wpss-marketplace',
 				'input_schema'        => $schema,
-				'output_schema'       => array( 'type' => 'object' ),
+				// A list says so, or core's run endpoint sends an empty one as {} (QA 10618432637).
+				'output_schema'       => array( 'type' => ( ! empty( $spec['list'] ) || isset( $properties['per_page'] ) ) ? 'array' : 'object' ),
 				'execute_callback'    => static function ( $input = array() ) use ( $spec ) {
 					$input = is_array( $input ) ? $input : array();
 					if ( isset( $spec['map'] ) ) {
@@ -344,6 +346,7 @@ class AbilitiesRegistrar {
 				'route'       => 'GET orders/{order_id}/extensions',
 				'who'         => 'member',
 				'kind'        => 'read',
+				'list'        => true,
 			),
 			'wpss/request-extension'           => array(
 				'label'       => __( 'Ask for an extension', 'wp-sell-services' ),

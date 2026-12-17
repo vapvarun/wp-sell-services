@@ -3,7 +3,7 @@
 Change how service cards, vendor profiles, dashboards, and order screens look --
 through your theme, without touching plugin files.
 
-The plugin ships **116 templates**: 75 frontend templates plus 41 email
+The plugin ships **117 templates**: 76 frontend templates plus 41 email
 templates. Any of them can be overridden, and most of them also expose hooks so
 you can add markup without overriding at all.
 
@@ -89,7 +89,8 @@ Subfolders are preserved: `templates/order/order-view.php` becomes
 
 | Template | Controls |
 |----------|----------|
-| `vendor/profile.php` | The public vendor profile |
+| `vendor/profile.php` | The public vendor profile page: the theme header, the profile body and the footer |
+| `vendor/profile-content.php` | The profile body alone, also what `[wpss_vendor_profile]` shows inside a page |
 
 ### Orders
 

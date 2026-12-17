@@ -2522,6 +2522,7 @@
       "admin_pages": [],
       "files": [
         "templates/vendor/profile.php",
+        "templates/vendor/profile-content.php",
         "templates/partials/vendor-portfolio.php",
         "templates/partials/portfolio-dialog.php",
         "assets/js/portfolio-dialog.js",

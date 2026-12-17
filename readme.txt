@@ -288,6 +288,12 @@ Full tax support: rates by country and state, invoices, a tax report, exempt buy
 * Improve  - Analytics revenue, the tax report and invoices leave test sales out, while vendor earnings still count them so a test order can be walked to a payout.
 * Improve  - Order exports and the vendor sales CSV include the tax, and Kuwaiti dinar tax rounds to the 10-fils step.
 * Improve  - The profile State field is a list wherever the country's states are known.
+* Fix      - Cancelling with the reason "Other" asks for the details, so the other side and the admin know why.
+* Fix      - A dispute a vendor opens by declining a cancellation shows the buyer's reason and details.
+* Fix      - The [wpss_vendor_profile] shortcode no longer prints a second page when a page builder or a block template renders it.
+* Fix      - Opening someone else's order shows a link back to your own orders.
+* Fix      - Older requirement files are named in the personal data export.
+* Fix      - Ability lists (orders, favorites, buyer requests, proposals, earnings history) return an empty list, not an empty object, when there is nothing to show.
 * Fix      - A vendor on vacation keeps their service pages indexed and in the sitemap; only ordering pauses. Suspended, banned and rejected vendors are still removed.
 * Fix      - A withdrawal stores the amount in whole cents, so a request a fraction over the balance can no longer leave the vendor owing.
 * Fix      - A partial refund before completion keeps the commission split the order locked at payment, including a filtered commission base.
@@ -353,6 +359,7 @@ Full tax support: rates by country and state, invoices, a tax report, exempt buy
 * Fix      - Service cards in a row end level with the price at the bottom, and a narrow card wraps its rating and delivery time instead of cutting them off.
 * Fix      - A buyer's offline payment receipts are in the personal data export, and erasing the buyer keeps the receipt for the accounts with the payment reference blanked and deletes the uploaded proof file.
 * Fix      - Deleting an order's data also removes its payment receipt records, not only their files.
+* Dev      - New template vendor/profile-content.php holds the profile body; vendor/profile.php adds the theme header and footer around it.
 * Dev      - Every ability is one REST route dispatched one way; wpss/manage-favorites is replaced by wpss/list-favorites, wpss/add-favorite and wpss/remove-favorite.
 * Dev      - Admin order totals cache in the object cache instead of transients; the pending moderation count and vendor rating summary read live, so neither writes to wp_options and the rating summary no longer lags an approved or deleted review.
 * Dev      - The WordPress 6.4-6.8 fallbacks are removed: the Abilities API and script modules are always present on 6.9.

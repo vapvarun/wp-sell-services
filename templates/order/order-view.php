@@ -2194,7 +2194,9 @@ $can_cancel         = $can_cancel_immediate || $can_cancel_request || $seller_ca
 
 				<div class="wpss-form-group">
 					<label for="cancel-note" class="wpss-label">
-						<?php esc_html_e( 'Additional details (optional)', 'wp-sell-services' ); ?>
+						<?php esc_html_e( 'Additional details', 'wp-sell-services' ); ?>
+						<span data-wpss-note-optional><?php esc_html_e( '(optional)', 'wp-sell-services' ); ?></span>
+						<span class="wpss-required" data-wpss-note-required hidden>*</span>
 					</label>
 					<textarea name="note" id="cancel-note" class="wpss-textarea" rows="3"
 						placeholder="<?php esc_attr_e( 'Any additional details about why you want to cancel...', 'wp-sell-services' ); ?>"></textarea>
@@ -2283,6 +2285,13 @@ $can_cancel         = $can_cancel_immediate || $can_cancel_request || $seller_ca
 	// Cancel form submission.
 	var cancelForm = document.getElementById('wpss-cancel-form');
 	if (cancelForm) {
+		// "Other" needs the details; the server refuses it without them too.
+		cancelForm.querySelector('[name="reason"]').addEventListener('change', function() {
+			var other = 'other' === this.value;
+			cancelForm.querySelector('[name="note"]').required = other;
+			cancelForm.querySelector('[data-wpss-note-optional]').hidden = other;
+			cancelForm.querySelector('[data-wpss-note-required]').hidden = ! other;
+		});
 		cancelForm.addEventListener('submit', function(e) {
 			e.preventDefault();
 

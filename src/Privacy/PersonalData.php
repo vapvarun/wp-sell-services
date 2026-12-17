@@ -524,7 +524,7 @@ class PersonalData {
 				$value = (string) ( $row[ $column ] ?? '' );
 
 				if ( is_array( $label ) ) {
-					$value = (string) call_user_func( $label[1], $value );
+					$value = (string) call_user_func( $label[1], $value, $user_id );
 					$label = $label[0];
 				}
 
@@ -554,13 +554,17 @@ class PersonalData {
 	 *
 	 * @since 2.1.0
 	 *
-	 * @param string $json JSON list of file records.
+	 * Older requirement rows store bare media ids; they read through the one normaliser the order
+	 * screens use, so their files are named too (QA 10618432637).
+	 *
+	 * @param string $json    JSON list of file records or media ids.
+	 * @param int    $user_id The member being exported, who uploaded them.
 	 * @return string
 	 */
-	public function file_names( string $json ): string {
+	public function file_names( string $json, int $user_id = 0 ): string {
 		$files = json_decode( $json, true );
 
-		return is_array( $files ) ? implode( ', ', array_filter( array_map( static fn( $file ): string => is_array( $file ) ? (string) ( $file['name'] ?? '' ) : '', $files ) ) ) : '';
+		return is_array( $files ) ? implode( ', ', array_filter( wp_list_pluck( wpss_normalize_requirement_attachments( $files, $user_id ), 'name' ) ) ) : '';
 	}
 
 	/**

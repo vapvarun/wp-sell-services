@@ -1386,6 +1386,11 @@ class OrderService {
 	 * @return array{success: bool, message?: string}
 	 */
 	public function cancel( int $order_id, int $user_id, string $reason = '', string $note = '' ): array {
+		$needs_note = self::other_needs_note( $reason, $note );
+		if ( $needs_note ) {
+			return $needs_note;
+		}
+
 		$order = $this->get( $order_id );
 
 		if ( ! $order ) {
@@ -1491,6 +1496,11 @@ class OrderService {
 	 * @return array{success: bool, message?: string}
 	 */
 	public function request_cancellation( int $order_id, int $user_id, string $reason, string $note = '' ): array {
+		$needs_note = self::other_needs_note( $reason, $note );
+		if ( $needs_note ) {
+			return $needs_note;
+		}
+
 		$order = $this->get( $order_id );
 
 		if ( ! $order ) {
@@ -1605,6 +1615,28 @@ class OrderService {
 	}
 
 	/**
+	 * "Other" says nothing on its own: the other side and the admin need the details (QA 10618432637).
+	 *
+	 * One rule for cancel(), request_cancellation() and request_seller_cancellation(), so AJAX, REST and
+	 * the cancel-order ability refuse the same thing the modal does.
+	 *
+	 * @param string $reason Reason key.
+	 * @param string $note   Details typed with it.
+	 * @return array{success: false, code: string, message: string}|null Null when the request may go on.
+	 */
+	private static function other_needs_note( string $reason, string $note ): ?array {
+		if ( 'other' !== $reason || '' !== trim( $note ) ) {
+			return null;
+		}
+
+		return array(
+			'success' => false,
+			'code'    => 'wpss_cancel_details_required',
+			'message' => __( 'Please describe the reason in the details.', 'wp-sell-services' ),
+		);
+	}
+
+	/**
 	 * A seller asks the buyer to cancel an order they cannot complete.
 	 *
 	 * The mirror of request_cancellation(): the buyer accepts (cancel and refund)
@@ -1620,6 +1652,11 @@ class OrderService {
 	 * @return array{success: bool, message?: string}
 	 */
 	public function request_seller_cancellation( int $order_id, int $user_id, string $reason, string $note = '' ): array {
+		$needs_note = self::other_needs_note( $reason, $note );
+		if ( $needs_note ) {
+			return $needs_note;
+		}
+
 		$order = $this->get( $order_id );
 
 		if ( ! $order || (int) $order->vendor_id !== $user_id ) {
@@ -1679,6 +1716,54 @@ class OrderService {
 	 */
 	public static function is_declining_cancellation( int $order_id ): bool {
 		return isset( self::$declining_cancellation[ $order_id ] );
+	}
+
+	/**
+	 * The vendor turns down the buyer's cancellation request: the order goes to a dispute.
+	 *
+	 * The one implementation for the dashboard (AJAX) and REST, which had drifted (only REST fired
+	 * wpss_order_disputed). The description carries the buyer's reason and details, so the admin sees
+	 * both sides without opening the order (QA 10618432637). The caller checks who may respond.
+	 *
+	 * @since 2.1.0
+	 *
+	 * @param int    $order_id Order ID.
+	 * @param int    $user_id  The vendor.
+	 * @param string $note     What the vendor wrote, if anything.
+	 * @return array{success: bool, dispute_id?: int, message?: string}
+	 */
+	public function dispute_cancellation( int $order_id, int $user_id, string $note = '' ): array {
+		$order   = $this->get( $order_id );
+		$request = $order ? ( $order->get_cancellation_request() ?? array() ) : array();
+		$lines   = array( '' !== trim( $note ) ? sanitize_textarea_field( $note ) : __( 'Vendor disputed the buyer cancellation request.', 'wp-sell-services' ) );
+
+		if ( ! empty( $request['reason'] ) ) {
+			/* translators: %s: the buyer's cancellation reason */
+			$lines[] = sprintf( __( 'Buyer\'s reason: %s', 'wp-sell-services' ), wpss_get_cancellation_reason_label( (string) $request['reason'] ) );
+		}
+		if ( ! empty( $request['note'] ) ) {
+			/* translators: %s: the buyer's cancellation details */
+			$lines[] = sprintf( __( 'Buyer\'s details: %s', 'wp-sell-services' ), (string) $request['note'] );
+		}
+
+		$description = implode( "\n", $lines );
+		$disputes    = new DisputeService();
+		// A reason KEY in the reason column; the sentence is the description.
+		$dispute_id = $disputes->open( $order_id, $user_id, \WPSellServices\Models\Dispute::REASON_OTHER, $description );
+
+		if ( ! $dispute_id ) {
+			return array(
+				'success' => false,
+				'message' => $disputes->last_error() ?: __( 'Failed to open dispute. A dispute may already exist for this order.', 'wp-sell-services' ),
+			);
+		}
+
+		do_action( 'wpss_order_disputed', $order_id, 'vendor', $description );
+
+		return array(
+			'success'    => true,
+			'dispute_id' => (int) $dispute_id,
+		);
 	}
 
 	/**

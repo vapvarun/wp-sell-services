@@ -50,7 +50,7 @@ guide; this is the complete index.
 | `wpss_after_tip_view` | 1 | `templates/order/tip-view.php` | Fires after the tip sub-order view content. |
 | `wpss_after_vendor_card` | 1 | `templates/partials/vendor-card.php` | Fires after the vendor card. |
 | `wpss_after_vendor_portfolio` | 1 | `templates/partials/vendor-portfolio.php` | Fires after the vendor portfolio grid. |
-| `wpss_after_vendor_profile` | 1 | `templates/vendor/profile.php` | Hook: wpss_after_vendor_profile |
+| `wpss_after_vendor_profile` | 1 | `templates/vendor/profile-content.php` | Hook: wpss_after_vendor_profile |
 | `wpss_analytics_init` | 1 | `src/Analytics/AnalyticsManager.php` **[PRO]** | Fires when analytics manager is initialized. |
 | `wpss_app_session_revoked` | 2 | `src/API/AuthController.php` | Fires after a single app sign-in is revoked. |
 | `wpss_app_sessions_revoked` | 2 | `src/functions/security.php` | Fires after a member's app sessions have been revoked. |
@@ -83,7 +83,7 @@ guide; this is the complete index.
 | `wpss_before_tip_view` | 1 | `templates/order/tip-view.php` | Fires before the tip sub-order view content. |
 | `wpss_before_vendor_card` | 1 | `templates/partials/vendor-card.php` | Fires before the vendor card. |
 | `wpss_before_vendor_portfolio` | 1 | `templates/partials/vendor-portfolio.php` | Fires before the vendor portfolio grid. |
-| `wpss_before_vendor_profile` | 1 | `templates/vendor/profile.php` | Hook: wpss_before_vendor_profile |
+| `wpss_before_vendor_profile` | 1 | `templates/vendor/profile-content.php` | Hook: wpss_before_vendor_profile |
 | `wpss_billing_address_saved` | 2 | `src/functions/billing.php` | Fires after a user's billing address is saved. |
 | `wpss_buyer_request_created` | 2 | `src/Services/BuyerRequestService.php` | Fires when a buyer request is created. |
 | `wpss_buyer_request_deleted` | 1 | `src/Services/BuyerRequestService.php` | Fires when a buyer request is deleted. |
@@ -310,13 +310,13 @@ guide; this is the complete index.
 | `wpss_vendor_level_promoted` | 3 | `src/Services/SellerLevelService.php` | Fires when a vendor is promoted to a higher level. |
 | `wpss_vendor_level_updated` | 2 | `src/Services/SellerLevelService.php` | Fires when a vendor's level is updated. |
 | `wpss_vendor_migrated` | 1 | `src/Core/Activator.php` | Fires when the 1.7.1 upgrade gives an existing seller an active vendor profile. |
-| `wpss_vendor_profile_bio` | 1 | `templates/vendor/profile.php` | Hook: wpss_vendor_profile_bio |
-| `wpss_vendor_profile_header` | 1 | `templates/vendor/profile.php` | Hook: wpss_vendor_profile_header |
-| `wpss_vendor_profile_reviews` | 1 | `templates/vendor/profile.php` | Hook: wpss_vendor_profile_reviews |
+| `wpss_vendor_profile_bio` | 1 | `templates/vendor/profile-content.php` | Hook: wpss_vendor_profile_bio |
+| `wpss_vendor_profile_header` | 1 | `templates/vendor/profile-content.php` | Hook: wpss_vendor_profile_header |
+| `wpss_vendor_profile_reviews` | 1 | `templates/vendor/profile-content.php` | Hook: wpss_vendor_profile_reviews |
 | `wpss_vendor_profile_saved` | 2 | `src/Frontend/AjaxHandlers.php` *(+1 more)* | Fires after a vendor profile is saved from a frontend form. |
-| `wpss_vendor_profile_services` | 1 | `templates/vendor/profile.php` | Hook: wpss_vendor_profile_services |
-| `wpss_vendor_profile_sidebar` | 1 | `templates/vendor/profile.php` | Hook: wpss_vendor_profile_sidebar |
-| `wpss_vendor_profile_stats` | 1 | `templates/vendor/profile.php` | Hook: wpss_vendor_profile_stats |
+| `wpss_vendor_profile_services` | 1 | `templates/vendor/profile-content.php` | Hook: wpss_vendor_profile_services |
+| `wpss_vendor_profile_sidebar` | 1 | `templates/vendor/profile-content.php` | Hook: wpss_vendor_profile_sidebar |
+| `wpss_vendor_profile_stats` | 1 | `templates/vendor/profile-content.php` | Hook: wpss_vendor_profile_stats |
 | `wpss_vendor_profile_updated` | 2 | `src/Services/VendorService.php` | Fires when a vendor profile is updated. |
 | `wpss_vendor_registered` | 2 | `src/Services/VendorService.php` | Fires when a new vendor is registered. |
 | `wpss_vendor_role_removed` | 2 | `src/functions/vendors.php` | Fires when the bulk tool removes the vendor role from a user. |
@@ -524,7 +524,7 @@ guide; this is the complete index.
 | `wpss_pro_recurring_feature_available` | 1 | `src/RecurringServices/RecurringSettingsRenderer.php` **[PRO]** | Whether the recurring-services feature is available in this version. |
 | `wpss_pro_upgrade_url` | 1 | `src/functions/urls.php` |  |
 | `wpss_product_types` | 1 | `src/Core/Plugin.php` | Filter the registered product types. |
-| `wpss_profile_portfolio_limit` | 2 | `templates/vendor/profile.php` | Filters how many portfolio items the public vendor profile shows. |
+| `wpss_profile_portfolio_limit` | 2 | `templates/vendor/profile-content.php` | Filters how many portfolio items the public vendor profile shows. |
 | `wpss_proposal_order_revisions` | 3 | `src/Services/BuyerRequestService.php` |  |
 | `wpss_rail_status_map` | 2 | `src/functions/order-status.php` | Filters the rail status map. |
 | `wpss_rate_limits` | 2 | `src/Core/RateLimiter.php` | Filter rate limits for a specific action. |
@@ -627,7 +627,7 @@ guide; this is the complete index.
 | `wpss_vendor_pitch_stats` | 1 | `src/functions/vendors.php` | Filter the proof points on the Become a Vendor page. |
 | `wpss_vendor_pitch_steps` | 1 | `src/Frontend/Shortcodes.php` | Filter the "how it works" steps on the vendor registration page. |
 | `wpss_vendor_profile_allowed_fields` | 1 | `src/Services/VendorService.php` | Filter the list of allowed vendor profile fields for update. |
-| `wpss_vendor_profile_fields` | 2 | `templates/vendor/profile.php` | Filter additional vendor profile fields. |
+| `wpss_vendor_profile_fields` | 2 | `templates/vendor/profile-content.php` | Filter additional vendor profile fields. |
 | `wpss_vendor_registration_open` | 1 | `src/API/VendorsController.php` |  |
 | `wpss_vendor_reserved_payouts` | 2 | `src/Services/EarningsService.php` *(+1 more)* | Money a payout rail has sent or committed but not yet debited to the ledger. |
 | `wpss_vendor_slug` | 1 | `src/Core/Plugin.php` *(+1 more)* | Filter the vendor profile URL slug. |

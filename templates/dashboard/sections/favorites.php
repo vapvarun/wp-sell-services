@@ -11,7 +11,7 @@
  *
  * @package WPSellServices\Templates
  * @since   1.1.0
- * @version 1.9.3
+ * @version 2.1.0
  *
  * @var int $user_id Current user ID.
  */
@@ -28,28 +28,13 @@ defined( 'ABSPATH' ) || exit;
  */
 do_action( 'wpss_dashboard_section_before', 'favorites', $user_id );
 
-$favorite_ids = \WPSellServices\Services\FavoritesService::get_ids( $user_id );
-
 // Paginated (20 per page) so a long favourites list doesn't load every row.
 // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- read-only pagination param.
 $favorites_page  = isset( $_GET['favorites_page'] ) ? max( 1, absint( $_GET['favorites_page'] ) ) : 1;
-$favorites_query = null;
-$services        = array();
-if ( ! empty( $favorite_ids ) ) {
-	$favorites_query = new WP_Query(
-		array(
-			'post_type'      => 'wpss_service',
-			'post_status'    => 'publish',
-			'post__in'       => $favorite_ids,
-			'orderby'        => 'post__in',
-			'posts_per_page' => 20,
-			'paged'          => $favorites_page,
-		)
-	);
-	$services        = $favorites_query->posts;
-}
-$favorites_total = $favorites_query ? (int) $favorites_query->found_posts : 0;
-$favorites_pages = $favorites_query ? (int) $favorites_query->max_num_pages : 0;
+$favorites_query = \WPSellServices\Services\FavoritesService::query( $user_id, 20, $favorites_page );
+$services        = $favorites_query->posts;
+$favorites_total = (int) $favorites_query->found_posts;
+$favorites_pages = (int) $favorites_query->max_num_pages;
 ?>
 
 <div class="wpss-section wpss-section--favorites wpss-card wpss-favorites" data-wpss-favorites>

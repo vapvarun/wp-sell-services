@@ -527,7 +527,12 @@ module.exports = function ( grunt ) {
 	// verified commit at or after the change (C5); screens untouched since that tag stay a WARN.
 	grunt.registerTask( 'verify:qa-catalog', 'Strict screen catalog check since the last release tag', function () {
 		const { execFileSync } = require( 'child_process' );
-		const since = execFileSync( 'git', [ 'describe', '--tags', '--abbrev=0' ], { cwd: __dirname } ).toString().trim();
+		let since;
+		try {
+			since = execFileSync( 'git', [ 'describe', '--tags', '--abbrev=0' ], { cwd: __dirname, stdio: [ 'ignore', 'pipe', 'ignore' ] } ).toString().trim();
+		} catch ( e ) {
+			grunt.fail.fatal( 'verify:qa-catalog needs the last release tag to compare against: run git fetch --tags.' );
+		}
 		try {
 			const out = execFileSync( process.env.WP_CLI || 'wp', [ '--require=bin/qa-catalog-admin.php', 'eval-file', 'bin/qa-catalog-check.php', '.', 'strict', 'since=' + since ], { cwd: __dirname, stdio: [ 'ignore', 'pipe', 'ignore' ] } ).toString();
 			grunt.log.ok( out.trim().split( '\n' ).pop() );
