@@ -7145,6 +7145,10 @@
                                         "type": "string",
                                         "description": "deliver only: the delivery note. A delivery needs a note or files."
                                     },
+                                    "note": {
+                                        "type": "string",
+                                        "description": "cancel only: more detail for the other side."
+                                    },
                                     "description": {
                                         "type": "string",
                                         "description": "dispute only: what happened. Defaults to the reason."

@@ -1543,7 +1543,7 @@ class OrderService {
 		// (Basecamp 10336370631).
 		global $wpdb;
 		$table    = $wpdb->prefix . 'wpss_orders';
-		$old_meta = $this->store_cancellation( $order_id, sanitize_key( $reason ), $note, $user_id );
+		$old_meta = $this->store_cancellation( $order_id, sanitize_text_field( $reason ), $note, $user_id );
 
 		if ( null === $old_meta ) {
 			return array(
@@ -1637,7 +1637,9 @@ class OrderService {
 		}
 
 		global $wpdb;
-		$old_meta = $this->store_cancellation( $order_id, sanitize_key( $reason ), $note, $user_id, (string) $order->status );
+		// A key or free text, as cancel() keeps it: the label shows a key's words and text as written (sanitize_key
+		// turned "The brief changed" into "thebriefchanged", Basecamp 10565224024).
+		$old_meta = $this->store_cancellation( $order_id, sanitize_text_field( $reason ), $note, $user_id, (string) $order->status );
 
 		if ( null === $old_meta ) {
 			return array(

@@ -135,6 +135,25 @@ try {
 	$service->cancel( $d, $vendor->ID, 'Accepted', '' );
 	$check( 'accepting a request keeps the buyer\'s reason and details', 'cancelled' === $row( $d )->status && 'taking_too_long' === ( $record( $d )['reason'] ?? '' ) && 'three days late' === ( $record( $d )['note'] ?? '' ) );
 
+	// Both request paths keep a free-text reason as written, like cancel() does; sanitize_key had turned
+	// "The brief changed" into "thebriefchanged" (Basecamp 10565224024).
+	$g     = $seed( 'in_progress' );
+	$ids[] = $g;
+	wp_set_current_user( $buyer->ID );
+	$service->request_cancellation( $g, $buyer->ID, 'The brief changed, no longer needed', '' );
+	$check( 'a buyer\'s free-text reason is kept as written', 'The brief changed, no longer needed' === wpss_get_cancellation_reason_label( (string) ( $record( $g )['reason'] ?? '' ) ) );
+	$h     = $seed( 'in_progress' );
+	$ids[] = $h;
+	wp_set_current_user( $vendor->ID );
+	$service->request_seller_cancellation( $h, $vendor->ID, 'Client went quiet for a week', '' );
+	$check( 'a seller\'s free-text reason is kept as written', 'Client went quiet for a week' === ( $record( $h )['reason'] ?? '' ) );
+	$k     = $seed( 'in_progress' );
+	$ids[] = $k;
+	wp_set_current_user( $buyer->ID );
+	$service->request_cancellation( $k, $buyer->ID, 'changed_mind', 'Budget moved to Q2' );
+	$check( 'a reason key still shows its words, with the note', 'Changed my mind' === wpss_get_cancellation_reason_label( (string) ( $record( $k )['reason'] ?? '' ) ) && 'Budget moved to Q2' === ( $record( $k )['note'] ?? '' ) );
+	wp_set_current_user( 0 );
+
 	// A request that was turned down leaves its record behind; a later cancel
 	// must show its own reason, not that one (Basecamp 10379596128).
 	$e     = $seed( 'pending_payment' );

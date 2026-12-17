@@ -299,6 +299,10 @@ class OrdersController extends RestController {
 							'description' => __( 'deliver only: the delivery note. A delivery needs a note or files.', 'wp-sell-services' ),
 							'type'        => 'string',
 						),
+						'note'        => array(
+							'description' => __( 'cancel only: more detail for the other side.', 'wp-sell-services' ),
+							'type'        => 'string',
+						),
 						'description' => array(
 							'description' => __( 'dispute only: what happened. Defaults to the reason.', 'wp-sell-services' ),
 							'type'        => 'string',

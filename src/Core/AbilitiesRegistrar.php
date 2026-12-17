@@ -296,7 +296,10 @@ class AbilitiesRegistrar {
 				'label'       => __( 'Cancel an order', 'wp-sell-services' ),
 				'description' => __( 'Cancel an order, or ask the other side to agree to cancel it.', 'wp-sell-services' ),
 				'route'       => 'POST orders/{order_id}/cancel',
-				'input'       => array( 'reason' => $text( __( 'Why the order is cancelled.', 'wp-sell-services' ) ) ),
+				'input'       => array(
+					'reason' => $text( __( 'Why: a key (buyer: changed_mind, found_alternative, taking_too_long, wrong_order, communication_issues; vendor: cannot_complete, scope_changed, buyer_unresponsive, order_mistake; either: other) or your own words.', 'wp-sell-services' ) ),
+					'note'   => $text( __( 'More detail for the other side.', 'wp-sell-services' ) ),
+				),
 				'required'    => array( 'reason' ),
 				'who'         => 'member',
 				'kind'        => 'destructive',

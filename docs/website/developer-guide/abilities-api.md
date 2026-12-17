@@ -57,6 +57,8 @@ Each of these is exactly one REST route, shown below with its `wpss/v1` path. Id
 inputs; an input marked `*` is required. **Read** abilities are annotated `readonly` and idempotent,
 **Destructive** ones `destructive`, so a client knows when to confirm with a human first. The route's
 own permission check still runs: `wpss/get-order` for an order you are not part of answers `403`.
+A cancellation `reason` is one of the reason keys (`changed_mind`, `scope_changed`, `other` and the rest)
+or your own words, shown as written; `note` adds detail.
 
 | Ability | Permission | Kind | Route | Input |
 |---------|-----------|------|-------|-------|
@@ -66,7 +68,7 @@ own permission check still runs: `wpss/get-order` for an order you are not part 
 | `wpss/deliver-order` | Logged in | Write | `POST orders/{order_id}/deliver` | `message`*, `order_id`* |
 | `wpss/complete-order` | Logged in | Write | `POST orders/{order_id}/complete` | `order_id`* |
 | `wpss/request-order-revision` | Logged in | Write | `POST orders/{order_id}/revision` | `reason`*, `order_id`* |
-| `wpss/cancel-order` | Logged in | Destructive | `POST orders/{order_id}/cancel` | `reason`*, `order_id`* |
+| `wpss/cancel-order` | Logged in | Destructive | `POST orders/{order_id}/cancel` | `reason`*, `note`, `order_id`* |
 | `wpss/accept-order-cancellation` | Logged in | Destructive | `POST orders/{order_id}/accept-cancellation` | `order_id`* |
 | `wpss/decline-order-cancellation` | Logged in | Write | `POST orders/{order_id}/reject-cancellation` | `reason`*, `order_id`* |
 | `wpss/get-order-requirements` | Logged in | Read | `GET orders/{order_id}/requirements` | `order_id`* |
