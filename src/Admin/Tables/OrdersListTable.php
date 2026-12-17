@@ -651,9 +651,18 @@ class OrdersListTable extends \WP_List_Table {
 
 		$type = $this->selected_type();
 
-		// Service orders only: the same definition the dashboard counts with.
 		if ( 'main' === $type ) {
-			return ' AND ' . wpss_order_rows_sql();
+			// A search for an order number finds it whatever its type: a TIP-… number found nothing (Basecamp 10589163896).
+			// phpcs:ignore WordPress.Security.NonceVerification.Recommended -- read-only list filter.
+			if ( ! empty( $_GET['s'] ) ) {
+				return '';
+			}
+
+			// Service orders, plus any tip, extension or milestone still awaiting payment: an offline one waits on
+			// the admin to mark it paid, and the default list was the only place it could be found.
+			$awaiting = wpss_resolve_order_status_group( 'awaiting' );
+
+			return $wpdb->prepare( ' AND ( ' . wpss_order_rows_sql() . ' OR status IN ( ' . implode( ', ', array_fill( 0, count( $awaiting ), '%s' ) ) . ' ) )', ...$awaiting ); // phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared
 		}
 
 		// Restricted to canonical sub-order types so an arbitrary platform value is never injected.

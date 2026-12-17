@@ -1106,6 +1106,11 @@ function wpss_offline_payment_notice( object $order ): string {
 		return __( 'Payment proof received. We will confirm it shortly and let you know.', 'wp-sell-services' );
 	}
 
+	// A tip pays for work already done; nothing starts when it is confirmed (Basecamp 10589158634).
+	if ( \WPSellServices\Models\ServiceOrder::SUB_ORDER_TYPE_TIP === (string) ( $order->platform ?? '' ) ) {
+		return __( 'Tip submitted and waiting for your payment. The vendor is credited once it is confirmed.', 'wp-sell-services' );
+	}
+
 	// A digital product (not a tip or other sub-order on it) is downloaded, not worked on.
 	$digital = ! in_array( (string) ( $order->platform ?? '' ), wpss_get_sub_order_platforms(), true )
 		&& wpss_service_type_supports( (int) ( $order->service_id ?? 0 ), 'file' );
