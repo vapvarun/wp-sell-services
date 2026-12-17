@@ -66,7 +66,7 @@ do_action( 'wpss_email_content_before', 'extension_proposed', $extension, $recip
 		<?php
 		printf(
 			/* translators: %s: amount */
-			esc_html__( 'Accept &amp; pay %s', 'wp-sell-services' ),
+			esc_html__( 'Accept & pay %s', 'wp-sell-services' ),
 			esc_html( $format( $amount ) )
 		);
 		?>

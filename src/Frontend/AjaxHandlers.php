@@ -297,15 +297,16 @@ class AjaxHandlers {
 			wp_send_json_error( array( 'message' => __( 'You do not have permission to start work on this order.', 'wp-sell-services' ) ) );
 		}
 
-		// Check if order is in correct status to start work.
-		$allowed_statuses = array( 'accepted', 'requirements_submitted' );
-		if ( ! in_array( $order->status, $allowed_statuses, true ) ) {
+		// The same statuses and the same action as the REST start action.
+		if ( ! in_array( $order->status, OrderService::STARTABLE_STATUSES, true ) ) {
 			wp_send_json_error( array( 'message' => __( 'Order cannot be started in its current status.', 'wp-sell-services' ) ) );
 		}
 
 		$result = $order_service->start_work( $order_id );
 
 		if ( $result ) {
+			/** This action is documented in src/API/OrdersController.php */
+			do_action( 'wpss_order_started', $order_id );
 			wp_send_json_success( array( 'message' => __( 'Work started! Delivery deadline has been set.', 'wp-sell-services' ) ) );
 		} else {
 			wp_send_json_error( array( 'message' => __( 'Failed to start work on order.', 'wp-sell-services' ) ) );

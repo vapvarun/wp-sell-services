@@ -101,6 +101,34 @@ class ReviewRepository extends AbstractRepository {
 	}
 
 	/**
+	 * How many of the reviews rating_stats() counts gave each star: the one per-star split, so the bars always
+	 * add up to the count beside them.
+	 *
+	 * @since 2.1.0
+	 *
+	 * @param string $column 'service_id' or 'vendor_id'.
+	 * @param int    $id     Service or vendor ID.
+	 * @return array<int, int> Star (5 down to 1) => reviews.
+	 */
+	public function rating_breakdown( string $column, int $id ): array {
+		$column = 'service_id' === $column ? 'service_id' : 'vendor_id';
+		$rows   = $this->wpdb->get_results(
+			$this->wpdb->prepare(
+				"SELECT rating, COUNT(*) AS total FROM {$this->table} WHERE {$column} = %d AND status = 'approved' AND review_type = 'customer_to_vendor' GROUP BY rating", // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- Column is whitelisted above.
+				$id
+			)
+		);
+		$stars  = array_fill_keys( array( 5, 4, 3, 2, 1 ), 0 );
+		foreach ( (array) $rows as $row ) {
+			if ( isset( $stars[ (int) $row->rating ] ) ) {
+				$stars[ (int) $row->rating ] = (int) $row->total;
+			}
+		}
+
+		return $stars;
+	}
+
+	/**
 	 * Get reviews for a service.
 	 *
 	 * @param int                  $service_id Service post ID.
@@ -125,7 +153,7 @@ class ReviewRepository extends AbstractRepository {
 		return $this->wpdb->get_results(
 			$this->wpdb->prepare(
 				"SELECT * FROM {$this->table}
-				WHERE service_id = %d AND status = %s
+				WHERE service_id = %d AND status = %s AND review_type = 'customer_to_vendor'
 				ORDER BY {$orderby} {$order}, id {$order}
 				LIMIT %d OFFSET %d", // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared
 				$service_id,

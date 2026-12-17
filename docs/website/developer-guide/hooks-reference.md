@@ -10,7 +10,7 @@ Every hook fired by WP Sell Services and WP Sell Services Pro, taken from
 source rather than maintained by hand. `hooks-filters.md` is the readable
 guide; this is the complete index.
 
-**616 hooks** across **840** firing sites.
+**616 hooks** across **841** firing sites.
 
 ## Actions (313)
 
@@ -175,7 +175,7 @@ guide; this is the complete index.
 | `wpss_order_refund_unrecorded` | 3 | `src/Services/OrderService.php` | Fires when a gateway refunded money but the order could not record it. |
 | `wpss_order_refunded` | 2 | `src/Services/OrderWorkflowManager.php` | Fires when an order is refunded. |
 | `wpss_order_repaired` | 5 | `src/CLI/RepairCommand.php` | Fires after a repair command corrects an order's stored totals. |
-| `wpss_order_started` | 1 | `src/API/OrdersController.php` |  |
+| `wpss_order_started` | 1 | `src/Frontend/AjaxHandlers.php` *(+1 more)* |  |
 | `wpss_order_status_changed` | 3 | `src/Admin/Pages/ManualOrderPage.php` *(+2 more)* |  |
 | `wpss_order_status_in_progress` | 2 | `src/Integrations/Standalone/StandaloneOrderProvider.php` |  |
 | `wpss_order_status_pending_requirements` | 2 | `src/Integrations/Standalone/StandaloneOrderProvider.php` |  |

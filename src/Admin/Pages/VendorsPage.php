@@ -2295,23 +2295,7 @@ class VendorsPage {
 
 		$total_pages = ceil( $total / $per_page );
 
-		// Calculate rating distribution.
-		$distribution = $wpdb->get_results(
-			$wpdb->prepare(
-				"SELECT rating, COUNT(*) as count
-				FROM {$wpdb->prefix}wpss_reviews
-				WHERE vendor_id = %d AND review_type = 'customer_to_vendor' AND status = 'approved'
-				GROUP BY rating
-				ORDER BY rating DESC",
-				$vendor_id
-			),
-			ARRAY_A
-		);
-
-		$dist_counts = array_fill( 1, 5, 0 );
-		foreach ( $distribution as $row ) {
-			$dist_counts[ (int) $row['rating'] ] = (int) $row['count'];
-		}
+		$dist_counts = ( new \WPSellServices\Database\Repositories\ReviewRepository() )->rating_breakdown( 'vendor_id', (int) $vendor_id );
 		?>
 		<div class="wpss-tab-section">
 			<h3><?php esc_html_e( 'Rating distribution', 'wp-sell-services' ); ?></h3>

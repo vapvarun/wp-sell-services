@@ -24,26 +24,15 @@ $service_id = get_the_ID();
 global $wpdb;
 $reviews_table = $wpdb->prefix . 'wpss_reviews';
 
-// Get rating breakdown from actual DB data.
-// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, PluginCheck.Security.DirectDB.UnescapedDBParameter -- $reviews_table from $wpdb->prefix; service_id user input via %d.
-$breakdown = $wpdb->get_results(
-	$wpdb->prepare(
-		"SELECT rating, COUNT(*) as count
-		FROM {$reviews_table}
-		WHERE service_id = %d AND status = 'approved'
-		GROUP BY rating
-		ORDER BY rating DESC",
-		$service_id
-	),
-	OBJECT_K
-);
+// The bars: the same reviews as the headline count, split by star.
+$breakdown = ( new \WPSellServices\Database\Repositories\ReviewRepository() )->rating_breakdown( 'service_id', (int) $service_id );
 
 // The headline is the one service rating every surface shows; the bars are
 // the same approved reviews split by star.
 $rating          = wpss_get_service_rating( $service_id );
 $rating_count    = $rating['count'];
 $rating_avg      = $rating['average'];
-$breakdown_total = array_sum( wp_list_pluck( $breakdown, 'count' ) );
+$breakdown_total = array_sum( $breakdown );
 
 /**
  * Filters the number of reviews to display per page.
@@ -59,7 +48,7 @@ $reviews_per_page = apply_filters( 'wpss_reviews_per_page', 10, $service_id );
 $reviews = $wpdb->get_results(
 	$wpdb->prepare(
 		"SELECT * FROM {$reviews_table}
-		WHERE service_id = %d AND status = 'approved'
+		WHERE service_id = %d AND status = 'approved' AND review_type = 'customer_to_vendor'
 		ORDER BY created_at DESC, id DESC
 		LIMIT %d",
 		$service_id,
@@ -108,7 +97,7 @@ do_action( 'wpss_before_service_reviews', $service_id );
 			<div class="wpss-reviews-breakdown">
 				<?php for ( $star = 5; $star >= 1; $star-- ) : ?>
 					<?php
-					$count      = isset( $breakdown[ $star ] ) ? $breakdown[ $star ]->count : 0;
+					$count      = $breakdown[ $star ];
 					$percentage = $breakdown_total > 0 ? ( $count / $breakdown_total ) * 100 : 0;
 					?>
 					<div class="wpss-breakdown-row">

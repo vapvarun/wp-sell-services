@@ -1210,11 +1210,19 @@ class OrdersController extends RestController {
 			case 'start':
 				if ( ! $is_vendor && ! $is_admin ) {
 					$error = __( 'Only the vendor can start work.', 'wp-sell-services' );
-				} elseif ( ! in_array( $order->status, array( 'accepted', 'requirements_submitted', 'pending_requirements' ), true ) ) {
+				} elseif ( ! in_array( $order->status, OrderService::STARTABLE_STATUSES, true ) ) {
 					$error = __( 'Order cannot be started in current status.', 'wp-sell-services' );
 				} else {
 					$result = $order_service->start_work( $order_id );
 					if ( $result ) {
+						/**
+						 * Fires when the vendor starts work on an order through the start action (REST or the
+						 * legacy wpss_start_work AJAX wrapper).
+						 *
+						 * @since 1.0.0
+						 *
+						 * @param int $order_id Order ID.
+						 */
 						do_action( 'wpss_order_started', $order_id );
 					}
 				}

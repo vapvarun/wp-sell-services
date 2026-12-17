@@ -25,6 +25,13 @@ use WPSellServices\Models\Message;
 class OrderService {
 
 	/**
+	 * Statuses the vendor may start work from, for every door (REST start action, the legacy AJAX wrapper).
+	 *
+	 * @since 2.1.0
+	 */
+	public const STARTABLE_STATUSES = array( 'accepted', 'requirements_submitted', 'pending_requirements' );
+
+	/**
 	 * Orders whose refund was already settled AT the payment rail.
 	 *
 	 * Keyed by order id, held only for the duration of the status change.
