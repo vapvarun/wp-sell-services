@@ -393,11 +393,12 @@ class PersonalData {
 				'sql'    => "SELECT * FROM {$p}deliveries WHERE vendor_id = %d ORDER BY id DESC",
 				'params' => 1,
 				'fields' => array(
-					'order_id'   => __( 'Order', 'wp-sell-services' ),
-					'message'    => __( 'Message', 'wp-sell-services' ),
-					'version'    => __( 'Version', 'wp-sell-services' ),
-					'status'     => __( 'Status', 'wp-sell-services' ),
-					'created_at' => __( 'Delivered', 'wp-sell-services' ),
+					'order_id'    => __( 'Order', 'wp-sell-services' ),
+					'message'     => __( 'Message', 'wp-sell-services' ),
+					'attachments' => array( __( 'Files', 'wp-sell-services' ), array( $this, 'file_names' ) ),
+					'version'     => __( 'Version', 'wp-sell-services' ),
+					'status'      => __( 'Status', 'wp-sell-services' ),
+					'created_at'  => __( 'Delivered', 'wp-sell-services' ),
 				),
 			),
 			// Proof of an offline payment: often a bank statement, the most personal file a buyer uploads.
@@ -420,6 +421,7 @@ class PersonalData {
 				'fields' => array(
 					'order_id'     => __( 'Order', 'wp-sell-services' ),
 					'field_data'   => array( __( 'Answers', 'wp-sell-services' ), $flatten ),
+					'attachments'  => array( __( 'Files', 'wp-sell-services' ), array( $this, 'file_names' ) ),
 					'submitted_at' => __( 'Submitted', 'wp-sell-services' ),
 				),
 			),

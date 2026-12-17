@@ -178,6 +178,11 @@ $values   = $receipts ? wp_list_pluck( $receipts[0]['data'], 'value' ) : array()
 $check( 1 === count( $receipts ), 'export(buyer): no payment receipts group.' );
 $check( in_array( 'F9 bank ref 4471', $values, true ) && in_array( 'statement-f9.pdf', $values, true ), 'export(buyer): the receipt lacks its reference or file name.' );
 
+// 0b. The vendor's export lists the files on their deliveries (QA lean review, 2026-12-18).
+$vexport    = ( new \WPSellServices\Privacy\PersonalData() )->export( "wpss-f9-vendor-{$stamp}@example.test" );
+$deliveries = array_values( array_filter( $vexport['data'] ?? array(), static fn( $item ) => 'wpss-deliveries' === ( $item['group_id'] ?? '' ) ) );
+$check( $deliveries && in_array( 'deliverable.txt', wp_list_pluck( $deliveries[0]['data'], 'value' ), true ), 'export(vendor): the delivery does not list its file names.' );
+
 // 1. Admin deletes the buyer from wp-admin.
 wp_delete_user( $buyer );
 

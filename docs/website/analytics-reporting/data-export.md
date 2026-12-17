@@ -51,7 +51,7 @@ Plugins like **WP All Export Pro** can export custom post types and custom table
 
 Marketplace data is part of the WordPress privacy tools:
 
-- **Tools > Export Personal Data** adds the member's billing details, orders, payment receipts (reference and file names), messages, reviews, earnings ledger and vendor profile to the export.
+- **Tools > Export Personal Data** adds the member's billing details, orders, payment receipts (reference and file names), deliveries and requirement answers with their file names, messages, reviews, earnings ledger and vendor profile to the export.
 - **Tools > Erase Personal Data** deletes the member's billing details, vendor profile, portfolio, saved items and notifications, and the files the member uploaded as proof of an offline payment. Orders, deliveries and their files, payment receipts, messages, disputes, reviews, proposals, earnings and withdrawals are kept with the member's name removed and their addresses, payment references, payout details and notes blanked, because they belong to the other party too and you need them for accounting and tax records. The erase result lists what was removed and what was kept.
 - WordPress's own **Privacy** screen (under the WordPress Settings menu), on its **Policy guide** tab, has a **WP Sell Services** section with suggested text for your privacy policy. It covers what the marketplace stores, the VAT number check sent to the EU's VIES service, the hand-off to payment providers, and what erasure keeps. Copy it into your policy and adjust it to your site.
 
