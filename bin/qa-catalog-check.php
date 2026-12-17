@@ -10,6 +10,9 @@
  *
  * Run inside WordPress, so routes and menus are read as registered, not guessed by grep:
  *   wp --require=bin/qa-catalog-admin.php eval-file bin/qa-catalog-check.php <plugin-dir> [strict] [catalog=<file>]
+ * since=<ref> (the last release tag, in build-release): a screen QA has never verified fails
+ * strict only when its own files changed since <ref>; untouched never-verified screens stay a
+ * WARN, so a first adoption walks what the release changed and stamps the rest over time.
  * catalog= points at a screens.json kept outside the plugin (a public plugin whose QA material
  * lives in a private repo; FLOWS.md is read from beside it). Files, symbols and git history are
  * still read from <plugin-dir>.
@@ -78,6 +81,13 @@ foreach ( $qa_args as $qa_arg ) {
 	}
 }
 $qa_flows_file = dirname( $qa_file ) . '/FLOWS.md';
+$qa_since      = '';
+foreach ( $qa_args as $qa_arg ) {
+	if ( 0 === strpos( (string) $qa_arg, 'since=' ) ) {
+		$qa_since = substr( (string) $qa_arg, 6 );
+	}
+}
+$qa_soft = array(); // Never-verified screens untouched since $qa_since: never escalated by strict.
 
 if ( '' === $qa_dir || ! is_dir( $qa_dir ) || ! is_file( $qa_file ) ) {
 	fwrite( STDERR, "qa-catalog-check: no catalog at '$qa_file' (plugin dir '$qa_dir')\n" );
@@ -212,7 +222,21 @@ foreach ( $qa_cat['screens'] as $qa_i => $qa_s ) {
 	$qa_date   = (string) ( $qa_s['verified']['date'] ?? '' );
 	$qa_files  = array_values( array_filter( (array) ( $qa_s['files'] ?? array() ), static fn( $f ) => file_exists( "$qa_dir/$f" ) ) );
 	if ( '' === $qa_commit && '' === $qa_date ) {
-		$qa_warn[] = "C5 $qa_id has never been verified (no verified.commit)";
+		$qa_line = "C5 $qa_id has never been verified (no verified.commit)";
+		if ( '' !== $qa_since && $qa_files ) {
+			$qa_touched = trim( (string) shell_exec( 'git -C ' . escapeshellarg( $qa_dir ) . ' log --oneline ' . escapeshellarg( $qa_since . '..HEAD' ) . ' -- ' . implode( ' ', array_map( 'escapeshellarg', $qa_files ) ) . ' 2>&1' ) );
+			if ( 0 === strpos( $qa_touched, 'fatal:' ) ) {
+				$qa_fail[] = "C5 since=$qa_since is not a valid ref here";
+			} elseif ( '' === $qa_touched ) {
+				$qa_soft[] = $qa_line . " (unchanged since $qa_since)";
+				$qa_line   = '';
+			} else {
+				$qa_line .= " and its files changed since $qa_since";
+			}
+		}
+		if ( '' !== $qa_line ) {
+			$qa_warn[] = $qa_line;
+		}
 	} elseif ( $qa_files ) {
 		$qa_own_root = trim( (string) shell_exec( 'git -C ' . escapeshellarg( $qa_dir ) . ' rev-parse --show-toplevel 2>/dev/null' ) );
 		$qa_by_root  = array();
@@ -276,6 +300,7 @@ if ( $qa_strict ) {
 	$qa_fail = array_merge( $qa_fail, $qa_warn );
 	$qa_warn = array();
 }
+$qa_warn = array_merge( $qa_warn, $qa_soft );
 foreach ( $qa_fail as $qa_line ) {
 	echo "FAIL $qa_line\n";
 }

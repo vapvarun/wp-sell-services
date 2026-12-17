@@ -523,6 +523,19 @@ module.exports = function ( grunt ) {
 		grunt.log.ok( verdict.message );
 	} );
 
+	// verify:qa-catalog — every screen whose files changed since the last release tag must carry a QA
+	// verified commit at or after the change (C5); screens untouched since that tag stay a WARN.
+	grunt.registerTask( 'verify:qa-catalog', 'Strict screen catalog check since the last release tag', function () {
+		const { execFileSync } = require( 'child_process' );
+		const since = execFileSync( 'git', [ 'describe', '--tags', '--abbrev=0' ], { cwd: __dirname } ).toString().trim();
+		try {
+			const out = execFileSync( process.env.WP_CLI || 'wp', [ '--require=bin/qa-catalog-admin.php', 'eval-file', 'bin/qa-catalog-check.php', '.', 'strict', 'since=' + since ], { cwd: __dirname, stdio: [ 'ignore', 'pipe', 'ignore' ] } ).toString();
+			grunt.log.ok( out.trim().split( '\n' ).pop() );
+		} catch ( e ) {
+			grunt.fail.fatal( 'verify:qa-catalog (since ' + since + '):\n' + ( e.stdout ? e.stdout.toString() : e.message ) );
+		}
+	} );
+
 	// Release: Full build → POT regen → RTL CSS → minify → strip dev deps
 	// → copy → verify autoloader → zip → restore dev deps.
 	//
@@ -534,6 +547,7 @@ module.exports = function ( grunt ) {
 	// - composer:dev runs last to leave the working tree in a usable state.
 	grunt.registerTask( 'release', [
 		'verify:smoke-gate',
+		'verify:qa-catalog',
 		'i18n',
 		'rtl',
 		'min',

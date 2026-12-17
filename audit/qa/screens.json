@@ -1044,7 +1044,7 @@
         "commit": "7ff9e810",
         "date": "2026-12-18"
       },
-      "requires": "recurring_services module"
+      "optional": true
     },
     {
       "id": "admin.settings.general",
@@ -2342,7 +2342,7 @@
         "commit": "7ff9e810",
         "date": "2026-12-18"
       },
-      "requires": "recurring_services module"
+      "optional": true
     },
     {
       "id": "member.tour",

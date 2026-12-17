@@ -93,6 +93,9 @@ your tools back.
 | Catalogue | `bin/gen-openapi.php` | the published API spec going stale |
 | Preflight | `wp wpss preflight` | install health |
 | Pristine install | Docker, from the built zip | packaging faults no dev-tree gate can see |
+| Screen catalog | `grunt verify:qa-catalog` (`strict since=<last tag>`) | a screen changed since the last release that QA has not re-verified |
+
+A new REST route, admin page or screen ships with its `audit/qa/screens.json` entry in the same commit (`bin/qa-catalog-check.php` fails CI otherwise). Screens untouched since the last tag and never verified stay a WARN; QA stamps them over time.
 
 **PHPStan needs a dev autoload shim.** The shipped `vendor/autoload.php` is
 generated `--no-dev`, so `szepeviktor/phpstan-wordpress` is present on disk but
