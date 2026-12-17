@@ -828,7 +828,11 @@ class ManualOrderPage {
 			return (float) $commission_rate;
 		};
 
+		// The fee seam too: a flat tiered rule sets the fee there and would replace the admin's rate.
+		$pin_manual_fee = static fn( float $fee, $order = null, float $base = 0.0 ): float => $base * ( (float) $commission_rate / 100 );
+
 		add_filter( 'wpss_commission_rate', $pin_manual_rate, PHP_INT_MAX );
+		add_filter( 'wpss_commission_fee', $pin_manual_fee, PHP_INT_MAX, 3 );
 
 		$breakdown = CommissionService::compute_breakdown(
 			(float) $line['net'],
@@ -840,6 +844,7 @@ class ManualOrderPage {
 		);
 
 		remove_filter( 'wpss_commission_rate', $pin_manual_rate, PHP_INT_MAX );
+		remove_filter( 'wpss_commission_fee', $pin_manual_fee, PHP_INT_MAX );
 
 		return array(
 			'package_id'      => $package_id,

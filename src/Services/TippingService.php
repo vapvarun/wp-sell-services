@@ -456,6 +456,8 @@ class TippingService {
 		}
 
 		if ( $vendor_earnings <= 0 ) {
+			// A 100% tip rate is the owner's choice, but a credit that comes to nothing should be visible.
+			wpss_log( sprintf( 'Tip order %d: no vendor credit, the platform fee took the whole tip (rate %s).', (int) $tip_order_id, (string) $commission_rate ), 'warning' );
 			return false;
 		}
 

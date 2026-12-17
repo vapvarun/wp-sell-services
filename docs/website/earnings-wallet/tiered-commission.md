@@ -23,6 +23,11 @@ seller-level rule a level, and a volume rule a lifetime-sales threshold above ze
 A rule without one is refused when you save it, instead of being saved and never
 applying.
 
+A rule with a flat amount is charged once, on the service order. Tips, extensions
+and milestones on that order pay the percentage rate instead, so a fixed fee is
+never taken again on every extra payment, or from a tip smaller than the fee. A
+manual order you create in admin uses the rate you enter, whatever the rules say.
+
 ## Creating rules
 
 1. Go to **Sell Services > Settings > Commission & tax**.
