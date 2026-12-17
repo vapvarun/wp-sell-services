@@ -339,6 +339,7 @@ Full tax support: rates by country and state, invoices, a tax report, exempt buy
 * Fix      - Service cards in a row end level with the price at the bottom, and a narrow card wraps its rating and delivery time instead of cutting them off.
 * Fix      - A buyer's offline payment receipts are in the personal data export, and erasing the buyer keeps the receipt for the accounts with the payment reference blanked and deletes the uploaded proof file.
 * Fix      - Deleting an order's data also removes its payment receipt records, not only their files.
+* Dev      - Admin order totals cache in the object cache instead of transients; the pending moderation count and vendor rating summary read live, so neither writes to wp_options and the rating summary no longer lags an approved or deleted review.
 * Dev      - The WordPress 6.4-6.8 fallbacks are removed: the Abilities API and script modules are always present on 6.9.
 * Dev      - New wpss_service_card_display() returns a listing's card toggles through the wpss_service_card_display filter; content-service-card.php takes wpss_featured_badge.
 * Dev      - wpss_tax_quote() is the one tax formula and wpss_tax_settings() the one reader, shared with the other Wbcom plugins through the wbcom_tax_rules and wbcom_business_details options.

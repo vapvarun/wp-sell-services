@@ -246,7 +246,7 @@ if ( ! function_exists( 'wpss_get_order_aggregates' ) ) {
 	}
 	// A paid order must drop the cache.
 	do_action( 'wpss_order_paid', 0, '' );
-	if ( false !== get_transient( 'wpss_order_aggregates' ) ) {
+	if ( false !== wp_cache_get( 'order_aggregates', 'wpss' ) ) {
 		$failures[] = 'wpss_order_paid did not flush the aggregates cache.';
 	}
 }
@@ -261,8 +261,7 @@ require_once ABSPATH . 'wp-admin/includes/user.php';
 foreach ( $cleanup['users'] as $uid ) {
 	wp_delete_user( $uid );
 }
-delete_transient( 'wpss_pending_services_count' );
-delete_transient( 'wpss_order_aggregates' );
+wpss_flush_order_aggregates();
 
 if ( $failures ) {
 	echo "FAIL\n";

@@ -387,22 +387,15 @@ add_filter( 'posts_where', 'wpss_filter_query_by_moderation_state', 10, 2 );
 /**
  * Count services awaiting moderation review.
  *
- * One COUNT (found_posts on a 1-row query) cached in a transient, instead of
- * loading every pending id on every admin screen. The transient is dropped on
- * every service save, delete and moderation decision below, so the menu badge
- * and the admin notice never lag a status change.
+ * One COUNT (found_posts on a 1-row query), instead of loading every pending id
+ * on every admin screen. WP_Query caches the result itself and drops it when a
+ * post or its meta changes, so the badge never lags a moderation decision.
  *
  * @since 1.7.1
  *
  * @return int
  */
 function wpss_count_pending_services(): int {
-	$count = get_transient( 'wpss_pending_services_count' );
-
-	if ( false !== $count ) {
-		return (int) $count;
-	}
-
 	$query = new \WP_Query(
 		array(
 			'post_type'              => 'wpss_service',
@@ -415,28 +408,8 @@ function wpss_count_pending_services(): int {
 		)
 	);
 
-	$count = (int) $query->found_posts;
-	set_transient( 'wpss_pending_services_count', $count, HOUR_IN_SECONDS );
-
-	return $count;
+	return (int) $query->found_posts;
 }
-
-/**
- * Drop the cached pending-services count.
- *
- * @since 1.7.1
- *
- * @return void
- */
-function wpss_flush_pending_services_count(): void {
-	delete_transient( 'wpss_pending_services_count' );
-}
-
-foreach ( array( 'save_post_wpss_service', 'deleted_post', 'wpss_service_approved', 'wpss_service_rejected', 'wpss_service_pending_moderation' ) as $wpss_pending_hook ) {
-	// Priority 99 so the moderation meta written on save_post (priority 10) is already there.
-	add_action( $wpss_pending_hook, 'wpss_flush_pending_services_count', 99 );
-}
-unset( $wpss_pending_hook );
 
 /**
  * Print a Report link for something a member can report.
