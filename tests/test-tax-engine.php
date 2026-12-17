@@ -87,6 +87,22 @@ try {
 	}
 	$check( "rounding sweep: {$cases} cases equal exact half-up on PHP " . PHP_VERSION, ! $bad, implode( ', ', array_slice( $bad, 0, 5 ) ) );
 	$check( 'KWD tax is on the 10-fils step (12.340 at 5% is 0.620)', 620 === wpss_tax_split_minor( 12340, 5, false, wpss_money_step_minor( 'KWD' ) )[1] );
+
+	// The standard's fixed figures (docs/qa/tax-test-cases.md, rows 1-3), through the one quote.
+	$figures = static function ( float $amount, string $currency, array $taxes ): string {
+		$q = wpss_tax_quote( $amount, $currency, array(), wpss_tax_components_rate( $taxes ), false, $taxes );
+		return $q['gross'] . ' = ' . implode( ' + ', array_column( $q['components'], 'tax' ) );
+	};
+	$bc      = array(
+		array( 'name' => 'GST', 'rate' => 5 ),
+		array( 'name' => 'PST', 'rate' => 7 ),
+	);
+	$qc      = array(
+		array( 'name' => 'GST', 'rate' => 5 ),
+		array( 'name' => 'QST', 'rate' => 9.975, 'compound' => true ),
+	);
+	$got     = array( $figures( 100, 'CAD', $bc ), $figures( 19.99, 'CAD', $bc ), $figures( 49, 'CAD', $bc ), $figures( 12.340, 'KWD', $bc ), $figures( 100, 'CAD', $qc ) );
+	$check( 'fixed figures: BC 112.00, 22.39, 54.88; KWD 13.820; compound QST 115.47', array( '112 = 5 + 7', '22.39 = 1 + 1.4', '54.88 = 2.45 + 3.43', '13.82 = 0.62 + 0.86', '115.47 = 5 + 10.47' ) === $got, wp_json_encode( $got ) );
 	$check( 'JPY has no step beyond the yen', 1 === wpss_money_step_minor( 'JPY' ) );
 
 	// 3. Resolution order, on WPSS's own rates.

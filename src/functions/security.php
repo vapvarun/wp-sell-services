@@ -635,7 +635,8 @@ unset( $wpss_secret_option, $wpss_secret_reader );
  * Clear the saved secrets the owner ticked "Remove" on (Settings::render_secret_field()).
  *
  * Runs after every sanitizer, whose "a blank field keeps the saved value" rule would otherwise put the
- * secret back. Only on a settings form post (options.php checked its nonce) by someone who may manage it.
+ * secret back. Only for our own options, on a settings form post whose nonce checks out, by someone who may
+ * manage options.
  *
  * @since 2.1.0
  *
@@ -644,11 +645,14 @@ unset( $wpss_secret_option, $wpss_secret_reader );
  * @return mixed
  */
 function wpss_remove_ticked_secrets( $value, string $option ) {
-	// phpcs:ignore WordPress.Security.NonceVerification.Missing -- options.php verified the form's nonce before saving.
-	$ticked = isset( $_POST['option_page'], $_POST['wpss_remove_secret'][ $option ] ) ? (array) wp_unslash( $_POST['wpss_remove_secret'][ $option ] ) : array();
-	if ( ! $ticked || ! is_array( $value ) || ! current_user_can( 'manage_options' ) ) {
+	if ( ! str_starts_with( $option, 'wpss_' ) || ! is_array( $value ) || ! isset( $_POST['option_page'], $_POST['_wpnonce'], $_POST['wpss_remove_secret'][ $option ] ) ) {
 		return $value;
 	}
+	$page = sanitize_key( wp_unslash( $_POST['option_page'] ) );
+	if ( ! wp_verify_nonce( sanitize_key( wp_unslash( $_POST['_wpnonce'] ) ), $page . '-options' ) || ! current_user_can( 'manage_options' ) ) {
+		return $value;
+	}
+	$ticked = (array) wp_unslash( $_POST['wpss_remove_secret'][ $option ] );
 	foreach ( array_map( 'sanitize_key', $ticked ) as $field ) {
 		if ( array_key_exists( $field, $value ) ) {
 			$value[ $field ] = '';

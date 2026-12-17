@@ -37,6 +37,9 @@ add_option( $opt, $saved );
 
 $save = static function ( int $user, array $post, array $submit ) use ( $opt ): array {
 	wp_set_current_user( $user );
+	if ( isset( $post['option_page'] ) && ! isset( $post['_wpnonce'] ) ) {
+		$post['_wpnonce'] = wp_create_nonce( $post['option_page'] . '-options' );
+	}
 	$_POST = $post;
 	update_option( $opt, $submit );
 	$_POST = array();
@@ -65,6 +68,12 @@ $check( 'a subscriber cannot clear a secret', 'sk_test_saved' === $now['secret_k
 wp_delete_user( (int) $sub );
 $now = $save( $admin, array( 'wpss_remove_secret' => array( $opt => array( 'secret_key' ) ) ), array( 'secret_key' => '', 'other' => 'keep' ) );
 $check( 'no settings form post, no clearing', 'sk_test_saved' === $now['secret_key'] );
+$now = $save( $admin, array( 'option_page' => 'x', '_wpnonce' => 'forged', 'wpss_remove_secret' => array( $opt => array( 'secret_key' ) ) ), array( 'secret_key' => '', 'other' => 'keep' ) );
+$check( 'a forged nonce clears nothing', 'sk_test_saved' === $now['secret_key'] );
+$blog = get_option( 'blogname' );
+$_POST = array( 'option_page' => 'general', '_wpnonce' => wp_create_nonce( 'general-options' ), 'wpss_remove_secret' => array( 'blogname' => array( '0' ) ) );
+$check( 'a non-wpss option is never touched', array( 'x' ) === wpss_remove_ticked_secrets( array( 'x' ), 'blogname' ) && get_option( 'blogname' ) === $blog );
+$_POST = array();
 
 // 4. Ticked and saved: cleared; the other fields are saved as submitted.
 $now = $save( $admin, array( 'option_page' => 'x', 'wpss_remove_secret' => array( $opt => array( 'secret_key' ) ) ), array( 'secret_key' => '', 'other' => 'changed' ) );

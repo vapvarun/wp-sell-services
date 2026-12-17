@@ -159,6 +159,9 @@ rather than hard-coding these numbers.
 | GET | `/orders/(?P<id>[\d]+)/receipts` |
 | GET | `/orders/(?P<id>[\d]+)/timeline` |
 | POST | `/orders/(?P<id>[\d]+)/pay` |
+| POST | `/orders/(?P<id>[\d]+)/reorder` |
+| PATCH | `/orders/(?P<id>[\d]+)/billing` |
+| GET | `/orders/tax-report` |
 
 Order transitions all go through **one** action route rather than a verb per
 transition. `(?P<action>…)` accepts exactly:
@@ -166,6 +169,7 @@ transition. `(?P<action>…)` accepts exactly:
 ```
 start | deliver | complete | revision | cancel | dispute
 hold | resume | accept-cancellation | reject-cancellation
+retry-refund | assign-refund
 ```
 
 > **Changed in 1.4.0:** `accept` and `reject` were removed. They had no
@@ -198,6 +202,24 @@ Every order carries `tax`:
 - `tax_number`: the buyer's tax number.
 - `refunded`: the tax handed back by refunds.
 - Administrators also get `vat_status` (`valid`, `invalid` or `not_verified`) and `vat_checked_at`: the EU VIES answer behind a reverse charge.
+
+### Invoices and the tax report (new in 2.1.0)
+
+**`PATCH /orders/{id}/billing`** corrects the buyer's details on an issued
+invoice: any of `billing_first_name`, `billing_last_name`, `billing_company`,
+`billing_address_1`, `billing_address_2`, `billing_city`, `billing_state`,
+`billing_postcode`, `billing_country`, `billing_gst` (tax number) and
+`billing_email`. The invoice is marked "Revised" with the date and the change is
+audit-logged. The amount, the tax and the status never change. Needs
+`manage_options` or `wpss_manage_orders`.
+
+**`GET /orders/tax-report?first=2026-10-01&last=2026-12-31`** returns the same
+figures as Sell Services > Tax report, for the days given in the site's
+timezone, both included. Administrators only, because it lists buyers' tax
+numbers. Totals are per currency, each as an amount and as an integer in minor
+units (`tax_minor`, `net_minor`, `refunded_tax_minor`, ...). Test sales
+(the Test gateway or a gateway's test mode) and sample orders are left out,
+as on invoices. A bad date answers 400.
 
 ### Paying an order or a phase
 

@@ -92,6 +92,57 @@ holding on someone else's behalf, not revenue to split, so a $100 service at
 7% tax with 10% commission charges $107, takes $10 (not $10.70), and leaves
 the vendor $90.
 
+### Invoices
+
+Every paid sale gets an invoice with its own number, such as INV-0001, from a
+gap-free sequence. Set the prefix in the tax settings. The invoice prints your
+business details and tax number, the buyer's company, address and tax number,
+and each tax as its own line (GST and PST separately). The buyer opens it from
+their order. A paid order with nothing for the buyer to fill in still gets its
+receipt straight away.
+
+To correct a buyer's name, address or tax number after the sale, open the
+order in admin and use **Edit billing details**. The invoice is marked
+"Revised" with the date. The amount and the tax never change.
+
+Test sales (the Test gateway, or a gateway in test mode) and sample orders get
+no invoice, and they stay out of the tax report and the revenue figures in
+Analytics. Vendor earnings still count test sales, so you can walk a test
+order all the way to a payout.
+
+### Tax report
+
+**Sell Services > Tax report** totals the tax you collected in a period (this
+quarter by default): one row per place and rate, with sales, tax and refunded
+tax. Refunds are netted, and each tax is refunded in proportion. Sales with no
+tax (exempt buyers, reverse charge) are listed separately. **Download CSV**
+gives one line per sale and per refund, with the buyer's tax number, for your
+accountant.
+
+### Refunds and tax
+
+A partial refund gives back the same share of each tax. On a $54.88 sale
+(GST 2.45 and PST 3.43), refunding $10.00 returns $1.07 of tax ($0.45 GST and
+$0.62 PST). The parts always add up to exactly the tax collected.
+
+### Stripe Connect and tax **[PRO]**
+
+With Stripe Connect the platform is the seller, so the tax stays with the
+platform inside its application fee; the vendor receives their earnings
+before tax. When a sale is refunded, the platform refunds the tax share of
+its fee and keeps its commission.
+
+### Payment keys are checked when you save them
+
+When you save new Stripe, PayPal or Razorpay keys, the plugin checks them with
+the processor. Keys it accepts are offered at checkout. Keys it refuses, or
+keys it could not check, are not offered: the settings page says why, and
+saving again checks them again. Keys you saved before version 2.1.0 keep
+working as they are.
+
+To clear a saved secret key, tick **Remove** beside it and save. Leaving the
+field blank keeps the saved key.
+
 ## How Tax Looks at Checkout
 
 **Example with tax excluded (US-style):**

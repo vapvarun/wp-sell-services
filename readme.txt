@@ -265,6 +265,39 @@ Three auto-calculated levels plus one admin-granted: New Vendor (default), Risin
 
 == Changelog ==
 
+= 2.1.0 - December 2026 =
+
+Full tax support: rates by country and state, invoices, a tax report, exempt buyers and the EU reverse charge.
+
+* New      - Tax rates by country and state, with several taxes per rate (GST and PST, or a compound tax such as QST), set on the Tax tab with your business details and tax number.
+* New      - Checkout tax follows the buyer's billing address as they type it, and the buyer is charged exactly the total shown.
+* New      - Every paid sale gets a numbered invoice (INV-0001, your prefix) that prints both tax numbers and each tax on its own line, and the owner can correct the buyer's details, which marks it Revised.
+* New      - Sell Services > Tax report totals tax by place and rate for any period, nets refunds, lists untaxed sales, and exports a CSV line per sale and refund.
+* New      - Tax-exempt buyers, set by the owner on the user profile, pay no tax and their orders say why.
+* New      - EU reverse charge: a business buyer in another EU country with a VAT number that passes the format check and VIES pays no VAT, and the order records the check.
+* New      - A shared Billing details section on the user profile, with the buyer's company and tax number, and the billing data included in WordPress personal data export and erasure.
+* New      - Every saved payment secret has a Remove box: tick it and save to clear the key.
+* Improve  - Each order freezes its tax place, rates and buyer details, so its page, emails, invoice and API show the same tax, and milestones, extensions and tips reuse them.
+* Improve  - A refund gives back its share of each tax, and the parts always add up to exactly the tax collected.
+* Improve  - New Stripe, PayPal and Razorpay keys are checked with the processor when you save them, and keys it refuses or cannot confirm stay off checkout until a save passes.
+* Improve  - Analytics revenue, the tax report and invoices leave test sales out, while vendor earnings still count them so a test order can be walked to a payout.
+* Improve  - Order exports and the vendor sales CSV include the tax, and Kuwaiti dinar tax rounds to the 10-fils step.
+* Improve  - The profile State field is a list wherever the country's states are known.
+* Fix      - An exact manual-order total now carries the buyer's tax inside it, and its milestones and extensions are taxed on top as on any order.
+* Fix      - Offline and every pay-later method refuse to place an order at a total the buyer was not shown, and a refused payment shows the new total.
+* Fix      - A buyer whose service needs no requirements gets the paid-order receipt straight away.
+* Fix      - Writes to one order setting no longer rewrite the whole order record, so none can erase an invoice number or a refund's tax.
+* Fix      - A Stripe split order is offset in the vendor's wallet once, and a refund Stripe reclaimed from the vendor no longer debits the wallet too.
+* Fix      - A flat or category commission rule applies to the service order and the category's children, not again to tips, extensions or milestones.
+* Fix      - A PayPal payout that came back no longer counts as earnings.
+* Fix      - Sample-data orders no longer switch demo payments off for good, and an update never publishes a page or replaces an owner's unpublished one.
+* Fix      - Offline tip emails and order pages talk about a tip, and the orders-in-queue count uses the vendor's active orders.
+* Fix      - The refund box shows the remaining amount rounded to the currency.
+* Security - The public checkout quote allows 10 new VAT number checks per 10 minutes per user or IP.
+* Dev      - wpss_tax_quote() is the one tax formula and wpss_tax_settings() the one reader, shared with the other Wbcom plugins through the wbcom_tax_rules and wbcom_business_details options.
+* Dev      - New REST routes GET /orders/tax-report and PATCH /orders/{id}/billing, and new helpers wpss_is_test_sale() and wpss_test_sale_sql().
+* Compat   - Pro 2.1.0 keeps the tax inside the Stripe Connect application fee. Install both updates together.
+
 = 2.0.0 - November 2026 =
 
 Digital products, private offers, one payment path for every gateway, one store currency, and one look across every screen.
@@ -1323,6 +1356,9 @@ Full audit and hardening sprint. Every customer-facing surface rebuilt on the sh
 * WP 6.7+ compatible (lazy-loaded translations)
 
 == Upgrade Notice ==
+
+= 2.1.0 =
+Update Free and Pro together. No new table. Tax settings move to the shared rules (your rate carries over). New payment keys are checked when saved and stay off checkout until the processor accepts them; keys you already saved keep working. Test-gateway and test-mode sales no longer count in Analytics revenue. Paid orders from now on get numbered invoices.
 
 = 2.0.0 =
 Update Free and Pro together. The store currency now locks after the first order, and your optional features have their own switches under Settings > Features (existing choices carry over). To record chargebacks, add the dispute events listed in the Stripe and PayPal setup guides to your webhooks. Every screen now shares one look; if your theme overrides plugin templates, update the ones WordPress reports as outdated.

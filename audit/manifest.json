@@ -242,7 +242,7 @@
     "deprecated_1_9_3": "27 admin-ajax actions with no caller in shipped Free/Pro JS, templates or PHP are listed in AjaxHandlers::DEPRECATED_ACTIONS. AjaxHandlers::note_deprecated_ajax() runs on each at priority 1 (nopriv only for wpss_load_services, which already had that door) and calls _deprecated_function( 'admin-ajax action <name>', '1.9.3' ). Handlers unchanged; removal at the next major with the tests and audit files that name them. Live, not listed: accept/reject/withdraw_proposal (built name, frontend.js), update_request. Guard: tests/test-dead-ajax-actions-deprecated.php."
   },
   "admin_pages": {
-    "count": 25,
+    "count": 26,
     "registered_in": [
       "src/Admin/Admin.php"
     ],
@@ -286,6 +286,10 @@
       {
         "title": "Settings",
         "slug": "wpss-settings"
+      },
+      {
+        "title": "Tax report",
+        "slug": "wpss-tax-report"
       }
     ]
   },
@@ -1424,7 +1428,7 @@
     "reports": "wpss_display_time_sql() and wpss_site_day_sql() group report days in the display timezone.",
     "rest": "Use the existing wpss_rest_date(); no second REST date helper."
   },
-  "refresh_note": " 1.9.2: a revision request (order or milestone) rings only its dedicated bell; the wpss_message_sent listener in Core/Plugin.php skips Message::TYPE_REVISION. 1.9.2: window.wpssBillingFields() in checkout.js is the one billing collector; Stripe, PayPal and Pro Razorpay post it and save via wpss_save_billing_from_request() before the order exists. 1.9.2: wpss_get_order_payment_refusal() is the one payability answer for every pay door (checkout intent, pay page, offline/test gateways, wpss_ensure_pay_order, REST /orders/{id}/pay, extension checkout_url); an extension is on hold while its parent is outside ExtensionOrderService::ACTIVE_PARENT_STATUSES. 1.9.2: admin Orders list type filter gains suborder_type=main (wpss_order_rows_sql), shared by rows and tab counts; dashboard order tiles link to it.",
+  "refresh_note": "2.1.0 tax steps 8-14 (hand-edited): ADDED InvoiceService (has_invoice(): paid, total>0, not wpss_is_test_sale(), not sample data demo_txn_/demo-, not a shop rail; gap-free number from option wpss_invoice_seq with a prefix setting, owner yes 2026-12-17; REVISABLE billing fields; buyer_tax_number()), print page assets/css/invoice.css + assets/js/invoice.js, PATCH /orders/{id}/billing (manage_options or wpss_manage_orders; revises billing only, marks Revised, audit-logged). ADDED TaxReportService (each_line() keyset on paid_at,id in 500s; report() per currency rows/untaxed/totals in minor units; refunds from meta.refund_events, pre-2.1.0 fallback updated_at + tax_refunded), admin page Tax report (slug wpss-tax-report, manage_options, CSV via admin_post_wpss_tax_report_csv nonce wpss_tax_report_csv), GET /orders/tax-report?first&last (wpss_rest_require_admin). OrderService::apply_refund() writes meta.refund_events[] {at,amount,tax,parts,ref}; wpss_refund_tax_share() returns parts. ADDED wpss_is_test_sale() / wpss_test_sale_sql() in src/functions/orders.php (Test gateway or meta.test_mode); OrderRepository::get_revenue() excludes test sales unless include_test (EarningsService clearing and CommissionService::get_vendor_summary pass it), returns a tax column. AbstractPaymentGateway::check_keys()/probe_keys()/keys_rejected()/render_key_status(): verified_<mode> = 1|0|unchecked (+ _at) inside each gateway's own option; is_enabled() refuses 0 and unchecked; no flag (pre-2.1.0) stays offered. Settings::render_secret_field() draws a Remove box (wpss_remove_secret[option][]) for option[field] secrets; wpss_remove_ticked_secrets() on pre_update_option (wpss_* options, settings nonce, manage_options). StripeGateway::refund_application_fee_share() (Idempotency-Key wpss-fee-tax-{refund_id}). Pro: ConnectPaymentProcessor application fee = total - vendor earnings (commission + tax); refund_fee_tax_share() on both refund status hooks, once per refund id in meta.fee_tax_refunds. Admin refund box rounds remaining to currency decimals. Tables unchanged (audit/tables.lock). ||  1.9.2: a revision request (order or milestone) rings only its dedicated bell; the wpss_message_sent listener in Core/Plugin.php skips Message::TYPE_REVISION. 1.9.2: window.wpssBillingFields() in checkout.js is the one billing collector; Stripe, PayPal and Pro Razorpay post it and save via wpss_save_billing_from_request() before the order exists. 1.9.2: wpss_get_order_payment_refusal() is the one payability answer for every pay door (checkout intent, pay page, offline/test gateways, wpss_ensure_pay_order, REST /orders/{id}/pay, extension checkout_url); an extension is on hold while its parent is outside ExtensionOrderService::ACTIVE_PARENT_STATUSES. 1.9.2: admin Orders list type filter gains suborder_type=main (wpss_order_rows_sql), shared by rows and tab counts; dashboard order tiles link to it.",
   "licensing_signed_updates_1_9_2": {
     "_note": "Signed update flow (wbcom-services signed-updates checklist, Batch 2). Every licence and update request for Free and Pro goes through these; never call the store with wp_remote_post.",
     "host": "WPSS_LICENCE_HOST = https://updates.wbcomdesigns.com; the SDK falls back to https://wbcomdesigns.com (fallback_url on both registrations).",
