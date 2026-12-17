@@ -684,7 +684,7 @@ BuddyPress notifications: 0 · WooCommerce emails: 32 · mail filters: 57
 - `wpss_currency_decimals` — src/functions/money.php
 - `wpss_ledger_debit_types` — src/functions/money.php
 - `wpss_order_is_refundable` — src/functions/money.php
-- `wpss_checkout_tax_rate` — src/functions/money.php
+- `wpss_tax_rate`, `wpss_tax_components` — src/functions/tax.php (`wpss_checkout_tax_rate` deprecated in 2.1.0, still applied while tax is on)
 - `wpss_three_decimal_currencies` — src/functions/money.php
 - `wpss_zero_decimal_currencies` — src/functions/money.php
 - `wpss_currency` — src/functions/money.php

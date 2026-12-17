@@ -996,8 +996,8 @@ class Settings {
 				'option_name' => 'wpss_tax',
 				'field'       => 'tax_rate',
 				'min'         => 0,
-				'max'         => 50,
-				'step'        => 0.01,
+				'max'         => 100,
+				'step'        => 0.0001,
 				'default'     => 0,
 				'description' => __( 'Default tax rate applied to all services.', 'wp-sell-services' ),
 			)
@@ -4210,9 +4210,33 @@ class Settings {
 		if ( '' === trim( $sanitized['tax_label'] ) ) {
 			$sanitized['tax_label'] = __( 'Tax', 'wp-sell-services' );
 		}
-		$sanitized['tax_rate']     = min( 50, max( 0, (float) ( $input['tax_rate'] ?? 0 ) ) );
+		$stored = get_option( 'wpss_tax', array() );
+		$stored = is_array( $stored ) ? $stored : array();
+		$rate   = $input['tax_rate'] ?? 0;
+		if ( ! is_numeric( $rate ) || (float) $rate < 0 || (float) $rate > 100 ) {
+			add_settings_error( 'wpss_tax', 'wpss_tax_rate_range', __( 'The tax rate must be a number from 0 to 100, so the previous rate was kept.', 'wp-sell-services' ) );
+			$rate = $stored['tax_rate'] ?? 0;
+		}
+		$sanitized['tax_rate']     = max( 0.0, min( 100.0, (float) $rate ) );
 		$sanitized['tax_included'] = ! empty( $input['tax_included'] );
 		$sanitized['tax_tips']     = ! empty( $input['tax_tips'] );
+
+		// Keys this tab does not post: whether WPSS uses its own rates, and its country rules.
+		foreach ( array( 'own_rates', 'rules' ) as $key ) {
+			if ( array_key_exists( $key, $stored ) ) {
+				$sanitized[ $key ] = $stored[ $key ];
+			}
+		}
+
+		// While WPSS follows the site's shared rules, this tab edits them: one site, one set of
+		// rules (Wbcom Tax Standard section 12). Their country rules are kept as they are.
+		if ( ! wpss_tax_own_rates() ) {
+			$shared = wpss_tax_rules_from_option( $sanitized );
+			$site   = wpss_shared_tax_rules_clean( get_option( WPSS_SHARED_TAX_RULES_OPTION, array() ) );
+			$shared['rules']   = $site['rules'];
+			$shared['version'] = $site['version'];
+			update_option( WPSS_SHARED_TAX_RULES_OPTION, $shared );
+		}
 
 		return $sanitized;
 	}

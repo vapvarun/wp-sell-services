@@ -151,6 +151,7 @@ guide; this is the complete index.
 | `wpss_milestone_revision_requested` | 5 | `src/Services/MilestoneService.php` | Fires when a buyer sends a milestone phase back for changes. |
 | `wpss_milestone_submitted` | 4 | `src/Services/MilestoneService.php` |  |
 | `wpss_modules_changed` | 1 | `src/functions/modules.php` | Fires after feature modules are switched on or off. |
+| `wpss_money_step_minor` | 2 | `src/functions/tax.php` | Filter the chargeable step of a currency in minor units (10 for three-decimal currencies). |
 | `wpss_mycred_balance_changed` | 3 | `src/Integrations/Wallets/MyCredProvider.php` **[PRO]** | Fires after MyCred balance changes for WPSS. |
 | `wpss_new_order_message` | 3 | `src/Services/ConversationService.php` | Fires for email notification on a new order chat message. |
 | `wpss_no_requests_content` | 0 | `templates/content-no-requests.php` | Hook: wpss_no_requests_content |
@@ -287,6 +288,8 @@ guide; this is the complete index.
 | `wpss_standalone_order_complete` | 1 | `src/Integrations/Standalone/StandaloneOrderProvider.php` | Fires when a standalone order is completed. |
 | `wpss_stripe_refund_processed` | 2 | `src/Integrations/Stripe/StripeGateway.php` | Fires when a Stripe refund is processed. |
 | `wpss_stripe_webhook_received` | 3 | `src/Integrations/Stripe/StripeGateway.php` *(+1 more)* | Fires when a Stripe webhook event is received. |
+| `wpss_tax_components` | 2 | `src/functions/tax.php` | Filter the taxes one sale is charged (name, rate, compound). Runs only while tax is on. |
+| `wpss_tax_rate` | 2 | `src/functions/tax.php` | Filter the tax rate for one sale, with the buyer, vendor, item and billing context. Runs last, only while tax is on. |
 | `wpss_terawallet_recharged` | 2 | `src/Integrations/Wallets/TeraWalletProvider.php` **[PRO]** | Fires when TeraWallet recharge is complete. |
 | `wpss_tip_order_created` | 4 | `src/Services/TippingService.php` | Fires when a pending-payment tip order is created and awaits the buyer's gateway charge. |
 | `wpss_tip_sent` | 6 | `src/Services/TippingService.php` | Fires after a paid tip has been credited to the vendor's wallet. |
@@ -384,7 +387,7 @@ guide; this is the complete index.
 | `wpss_checkout_creates_accounts` | 1 | `src/functions/billing.php` | Filter whether checkout creates an account for a logged-out buyer. |
 | `wpss_checkout_gateways` | 2 | `src/functions/payments.php` | Filter the payment methods a new checkout offers. |
 | `wpss_checkout_slug` | 1 | `src/Integrations/Standalone/StandaloneAdapter.php` | Filter the checkout URL slug. |
-| `wpss_checkout_tax_rate` | 3 | `src/functions/money.php` |  |
+| `wpss_checkout_tax_rate` | 3 | `src/functions/tax.php` | Deprecated in 2.1.0: use `wpss_tax_rate`. Still applied, only while tax is on. |
 | `wpss_cloud_upload_max_bytes` | 1 | `src/functions/order-files.php` | Filter the largest file uploaded to a storage bucket. |
 | `wpss_cloudflare_ip_ranges` | 1 | `src/functions/security.php` | Filters Cloudflare's address ranges. Update when Cloudflare publishes new ones. |
 | `wpss_commission_base_amount` | 3 | `src/Services/CommissionService.php` | Filters the base amount used for commission calculation. |

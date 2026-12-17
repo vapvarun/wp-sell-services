@@ -452,40 +452,36 @@ function wpss_get_currency_decimals( string $currency = '' ): int {
  * @param float $base       Pre-tax amount (package price plus add-ons).
  * @param int   $vendor_id  Vendor user ID, for the rate filter.
  * @param int   $service_id Service post ID, for the rate filter.
- * @return array{rate: float, amount: float, base: float, total: float, net: float, included: bool, label: string, enabled: bool}
+ * @return array{rate: float, amount: float, base: float, total: float, net: float, included: bool, label: string, enabled: bool, components: array<int, array<string, mixed>>}
  */
 function wpss_calculate_tax( float $base, int $vendor_id = 0, int $service_id = 0 ): array {
-	$settings = get_option( 'wpss_tax', array() );
-	$enabled  = ! empty( $settings['enable_tax'] );
-	$included = ! empty( $settings['tax_included'] );
-	$label    = trim( (string) ( $settings['tax_label'] ?? '' ) );
-	$label    = '' !== $label ? $label : __( 'Tax', 'wp-sell-services' );
-	$rate     = $enabled ? (float) ( $settings['tax_rate'] ?? 0 ) : 0.0;
-
-	/** This filter is documented in StandaloneOrderProvider::create_order() */
-	$rate = (float) apply_filters( 'wpss_checkout_tax_rate', $rate, $vendor_id, $service_id );
-
-	$amount = 0.0;
-
-	if ( $rate > 0 && $base > 0 ) {
-		$amount = $included
-			? $base - ( $base / ( 1 + $rate / 100 ) )
-			: $base * ( $rate / 100 );
-	}
+	// A thin caller of the one quote (src/functions/tax.php), kept for its callers' shape.
+	$settings = wpss_tax_settings();
+	$quote    = wpss_tax_quote(
+		$base,
+		'',
+		array(
+			'user_id'   => get_current_user_id(),
+			'vendor_id' => $vendor_id,
+			'item_type' => 'service',
+			'item_id'   => $service_id,
+		)
+	);
 
 	return array(
-		'enabled'  => $enabled,
-		'included' => $included,
-		'label'    => $label,
-		'rate'     => $rate,
-		'base'     => $base,
-		'amount'   => $amount,
+		'enabled'    => $settings['enabled'],
+		'included'   => $quote['inclusive'] || ( $settings['enabled'] && $settings['inclusive'] ),
+		'label'      => $quote['label'],
+		'rate'       => $quote['rate'],
+		'base'       => $base,
+		'amount'     => $quote['tax'],
 		// Inclusive: the tax is already inside the price, so the buyer pays the
 		// base. Exclusive: it is added on top.
-		'total'    => $included ? $base : $base + $amount,
+		'total'      => $quote['gross'],
 		// The price without tax, in both modes - what commission is taken on.
 		// Tax is held for someone else; the platform never takes a cut of it.
-		'net'      => $included ? $base - $amount : $base,
+		'net'        => $quote['net'],
+		'components' => $quote['components'],
 	);
 }
 
@@ -510,7 +506,7 @@ function wpss_order_tax_meta( float $rate, float $amount, bool $included, string
 		'tax_rate'     => $rate,
 		'tax_amount'   => round( $amount, wpss_get_currency_decimals() ),
 		'tax_included' => $included,
-		'tax_label'    => '' !== $label ? $label : wpss_calculate_tax( 0.0 )['label'],
+		'tax_label'    => '' !== $label ? $label : wpss_tax_settings()['label'],
 	);
 }
 
@@ -533,7 +529,7 @@ function wpss_get_order_tax( object $order ): array {
 	return array(
 		'amount'   => (float) ( $meta['tax_amount'] ?? 0 ),
 		'rate'     => (float) ( $meta['tax_rate'] ?? 0 ),
-		'label'    => '' !== $label ? $label : wpss_calculate_tax( 0.0 )['label'],
+		'label'    => '' !== $label ? $label : wpss_tax_settings()['label'],
 		'included' => ! empty( $meta['tax_included'] ),
 	);
 }
@@ -1608,7 +1604,7 @@ function wpss_check_order_limits( float $total, string $context = '' ): ?\WP_Err
  * @return bool
  */
 function wpss_tips_are_taxed(): bool {
-	return ! empty( get_option( 'wpss_tax', array() )['tax_tips'] );
+	return wpss_tax_settings()['tips'];
 }
 
 

@@ -240,7 +240,8 @@ Real cases found and fixed in 1.2.2:
 2. **Money math lives in exactly one place.** All fee/earnings computation goes
    through `CommissionService::compute_breakdown()`. Gateways are execution
    adapters: they move the amount we already persisted, they never re-derive it.
-   Tax, tip commission and refund amounts have one owner each (`wpss_calculate_tax()`,
+   Tax, tip commission and refund amounts have one owner each (tax: `src/functions/tax.php`,
+   `wpss_tax_settings()` the one reader and `wpss_tax_quote()` the one formula, per `docs/standards/tax.md`;
    `TippingService`, `OrderService::refund()` with `OrderWorkflowManager::handle_gateway_refund()`);
    `tests/test-money-rules-gateway-independent.php` fails if a gateway or a refund owner holds
    those rules or names a provider.

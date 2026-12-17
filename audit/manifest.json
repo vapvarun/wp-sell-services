@@ -736,6 +736,21 @@
         "purpose": "Register or override the currency registry (codes, symbols, formatting)"
       },
       {
+        "name": "wpss_tax_rate",
+        "type": "filter",
+        "purpose": "The tax rate for one sale (rate, context). Runs last in wpss_tax_resolve(), only while tax is on"
+      },
+      {
+        "name": "wpss_tax_components",
+        "type": "filter",
+        "purpose": "The taxes one sale is charged (components, context): name, rate, compound. Only while tax is on"
+      },
+      {
+        "name": "wpss_money_step_minor",
+        "type": "filter",
+        "purpose": "Chargeable step of a currency in minor units (10 for three-decimal currencies); tax is charged on it"
+      },
+      {
         "name": "wpss_currency_decimals",
         "type": "filter",
         "purpose": "Override the number of decimal places used when formatting a currency"

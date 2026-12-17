@@ -182,7 +182,8 @@ Fired by every gateway through one door on the base gateway. An opened chargebac
 | `wpss_stripe_payment_intent_args` | `array $params, int $order_id, int $vendor_id` | `src/Integrations/Stripe/StripeGateway.php:290` |
 | `wpss_rest_create_payment_intent` | `null, object $gateway, float $amount, string $currency, int $service_id, int $package_id, object $pay_order` | `src/Integrations/Gateways/AbstractPaymentGateway.php:97` |
 | `wpss_rest_confirm_payment` | `null, object $gateway, string $payment_id, int $service_id, int $package_id, object $pay_order` | `src/Integrations/Gateways/AbstractPaymentGateway.php:122` |
-| `wpss_checkout_tax_rate` | `float $tax_rate, int $vendor_id, int $service_id` | `src/functions/money.php:465` |
+| `wpss_tax_rate` | `float $rate, array $context` | `src/functions/tax.php` |
+| `wpss_tax_components` | `array $components, array $context` | `src/functions/tax.php` |
 
 **`wpss_stripe_payment_intent_args`** lets you modify Stripe PaymentIntent parameters before creation:
 
@@ -193,17 +194,23 @@ add_filter( 'wpss_stripe_payment_intent_args', function( $params, $order_id, $ve
 }, 10, 3 );
 ```
 
-**`wpss_checkout_tax_rate`** lets you apply different tax rates per vendor or service:
+**`wpss_tax_rate`** is for tax rules the Tax settings cannot express, such as a tax-exempt buyer or a different rate for some services. Country and state rates belong in the settings. It runs last, once per order, and only while tax is on: with tax off nothing adds tax, this filter included.
+
+`$context` carries `user_id` (the buyer, 0 for a guest), `vendor_id`, `item_type` (`service`, `milestone`, `extension`, `tip`, `offer` or `request`), `item_id` (the service), `amount`, `currency`, `billing_country`, `billing_state`, `billing_postcode`, `billing_company`, `billing_gst` (the buyer's tax number) and `mode`. Billing values are empty strings when not given.
 
 ```php
-add_filter( 'wpss_checkout_tax_rate', function( $rate, $vendor_id, $service_id ) {
-    // Apply 15% tax for services in a specific category
-    if ( has_term( 'consulting', 'wpss_service_category', $service_id ) ) {
-        return 15.0;
+// A school buying through the marketplace pays no tax.
+add_filter( 'wpss_tax_rate', function( $rate, $context ) {
+    if ( $context['user_id'] && get_user_meta( $context['user_id'], 'is_school', true ) ) {
+        return 0.0;
     }
     return $rate;
-}, 10, 3 );
+}, 10, 2 );
 ```
+
+**`wpss_tax_components`** replaces the list of taxes a sale is charged, for example a county and a city rate from an outside tax service. Each entry is `array( 'name' => 'County', 'rate' => 1.5, 'compound' => false )`; a compound tax is charged on the price plus the taxes before it. Return an empty list to charge no tax.
+
+`wpss_checkout_tax_rate( $rate, $vendor_id, $service_id )` is deprecated since 2.1.0. It still applies, before `wpss_tax_rate`, but only while tax is on.
 
 ## Data Cascade Actions
 
