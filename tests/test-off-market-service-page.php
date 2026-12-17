@@ -7,7 +7,8 @@
  * (Basecamp 10617827161). wpss_service_is_off_market() is now the one rule for the buy button, the robots
  * meta, Yoast, Rank Math and the sitemaps. Checked over HTTP: an active seller's page sells and is
  * indexable; suspended, the button is disabled with the reason, robots is noindex and the core sitemap
- * leaves the service out; reactivated, it sells again.
+ * leaves the service out; reactivated, it sells again. On vacation it does not sell but stays indexed and in the
+ * sitemap (Basecamp 10618431983).
  *
  * Run: wp eval-file tests/test-off-market-service-page.php
  *
@@ -56,6 +57,17 @@ $check( 'active seller: Contact me is offered', $contact( $html ) );
 $check( 'active seller: the page is indexable', ! $noindex( $html ) );
 $check( '  in exactly one robots tag', 1 === preg_match_all( '/<meta name=[\'"]robots[\'"]/i', $html ) );
 $check( 'active seller: the service is in the sitemap', $mapped() );
+
+// Vacation blocks buying only; the page stays indexed and in the sitemap (owner, Basecamp 10618431983).
+$repo = new \WPSellServices\Database\Repositories\VendorProfileRepository();
+$repo->set_vacation_mode( (int) $vendor->ID, true, 'Back soon' );
+$html = $page();
+$check( 'vacation: no live buy button', ! $sells( $html ) );
+$check( 'vacation: the page stays indexable', ! $noindex( $html ) );
+$check( 'vacation: the service stays in the sitemap', $mapped() );
+$check( 'vacation: not off the market', ! wpss_service_is_off_market( $id ) );
+$check( 'vacation: still hidden from the catalog list', in_array( (int) $vendor->ID, wpss_get_unlisted_seller_ids(), true ) );
+$repo->set_vacation_mode( (int) $vendor->ID, false );
 
 ( new VendorService() )->set_status( $vendor->ID, 'suspended', 'test' );
 $html = $page();

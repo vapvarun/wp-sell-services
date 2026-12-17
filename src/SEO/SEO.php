@@ -493,8 +493,8 @@ class SEO {
 			],
 		];
 
-		// The catalog's unlisted sellers stay out of the sitemap too.
-		$unlisted = wpss_get_unlisted_seller_ids();
+		// Sellers the owner took down stay out of the sitemap; a seller on vacation stays in.
+		$unlisted = wpss_get_unlisted_seller_ids( false );
 		if ( $unlisted ) {
 			$args['author__not_in'] = $unlisted;
 		}

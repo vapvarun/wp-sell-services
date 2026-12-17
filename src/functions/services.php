@@ -915,10 +915,11 @@ function wpss_service_unavailable_reason( int $service_id ): string {
 }
 
 /**
- * Whether a published service is off the market: paused, or its seller is away or unlisted by the owner.
+ * Whether a published service is off the market: paused, or its seller is suspended, banned or blocked.
  *
  * The one rule the service page's buy button, its robots meta, every SEO plugin and every sitemap read, so a
- * service the catalog hides is neither sold nor indexed from a direct link (Basecamp 10617827161).
+ * service the owner took down is neither sold nor indexed from a direct link (Basecamp 10617827161). A seller
+ * on vacation is not off the market: the page stays indexed and its own branch blocks buying (10618431983).
  *
  * @since 2.1.0
  *
@@ -932,7 +933,7 @@ function wpss_service_is_off_market( int $service_id ): bool {
 		return true;
 	}
 
-	$unlisted ??= wpss_get_unlisted_seller_ids();
+	$unlisted ??= wpss_get_unlisted_seller_ids( false );
 
 	return in_array( (int) get_post_field( 'post_author', $service_id ), $unlisted, true );
 }

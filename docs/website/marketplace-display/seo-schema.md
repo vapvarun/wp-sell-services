@@ -90,7 +90,7 @@ You do not need to configure anything special -- the integration is automatic.
 
 ## XML Sitemap
 
-All published, active services are automatically included in the WordPress XML sitemap. This helps search engines discover and index your service listings. Paused or unpublished services are excluded, and so are the services of a vendor who is away or whom you have suspended or rejected. Those service pages also ask search engines not to index them (noindex, follow) until the service or vendor is active again. The same rule applies through Yoast SEO and Rank Math.
+All published, active services are automatically included in the WordPress XML sitemap. This helps search engines discover and index your service listings. Paused or unpublished services are excluded, and so are the services of a vendor you have suspended, banned or rejected. Those service pages also ask search engines not to index them (noindex, follow) until the service or vendor is active again. The same rule applies through Yoast SEO and Rank Math. A vendor on vacation keeps their pages indexed and in the sitemap, so a short break costs no search ranking; buyers can read the page, but the order button stays off until the vendor is back.
 
 ---
 
