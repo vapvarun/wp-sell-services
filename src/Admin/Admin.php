@@ -3532,8 +3532,10 @@ class Admin {
 	 */
 	private function render_dispute_resolution_fields( object $dispute, ?object $order, array $resolutions, string $id ): void {
 		$selected = (string) ( $dispute->resolution ?? '' );
-		$total    = $order ? (float) $order->total : 0.0;
-		$decimals = wpss_get_currency_decimals( $order->currency ?? '' );
+		// What a ruling can still return: the total less earlier refunds, in minor units (the money rule).
+		$currency = (string) ( $order->currency ?? '' );
+		$total    = $order ? wpss_amount_from_minor_units( max( 0, wpss_amount_to_minor_units( (float) $order->total, $currency ) - wpss_amount_to_minor_units( wpss_get_order_refunded_amount( $order ), $currency ) ), $currency ) : 0.0;
+		$decimals = wpss_get_currency_decimals( $currency );
 		$step     = $decimals > 0 ? '0.' . str_repeat( '0', $decimals - 1 ) . '1' : '1';
 		$existing = isset( $dispute->refund_amount ) ? (float) $dispute->refund_amount : 0.0;
 		$partial  = DisputeService::RESOLUTION_PARTIAL_REFUND;
@@ -3580,12 +3582,12 @@ class Admin {
 				<?php
 				if ( $order ) {
 					printf(
-						/* translators: %s: formatted order total. */
-						esc_html__( 'How much of the %s order total goes back to the buyer. The vendor keeps the rest.', 'wp-sell-services' ),
+						/* translators: %s: formatted amount the order can still refund. */
+						esc_html__( 'How much of the %s still refundable goes back to the buyer. The rest stays paid and the vendor keeps their earnings on it.', 'wp-sell-services' ),
 						esc_html( wpss_format_price( $total, $order->currency ?? '' ) )
 					);
 				} else {
-					esc_html_e( 'How much goes back to the buyer. The vendor keeps the rest.', 'wp-sell-services' );
+					esc_html_e( 'How much goes back to the buyer. The rest stays paid and the vendor keeps their earnings on it.', 'wp-sell-services' );
 				}
 				?>
 			</span>
@@ -3594,9 +3596,9 @@ class Admin {
 		<p class="wpss-dispute-outcome" aria-live="polite"
 			data-total="<?php echo esc_attr( (string) $total ); ?>"
 			data-money="<?php echo esc_attr( (string) wp_json_encode( wpss_money_js_config( (string) ( $order->currency ?? '' ) ) ) ); ?>"
-			data-full="<?php /* translators: 1: amount refunded to the buyer */ esc_attr_e( 'The buyer gets %1$s back (a full refund); the vendor keeps nothing.', 'wp-sell-services' ); ?>"
-			data-partial="<?php /* translators: 1: amount refunded to the buyer, 2: amount the vendor keeps */ esc_attr_e( 'The buyer gets %1$s back; the vendor keeps %2$s.', 'wp-sell-services' ); ?>"
-			data-none="<?php /* translators: 2: amount the vendor keeps */ esc_attr_e( 'The buyer gets nothing back; the order completes and the vendor keeps %2$s.', 'wp-sell-services' ); ?>"></p>
+			data-full="<?php /* translators: 1: amount refunded to the buyer */ esc_attr_e( 'The buyer gets %1$s back, everything left on the order; the vendor earns nothing more on it.', 'wp-sell-services' ); ?>"
+			data-partial="<?php /* translators: 1: amount refunded to the buyer, 2: amount that stays paid */ esc_attr_e( 'The buyer gets %1$s back; %2$s stays paid and the vendor keeps their earnings on it.', 'wp-sell-services' ); ?>"
+			data-none="<?php /* translators: 2: amount that stays paid */ esc_attr_e( 'The buyer gets nothing back; the order completes with %2$s paid and the vendor keeps their earnings on it.', 'wp-sell-services' ); ?>"></p>
 		<?php
 	}
 

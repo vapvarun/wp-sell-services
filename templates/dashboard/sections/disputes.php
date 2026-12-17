@@ -116,7 +116,8 @@ if ( $view_dispute_id ) {
 		$wpss_resolution      = (string) ( $dispute->resolution_type ?? '' );
 		$wpss_refund          = (float) ( $dispute->refund_amount ?? 0 );
 		$wpss_currency        = (string) ( $dispute_order->currency ?? '' );
-		if ( in_array( $wpss_resolution, array( DisputeService::RESOLUTION_REFUND, DisputeService::RESOLUTION_FAVOR_BUYER ), true ) ) {
+		// A full ruling stores the refund that moved (what was left); a ruling from before 2.1.0 stored none.
+		if ( $wpss_refund <= 0 && in_array( $wpss_resolution, array( DisputeService::RESOLUTION_REFUND, DisputeService::RESOLUTION_FAVOR_BUYER ), true ) ) {
 			$wpss_refund = (float) $dispute_order->total;
 		}
 		// An offline payment cannot be refunded by the gateway: the ruling parks
@@ -125,7 +126,8 @@ if ( $view_dispute_id ) {
 		$wpss_refund_pending = $wpss_refund > 0 && (float) wpss_get_order_provider()->get_item_meta( (int) $dispute_order->id, OrderWorkflowManager::REFUND_PENDING_META ) > 0;
 		$wpss_outcome_copy   = '';
 		if ( 'resolved' === $status_key ) {
-			if ( $wpss_refund > 0 && $wpss_refund < (float) $dispute_order->total ) {
+			$wpss_is_partial = DisputeService::RESOLUTION_PARTIAL_REFUND === $wpss_resolution;
+			if ( $wpss_refund > 0 && $wpss_is_partial ) {
 				if ( $wpss_is_vendor_party ) {
 					/* translators: %s: refunded amount */
 					$wpss_outcome_copy = sprintf( __( '%s was refunded to the buyer. The rest of the order amount stays in your earnings.', 'wp-sell-services' ), wpss_format_price( $wpss_refund, $wpss_currency ) );
@@ -137,12 +139,16 @@ if ( $view_dispute_id ) {
 					$wpss_outcome_copy = sprintf( __( '%s was refunded to you.', 'wp-sell-services' ), wpss_format_price( $wpss_refund, $wpss_currency ) );
 				}
 			} elseif ( $wpss_refund > 0 ) {
+				// Named, not "the full order amount": after an earlier partial refund, only what was left went back.
 				if ( $wpss_is_vendor_party ) {
-					$wpss_outcome_copy = __( 'The full order amount was refunded to the buyer. No earnings were released for this order.', 'wp-sell-services' );
+					/* translators: %s: refunded amount */
+					$wpss_outcome_copy = sprintf( __( '%s, everything left on the order, was refunded to the buyer. No earnings were released for this order.', 'wp-sell-services' ), wpss_format_price( $wpss_refund, $wpss_currency ) );
 				} elseif ( $wpss_refund_pending ) {
-					$wpss_outcome_copy = __( 'The full order amount is being refunded to you. The refund is sent manually, outside the site, and is on its way.', 'wp-sell-services' );
+					/* translators: %s: refunded amount */
+					$wpss_outcome_copy = sprintf( __( '%s, everything left on the order, is being refunded to you. The refund is sent manually, outside the site, and is on its way.', 'wp-sell-services' ), wpss_format_price( $wpss_refund, $wpss_currency ) );
 				} else {
-					$wpss_outcome_copy = __( 'The full order amount was refunded to you.', 'wp-sell-services' );
+					/* translators: %s: refunded amount */
+					$wpss_outcome_copy = sprintf( __( '%s, everything left on the order, was refunded to you.', 'wp-sell-services' ), wpss_format_price( $wpss_refund, $wpss_currency ) );
 				}
 			} else {
 				$wpss_outcome_copy = $wpss_is_vendor_party
