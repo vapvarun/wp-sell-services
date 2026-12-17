@@ -300,6 +300,18 @@ class CommissionService {
 		// A credit that did not land is not "recorded": the hook would let Pro's Connect debit a
 		// credit that never existed and push the vendor negative (Basecamp 10551463043).
 		if ( ! $this->create_earnings_transaction( $order_id, (int) $order->vendor_id, $commission, (string) ( $order->currency ?? '' ) ) ) {
+			// Put the split back: the columns hold the netted figure only once the vendor is credited (readers
+			// scale an uncredited row by the share kept), so a netted split on an uncredited row was netted twice.
+			$wpdb->update(
+				$orders_table,
+				array(
+					'commission_rate' => $order->commission_rate,
+					'platform_fee'    => $order->platform_fee,
+					'vendor_earnings' => $order->vendor_earnings,
+				),
+				array( 'id' => $order_id )
+			);
+
 			// A deadlock or a dropped connection passes; try again shortly, three times at most.
 			if ( $attempt < 3 ) {
 				Scheduler::schedule_single( 'wpss_retry_commission', time() + 5 * MINUTE_IN_SECONDS, array( $order_id, $attempt + 1 ) );

@@ -61,6 +61,31 @@ try {
 	$res  = ( new CommissionService() )->record( $late, 1 );
 	$got  = $wpdb->get_var( $wpdb->prepare( "SELECT COUNT(*) FROM {$ledger} WHERE reference_type = 'order' AND reference_id = %d AND type = 'order_earning'", $late ) ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery
 	$check( 'Retry on an order refunded meanwhile: dropped, no credit', false === $res && '0' === (string) $got, var_export( $res, true ) . " {$got}" );
+	// 4. A partly refunded order whose first credit fails: the retry nets the refund once, not twice.
+	//    100.00 paid, 40.00 refunded, split 80.00 / 20.00 at 20%: the vendor is owed 80 x 60% = 48.00.
+	$part = ( $f->order )(
+		array(
+			'status'          => 'partially_refunded',
+			'payment_status'  => 'paid',
+			'total'           => 100,
+			'subtotal'        => 100,
+			'refunded_amount' => 40,
+			'commission_rate' => 20,
+			'platform_fee'    => 20,
+			'vendor_earnings' => 80,
+		)
+	);
+	$break_part = static fn( string $q ): string => ( 0 === stripos( ltrim( $q ), 'INSERT' ) && str_contains( $q, $ledger ) && str_contains( $q, 'order_earning' ) ) ? 'SELECT qa_forced_failure FROM qa_no_such_table' : $q;
+	add_filter( 'query', $break_part );
+	( new CommissionService() )->record( $part );
+	remove_filter( 'query', $break_part );
+	$cols = $wpdb->get_row( $wpdb->prepare( "SELECT platform_fee, vendor_earnings FROM {$wpdb->prefix}wpss_orders WHERE id = %d", $part ) ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery
+	$check( 'Failed credit leaves the order split as it was (80.00 / 20.00)', 80.0 === (float) $cols->vendor_earnings && 20.0 === (float) $cols->platform_fee, "{$cols->vendor_earnings} / {$cols->platform_fee}" );
+	( new CommissionService() )->record( $part, 1 );
+	$got = (float) $wpdb->get_var( $wpdb->prepare( "SELECT amount FROM {$ledger} WHERE reference_type = 'order' AND reference_id = %d AND type = 'order_earning'", $part ) ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery
+	$check( '  and the retry credits 48.00 (refund netted once), not 28.80', 48.0 === $got, (string) $got );
+	\WPSellServices\Services\Scheduler::unschedule( 'wpss_retry_commission', array( $part, 1 ) );
+
 } finally {
 	remove_action( 'wpss_commission_recorded', $count );
 	\WPSellServices\Services\Scheduler::unschedule( 'wpss_retry_commission', array( $order, 1 ) );
