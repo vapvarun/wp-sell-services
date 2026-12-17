@@ -1017,3 +1017,29 @@ function wpss_save_payment_methods( array $order, array $enabled = array() ) {
 
 	return true;
 }
+
+/**
+ * The Stripe connected account an order's charge was split to, or '' when it was not.
+ *
+ * With a Stripe Connect split the vendor's share reaches their Stripe account at charge time. Pro writes the
+ * destination to connect_transfer_id from the PaymentIntent; the ServiceOrder model does not carry that column, so
+ * this reads the raw row. SELECT * also works on a site that never ran Pro. The one reader for the wallet offset
+ * and the vendor wording (Basecamp 10615768108).
+ *
+ * @since 2.1.0
+ *
+ * @param int $order_id Order ID.
+ * @return string Connected account id, or ''.
+ */
+function wpss_order_connect_destination( int $order_id ): string {
+	global $wpdb;
+
+	if ( $order_id <= 0 ) {
+		return '';
+	}
+
+	// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
+	$row = $wpdb->get_row( $wpdb->prepare( "SELECT * FROM {$wpdb->prefix}wpss_orders WHERE id = %d", $order_id ) );
+
+	return (string) ( $row->connect_transfer_id ?? '' );
+}

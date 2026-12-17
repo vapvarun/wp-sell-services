@@ -118,7 +118,13 @@ do_action( 'wpss_email_content_before', 'order_completed', $order, $recipient );
 	<?php if ( $wpss_release > 0 || $wpss_phased ) : ?>
 <p style="margin: 0 0 20px 0; font-size: 16px; color: #3c3c3c; line-height: 1.6;">
 		<?php
-		if ( $wpss_release > 0 ) {
+		if ( $wpss_release > 0 && '' !== wpss_order_connect_destination( (int) $order->id ) ) {
+			printf(
+				/* translators: %s: formatted price */
+				esc_html__( 'Your share of %s was paid to your Stripe account when the buyer paid.', 'wp-sell-services' ),
+				wp_kses_post( wpss_format_price( $wpss_release, (string) $order->currency ) )
+			);
+		} elseif ( $wpss_release > 0 ) {
 			printf(
 				/* translators: %s: formatted price */
 				esc_html__( 'Payment of %s will be released to your earnings.', 'wp-sell-services' ),

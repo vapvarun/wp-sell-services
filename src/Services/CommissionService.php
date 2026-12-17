@@ -344,11 +344,7 @@ class CommissionService {
 	private static function offset_connect_split( object $order, array $commission ): void {
 		global $wpdb;
 
-		// The raw row: the ServiceOrder model does not carry this column, which Pro's schema adds. SELECT * reads it
-		// when it exists and simply leaves it out on a site that never ran Pro.
-		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
-		$row         = $wpdb->get_row( $wpdb->prepare( "SELECT * FROM {$wpdb->prefix}wpss_orders WHERE id = %d", (int) $order->id ) );
-		$destination = (string) ( $row->connect_transfer_id ?? '' );
+		$destination = wpss_order_connect_destination( (int) $order->id );
 		$amount      = (float) ( $commission['vendor_earnings'] ?? 0 );
 
 		if ( '' === $destination || $amount <= 0 ) {
