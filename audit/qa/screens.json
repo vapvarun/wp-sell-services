@@ -205,7 +205,7 @@
         "error"
       ],
       "verified": {
-        "commit": "7ff9e810",
+        "commit": "73b82bef",
         "date": "2026-12-18"
       },
       "expects": [
@@ -348,7 +348,7 @@
         "a11y"
       ],
       "verified": {
-        "commit": "65504547",
+        "commit": "73b82bef",
         "date": "2026-12-18"
       },
       "expects": [
@@ -1158,7 +1158,7 @@
         "hash-tab-walk"
       ],
       "verified": {
-        "commit": "99936a0b",
+        "commit": "73b82bef",
         "date": "2026-12-18"
       },
       "expects": [
@@ -1196,7 +1196,7 @@
         "hash-tab-walk"
       ],
       "verified": {
-        "commit": "99936a0b",
+        "commit": "73b82bef",
         "date": "2026-12-18"
       },
       "expects": [
@@ -1234,7 +1234,7 @@
         "hash-tab-walk"
       ],
       "verified": {
-        "commit": "99936a0b",
+        "commit": "73b82bef",
         "date": "2026-12-18"
       },
       "expects": [
@@ -1274,7 +1274,7 @@
         "hash-tab-walk"
       ],
       "verified": {
-        "commit": "99936a0b",
+        "commit": "73b82bef",
         "date": "2026-12-18"
       },
       "expects": [
@@ -1314,7 +1314,7 @@
         "hash-tab-walk"
       ],
       "verified": {
-        "commit": "99936a0b",
+        "commit": "73b82bef",
         "date": "2026-12-18"
       },
       "expects": [
@@ -1356,7 +1356,7 @@
         "hash-tab-walk"
       ],
       "verified": {
-        "commit": "99936a0b",
+        "commit": "73b82bef",
         "date": "2026-12-18"
       },
       "expects": [
@@ -1402,7 +1402,7 @@
         "hash-tab-walk"
       ],
       "verified": {
-        "commit": "99936a0b",
+        "commit": "73b82bef",
         "date": "2026-12-18"
       },
       "expects": [
@@ -1449,7 +1449,7 @@
         "hash-tab-walk"
       ],
       "verified": {
-        "commit": "99936a0b",
+        "commit": "73b82bef",
         "date": "2026-12-18"
       },
       "expects": [
@@ -1487,7 +1487,7 @@
         "hash-tab-walk"
       ],
       "verified": {
-        "commit": "99936a0b",
+        "commit": "73b82bef",
         "date": "2026-12-18"
       },
       "expects": [
@@ -1525,7 +1525,7 @@
         "hash-tab-walk"
       ],
       "verified": {
-        "commit": "99936a0b",
+        "commit": "73b82bef",
         "date": "2026-12-18"
       },
       "expects": [
@@ -1563,7 +1563,7 @@
         "hash-tab-walk"
       ],
       "verified": {
-        "commit": "99936a0b",
+        "commit": "73b82bef",
         "date": "2026-12-18"
       },
       "expects": [
@@ -1601,7 +1601,7 @@
         "hash-tab-walk"
       ],
       "verified": {
-        "commit": "99936a0b",
+        "commit": "73b82bef",
         "date": "2026-12-18"
       },
       "expects": [
@@ -1848,7 +1848,7 @@
         "a11y"
       ],
       "verified": {
-        "commit": "7ff9e810",
+        "commit": "73b82bef",
         "date": "2026-12-18"
       },
       "expects": [
@@ -1885,7 +1885,7 @@
         "a11y"
       ],
       "verified": {
-        "commit": "7ff9e810",
+        "commit": "73b82bef",
         "date": "2026-12-18"
       },
       "expects": [
@@ -1974,7 +1974,7 @@
         "a11y"
       ],
       "verified": {
-        "commit": "fc73aef8",
+        "commit": "73b82bef",
         "date": "2026-12-18"
       },
       "expects": [
@@ -2173,7 +2173,7 @@
         "a11y"
       ],
       "verified": {
-        "commit": "fc73aef8",
+        "commit": "73b82bef",
         "date": "2026-12-18"
       },
       "expects": [
@@ -2289,7 +2289,7 @@
         "a11y"
       ],
       "verified": {
-        "commit": "fc73aef8",
+        "commit": "73b82bef",
         "date": "2026-12-18"
       },
       "expects": [
@@ -2695,7 +2695,7 @@
         "a11y"
       ],
       "verified": {
-        "commit": "7ff9e810",
+        "commit": "73b82bef",
         "date": "2026-12-18"
       },
       "expects": [
@@ -2742,7 +2742,7 @@
         "a11y"
       ],
       "verified": {
-        "commit": "fc73aef8",
+        "commit": "73b82bef",
         "date": "2026-12-18"
       },
       "expects": [
@@ -2794,7 +2794,7 @@
         "a11y"
       ],
       "verified": {
-        "commit": "fc73aef8",
+        "commit": "73b82bef",
         "date": "2026-12-18"
       },
       "expects": [
@@ -2890,7 +2890,7 @@
         "a11y"
       ],
       "verified": {
-        "commit": "7ff9e810",
+        "commit": "73b82bef",
         "date": "2026-12-18"
       },
       "expects": [
@@ -2944,7 +2944,7 @@
         "a11y"
       ],
       "verified": {
-        "commit": "65504547",
+        "commit": "73b82bef",
         "date": "2026-12-18"
       },
       "expects": [
@@ -3003,7 +3003,7 @@
         "a11y"
       ],
       "verified": {
-        "commit": "65504547",
+        "commit": "73b82bef",
         "date": "2026-12-18"
       },
       "expects": [
@@ -3051,7 +3051,7 @@
         "a11y"
       ],
       "verified": {
-        "commit": "7ff9e810",
+        "commit": "73b82bef",
         "date": "2026-12-18"
       },
       "expects": [
@@ -3105,7 +3105,7 @@
         "a11y"
       ],
       "verified": {
-        "commit": "65504547",
+        "commit": "73b82bef",
         "date": "2026-12-18"
       },
       "expects": [
@@ -3141,7 +3141,7 @@
         "a11y"
       ],
       "verified": {
-        "commit": "fc73aef8",
+        "commit": "73b82bef",
         "date": "2026-12-18"
       },
       "expects": [
@@ -3236,9 +3236,13 @@
         "a11y"
       ],
       "verified": {
-        "commit": "7ff9e810",
+        "commit": "73b82bef",
         "date": "2026-12-18"
-      }
+      },
+      "expects": [
+        "Each category shows its name and service count and opens that category's services",
+        "An empty category list shows a plain message, not a blank box"
+      ]
     },
     {
       "id": "block.featured-services",
@@ -3266,7 +3270,7 @@
         "a11y"
       ],
       "verified": {
-        "commit": "7ff9e810",
+        "commit": "73b82bef",
         "date": "2026-12-18"
       },
       "expects": [
@@ -3338,9 +3342,13 @@
         "a11y"
       ],
       "verified": {
-        "commit": "7ff9e810",
+        "commit": "73b82bef",
         "date": "2026-12-18"
-      }
+      },
+      "expects": [
+        "Open buyer requests list title, budget and deadline, newest first",
+        "A vendor can open a request and send an offer; a visitor is asked to log in"
+      ]
     },
     {
       "id": "shortcode.wpss_services",
@@ -3368,7 +3376,7 @@
         "a11y"
       ],
       "verified": {
-        "commit": "fc73aef8",
+        "commit": "73b82bef",
         "date": "2026-12-18"
       },
       "expects": [
@@ -3401,7 +3409,7 @@
         "a11y"
       ],
       "verified": {
-        "commit": "fc73aef8",
+        "commit": "73b82bef",
         "date": "2026-12-18"
       },
       "expects": [
@@ -3434,7 +3442,7 @@
         "a11y"
       ],
       "verified": {
-        "commit": "fc73aef8",
+        "commit": "73b82bef",
         "date": "2026-12-18"
       },
       "expects": [
@@ -3467,7 +3475,7 @@
         "a11y"
       ],
       "verified": {
-        "commit": "fc73aef8",
+        "commit": "73b82bef",
         "date": "2026-12-18"
       },
       "expects": [
@@ -3500,7 +3508,7 @@
         "a11y"
       ],
       "verified": {
-        "commit": "fc73aef8",
+        "commit": "73b82bef",
         "date": "2026-12-18"
       },
       "expects": [
@@ -3533,7 +3541,7 @@
         "a11y"
       ],
       "verified": {
-        "commit": "fc73aef8",
+        "commit": "73b82bef",
         "date": "2026-12-18"
       },
       "expects": [
@@ -3566,7 +3574,7 @@
         "a11y"
       ],
       "verified": {
-        "commit": "fc73aef8",
+        "commit": "73b82bef",
         "date": "2026-12-18"
       },
       "expects": [
@@ -3599,7 +3607,7 @@
         "a11y"
       ],
       "verified": {
-        "commit": "fc73aef8",
+        "commit": "73b82bef",
         "date": "2026-12-18"
       },
       "expects": [
@@ -3632,7 +3640,7 @@
         "a11y"
       ],
       "verified": {
-        "commit": "fc73aef8",
+        "commit": "73b82bef",
         "date": "2026-12-18"
       },
       "expects": [
@@ -3665,7 +3673,7 @@
         "a11y"
       ],
       "verified": {
-        "commit": "fc73aef8",
+        "commit": "73b82bef",
         "date": "2026-12-18"
       },
       "expects": [
@@ -3698,7 +3706,7 @@
         "a11y"
       ],
       "verified": {
-        "commit": "fc73aef8",
+        "commit": "73b82bef",
         "date": "2026-12-18"
       },
       "expects": [
@@ -3731,7 +3739,7 @@
         "a11y"
       ],
       "verified": {
-        "commit": "fc73aef8",
+        "commit": "73b82bef",
         "date": "2026-12-18"
       },
       "expects": [
@@ -3764,7 +3772,7 @@
         "a11y"
       ],
       "verified": {
-        "commit": "fc73aef8",
+        "commit": "73b82bef",
         "date": "2026-12-18"
       },
       "expects": [
@@ -3797,7 +3805,7 @@
         "a11y"
       ],
       "verified": {
-        "commit": "fc73aef8",
+        "commit": "73b82bef",
         "date": "2026-12-18"
       },
       "expects": [
@@ -3830,7 +3838,7 @@
         "a11y"
       ],
       "verified": {
-        "commit": "fc73aef8",
+        "commit": "73b82bef",
         "date": "2026-12-18"
       },
       "expects": [
@@ -3863,7 +3871,7 @@
         "a11y"
       ],
       "verified": {
-        "commit": "fc73aef8",
+        "commit": "73b82bef",
         "date": "2026-12-18"
       },
       "expects": [
@@ -3896,7 +3904,7 @@
         "a11y"
       ],
       "verified": {
-        "commit": "fc73aef8",
+        "commit": "73b82bef",
         "date": "2026-12-18"
       },
       "expects": [
@@ -3962,7 +3970,7 @@
         "a11y"
       ],
       "verified": {
-        "commit": "fc73aef8",
+        "commit": "73b82bef",
         "date": "2026-12-18"
       },
       "expects": [
