@@ -290,9 +290,7 @@ class YoastIntegration extends AbstractSeoIntegration {
 			return $exclude;
 		}
 
-		$status = wpss_get_service_status( $post->ID );
-
-		return 'paused' === $status;
+		return wpss_service_is_off_market( (int) $post->ID );
 	}
 
 	/**
@@ -428,11 +426,7 @@ class YoastIntegration extends AbstractSeoIntegration {
 			return $robots;
 		}
 
-		$service_id = get_the_ID();
-		$status     = wpss_get_service_status( $service_id );
-
-		// Noindex paused services.
-		if ( 'paused' === $status ) {
+		if ( wpss_service_is_off_market( (int) get_the_ID() ) ) {
 			return 'noindex, follow';
 		}
 

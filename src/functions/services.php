@@ -915,6 +915,29 @@ function wpss_service_unavailable_reason( int $service_id ): string {
 }
 
 /**
+ * Whether a published service is off the market: paused, or its seller is away or unlisted by the owner.
+ *
+ * The one rule the service page's buy button, its robots meta, every SEO plugin and every sitemap read, so a
+ * service the catalog hides is neither sold nor indexed from a direct link (Basecamp 10617827161).
+ *
+ * @since 2.1.0
+ *
+ * @param int $service_id Service post ID.
+ * @return bool
+ */
+function wpss_service_is_off_market( int $service_id ): bool {
+	static $unlisted = null; // shortcut: one seller read per request, since sitemaps ask per post; a status change mid-request is not seen.
+
+	if ( 'paused' === wpss_get_service_status( $service_id ) ) {
+		return true;
+	}
+
+	$unlisted ??= wpss_get_unlisted_seller_ids();
+
+	return in_array( (int) get_post_field( 'post_author', $service_id ), $unlisted, true );
+}
+
+/**
  * Why a seller cannot take a new order right now, or '' when they can.
  *
  * The seller half of wpss_service_unavailable_reason(), for a cart whose product

@@ -9,7 +9,7 @@
  *
  * @package WPSellServices\Templates
  * @since   1.0.0
- * @version 2.0.0
+ * @version 2.1.0
  *
  * @var WPSellServices\Models\Service $service Service object.
  * @var int                            $service_id Service post ID.
@@ -34,6 +34,9 @@ $wpss_on_vacation = null !== $wpss_vacation;
 $wpss_paused = isset( $wpss_paused )
 	? (bool) $wpss_paused
 	: ( 'paused' === wpss_get_service_status( $service_id ) );
+
+// Off the market for a reason other than vacation (handled above): the seller is suspended or unlisted by the owner.
+$wpss_closed = isset( $wpss_closed ) ? (bool) $wpss_closed : wpss_service_is_off_market( (int) $service_id );
 
 // Quote-first type: packages are a price guide and the CTA asks for a quote instead of selling one.
 $wpss_by_quote = ! wpss_service_type_supports( $service_id, 'purchasable' );
@@ -290,7 +293,7 @@ do_action( 'wpss_before_service_packages', $service_id );
 								}
 								?>
 							</p>
-						<?php elseif ( $wpss_paused ) : ?>
+						<?php elseif ( $wpss_paused || $wpss_closed ) : ?>
 							<?php
 							// Service paused by the vendor/admin: render the CTA visually
 							// disabled and non-interactive. Like the vacation branch, this
@@ -307,7 +310,13 @@ do_action( 'wpss_before_service_packages', $service_id );
 								<span class="wpss-btn-price">(<?php echo esc_html( wpss_format_price( (float) ( $package['price'] ?? 0 ) ) ); ?>)</span>
 							</button>
 							<p id="<?php echo esc_attr( $wpss_paused_note_id ); ?>" class="wpss-package-vacation-note">
-								<?php esc_html_e( 'This service is paused and not accepting new orders right now.', 'wp-sell-services' ); ?>
+								<?php
+								if ( $wpss_paused ) {
+									esc_html_e( 'This service is paused and not accepting new orders right now.', 'wp-sell-services' );
+								} else {
+									esc_html_e( 'This vendor is not taking new orders right now.', 'wp-sell-services' );
+								}
+								?>
 							</p>
 						<?php elseif ( $wpss_by_quote ) : ?>
 							<?php $wpss_quote_note_id = 'wpss-quote-cta-note-' . esc_attr( $index ); ?>

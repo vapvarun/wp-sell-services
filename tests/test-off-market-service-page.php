@@ -1,0 +1,68 @@
+<?php
+/**
+ * A suspended seller's service page neither sells nor gets indexed.
+ *
+ * The catalog, cart and checkout already refused a suspended seller, but the service page opened by a
+ * direct link still showed an enabled buy button that ended in a 409, and stayed index,follow
+ * (Basecamp 10617827161). wpss_service_is_off_market() is now the one rule for the buy button, the robots
+ * meta, Yoast, Rank Math and the sitemaps. Checked over HTTP: an active seller's page sells and is
+ * indexable; suspended, the button is disabled with the reason, robots is noindex and the core sitemap
+ * leaves the service out; reactivated, it sells again.
+ *
+ * Run: wp eval-file tests/test-off-market-service-page.php
+ *
+ * @package WPSellServices
+ */
+
+require_once __DIR__ . '/exit-on-fail.php';
+require_once __DIR__ . '/Factories/UserFactory.php';
+require_once __DIR__ . '/Factories/ServiceFactory.php';
+
+use WPSellServices\Services\VendorService;
+use WPSellServices\Tests\Factories\ServiceFactory;
+use WPSellServices\Tests\Factories\UserFactory;
+
+$fails = 0;
+$check = static function ( string $label, bool $ok, string $detail = '' ) use ( &$fails ) {
+	echo ( $ok ? 'PASS  ' : 'FAIL  ' ) . $label . ( $ok || '' === $detail ? '' : ' - ' . $detail ) . "\n";
+	$fails += $ok ? 0 : 1;
+};
+
+add_filter( 'pre_wp_mail', '__return_true' );
+
+$suffix  = wp_rand( 10000, 99999 );
+$vendor  = UserFactory::vendor( array( 'user_login' => 'wpss_om_' . $suffix, 'user_email' => 'wpss_om_' . $suffix . '@example.test' ) );
+$service = ServiceFactory::simple( array( 'vendor_id' => $vendor->ID ) );
+$id      = (int) ( is_array( $service ) ? $service['id'] : $service->id );
+$check( 'fixture service is published', 'publish' === get_post_status( $id ), (string) get_post_status( $id ) );
+
+$page = static function () use ( $id ): string {
+	return (string) wp_remote_retrieve_body( wp_remote_get( get_permalink( $id ), array( 'timeout' => 30 ) ) );
+};
+$sells   = static fn( string $html ): bool => (bool) preg_match( '/class="[^"]*\bwpss-order-btn\b(?!--)[^"]*"/', $html );
+$noindex = static fn( string $html ): bool => (bool) preg_match( '/<meta name=[\'"]robots[\'"][^>]*noindex/i', $html );
+$mapped  = static function () use ( $id ): bool {
+	// The SEO hooks load on front-end requests only, so ask the real core sitemap.
+	$xml = (string) wp_remote_retrieve_body( wp_remote_get( home_url( '/wp-sitemap-posts-wpss_service-1.xml' ), array( 'timeout' => 30 ) ) );
+	return str_contains( $xml, '<loc>' . esc_url( get_permalink( $id ) ) . '</loc>' );
+};
+
+$html = $page();
+$check( 'active seller: the buy button is live', $sells( $html ) );
+$check( 'active seller: the page is indexable', ! $noindex( $html ) );
+$check( 'active seller: the service is in the sitemap', $mapped() );
+
+( new VendorService() )->set_status( $vendor->ID, 'suspended', 'test' );
+$html = $page();
+$check( 'suspended: no live buy button', ! $sells( $html ) );
+$check( 'suspended: a disabled button says why', str_contains( $html, 'wpss-order-btn--disabled' ) && str_contains( $html, 'This vendor is not taking new orders right now.' ) );
+$check( 'suspended: robots is noindex', $noindex( $html ) );
+$check( 'suspended: the service leaves the sitemap', ! $mapped() );
+
+( new VendorService() )->set_status( $vendor->ID, 'active', '' );
+$check( 'reactivated: the buy button is back', $sells( $page() ) );
+
+ServiceFactory::cleanup();
+UserFactory::cleanup();
+
+echo $fails ? "\n{$fails} failed\n" : "\nAll passed\n";

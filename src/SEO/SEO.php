@@ -429,9 +429,7 @@ class SEO {
 			return 'noindex,nofollow';
 		}
 
-		// Check if service is active.
-		$status = wpss_get_service_status( $service_id );
-		if ( 'paused' === $status ) {
+		if ( wpss_service_is_off_market( $service_id ) ) {
 			return 'noindex,follow';
 		}
 
@@ -475,6 +473,12 @@ class SEO {
 				'compare' => 'NOT EXISTS',
 			],
 		];
+
+		// The catalog's unlisted sellers stay out of the sitemap too.
+		$unlisted = wpss_get_unlisted_seller_ids();
+		if ( $unlisted ) {
+			$args['author__not_in'] = $unlisted;
+		}
 
 		return $args;
 	}

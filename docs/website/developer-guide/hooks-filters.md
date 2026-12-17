@@ -850,7 +850,7 @@ add_filter( 'wpss_settings_currencies', function( $currencies ) {
 | `wpss_payout_method_registry` | `$methods` (id => label + fields; optional `render` callable( $user_id ) draws the method's card in the vendor's Payout Methods, `withdrawal` => false keeps a connect-only rail out of the withdrawal choices) | `src/Services/EarningsService.php:1375` |
 | `wpss_order_needs_requirements` | `$needs, $order`: whether a paid order waits in pending_requirements (Pro answers false for a recurring renewal) | `src/functions/requirements.php:285` |
 | `wpss_vendor_reserved_payouts` | `$reserved` (default 0), `$vendor_id`: money a payout rail has committed but not yet debited; counted as a withdrawal in progress | `src/Services/EarningsService.php:175` |
-| `wpss_related_services_args` | `$args, $service` | `src/Frontend/SingleServiceView.php:771` |
+| `wpss_related_services_args` | `$args, $service` | `src/Frontend/SingleServiceView.php:772` |
 | `wpss_cart_checkout` | `$result, $cart, $user_id, $payment_method` | `src/API/CartController.php:435` |
 | `wpss_seller_levels` | `$levels` | `src/API/SellerLevelsController.php:265` |
 | `wpss_rest_service_data` | `$data, $service, $request` | `src/API/ServicesController.php:1643` |
@@ -913,8 +913,8 @@ add_filter( 'wpss_reign_hide_left_panel', '__return_false' );
 | `wpss_organization_schema` | `$schema` | `src/SEO/SchemaMarkup.php:445` |
 | `wpss_seo_integrations` | `array<string, SeoIntegrationInterface> $integrations` | `src/SEO/SEO.php:54` |
 | `wpss_open_graph_data` | `$data, $service_id` | `src/SEO/SEO.php:385` |
-| `wpss_sitemap_post_types` | `$post_types` | `src/SEO/SEO.php:449` |
-| `wpss_breadcrumbs` | `$breadcrumbs, $service_id` | `src/SEO/SEO.php:517` |
+| `wpss_sitemap_post_types` | `$post_types` | `src/SEO/SEO.php:447` |
+| `wpss_breadcrumbs` | `$breadcrumbs, $service_id` | `src/SEO/SEO.php:521` |
 | `wpss_notification_email_content` | `$content, $subject, $user_id, $data` | `src/Services/NotificationService.php:2442` |
 | `wpss_vendor_welcome_email_content` | `$content, $user, $platform_name` | `src/Services/NotificationService.php:1848` |
 | `wpss_admin_vendor_notification_content` | `$content, $user` | `src/Services/NotificationService.php:2003` |

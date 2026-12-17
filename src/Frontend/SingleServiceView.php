@@ -666,6 +666,7 @@ class SingleServiceView {
 				'service'       => $service,
 				'wpss_vacation' => $this->get_vendor_vacation( $service ),
 				'wpss_paused'   => 'paused' === wpss_get_service_status( $service->id ),
+				'wpss_closed'   => wpss_service_is_off_market( (int) $service->id ),
 			)
 		);
 	}
