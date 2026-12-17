@@ -735,12 +735,14 @@ final class Plugin {
 				 */
 				$order_slug = apply_filters( 'wpss_service_order_slug', 'service-order' );
 
-				// Vendor profile: /vendor/{username}/.
-				add_rewrite_rule(
-					'^' . $vendor_slug . '/([^/]+)/?$',
-					'index.php?wpss_vendor=$matches[1]',
-					'top'
-				);
+				// Vendor profile: /{vendor slug}/{username}/ is the vendors page with the vendor named
+				// (page_id + query var, like the dashboard sections below), so themes and SEO plugins read a real page.
+				$vendors_page = (int) wpss_get_vendors_page_id();
+				$vendor_regex = '^' . $vendor_slug . '/([^/]+)/?$';
+				$vendor_query = $vendors_page
+					? 'index.php?page_id=' . $vendors_page . '&wpss_vendor=$matches[1]'
+					: 'index.php?wpss_vendor=$matches[1]';
+				add_rewrite_rule( $vendor_regex, $vendor_query, 'top' );
 
 				// Service order with action: /service-order/{id}/{action}/.
 				add_rewrite_rule(
@@ -777,9 +779,11 @@ final class Plugin {
 				$callback_regex = '^wpss-payment/([^/]+)/callback/?$';
 				add_rewrite_rule( $callback_regex, 'index.php?wpss_payment_callback=1&wpss_gateway=$matches[1]', 'top' );
 
-				// Sites upgraded from a rail that never registered the rule get it without a Permalinks save.
+				// Sites upgraded from a rail that never registered the callback rule, or whose vendors page changed,
+				// get the rules rebuilt without a Permalinks save.
 				$live_rules = get_option( 'rewrite_rules' );
-				if ( is_array( $live_rules ) && ! isset( $live_rules[ $callback_regex ] ) && get_option( 'permalink_structure' ) ) {
+				$stale      = ! isset( $live_rules[ $callback_regex ] ) || ( $live_rules[ $vendor_regex ] ?? '' ) !== $vendor_query;
+				if ( is_array( $live_rules ) && $stale && get_option( 'permalink_structure' ) ) {
 					add_action(
 						'wp_loaded',
 						static function (): void {
@@ -804,6 +808,16 @@ final class Plugin {
 				$vars[] = 'wpss_payment_callback';
 				$vars[] = 'wpss_gateway';
 				return $vars;
+			}
+		);
+
+		// A route on a host page that is also the front page (/provider/x/, /dashboard/orders/): core sends
+		// ?page_id=<front page> to / (wp-includes/canonical.php), which would drop the route.
+		add_filter(
+			'redirect_canonical',
+			static function ( $url ) {
+				$on_route = get_query_var( 'wpss_vendor' ) || get_query_var( 'wpss_service_id' ) || get_query_var( 'wpss_section' ) || get_query_var( 'wpss_pay_order' );
+				return ( $on_route && is_front_page() ) ? false : $url;
 			}
 		);
 

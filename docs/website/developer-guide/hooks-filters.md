@@ -133,11 +133,11 @@ These hooks fire during payment processing, gateway interactions, and checkout f
 | Hook | Parameters | File |
 |------|-----------|------|
 | `wpss_standalone_adapter_init` | `StandaloneAdapter $adapter` | `src/Integrations/Standalone/StandaloneAdapter.php:156` |
-| `wpss_standalone_checkout_processed` | `int $order_id, array $order_data` | `StandaloneCheckoutProvider.php:140` |
+| `wpss_standalone_checkout_processed` | `int $order_id, array $order_data` | `StandaloneCheckoutProvider.php:143` |
 | `wpss_standalone_order_complete` | `object $order` | `src/Integrations/Standalone/StandaloneOrderProvider.php:813` |
 | `wpss_order_paid` | `int $order_id, string $transaction_id` | `src/Integrations/Standalone/StandaloneOrderProvider.php:509` |
 | `wpss_order_status_pending_requirements` | `int $order_id, string $old_status` | `src/Integrations/Standalone/StandaloneOrderProvider.php:499` |
-| `wpss_payment_callback` | `string $gateway_id` | `src/Core/Plugin.php:1317` |
+| `wpss_payment_callback` | `string $gateway_id` | `src/Core/Plugin.php:1331` |
 
 ### Offline Gateway
 
@@ -802,7 +802,7 @@ add_filter( 'wpss_settings_currencies', function( $currencies ) {
 |--------|-----------|------|
 | `wpss_get_template_part` | `$template, $slug, $name` | `src/functions/templates.php:149` |
 | `wpss_get_template` | `$template, $template_name, $args` | `src/functions/templates.php:186` |
-| `wpss_locate_template` | `$template, $template_name, $template_path` | `src/Frontend/TemplateLoader.php:583` |
+| `wpss_locate_template` | `$template, $template_name, $template_path` | `src/Frontend/TemplateLoader.php:555` |
 | `wpss_dashboard_section_template` | `$template_path, $section` | `src/functions/urls.php:427` |
 
 ### URL and Taxonomy Filters
@@ -875,9 +875,9 @@ add_filter( 'wpss_realtime_settings', function( $settings ) {
 
 | Filter | Parameters | File |
 |--------|-----------|------|
-| `wpss_use_fullwidth_template` | `bool $use` | `src/Frontend/TemplateLoader.php:288` (and `:332`) |
-| `wpss_fullwidth_page_keys` | `string[] $page_keys` | `src/Frontend/TemplateLoader.php:334` |
-| `wpss_reign_hide_left_panel` | `bool $hide, int $page_id` | `src/Frontend/TemplateLoader.php:407` |
+| `wpss_use_fullwidth_template` | `bool $use` | `src/Frontend/TemplateLoader.php:260` (and `:332`) |
+| `wpss_fullwidth_page_keys` | `string[] $page_keys` | `src/Frontend/TemplateLoader.php:306` |
+| `wpss_reign_hide_left_panel` | `bool $hide, int $page_id` | `src/Frontend/TemplateLoader.php:379` |
 
 **`wpss_use_fullwidth_template`** - return `false` to keep the active theme's normal page template (with sidebar) on the plugin's pages instead of the sidebar-free full-width layout:
 
@@ -912,9 +912,9 @@ add_filter( 'wpss_reign_hide_left_panel', '__return_false' );
 | `wpss_vendor_page_schema` | `$schema, $user_id` | `src/SEO/SchemaMarkup.php:414` |
 | `wpss_organization_schema` | `$schema` | `src/SEO/SchemaMarkup.php:445` |
 | `wpss_seo_integrations` | `array<string, SeoIntegrationInterface> $integrations` | `src/SEO/SEO.php:54` |
-| `wpss_open_graph_data` | `$data, $service_id` | `src/SEO/SEO.php:404` |
-| `wpss_sitemap_post_types` | `$post_types` | `src/SEO/SEO.php:466` |
-| `wpss_breadcrumbs` | `$breadcrumbs, $service_id` | `src/SEO/SEO.php:540` |
+| `wpss_open_graph_data` | `$data, $service_id` | `src/SEO/SEO.php:356` |
+| `wpss_sitemap_post_types` | `$post_types` | `src/SEO/SEO.php:418` |
+| `wpss_breadcrumbs` | `$breadcrumbs, $service_id` | `src/SEO/SEO.php:492` |
 | `wpss_notification_email_content` | `$content, $subject, $user_id, $data` | `src/Services/NotificationService.php:2442` |
 | `wpss_vendor_welcome_email_content` | `$content, $user, $platform_name` | `src/Services/NotificationService.php:1848` |
 | `wpss_admin_vendor_notification_content` | `$content, $user` | `src/Services/NotificationService.php:2003` |

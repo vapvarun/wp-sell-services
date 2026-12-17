@@ -4,7 +4,7 @@
 **Rail:** standalone
 **Status:** rewritten 2026-10-18; walk pending (see .qa-results/walks.json)
 
-Guards cards 10208392848, 10208094640, 10163575694.
+Guards cards 10208392848, 10208094640, 10163575694, 10584751929.
 
 ## Why this one matters
 
@@ -110,6 +110,25 @@ Settings > Payment gateways > Tax: enable, label VAT, 20%. Buy one service, then
 At 1440x900 scroll the checkout from top to bottom in 100px steps.
 
 **Expect** the Order Summary, About the Vendor and What happens next cards never intersect at any step, each is fully readable at some step, and at 390 the summary comes first and nothing overflows sideways (guard `tests/test-layout-surface-css.php`).
+
+### 9. The checkout is the owner's checkout page, whatever SEO plugin runs (card:10584751929)
+Most live sites run Yoast, Rank Math or AIOSEO. Walk this with one of them active, then remove it and its options.
+Open `/service-checkout/{service_id}/` logged out, and read the raw HTML the way a crawler and a link preview get it.
+
+**Expect** what a site owner expects of their own checkout:
+- The browser tab and `og:title` carry the checkout page's own title (rename the page in Pages: the tab follows).
+  Never a blog post's title. "Hello world!" in the tab or in the JSON-LD is the failure this step exists for.
+- `robots` says `noindex`: a checkout is not a landing page.
+- The body class is the checkout page's `page-id-{n}`, so a theme builder's checkout header and footer apply.
+- Plain permalinks: the Continue link is `?page_id={checkout}&wpss_service_id={id}` and opens the same checkout.
+- An owner who makes the checkout page the front page still gets `/service-checkout/{id}/` (no bounce to the
+  home page). The same holds for the Vendors page with `/provider/{user}/` and the Dashboard page with its sections.
+- After the owner picks a different checkout page in Settings > Pages, the next visit serves the new page with no
+  Permalinks save (the rule is rebuilt on its own).
+- Removing `[wpss_checkout]` from the page leaves it empty; `wp wpss preflight` names the page. That is the owner's
+  signal, as with WooCommerce's checkout page.
+
+Guards: `tests/test-routes-have-own-identity.php`, `tests/test-routes-work-on-plain-permalinks.php`.
 
 ## Notes for whoever runs this
 

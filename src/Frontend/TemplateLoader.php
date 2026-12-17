@@ -99,34 +99,6 @@ class TemplateLoader {
 	}
 
 	/**
-	 * Add rewrite rules for vendor profiles and service orders.
-	 *
-	 * @return void
-	 */
-	public function add_rewrite_rules(): void {
-		// Vendor profile: /vendor/{username}/
-		add_rewrite_rule(
-			'^vendor/([^/]+)/?$',
-			'index.php?wpss_vendor=$matches[1]',
-			'top'
-		);
-
-		// Service order with action: /service-order/{id}/{action}/
-		add_rewrite_rule(
-			'^service-order/([0-9]+)/([^/]+)/?$',
-			'index.php?wpss_service_order=$matches[1]&wpss_order_action=$matches[2]',
-			'top'
-		);
-
-		// Service order view: /service-order/{id}/
-		add_rewrite_rule(
-			'^service-order/([0-9]+)/?$',
-			'index.php?wpss_service_order=$matches[1]',
-			'top'
-		);
-	}
-
-	/**
 	 * Filter template include.
 	 *
 	 * @param string $template Template path.

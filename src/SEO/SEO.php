@@ -86,13 +86,13 @@ class SEO {
 	}
 
 	/**
-	 * Give a page with no post of its own one identity: its host page for themes and builders, its own URL and title for search.
+	 * Search identity for the two routes that live on a host page: one service's checkout and a vendor profile.
 	 *
-	 * A vendor profile (/provider/{user}/, or the Vendors page with ?vendor=) and the standalone checkout of one
-	 * service (/{checkout}/{service_id}/) are not posts. The family rule (Eventonomy 10584751989, MediaVerse 2.8.0)
-	 * is one shared real host page as the queried object, so theme builders apply their site-wide header and footer,
-	 * and core plus the SEO plugins describe the item: a vendor gets its own canonical, og:url and title; a checkout
-	 * is not a landing page, so it is noindex with no canonical (Basecamp 10584751929, 10617650511).
+	 * Both rewrite rules point at their host page (page_id + query var, StandaloneAdapter::register_rewrite_rules()
+	 * and Plugin's vendor rule), so the main query already is that page for themes, builders and SEO plugins.
+	 * What is left is what the page alone cannot say: a checkout is not a landing page, so it is noindex (core's
+	 * wp_robots, which Yoast merges; Rank Math replaces it, hence its one line), and a vendor gets its own
+	 * canonical and title, which Yoast and Rank Math print instead of core's (Basecamp 10584751929).
 	 *
 	 * @since 2.1.0
 	 *
@@ -104,14 +104,8 @@ class SEO {
 			return;
 		}
 
-		$this->borrow_host_page( (int) $route['host'] );
-
 		if ( ! empty( $route['noindex'] ) ) {
 			add_filter( 'wp_robots', 'wp_robots_no_robots', 30 );
-			foreach ( array( 'get_canonical_url', 'wpseo_canonical', 'wpseo_opengraph_url', 'rank_math/frontend/canonical', 'rank_math/opengraph/url', 'aioseo_canonical_url' ) as $hook ) {
-				add_filter( $hook, '__return_empty_string', 30 );
-			}
-			add_filter( 'wpseo_robots', static fn(): string => 'noindex, nofollow', 30 );
 			add_filter( 'rank_math/frontend/robots', static fn( $robots ): array => array_merge( (array) $robots, array( 'index' => 'noindex', 'follow' => 'nofollow' ) ), 30 );
 			return;
 		}
@@ -136,16 +130,14 @@ class SEO {
 	}
 
 	/**
-	 * Which route-without-a-post this request is, if any.
+	 * Which host-page route this request is, if any.
 	 *
-	 * @return array{host:int,noindex?:bool,url?:string,title?:string}|null
+	 * @return array{noindex?:bool,url?:string,title?:string}|null
 	 */
 	private function route_identity(): ?array {
-		if ( get_query_var( 'wpss_checkout' ) && (int) get_query_var( 'wpss_service_id' ) > 0 ) {
-			return array(
-				'host'    => (int) wpss_get_page_id( 'checkout' ),
-				'noindex' => true,
-			);
+		$checkout = (int) wpss_get_page_id( 'checkout' );
+		if ( (int) get_query_var( 'wpss_service_id' ) > 0 && ( get_query_var( 'wpss_checkout' ) || ( $checkout && is_page( $checkout ) ) ) ) {
+			return array( 'noindex' => true );
 		}
 
 		$slug      = (string) get_query_var( 'wpss_vendor' );
@@ -162,48 +154,8 @@ class SEO {
 		}
 
 		return array(
-			'host'  => $directory,
 			'url'   => wpss_get_vendor_url( (int) $user->ID ),
 			'title' => wpss_get_member_display_name( (int) $user->ID ),
-		);
-	}
-
-	/**
-	 * Make the main query read as the host page, so themes and builders treat the route as that page.
-	 *
-	 * @param int $page_id Host page, 0 for none.
-	 * @return void
-	 */
-	private function borrow_host_page( int $page_id ): void {
-		$page = $page_id > 0 ? get_post( $page_id ) : null;
-		if ( ! $page instanceof \WP_Post || 'publish' !== $page->post_status || get_queried_object_id() === $page_id ) {
-			return;
-		}
-
-		global $wp_query;
-		$wp_query->queried_object    = $page;
-		$wp_query->queried_object_id = $page_id;
-		$wp_query->is_page           = true;
-		$wp_query->is_singular       = true;
-		$wp_query->is_home           = false;
-		$wp_query->is_404            = false;
-		if ( ! $wp_query->post instanceof \WP_Post ) {
-			$GLOBALS['post'] = $page; // phpcs:ignore WordPress.WP.GlobalVariablesOverride.Prohibited -- singular readers (body_class, builders) need a post.
-			$wp_query->post  = $page;
-		}
-
-		// A host page set as the front page would make the route the front page.
-		if ( (int) get_option( 'page_on_front' ) === $page_id ) {
-			add_filter( 'pre_option_page_on_front', '__return_zero' );
-		}
-
-		// The admin bar would offer to edit the host page from a vendor profile or a checkout.
-		add_action(
-			'admin_bar_menu',
-			static function ( \WP_Admin_Bar $bar ): void {
-				$bar->remove_node( 'edit' );
-			},
-			999
 		);
 	}
 

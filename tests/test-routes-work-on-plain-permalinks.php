@@ -43,10 +43,13 @@ $vendor  = get_userdata( (int) get_post_field( 'post_author', $service ) );
 
 $plain = static fn() => '';
 add_filter( 'pre_option_permalink_structure', $plain );
+$GLOBALS['wp_rewrite']->init(); // get_permalink() reads the structure from here, not the option.
 try {
+	// The checkout page with the service named, the same page the pretty route serves (Basecamp 10584751929).
 	$checkout = ( new StandaloneCheckoutProvider() )->get_checkout_url( $service, array( 'package_id' => 0 ) );
 	$vars     = $parse( $checkout );
-	$check( 'Plain: the service checkout link is served by the checkout handler', '1' === (string) ( $vars['wpss_checkout'] ?? '' ) && (string) $service === (string) ( $vars['wpss_service_id'] ?? '' ), $checkout );
+	$page     = (int) wpss_get_page_id( 'checkout' );
+	$check( 'Plain: the service checkout link opens the checkout page for that service', (string) $page === (string) ( $vars['page_id'] ?? '' ) && (string) $service === (string) ( $vars['wpss_service_id'] ?? '' ), $checkout );
 	$check( '  and keeps the chosen package', false !== strpos( $checkout, 'package=0' ), $checkout );
 
 	foreach ( array( 'stripe', 'paypal', 'razorpay' ) as $gateway ) {
@@ -63,6 +66,7 @@ try {
 	$check( 'Plain: a vendor route parses back to its query var', $vendor->user_nicename === ( $parse( $route )['wpss_vendor'] ?? '' ), $route );
 } finally {
 	remove_filter( 'pre_option_permalink_structure', $plain );
+	$GLOBALS['wp_rewrite']->init();
 }
 
 $pretty = static fn() => '/%postname%/';

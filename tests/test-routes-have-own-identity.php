@@ -5,7 +5,7 @@
  * Vendor profiles and the one-service standalone checkout are not posts. Before: the Vendors page
  * printed canonical=/vendors-2/ for every vendor, /provider/{user}/ had no queried object (themes and
  * builders could not classify it) and no canonical, and the checkout of one service was an unclassified
- * page. Now each borrows its host page; a vendor gets its own canonical and title in core and in
+ * page. Now each rewrite rule names its host page (page_id + query var); a vendor gets its own canonical and title in core and in
  * Yoast / Rank Math / AIOSEO, and a checkout is noindex (Basecamp 10584751929, 10617650511).
  *
  * The head is read over HTTP (what a crawler gets); the SEO plugins' filters are checked in process,
@@ -63,7 +63,8 @@ $check( '  and the vendor\'s title', str_starts_with( $h['title'], $name ), $h['
 // 3. /{checkout}/{service}/: the checkout page's identity, kept out of search.
 $h = $head( $ck_path . '/' . $service . '/' );
 $check( 'one-service checkout reads as the checkout page', str_contains( $h['body'], 'page-id-' . $checkout ), substr( $h['body'], 0, 120 ) );
-$check( '  noindex, with no canonical', $h['noindex'] && '' === $h['canonical'], wp_json_encode( $h ) );
+$check( '  noindex', $h['noindex'], wp_json_encode( $h ) );
+$check( '  and no blog post leaks into the head', ! str_contains( $h['title'], 'Hello world' ), $h['title'] );
 
 // 4. An unknown vendor slug stays a 404 (nothing borrowed).
 $code = (int) wp_remote_retrieve_response_code( wp_remote_get( home_url( 'provider/qa-no-such-vendor-' . wp_generate_password( 6, false ) . '/' ) ) );
@@ -81,6 +82,33 @@ foreach ( array( 'wpseo_canonical', 'wpseo_opengraph_url', 'rank_math/frontend/c
 }
 $check( 'SEO plugins get the vendor\'s canonical and og:url', $ok );
 $check( '  and the vendor\'s title', str_starts_with( (string) apply_filters( 'wpseo_title', 'Vendors' ), $name ) && str_starts_with( (string) apply_filters( 'rank_math/frontend/title', 'Vendors' ), $name ) );
-$check( '  and the route reads as the Vendors page', is_page( $directory ) );
+// The route IS the Vendors page: its rewrite rule names the page (page_id + query var), nothing rewrites the query later.
+$rules = (array) get_option( 'rewrite_rules' );
+$check( '  and /provider/ and /{checkout}/{id}/ rules name their host page', str_contains( (string) ( $rules[ '^provider/([^/]+)/?$' ] ?? '' ), 'page_id=' . $directory . '&' ) && str_contains( (string) ( $rules[ '^' . \WPSellServices\Integrations\Standalone\StandaloneAdapter::get_checkout_slug() . '/([0-9]+)/?$' ] ?? '' ), 'page_id=' . $checkout . '&' ) );
+
+// 6. A host page that is also the front page keeps its routes: core sends ?page_id=<front page> to /
+// (wp-includes/canonical.php), which would drop the vendor or the dashboard section. In process, options untouched.
+$show = static fn() => 'page';
+add_filter( 'pre_option_show_on_front', $show );
+$dashboard = (int) wpss_get_page_id( 'dashboard' );
+$cases     = array(
+	'vendor profile'    => array( array( 'page_id' => $directory, 'wpss_vendor' => $slug ), home_url( '/provider/' . $slug . '/' ), $directory ),
+	'dashboard section' => array( array( 'page_id' => $dashboard, 'wpss_section' => 'orders' ), get_permalink( $dashboard ) . 'orders/', $dashboard ),
+);
+foreach ( $cases as $label => list( $vars, $requested, $page ) ) {
+	$front = static fn() => (string) $page;
+	add_filter( 'pre_option_page_on_front', $front, 11 );
+	$GLOBALS['wp_the_query'] = $GLOBALS['wp_query'] = new WP_Query( $vars ); // phpcs:ignore WordPress.WP.GlobalVariablesOverride.Prohibited
+	$kept = null === redirect_canonical( $requested, false );
+	$all  = isset( $GLOBALS['wp_filter']['redirect_canonical'] ) ? clone $GLOBALS['wp_filter']['redirect_canonical'] : null; // remove_all_filters() empties the hook object itself.
+	remove_all_filters( 'redirect_canonical' );
+	$core = redirect_canonical( $requested, false ); // What core alone would do: proves the case is real.
+	if ( $all ) {
+		$GLOBALS['wp_filter']['redirect_canonical'] = $all; // phpcs:ignore WordPress.WP.GlobalVariablesOverride.Prohibited
+	}
+	remove_filter( 'pre_option_page_on_front', $front, 11 );
+	$check( "front-page host: the {$label} is not redirected to the home page", $kept && is_string( $core ) && trailingslashit( $core ) === home_url( '/' ), (string) $core );
+}
+remove_filter( 'pre_option_show_on_front', $show );
 
 echo $fails ? "\n{$fails} failed\n" : "\nAll passed\n";

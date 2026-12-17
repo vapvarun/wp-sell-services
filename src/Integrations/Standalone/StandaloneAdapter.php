@@ -220,15 +220,19 @@ class StandaloneAdapter implements EcommerceAdapterInterface {
 	 */
 	public function register_rewrite_rules(): void {
 		$checkout_slug = self::get_checkout_slug();
-		add_rewrite_rule(
-			'^' . $checkout_slug . '/([0-9]+)/?$',
-			'index.php?wpss_checkout=1&wpss_service_id=$matches[1]',
-			'top'
-		);
+		$checkout_id   = (int) wpss_get_page_id( 'checkout' );
+
+		// One service's checkout is the checkout page with the service named (the handbook's
+		// page_id + query var rule), so themes, builders and SEO plugins read a real page.
+		// No checkout page: the old standalone render.
+		$service_regex = '^' . $checkout_slug . '/([0-9]+)/?$';
+		$service_query = $checkout_id
+			? 'index.php?page_id=' . $checkout_id . '&wpss_service_id=$matches[1]'
+			: 'index.php?wpss_checkout=1&wpss_service_id=$matches[1]';
+		add_rewrite_rule( $service_regex, $service_query, 'top' );
 
 		// Pretty pay-one-order: /{checkout}/pay/{id}/.
 		// Prefer the mapped checkout page path so a renamed slug still matches.
-		$checkout_id   = (int) wpss_get_page_id( 'checkout' );
 		$checkout_path = '';
 		if ( $checkout_id ) {
 			$uri = get_page_uri( $checkout_id );
@@ -259,9 +263,11 @@ class StandaloneAdapter implements EcommerceAdapterInterface {
 		// Plugin::register_rewrite_rules() on every rail, not here: webhooks for
 		// orders paid through our gateways keep arriving after a rail switch.
 
-		// Self-heal when the pay rule is missing from the live option.
+		// Self-heal when a rule is missing from the live option or points at a page no longer mapped.
 		$live_rules = get_option( 'rewrite_rules' );
-		if ( ! is_array( $live_rules ) || ! isset( $live_rules[ $pay_regex ] ) ) {
+		if ( ! is_array( $live_rules )
+			|| ( $live_rules[ $pay_regex ] ?? '' ) !== $pay_query
+			|| ( $live_rules[ $service_regex ] ?? '' ) !== $service_query ) {
 			add_action(
 				'wp_loaded',
 				static function (): void {

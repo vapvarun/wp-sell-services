@@ -44,7 +44,7 @@ Vendor profile pages include structured data with:
 
 Each vendor profile is its own page in search: its canonical link, social-share URL and title are the vendor's own, with or without Yoast SEO, Rank Math or All in One SEO. Your theme and page builder treat a profile as your Vendors page, so the header and footer you set there apply.
 
-The checkout page for a single service is kept out of search (noindex), as a checkout is not a landing page.
+The checkout of a single service (`/service-checkout/{id}/`) is your Service checkout page showing that service, so the browser tab, share preview, theme and SEO plugin all read that page. It is kept out of search (noindex), as a checkout is not a landing page. If you choose a different checkout or Vendors page, or set one of them as your front page, these addresses keep working without a Permalinks save.
 
 ### Category Pages
 
