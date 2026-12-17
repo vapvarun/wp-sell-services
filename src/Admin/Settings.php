@@ -1336,6 +1336,7 @@ class Settings {
 			array(
 				'option_name' => 'wpss_offline_receipt_settings',
 				'field'       => 'enabled',
+				'id'          => 'wpss-offline-receipts-enabled',
 				'label'       => __( 'Let buyers upload proof of an offline payment for an admin to verify', 'wp-sell-services' ),
 				'default'     => false,
 				'description' => __( 'A buyer paying by bank transfer can attach a receipt to their order. An admin reviews it and either approves it — which marks the order paid — or rejects it with a reason so the buyer can try again. Off by default: a marketplace taking only card payments should not see an upload box it will never use.', 'wp-sell-services' ),
@@ -1729,6 +1730,7 @@ class Settings {
 			array(
 				'option_name' => 'wpss_realtime_settings',
 				'field'       => 'enabled',
+				'id'          => 'wpss-realtime-enabled',
 				'label'       => __( 'Push live messages and notifications to logged-in users over WebSockets', 'wp-sell-services' ),
 				'default'     => false,
 			)
@@ -1743,6 +1745,7 @@ class Settings {
 			array(
 				'option_name' => 'wpss_realtime_settings',
 				'field'       => 'app_id',
+				'id'          => 'wpss-realtime-app-id',
 				'default'     => '',
 				'description' => __( 'The application ID from your Pusher.com app or Soketi configuration.', 'wp-sell-services' ),
 			)
@@ -3371,6 +3374,17 @@ class Settings {
 	}
 
 	/**
+	 * A field's HTML id: its own 'id' arg when two options share a field key (both say
+	 * 'enabled'), else the key, so existing ids and the labels that point at them keep working.
+	 *
+	 * @param array $args Field args.
+	 * @return string
+	 */
+	private function field_id( array $args ): string {
+		return (string) ( $args['id'] ?? $args['field'] );
+	}
+
+	/**
 	 * Render a text field.
 	 *
 	 * @param array<string, mixed> $args Field arguments.
@@ -3381,12 +3395,13 @@ class Settings {
 		$value   = $args['value'] ?? $options[ $args['field'] ] ?? $this->field_default( $args ) ?? '';
 
 		printf(
-			'<input type="text" id="%1$s" name="%2$s[%1$s]" value="%3$s" class="%4$s"%5$s>',
+			'<input type="text" id="%6$s" name="%2$s[%1$s]" value="%3$s" class="%4$s"%5$s>',
 			esc_attr( $args['field'] ),
 			esc_attr( $args['option_name'] ),
 			esc_attr( $value ),
 			esc_attr( $args['class'] ?? 'regular-text' ),
-			disabled( ! empty( $args['disabled'] ), true, false )
+			disabled( ! empty( $args['disabled'] ), true, false ),
+			esc_attr( $this->field_id( $args ) )
 		);
 
 		if ( ! empty( $args['description'] ) ) {
@@ -3431,7 +3446,8 @@ class Settings {
 		$label       = (string) ( $args['label'] ?? $field );
 		$prefix_hint = isset( $args['prefix'] ) ? (string) $args['prefix'] : '';
 		$input_name  = (string) ( $args['name'] ?? $option_name . '[' . $field . ']' );
-		$input_id    = (string) ( $args['id'] ?? $field );
+		// Gateways share key names (Stripe and Razorpay both have webhook_secret), so the default id names the option too.
+		$input_id    = (string) ( $args['id'] ?? sanitize_html_class( $option_name . '-' . $field ) );
 
 		// Supplied by wp-config.php: nothing to type here, and a save never stores it.
 		$constant = wpss_secret_constant( $option_name, $field );
@@ -3606,13 +3622,14 @@ class Settings {
 		}
 
 		printf(
-			'<input type="number" id="%1$s" name="%2$s[%1$s]" value="%3$s" min="%4$s" max="%5$s" step="%6$s" class="small-text">',
+			'<input type="number" id="%7$s" name="%2$s[%1$s]" value="%3$s" min="%4$s" max="%5$s" step="%6$s" class="small-text">',
 			esc_attr( $args['field'] ),
 			esc_attr( $args['option_name'] ),
 			esc_attr( (string) $value ),
 			esc_attr( self::format_number_attr( $min ) ),
 			esc_attr( self::format_number_attr( $max ) ),
-			esc_attr( (string) $step )
+			esc_attr( (string) $step ),
+			esc_attr( $this->field_id( $args ) )
 		);
 
 		if ( ! empty( $args['description'] ) ) {
@@ -3651,10 +3668,11 @@ class Settings {
 
 		// A disabled select is not submitted, so the sanitizer keeps the stored value.
 		printf(
-			'<select id="%1$s" name="%2$s[%1$s]"%3$s>',
+			'<select id="%4$s" name="%2$s[%1$s]"%3$s>',
 			esc_attr( $args['field'] ),
 			esc_attr( $args['option_name'] ),
-			disabled( ! empty( $args['disabled'] ), true, false )
+			disabled( ! empty( $args['disabled'] ), true, false ),
+			esc_attr( $this->field_id( $args ) )
 		);
 
 		foreach ( $args['options'] as $option_value => $option_label ) {
@@ -4086,11 +4104,12 @@ class Settings {
 		 * were reported.
 		 */
 		printf(
-			'<input type="hidden" name="%2$s[%1$s]" value="0"><label><input type="checkbox" id="%1$s" name="%2$s[%1$s]" value="1" %3$s> %4$s</label>',
+			'<input type="hidden" name="%2$s[%1$s]" value="0"><label><input type="checkbox" id="%5$s" name="%2$s[%1$s]" value="1" %3$s> %4$s</label>',
 			esc_attr( $args['field'] ),
 			esc_attr( $args['option_name'] ),
 			checked( $value, true, false ),
-			esc_html( $args['label'] ?? '' )
+			esc_html( $args['label'] ?? '' ),
+			esc_attr( $this->field_id( $args ) )
 		);
 
 		if ( ! empty( $args['description'] ) ) {

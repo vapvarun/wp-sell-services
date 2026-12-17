@@ -313,6 +313,7 @@ Full tax support: rates by country and state, invoices, a tax report, exempt buy
 * Fix      - Paid digital purchases show in the buyer's downloads again, and the abandoned-milestone sweep never cancels a contract milestone, after an order's details were updated.
 * Fix      - Each vendor profile gives search engines its own canonical link and title instead of the Vendors page, and theme builders treat profile and single-service checkout pages as real pages; the checkout is kept out of search.
 * Fix      - Abilities for AI agents send each REST route the fields it expects: accepting, delivering and cancelling an order, withdrawals, messages, reviews, service and request posting, price filters and unread notifications all work.
+* Fix      - Every control on the settings page has its own id, so labels and assistive technology reach the right switch (offline payment proof and real-time updates, and each gateway's webhook secret, shared one).
 * Security - The public checkout quote allows 10 new VAT number checks per 10 minutes per user or IP.
 * Dev      - wpss_tax_quote() is the one tax formula and wpss_tax_settings() the one reader, shared with the other Wbcom plugins through the wbcom_tax_rules and wbcom_business_details options.
 * Dev      - New wpss_order_meta_sql() reads one order meta key in SQL; use it instead of LIKE on the meta text.
