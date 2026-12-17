@@ -97,6 +97,10 @@
     "run": "${WP_CLI:-wp} --require=bin/qa-catalog-admin.php eval-file bin/qa-catalog-check.php ."
    },
    {
+    "id": "shortcode-attrs-texturize-safe",
+    "run": "${WP_CLI:-wp} eval-file tests/test-shortcode-attrs-texturize-safe.php"
+   },
+   {
     "id": "template-in-content-no-second-page",
     "run": "${WP_CLI:-wp} eval-file tests/test-template-in-content-no-second-page.php"
    },

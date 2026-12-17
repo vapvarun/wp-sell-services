@@ -1352,9 +1352,9 @@ class ServiceWizard {
 					 */
 					?>
 					<ul class="wpss-review-checklist">
-						<li :class="{ 'completed': data.title?.length >= wpssWizard.thresholds.title_length }">
-							<span class="wpss-icon" aria-hidden="true" x-show="data.title?.length >= wpssWizard.thresholds.title_length" x-cloak><i data-lucide="check-circle-2"></i></span>
-							<span class="wpss-icon" aria-hidden="true" x-show="!(data.title?.length >= wpssWizard.thresholds.title_length)"><i data-lucide="circle"></i></span>
+						<li :class="{ 'completed': titleOk }">
+							<span class="wpss-icon" aria-hidden="true" x-show="titleOk" x-cloak><i data-lucide="check-circle-2"></i></span>
+							<span class="wpss-icon" aria-hidden="true" x-show="!titleOk"><i data-lucide="circle"></i></span>
 							<?php
 							printf(
 								/* translators: %d: minimum number of characters. */
@@ -1368,9 +1368,9 @@ class ServiceWizard {
 							<span class="wpss-icon" aria-hidden="true" x-show="!(data.category)"><i data-lucide="circle"></i></span>
 							<?php esc_html_e( 'Category selected', 'wp-sell-services' ); ?>
 						</li>
-						<li :class="{ 'completed': data.description?.length >= wpssWizard.thresholds.description_length }">
-							<span class="wpss-icon" aria-hidden="true" x-show="data.description?.length >= wpssWizard.thresholds.description_length" x-cloak><i data-lucide="check-circle-2"></i></span>
-							<span class="wpss-icon" aria-hidden="true" x-show="!(data.description?.length >= wpssWizard.thresholds.description_length)"><i data-lucide="circle"></i></span>
+						<li :class="{ 'completed': descriptionOk }">
+							<span class="wpss-icon" aria-hidden="true" x-show="descriptionOk" x-cloak><i data-lucide="check-circle-2"></i></span>
+							<span class="wpss-icon" aria-hidden="true" x-show="!descriptionOk"><i data-lucide="circle"></i></span>
 							<?php
 							printf(
 								/* translators: %d: minimum number of characters. */
@@ -1414,7 +1414,7 @@ class ServiceWizard {
 			</div>
 
 			<!-- Validation Errors -->
-			<div class="wpss-review-errors" x-show="validationErrors.length > 0" x-cloak>
+			<div class="wpss-review-errors" x-show="hasErrors" x-cloak>
 				<h4><?php esc_html_e( 'Please fix these issues before publishing:', 'wp-sell-services' ); ?></h4>
 				<ul>
 					<template x-for="error in validationErrors" :key="error">
