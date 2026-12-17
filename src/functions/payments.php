@@ -323,8 +323,13 @@ function wpss_demo_payments_enabled(): bool {
 		return false;
 	}
 
+	// 'live' (not the owner's 'no') so a later release can tell the automatic latch from the owner's choice.
+	if ( 'live' === get_option( 'wpss_demo_payments', '' ) ) {
+		return false;
+	}
+
 	if ( wpss_store_is_live() ) {
-		update_option( 'wpss_demo_payments', 'no' );
+		update_option( 'wpss_demo_payments', 'live' );
 		return false;
 	}
 
@@ -363,16 +368,48 @@ function wpss_store_has_real_order(): bool {
 	global $wpdb;
 
 	// An order with no payment method yet (demo-seeded or an unpaid checkout) proves nothing: only one paid some other way than Test does.
-	// Demo orders do not count whatever method they carry: sample data made before 2.0.0 recorded 'standalone', so a site
-	// updated with sample orders latched demo payments off and checkout offered nothing (Basecamp 10560538394). A demo
-	// order is one on a service the sample data marked with _wpss_demo_content.
+	// Sample orders do not count, whatever method they carry. Sample data made before 2.0.0 recorded 'standalone', so a
+	// site updated with sample orders looked live, latched demo payments off and checkout offered nothing (Basecamp
+	// 10560538394). A sample order is marked on the order itself: our sample data pays with a demo_txn_ transaction id
+	// (since 1.2.0) and the Wbcom Demo Installer with demo-<id>. No gateway issues ids like these, so an order a real
+	// gateway took always counts.
 	// shortcut: unindexed on payment_method, but LIMIT 1 stops at the first real order and the answer latches; index it if demo stores grow huge.
 	// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
 	return (bool) $wpdb->get_var(
-		"SELECT 1 FROM {$wpdb->prefix}wpss_orders o
-		WHERE o.payment_method <> 'test'
-		AND NOT EXISTS ( SELECT 1 FROM {$wpdb->postmeta} m WHERE m.post_id = o.service_id AND m.meta_key = '_wpss_demo_content' )
-		LIMIT 1"
+		"SELECT 1 FROM {$wpdb->prefix}wpss_orders
+		WHERE payment_method <> 'test' AND " . wpss_not_sample_order_sql() . '
+		LIMIT 1'
+	);
+}
+
+/**
+ * SQL predicate that is true for an order that is not sample data, by its transaction id.
+ *
+ * @since 2.1.0
+ *
+ * @return string Predicate to AND into a WHERE clause on wpss_orders.
+ */
+function wpss_not_sample_order_sql(): string {
+	return "( transaction_id IS NULL OR ( transaction_id NOT LIKE 'demo\\_txn\\_%' AND transaction_id NOT LIKE 'demo-%' ) )";
+}
+
+/**
+ * Whether sample orders exist that 2.0.0 counted as real money (any method but 'test').
+ *
+ * These are the rows that made 2.0.0 latch demo payments off; the 2.1.0 upgrade repair runs only where they exist.
+ *
+ * @since 2.1.0
+ *
+ * @return bool
+ */
+function wpss_has_legacy_demo_orders(): bool {
+	global $wpdb;
+
+	// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
+	return (bool) $wpdb->get_var(
+		"SELECT 1 FROM {$wpdb->prefix}wpss_orders
+		WHERE payment_method <> 'test' AND NOT " . wpss_not_sample_order_sql() . '
+		LIMIT 1'
 	);
 }
 

@@ -551,10 +551,11 @@ final class Plugin {
 				static function () use ( $installed_version ): void {
 					Activator::create_pages( '' === (string) $installed_version );
 
-					// 2.0.0 latched demo payments off on sites whose only orders were sample data, leaving
-					// checkout with no payment method (Basecamp 10560538394). Re-open it where the store has
-					// never been live by the corrected test; a store with a real order or gateway stays off.
-					if ( $installed_version && version_compare( (string) $installed_version, '2.1.0', '<' ) && 'no' === get_option( 'wpss_demo_payments', '' ) && ! wpss_store_is_live() ) {
+					// 2.0.0 latched demo payments off on sites whose only orders were pre-2.0.0 sample data, leaving
+					// checkout with no payment method (Basecamp 10560538394). 2.0.0 wrote the owner's own 'no', so
+					// the repair runs only where those sample rows exist (the sites the bug hit) and the store has
+					// never been live by the corrected test. Everywhere else the owner's choice stands.
+					if ( $installed_version && version_compare( (string) $installed_version, '2.1.0', '<' ) && 'no' === get_option( 'wpss_demo_payments', '' ) && wpss_has_legacy_demo_orders() && ! wpss_store_is_live() ) {
 						delete_option( 'wpss_demo_payments' );
 					}
 					// Re-run cron scheduling so new hooks shipped in this
