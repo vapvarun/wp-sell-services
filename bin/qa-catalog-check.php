@@ -30,6 +30,10 @@
  * A screen that is absent in a normal full configuration (an upsell page hidden while Pro is
  * active, a page owned by an optional companion plugin) sets "optional": true instead: its
  * absence is never reported. Use it sparingly; "requires" is the default.
+ * "ignore_admin_pages": [ { "slug", "reason" } ] excuses pages a sibling plugin owns but that
+ * render through this plugin's shell (they match the prefix here, and are catalogued there).
+ * Routes listed on a screen need only be registered by someone (C3); "route_owner" narrows
+ * only which routes this catalog must cover (C1).
  * "admin_slugs": [...] guards exact slugs that a prefix cannot single out (a top-level page
  * whose slug is the bare plugin name, shared as a prefix with a sibling plugin).
  *
@@ -74,6 +78,13 @@
 // phpcs:ignoreFile -- CLI gate, not shipped plugin code.
 
 $qa_args   = isset( $args ) && is_array( $args ) ? $args : array_slice( $argv ?? array(), 1 );
+// A shell can hand "strict since=v1.2.3" over as one word; split it so strict is never silently lost.
+$qa_split  = array();
+foreach ( $qa_args as $qa_a ) {
+	// Only option words are split: the plugin dir may itself contain spaces ("Local Sites").
+	$qa_split = array_merge( $qa_split, preg_match( '/^(strict|since=|catalog=)/', (string) $qa_a ) ? preg_split( '/\s+(?=strict\b|since=|catalog=)/', trim( (string) $qa_a ) ) : array( (string) $qa_a ) );
+}
+$qa_args = $qa_split;
 $qa_dir    = rtrim( (string) ( $qa_args[0] ?? '' ), '/' );
 $qa_strict = in_array( 'strict', $qa_args, true ) || in_array( '--strict', $qa_args, true ); // WP-CLI eats --flags, so pass the bare word: strict.
 
@@ -116,7 +127,9 @@ $qa_warn = array();
 $qa_by_callback = 'callback' === ( $qa_cat['route_owner'] ?? '' );
 $qa_real_dir    = (string) realpath( $qa_dir );
 $qa_routes      = array();
+$qa_all_routes  = array(); // Every registered route: C3 only asks that a listed route exists, whoever owns it.
 foreach ( rest_get_server()->get_routes() as $qa_route => $qa_handlers ) {
+	$qa_all_routes[ $qa_route ] = true;
 	$qa_in_ns = false;
 	foreach ( (array) ( $qa_cat['rest_namespaces'] ?? array() ) as $qa_ns ) {
 		if ( 0 === strpos( $qa_route, '/' . trim( $qa_ns, '/' ) . '/' ) || $qa_route === '/' . trim( $qa_ns, '/' ) ) {
@@ -200,6 +213,18 @@ foreach ( (array) ( $qa_cat['ignore_routes'] ?? array() ) as $qa_ign ) {
 	$qa_listed_routes[ (string) ( $qa_ign['route'] ?? '' ) ] = 'ignore';
 }
 
+$qa_has_git    = '' !== trim( (string) shell_exec( 'command -v git 2>/dev/null' ) );
+if ( ! $qa_has_git ) {
+	$qa_warn[] = 'C5 skipped: git is not available here (run the guard where the repository is, e.g. the plugin CI)';
+}
+// A repository is identified by its real .git directory, not its work-tree path, so a plugin
+// folder reached through a symlink still counts as the same repository as its files.
+$qa_repo_of = static function ( string $qa_path ): array {
+	$qa_d   = is_dir( $qa_path ) ? $qa_path : dirname( $qa_path );
+	$qa_top = trim( (string) shell_exec( 'git -C ' . escapeshellarg( $qa_d ) . ' rev-parse --show-toplevel 2>/dev/null' ) );
+	$qa_gd  = trim( (string) shell_exec( 'git -C ' . escapeshellarg( $qa_d ) . ' rev-parse --absolute-git-dir 2>/dev/null' ) );
+	return array( '' === $qa_gd ? '' : (string) realpath( $qa_gd ), $qa_top );
+};
 $qa_ids        = array();
 $qa_flows_text = null;
 foreach ( $qa_cat['screens'] as $qa_i => $qa_s ) {
@@ -213,7 +238,7 @@ foreach ( $qa_cat['screens'] as $qa_i => $qa_s ) {
 	$qa_optional = ! empty( $qa_s['optional'] ); // Legitimately absent in some configurations (e.g. an upsell page hidden when Pro is on).
 	foreach ( (array) ( $qa_s['routes'] ?? array() ) as $qa_r ) {
 		$qa_listed_routes[ $qa_r ] = $qa_id;
-		if ( ! isset( $qa_routes[ $qa_r ] ) ) {
+		if ( ! isset( $qa_all_routes[ $qa_r ] ) ) {
 			if ( $qa_optional ) {
 				continue;
 			}
@@ -262,10 +287,33 @@ foreach ( $qa_cat['screens'] as $qa_i => $qa_s ) {
 	$qa_commit = (string) ( $qa_s['verified']['commit'] ?? '' );
 	$qa_date   = (string) ( $qa_s['verified']['date'] ?? '' );
 	$qa_files  = array_values( array_filter( (array) ( $qa_s['files'] ?? array() ), static fn( $f ) => file_exists( "$qa_dir/$f" ) ) );
-	if ( '' === $qa_commit && '' === $qa_date ) {
+	if ( ! $qa_has_git ) {
+		$qa_files = array(); // C5 needs git; reported once above.
+	}
+	if ( ! $qa_has_git ) {
+		// Nothing to compare against without git.
+	} elseif ( '' === $qa_commit && '' === $qa_date ) {
 		$qa_line = "C5 $qa_id has never been verified (no verified.commit)";
-		if ( '' !== $qa_since && $qa_files ) {
-			$qa_touched = trim( (string) shell_exec( 'git -C ' . escapeshellarg( $qa_dir ) . ' log --oneline ' . escapeshellarg( $qa_since . '..HEAD' ) . ' -- ' . implode( ' ', array_map( 'escapeshellarg', $qa_files ) ) . ' 2>&1' ) );
+		if ( '' !== $qa_since && ! $qa_files ) {
+			// Nothing in this repository builds the screen (a page owned by a companion plugin), so
+			// no change here can make it stale: it is walked when its owner's release is.
+			$qa_soft[] = $qa_line . ' (no files in this repository)';
+			$qa_line   = '';
+		} elseif ( '' !== $qa_since && $qa_files ) {
+			// since= is a tag of THIS repository: test only the screen's files that live here.
+			// Files in a sibling repository follow that plugin's own release.
+			list( $qa_here_id ) = $qa_repo_of( $qa_dir );
+			$qa_here            = array();
+			$qa_here_top        = '';
+			foreach ( $qa_files as $qa_f ) {
+				$qa_abs                  = (string) realpath( "$qa_dir/$qa_f" );
+				list( $qa_id_f, $qa_top ) = $qa_repo_of( $qa_abs );
+				if ( '' !== $qa_id_f && $qa_id_f === $qa_here_id ) {
+					$qa_here[]   = $qa_abs;
+					$qa_here_top = $qa_top;
+				}
+			}
+			$qa_touched = $qa_here ? trim( (string) shell_exec( 'git -C ' . escapeshellarg( $qa_here_top ) . ' log --oneline ' . escapeshellarg( $qa_since . '..HEAD' ) . ' -- ' . implode( ' ', array_map( 'escapeshellarg', $qa_here ) ) . ' 2>&1' ) ) : '';
 			if ( 0 === strpos( $qa_touched, 'fatal:' ) ) {
 				$qa_fail[] = "C5 since=$qa_since is not a valid ref here";
 			} elseif ( '' === $qa_touched ) {
@@ -279,30 +327,32 @@ foreach ( $qa_cat['screens'] as $qa_i => $qa_s ) {
 			$qa_warn[] = $qa_line;
 		}
 	} elseif ( $qa_files ) {
-		$qa_own_root = trim( (string) shell_exec( 'git -C ' . escapeshellarg( $qa_dir ) . ' rev-parse --show-toplevel 2>/dev/null' ) );
-		$qa_by_root  = array();
+		list( $qa_own_id ) = $qa_repo_of( $qa_dir );
+		$qa_by_root        = array();
+		$qa_top_of         = array();
 		foreach ( $qa_files as $qa_f ) {
-			$qa_abs  = realpath( "$qa_dir/$qa_f" );
-			$qa_root = trim( (string) shell_exec( 'git -C ' . escapeshellarg( is_dir( $qa_abs ) ? $qa_abs : dirname( $qa_abs ) ) . ' rev-parse --show-toplevel 2>/dev/null' ) );
-			if ( '' === $qa_root ) {
+			$qa_abs                    = (string) realpath( "$qa_dir/$qa_f" );
+			list( $qa_id_f, $qa_top )  = $qa_repo_of( $qa_abs );
+			if ( '' === $qa_id_f ) {
 				$qa_fail[] = "C5 $qa_id file $qa_f is in no git repository";
 				continue;
 			}
-			$qa_by_root[ $qa_root ][] = $qa_abs;
+			$qa_by_root[ $qa_id_f ][] = $qa_abs;
+			$qa_top_of[ $qa_id_f ]    = $qa_top;
 		}
 		$qa_changed = 0;
 		foreach ( $qa_by_root as $qa_root => $qa_abs_files ) {
-			if ( $qa_root === $qa_own_root && '' !== $qa_commit ) {
+			if ( $qa_root === $qa_own_id && '' !== $qa_commit ) {
 				$qa_range = escapeshellarg( $qa_commit . '..HEAD' );
 			} elseif ( '' !== $qa_date ) {
 				$qa_range = escapeshellarg( '--since=' . $qa_date );
 			} else {
-				$qa_fail[] = "C5 $qa_id names files in " . basename( $qa_root ) . ' but has no verified.date to bound them';
+				$qa_fail[] = "C5 $qa_id names files in " . basename( $qa_top_of[ $qa_root ] ) . ' but has no verified.date to bound them';
 				continue;
 			}
-			$qa_out = trim( (string) shell_exec( 'git -C ' . escapeshellarg( $qa_root ) . " log --oneline $qa_range -- " . implode( ' ', array_map( 'escapeshellarg', $qa_abs_files ) ) . ' 2>&1' ) );
+			$qa_out = trim( (string) shell_exec( 'git -C ' . escapeshellarg( $qa_top_of[ $qa_root ] ) . " log --oneline $qa_range -- " . implode( ' ', array_map( 'escapeshellarg', $qa_abs_files ) ) . ' 2>&1' ) );
 			if ( 0 === strpos( $qa_out, 'fatal:' ) || false !== stripos( $qa_out, 'unknown revision' ) || false !== stripos( $qa_out, 'bad revision' ) ) {
-				$qa_fail[] = "C5 $qa_id git log failed in " . basename( $qa_root ) . ': ' . strtok( $qa_out, "\n" );
+				$qa_fail[] = "C5 $qa_id git log failed in " . basename( $qa_top_of[ $qa_root ] ) . ': ' . strtok( $qa_out, "\n" );
 				continue;
 			}
 			$qa_changed += '' === $qa_out ? 0 : count( explode( "\n", $qa_out ) );
@@ -330,6 +380,12 @@ foreach ( array_keys( $qa_routes ) as $qa_r ) {
 }
 if ( ! empty( $qa_cat['admin_slug_prefixes'] ) && ! $qa_pages ) {
 	$qa_fail[] = 'C2 found no admin pages for ' . implode( ', ', (array) $qa_cat['admin_slug_prefixes'] ) . ': run with --require=bin/qa-catalog-admin.php (WP_ADMIN) so admin-only classes load';
+}
+foreach ( (array) ( $qa_cat['ignore_admin_pages'] ?? array() ) as $qa_ign ) {
+	if ( '' === trim( (string) ( $qa_ign['reason'] ?? '' ) ) ) {
+		$qa_fail[] = 'C2 ignore_admin_pages entry ' . ( $qa_ign['slug'] ?? '?' ) . ' has no reason';
+	}
+	$qa_listed_pages[ (string) ( $qa_ign['slug'] ?? '' ) ] = 'ignore';
 }
 foreach ( array_keys( $qa_pages ) as $qa_p ) {
 	if ( ! isset( $qa_listed_pages[ $qa_p ] ) ) {
