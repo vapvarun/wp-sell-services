@@ -89,6 +89,82 @@ function wpss_tax_rules_from_option( array $tax ): array {
 	);
 }
 
+/** The site's seller details, shared by every Wbcom plugin that takes money. */
+const WPSS_SHARED_BUSINESS_OPTION = 'wbcom_business_details';
+
+/**
+ * The seller's details in the shared schema (Wbcom Tax Standard section 12),
+ * every key present and clean. The site is the seller of record, so these
+ * print on every invoice, and the country decides the EU reverse charge.
+ *
+ * @since 2.1.0
+ *
+ * @param array<string, mixed> $raw Stored or posted details.
+ * @return array{version:int, name:string, address:string, country:string, tax_number:string, email:string, phone:string, logo_id:int}
+ */
+function wpss_business_details_clean( array $raw ): array {
+	$country = strtoupper( trim( (string) ( $raw['country'] ?? '' ) ) );
+
+	return array(
+		'version'    => max( 1, (int) ( $raw['version'] ?? 1 ) ),
+		'name'       => sanitize_text_field( (string) ( $raw['name'] ?? '' ) ),
+		'address'    => sanitize_textarea_field( (string) ( $raw['address'] ?? '' ) ),
+		'country'    => isset( wpss_get_countries()[ $country ] ) ? $country : '',
+		'tax_number' => sanitize_text_field( (string) ( $raw['tax_number'] ?? '' ) ),
+		'email'      => sanitize_email( (string) ( $raw['email'] ?? '' ) ),
+		'phone'      => sanitize_text_field( (string) ( $raw['phone'] ?? '' ) ),
+		'logo_id'    => absint( $raw['logo_id'] ?? 0 ),
+	);
+}
+
+/**
+ * The seller's details: the one reader of `wbcom_business_details`.
+ *
+ * @since 2.1.0
+ *
+ * @return array{version:int, name:string, address:string, country:string, tax_number:string, email:string, phone:string, logo_id:int}
+ */
+function wpss_business_details(): array {
+	$details = get_option( WPSS_SHARED_BUSINESS_OPTION, array() );
+
+	return wpss_business_details_clean( is_array( $details ) ? $details : array() );
+}
+
+/**
+ * The country the seller is in: the business details, else WooCommerce's store
+ * country, else ''. No seller country means no EU reverse charge.
+ *
+ * @since 2.1.0
+ */
+function wpss_seller_country(): string {
+	$country = wpss_business_details()['country'];
+	if ( '' === $country ) {
+		// WooCommerce stores "US:CA" for a store with a state.
+		$country = strtoupper( (string) strtok( (string) get_option( 'woocommerce_default_country', '' ), ':' ) );
+	}
+
+	return 2 === strlen( $country ) ? $country : '';
+}
+
+/**
+ * The other Wbcom plugins active on this site that read the same shared tax
+ * rules and seller details, by name, for the "Shared with" note.
+ *
+ * @since 2.1.0
+ *
+ * @return string[]
+ */
+function wpss_tax_shared_with_plugins(): array {
+	$names = array();
+	foreach ( array( 'LEARNOMY_VERSION' => 'Learnomy', 'BUDDYNEXT_VERSION' => 'BuddyNext', 'WPCP_VERSION' => 'ConnectPress' ) as $constant => $name ) {
+		if ( defined( $constant ) ) {
+			$names[] = $name;
+		}
+	}
+
+	return $names;
+}
+
 /**
  * Whether WPSS charges its own tax rates instead of the site's shared ones.
  *

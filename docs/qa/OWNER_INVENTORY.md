@@ -32,6 +32,7 @@ Every option the code reads, with the default it falls back to. **A blank defaul
 | `wpss_activated_at` | `` | 2 |  | src/Core/Activator.php |
 | `wpss_billing_field_settings` | `array(` | 2 | Y | src/Admin/Settings.php |
 | `wpss_tax` | `array(` | 2 | Y | src/Admin/Settings.php |
+| `wbcom_business_details` | `array()` (shared with Learnomy, BuddyNext, ConnectPress) | 2 | Y | src/functions/tax.php (`wpss_business_details()`), written by the Tax tab |
 | `wpss_notification_settings` | `array(` | 2 | Y | src/Admin/Settings.php |
 | `wpss_order_meta_table_version` | `` | 2 |  | src/Integrations/Standalone/StandaloneOrderProvider.php |
 | `wpss_max_featured_portfolio` | `6` | 2 |  | src/API/PortfolioController.php |

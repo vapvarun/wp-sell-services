@@ -151,6 +151,7 @@ guide; this is the complete index.
 | `wpss_milestone_revision_requested` | 5 | `src/Services/MilestoneService.php` | Fires when a buyer sends a milestone phase back for changes. |
 | `wpss_milestone_submitted` | 4 | `src/Services/MilestoneService.php` |  |
 | `wpss_modules_changed` | 1 | `src/functions/modules.php` | Fires after feature modules are switched on or off. |
+| `wpss_country_states` | 2 | `src/functions/billing.php` | Filter a country's states (code => name) for the tax rules and billing state pickers. |
 | `wpss_money_step_minor` | 2 | `src/functions/tax.php` | Filter the chargeable step of a currency in minor units (10 for three-decimal currencies). |
 | `wpss_mycred_balance_changed` | 3 | `src/Integrations/Wallets/MyCredProvider.php` **[PRO]** | Fires after MyCred balance changes for WPSS. |
 | `wpss_new_order_message` | 3 | `src/Services/ConversationService.php` | Fires for email notification on a new order chat message. |

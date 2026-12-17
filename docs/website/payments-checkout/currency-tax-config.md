@@ -27,20 +27,34 @@ If you need to collect tax on services, the plugin has a built-in tax system tha
 ### How to Turn On Tax
 
 1. Go to **Sell Services > Settings > Commission & tax**
-2. Scroll to the **Tax Settings** section
+2. Scroll to the **Tax configuration** section
 3. Check **Enable tax**
 4. Fill in the settings below
 5. Click **Save changes**
 
 ### Tax Settings Explained
 
-| Setting | What It Does |
-|---------|-------------|
+| Setting | What it does |
+|---|---|
+| **Rates for services** | Shown when another Wbcom plugin that takes payments (Learnomy, BuddyNext, ConnectPress) is active, or when this switch is on. Off: the site's tax rates, shared by those plugins, so one change reaches every plugin. On: the rates on this tab apply to service orders only. |
+| **Enable tax** | Add tax to service orders. Off means no tax anywhere |
 | **Tax label** | The name buyers see (e.g., "VAT", "GST", "Sales Tax") |
-| **Tax Rate (%)** | The percentage applied to service prices (e.g., 20 for 20%) |
+| **Tax rate (%)** | The site rate, used where no country or state rate matches the buyer. 0 to 100, decimals allowed (8.875) |
 | **Prices include tax** | Whether your displayed prices already include tax or not |
 | **Tax tips** | Charge tax on tips too. Off by default |
-| **Tax on Commission** | How tax interacts with your platform commission |
+| **Rates by country and state** | Rows of country, optional state, and one or more taxes (see below) |
+
+### Rates by country and state
+
+Click **Add a rate**, pick the country, then a state for a state rate or leave it on **All of the country**. Countries with a state list (United States, Canada, Australia, India, and every country WooCommerce knows when it is active) show a dropdown; others take the 1 to 3 letter state code (NY, ON, NSW), never the state's name.
+
+A row can hold several taxes. Canada's British Columbia, for example, is GST 5% plus PST 7%: add GST, click **Add another tax**, add PST. The **Total** column shows the combined rate. Tick **on top** for a tax charged on the price plus the taxes before it (Quebec's QST): GST 5% with QST 9.975% on top totals 15.47%.
+
+The buyer's billing address picks the row: a state row first, then the country row, then the site rate. Rows that cannot be saved (a country not in the list, a state name instead of a code, a rate outside 0 to 100, or a second row for the same place) are named in a message after saving, and the other rows save normally.
+
+### Business details
+
+The site is the seller on every order, so the **Business details** below the tax settings (business name, address, country, tax number, email, phone) print on invoices. The country is where the business is registered; the EU reverse charge needs it. These details are shared with the other Wbcom plugins on the site.
 
 ### Prices Include Tax vs. Exclude Tax
 
@@ -69,14 +83,6 @@ Commission is calculated on the **pre-tax** amount. Tax is money you are
 holding on someone else's behalf, not revenue to split, so a $100 service at
 7% tax with 10% commission charges $107, takes $10 (not $10.70), and leaves
 the vendor $90.
-
-### Tax on Commission
-
-This setting controls how tax interacts with your platform fee:
-
-- **None:** No special tax treatment on commission
-- **Platform:** Platform collects tax on the full service amount
-- **Vendor:** Vendors are responsible for their own tax obligations
 
 ## How Tax Looks at Checkout
 

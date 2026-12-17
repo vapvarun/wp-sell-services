@@ -753,3 +753,80 @@
 		color: var(--wpss-admin-text-light);
 	}
 }
+
+/* Tax: rates by country and state (Settings > Payments > Tax). */
+.wpss-tax-rules__table {
+	max-width: 960px;
+	table-layout: fixed;
+}
+
+.wpss-tax-rules__table th:nth-child(1) { width: 28%; }
+.wpss-tax-rules__table th:nth-child(2) { width: 22%; }
+.wpss-tax-rules__table th:nth-child(4) { width: 11%; }
+.wpss-tax-rules__table th:nth-child(5) { width: 48px; }
+
+.wpss-tax-rules__table td {
+	vertical-align: top;
+}
+
+.wpss-tax-rules__table select {
+	width: 100%;
+}
+
+.wpss-tax-part {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 6px;
+	margin-block-end: 6px;
+}
+
+.wpss-tax-part__name {
+	flex: 1 1 100%;
+	min-width: 0;
+}
+
+.wpss-tax-part__compound {
+	color: var(--wpss-admin-text-light);
+}
+
+.wpss-tax-rules__total {
+	font-variant-numeric: tabular-nums;
+	white-space: nowrap;
+}
+
+.wpss-tax-rules button.button-link-delete {
+	min-width: 40px;
+	min-height: 40px;
+}
+
+@media (max-width: 640px) {
+	.wpss-tax-rules__table thead {
+		display: none;
+	}
+
+	.wpss-tax-rules__table,
+	.wpss-tax-rules__table tbody,
+	.wpss-tax-rules__table tr,
+	.wpss-tax-rules__table td {
+		display: block;
+		width: 100%;
+		box-sizing: border-box;
+	}
+
+	.wpss-tax-rules__table tr {
+		border-block-end: 1px solid var(--wpss-admin-border);
+		padding-block: 8px;
+	}
+
+	.wpss-tax-rules__table td[data-label]::before {
+		content: attr(data-label);
+		display: block;
+		font-weight: 600;
+		color: var(--wpss-admin-text);
+	}
+
+	.wpss-tax-rules__table th:nth-child(n) {
+		width: auto;
+	}
+}

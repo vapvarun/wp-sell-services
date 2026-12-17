@@ -1667,6 +1667,19 @@ class Admin {
 				)
 			);
 
+			// Tax tab: the rates by country and state grid.
+			wp_enqueue_script( 'wpss-admin-settings-tax', \WPSS_PLUGIN_URL . 'assets/js/admin-settings-tax.js', array(), \WPSS_VERSION, true );
+			wp_localize_script(
+				'wpss-admin-settings-tax',
+				'wpssSettingsTax',
+				array(
+					'allCountry' => __( 'All of the country', 'wp-sell-services' ),
+					'stateLabel' => __( 'State, or all of the country', 'wp-sell-services' ),
+					'all'        => __( 'All', 'wp-sell-services' ),
+					'stateCode'  => __( 'State code, blank for the whole country', 'wp-sell-services' ),
+				)
+			);
+
 			// Advanced tab: demo content AJAX.
 			wp_enqueue_script(
 				'wpss-admin-settings-demo',

@@ -6,6 +6,10 @@ Direction: WP Sell Services is the commerce core for selling services, built so 
 (physical goods later) and third-party integrations plug in without a core edit. See
 `integration-seams.md` for how a provider is added.
 
+## Bundled reference data (`data/`)
+
+Plain PHP files returning an array (`data/states.php`, read by `wpss_get_country_states()` when WooCommerce is not active). No logic; a site extends them through the reader's filter.
+
 ## PHP classes (`src/`, PSR-4, namespace `WPSellServices\<Dir>`)
 
 | I am adding... | It goes in | Rule |

@@ -231,6 +231,65 @@ function wpss_get_digital_billing_field_preset(): array {
 }
 
 /**
+ * A country's states or provinces, code => name, for the state pickers (tax
+ * rules and billing). WooCommerce's list when Woo is active, so codes match an
+ * address Woo saved; otherwise the bundled list (data/states.php). Empty for a
+ * country with no list: the picker then takes a 1 to 3 character code.
+ *
+ * @since 2.1.0
+ *
+ * @param string $country Two-letter country code.
+ * @return array<string, string>
+ */
+function wpss_get_country_states( string $country ): array {
+	static $bundled = null;
+
+	$country = strtoupper( trim( $country ) );
+	if ( '' === $country ) {
+		return array();
+	}
+
+	$states = null;
+	if ( function_exists( 'WC' ) && WC() && isset( WC()->countries ) ) {
+		$woo    = WC()->countries->get_states( $country );
+		$states = is_array( $woo ) ? $woo : null;
+	}
+	if ( null === $states ) {
+		$bundled = $bundled ?? (array) require WPSS_PLUGIN_DIR . 'data/states.php';
+		$states  = (array) ( $bundled[ $country ] ?? array() );
+	}
+
+	/**
+	 * Filter a country's states for the state pickers.
+	 *
+	 * @since 2.1.0
+	 *
+	 * @param array<string, string> $states  Code => name.
+	 * @param string                $country Two-letter code.
+	 */
+	return array_map( 'strval', (array) apply_filters( 'wpss_country_states', $states, $country ) );
+}
+
+/**
+ * Every country the pickers know states for, with its states: sent once to the page.
+ *
+ * @since 2.1.0
+ *
+ * @return array<string, array<string, string>>
+ */
+function wpss_get_country_states_all(): array {
+	$all = array();
+	foreach ( array_keys( wpss_get_countries() ) as $code ) {
+		$states = wpss_get_country_states( (string) $code );
+		if ( $states ) {
+			$all[ (string) $code ] = $states;
+		}
+	}
+
+	return $all;
+}
+
+/**
  * Country list for the billing country selector.
  *
  * ISO-3166 alpha-2 => display name. Defers to WooCommerce's list when Woo is

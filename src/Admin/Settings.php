@@ -957,6 +957,19 @@ class Settings {
 			'wpss_tax'
 		);
 
+		// The values in force: the site's shared rules, or WPSS's own with "Use different rates" on.
+		$tax_now = wpss_tax_settings();
+
+		if ( wpss_tax_shared_with_plugins() || wpss_tax_own_rates() ) {
+			add_settings_field(
+				'own_rates',
+				__( 'Rates for services', 'wp-sell-services' ),
+				array( $this, 'render_tax_own_rates_field' ),
+				'wpss_tax',
+				'wpss_tax_section'
+			);
+		}
+
 		add_settings_field(
 			'enable_tax',
 			__( 'Enable tax', 'wp-sell-services' ),
@@ -967,6 +980,7 @@ class Settings {
 				'option_name' => 'wpss_tax',
 				'field'       => 'enable_tax',
 				'label'       => __( 'Enable tax calculation on service orders', 'wp-sell-services' ),
+				'value'       => $tax_now['enabled'],
 				'default'     => false,
 				'description' => __( 'Add tax to service orders at checkout. Milestone phases and extensions carry it on every store. On WooCommerce, Easy Digital Downloads or FluentCart, the store taxes catalog orders with its own tax settings.', 'wp-sell-services' ),
 			)
@@ -981,6 +995,7 @@ class Settings {
 			array(
 				'option_name' => 'wpss_tax',
 				'field'       => 'tax_label',
+				'value'       => $tax_now['label'],
 				'default'     => __( 'Tax', 'wp-sell-services' ),
 				'description' => __( 'Label shown to buyers at checkout and in emails (e.g., VAT, GST, Sales Tax).', 'wp-sell-services' ),
 			)
@@ -998,8 +1013,9 @@ class Settings {
 				'min'         => 0,
 				'max'         => 100,
 				'step'        => 0.0001,
+				'value'       => $tax_now['rate'],
 				'default'     => 0,
-				'description' => __( 'Default tax rate applied to all services.', 'wp-sell-services' ),
+				'description' => __( 'The site rate: used where no country or state rate below matches the buyer. Decimals allowed, for example 8.875.', 'wp-sell-services' ),
 			)
 		);
 
@@ -1013,6 +1029,7 @@ class Settings {
 				'option_name' => 'wpss_tax',
 				'field'       => 'tax_included',
 				'label'       => __( 'Service prices already include tax (display tax as part of price)', 'wp-sell-services' ),
+				'value'       => $tax_now['inclusive'],
 				'default'     => false,
 				'description' => __( 'When enabled, displayed prices already include tax. When disabled, tax is added on top at checkout.', 'wp-sell-services' ),
 			)
@@ -1032,6 +1049,47 @@ class Settings {
 				'description' => __( 'Milestone phases and extensions are taxed like the order they belong to. Tips are not taxed unless you turn this on; many tax authorities treat a tip as a gift, so check with your accountant.', 'wp-sell-services' ),
 			)
 		);
+
+		add_settings_field(
+			'rules',
+			__( 'Rates by country and state', 'wp-sell-services' ),
+			array( $this, 'render_tax_rules_field' ),
+			'wpss_tax',
+			'wpss_tax_section',
+			array( 'rules' => $tax_now['rules'] )
+		);
+
+		// Seller details: printed on invoices; the country decides the EU reverse charge.
+		add_settings_section(
+			'wpss_business_section',
+			__( 'Business details', 'wp-sell-services' ),
+			array( $this, 'render_business_section' ),
+			'wpss_tax'
+		);
+
+		$business_fields = array(
+			'name'       => array( __( 'Business name', 'wp-sell-services' ), 'text', __( 'The legal name printed on invoices as the seller.', 'wp-sell-services' ) ),
+			'address'    => array( __( 'Address', 'wp-sell-services' ), 'textarea', '' ),
+			'country'    => array( __( 'Country', 'wp-sell-services' ), 'country', __( 'Where the business is registered. Needed for the EU reverse charge; until it is set, EU business buyers are taxed like everyone else.', 'wp-sell-services' ) ),
+			'tax_number' => array( __( 'Tax number', 'wp-sell-services' ), 'text', __( 'Your VAT, GST or sales tax registration number, printed on invoices.', 'wp-sell-services' ) ),
+			'email'      => array( __( 'Email', 'wp-sell-services' ), 'email', '' ),
+			'phone'      => array( __( 'Phone', 'wp-sell-services' ), 'text', '' ),
+		);
+		foreach ( $business_fields as $key => $field ) {
+			add_settings_field(
+				'business_' . $key,
+				$field[0],
+				array( $this, 'render_business_field' ),
+				'wpss_tax',
+				'wpss_business_section',
+				array(
+					'key'         => $key,
+					'type'        => $field[1],
+					'description' => $field[2],
+					'label_for'   => 'wpss-business-' . $key,
+				)
+			);
+		}
 
 		// Vendor settings.
 		register_setting(
@@ -2554,7 +2612,191 @@ class Settings {
 	 * @return void
 	 */
 	public function render_tax_section(): void {
-		echo '<p>' . esc_html__( 'Configure tax settings for service transactions. These settings apply when not using an e-commerce platform that handles its own tax calculations.', 'wp-sell-services' ) . '</p>';
+		echo '<p>' . esc_html__( 'Add tax to service orders: one site rate, plus rates by country and state, each made of one tax or several (GST and PST). WP Sell Services works out the tax once and every payment method charges that total. On WooCommerce, Easy Digital Downloads or FluentCart, the store taxes catalog orders with its own tax settings.', 'wp-sell-services' ) . '</p>';
+
+		$tax = get_option( 'wpss_tax', array() );
+		if ( is_array( $tax ) && ! empty( $tax['rules_review'] ) ) {
+			echo '<div class="notice notice-warning inline"><p>' . esc_html__( 'Your service tax rates differ from the site\'s shared tax rates, so the update kept them as "Use different rates for services". Review them, turn the switch off to use the shared rates, and save. This note goes once you save this tab.', 'wp-sell-services' ) . '</p></div>';
+		}
+
+		$shared = wpss_tax_shared_with_plugins();
+		if ( $shared && ! wpss_tax_own_rates() ) {
+			/* translators: %s: plugin names, e.g. "Learnomy and BuddyNext" */
+			echo '<p class="description">' . esc_html( sprintf( __( 'Shared with %s: these rates apply to their sales too.', 'wp-sell-services' ), wp_sprintf_l( '%l', $shared ) ) ) . '</p>';
+		}
+	}
+
+	/**
+	 * "Use different rates for services": off reads and edits the site's shared tax rules.
+	 *
+	 * @since 2.1.0
+	 * @return void
+	 */
+	public function render_tax_own_rates_field(): void {
+		printf(
+			'<input type="hidden" name="wpss_tax[own_rates]" value="0"><label><input type="checkbox" id="own_rates" name="wpss_tax[own_rates]" value="1" %s> %s</label>',
+			checked( wpss_tax_own_rates(), true, false ),
+			esc_html__( 'Use different rates for services', 'wp-sell-services' )
+		);
+		echo '<p class="description">' . esc_html__( 'Off: the site\'s tax rates, shared by every Wbcom plugin that takes payments. On: the rates on this tab apply to service orders only. Switching saves first; set the rates after.', 'wp-sell-services' ) . '</p>';
+	}
+
+	/**
+	 * The country and state rates grid: each row a place and its taxes (one, or several such as GST + PST).
+	 *
+	 * @since 2.1.0
+	 *
+	 * @param array<string, mixed> $args Field args: rules (wpss_tax_settings() shape).
+	 * @return void
+	 */
+	public function render_tax_rules_field( array $args ): void {
+		$countries = wpss_get_countries();
+		$rules     = (array) ( $args['rules'] ?? array() );
+
+		echo '<input type="hidden" name="wpss_tax[rules_posted]" value="1">';
+		echo '<div class="wpss-tax-rules" data-wpss-tax-rules data-states="' . esc_attr( (string) wp_json_encode( wpss_get_country_states_all() ) ) . '">';
+		echo '<table class="widefat striped wpss-tax-rules__table"><thead><tr>';
+		echo '<th scope="col">' . esc_html__( 'Country', 'wp-sell-services' ) . '</th>';
+		echo '<th scope="col">' . esc_html__( 'State', 'wp-sell-services' ) . '</th>';
+		echo '<th scope="col">' . esc_html__( 'Taxes', 'wp-sell-services' ) . '</th>';
+		echo '<th scope="col">' . esc_html__( 'Total', 'wp-sell-services' ) . '</th>';
+		echo '<th scope="col"><span class="screen-reader-text">' . esc_html__( 'Remove', 'wp-sell-services' ) . '</span></th>';
+		echo '</tr></thead><tbody data-wpss-tax-rows>';
+		foreach ( array_values( $rules ) as $i => $rule ) {
+			$this->render_tax_rule_row( (string) $i, $rule, $countries );
+		}
+		echo '</tbody></table>';
+		echo '<template data-wpss-tax-row-template>';
+		$this->render_tax_rule_row( '__ROW__', array(), $countries );
+		echo '</template>';
+		echo '<template data-wpss-tax-part-template>';
+		$this->render_tax_part( '__ROW__', '__PART__', array() );
+		echo '</template>';
+		echo '<p><button type="button" class="button" data-wpss-tax-add-row>' . esc_html__( 'Add a rate', 'wp-sell-services' ) . '</button></p>';
+		echo '<p class="description">' . esc_html__( 'Pick the country, then a state for a state rate or leave it on "All of the country". The buyer\'s billing address picks the row: a state row first, then the country row, then the site rate. Tick "on top" for a tax charged on the price plus the taxes before it (Quebec QST).', 'wp-sell-services' ) . '</p>';
+		echo '</div>';
+	}
+
+	/**
+	 * One row of the rates grid.
+	 *
+	 * @param string                $index     Row index, or the template placeholder.
+	 * @param array<string, mixed>  $rule      The rule, empty for a new row.
+	 * @param array<string, string> $countries Code => name.
+	 * @return void
+	 */
+	private function render_tax_rule_row( string $index, array $rule, array $countries ): void {
+		$name    = 'wpss_tax[rules][' . $index . ']';
+		$country = (string) ( $rule['country'] ?? '' );
+		$state   = (string) ( $rule['state'] ?? '' );
+		$states  = '' !== $country ? wpss_get_country_states( $country ) : array();
+		$parts   = (array) ( $rule['components'] ?? array() );
+		$parts   = $parts ? $parts : array( array() );
+
+		echo '<tr data-wpss-tax-row data-index="' . esc_attr( $index ) . '">';
+		echo '<td data-label="' . esc_attr__( 'Country', 'wp-sell-services' ) . '"><select name="' . esc_attr( $name . '[country]' ) . '" aria-label="' . esc_attr__( 'Country', 'wp-sell-services' ) . '" data-wpss-tax-country>';
+		echo '<option value="">' . esc_html__( 'Choose a country', 'wp-sell-services' ) . '</option>';
+		foreach ( $countries as $code => $label ) {
+			printf( '<option value="%s"%s>%s</option>', esc_attr( $code ), selected( $country, $code, false ), esc_html( $label ) );
+		}
+		echo '</select></td>';
+
+		echo '<td data-label="' . esc_attr__( 'State', 'wp-sell-services' ) . '" data-wpss-tax-state-cell>';
+		if ( $states ) {
+			echo '<select name="' . esc_attr( $name . '[state]' ) . '" aria-label="' . esc_attr__( 'State, or all of the country', 'wp-sell-services' ) . '" data-wpss-tax-state>';
+			echo '<option value="">' . esc_html__( 'All of the country', 'wp-sell-services' ) . '</option>';
+			foreach ( $states as $code => $label ) {
+				printf( '<option value="%s"%s>%s</option>', esc_attr( $code ), selected( $state, $code, false ), esc_html( $label ) );
+			}
+			echo '</select>';
+		} else {
+			printf(
+				'<input type="text" name="%s" value="%s" class="small-text" placeholder="%s" pattern="[A-Za-z0-9]{1,3}" title="%s" aria-label="%s" data-wpss-tax-state>',
+				esc_attr( $name . '[state]' ),
+				esc_attr( $state ),
+				esc_attr__( 'All', 'wp-sell-services' ),
+				esc_attr__( 'The state or province code of 1 to 3 letters, for example NY or ON, not its name. Blank for the whole country.', 'wp-sell-services' ),
+				esc_attr__( 'State code, blank for the whole country', 'wp-sell-services' )
+			);
+		}
+		echo '</td>';
+
+		echo '<td data-label="' . esc_attr__( 'Taxes', 'wp-sell-services' ) . '"><div class="wpss-tax-parts" data-wpss-tax-parts>';
+		foreach ( array_values( $parts ) as $p => $part ) {
+			$this->render_tax_part( $index, (string) $p, (array) $part );
+		}
+		echo '</div><button type="button" class="button-link" data-wpss-tax-add-part>' . esc_html__( 'Add another tax', 'wp-sell-services' ) . '</button></td>';
+
+		$total = isset( $rule['rate'] ) ? (string) round( (float) $rule['rate'], 4 ) . '%' : '';
+		echo '<td data-label="' . esc_attr__( 'Total', 'wp-sell-services' ) . '" class="wpss-tax-rules__total" data-wpss-tax-total>' . esc_html( $total ) . '</td>';
+		echo '<td><button type="button" class="button-link button-link-delete wpss-tax-rules__remove" data-wpss-tax-remove-row aria-label="' . esc_attr__( 'Remove this rate', 'wp-sell-services' ) . '"><span class="dashicons dashicons-trash" aria-hidden="true"></span></button></td>';
+		echo '</tr>';
+	}
+
+	/**
+	 * One tax inside a rates row: name, rate, and whether it is charged on top of the taxes before it.
+	 *
+	 * @param string               $index Row index or placeholder.
+	 * @param string               $part  Part index or placeholder.
+	 * @param array<string, mixed> $tax   The tax, empty for a new one.
+	 * @return void
+	 */
+	private function render_tax_part( string $index, string $part, array $tax ): void {
+		$base  = 'wpss_tax[rules][' . $index . '][components][' . $part . ']';
+		$first = '0' === $part;
+
+		echo '<div class="wpss-tax-part" data-wpss-tax-part>';
+		printf( '<input type="text" name="%s" value="%s" class="wpss-tax-part__name" placeholder="%s" aria-label="%s">', esc_attr( $base . '[name]' ), esc_attr( (string) ( $tax['name'] ?? '' ) ), esc_attr__( 'Same as the tax label', 'wp-sell-services' ), esc_attr__( 'Tax name', 'wp-sell-services' ) );
+		printf( '<input type="number" name="%s" value="%s" min="0" max="100" step="0.0001" class="small-text" aria-label="%s" data-wpss-tax-part-rate> %%', esc_attr( $base . '[rate]' ), esc_attr( isset( $tax['rate'] ) ? (string) $tax['rate'] : '' ), esc_attr__( 'Rate (%)', 'wp-sell-services' ) );
+		printf( '<label class="wpss-tax-part__compound"%s><input type="checkbox" name="%s" value="1"%s data-wpss-tax-part-compound> %s</label>', $first ? ' hidden' : '', esc_attr( $base . '[compound]' ), checked( ! empty( $tax['compound'] ), true, false ), esc_html__( 'on top', 'wp-sell-services' ) );
+		printf( '<button type="button" class="button-link button-link-delete" data-wpss-tax-remove-part aria-label="%s"%s><span class="dashicons dashicons-no-alt" aria-hidden="true"></span></button>', esc_attr__( 'Remove this tax', 'wp-sell-services' ), $first ? ' hidden' : '' );
+		echo '</div>';
+	}
+
+	/**
+	 * Business details section intro.
+	 *
+	 * @since 2.1.0
+	 * @return void
+	 */
+	public function render_business_section(): void {
+		echo '<p>' . esc_html__( 'The site is the seller on every order, so these details print on invoices.', 'wp-sell-services' ) . '</p>';
+		$shared = wpss_tax_shared_with_plugins();
+		if ( $shared ) {
+			/* translators: %s: plugin names, e.g. "Learnomy and BuddyNext" */
+			echo '<p class="description">' . esc_html( sprintf( __( 'Shared with %s.', 'wp-sell-services' ), wp_sprintf_l( '%l', $shared ) ) ) . '</p>';
+		}
+	}
+
+	/**
+	 * One business details field, writing the shared seller details.
+	 *
+	 * @since 2.1.0
+	 *
+	 * @param array<string, string> $args key, type, description, label_for.
+	 * @return void
+	 */
+	public function render_business_field( array $args ): void {
+		$key   = $args['key'];
+		$value = (string) ( wpss_business_details()[ $key ] ?? '' );
+		$name  = 'wpss_tax[business][' . $key . ']';
+		$id    = $args['label_for'];
+
+		if ( 'textarea' === $args['type'] ) {
+			printf( '<textarea id="%s" name="%s" rows="3" class="large-text">%s</textarea>', esc_attr( $id ), esc_attr( $name ), esc_textarea( $value ) );
+		} elseif ( 'country' === $args['type'] ) {
+			printf( '<select id="%s" name="%s"><option value="">%s</option>', esc_attr( $id ), esc_attr( $name ), esc_html__( 'Choose a country', 'wp-sell-services' ) );
+			foreach ( wpss_get_countries() as $code => $label ) {
+				printf( '<option value="%s"%s>%s</option>', esc_attr( $code ), selected( $value, $code, false ), esc_html( $label ) );
+			}
+			echo '</select>';
+		} else {
+			printf( '<input type="%s" id="%s" name="%s" value="%s" class="regular-text">', 'email' === $args['type'] ? 'email' : 'text', esc_attr( $id ), esc_attr( $name ), esc_attr( $value ) );
+		}
+
+		if ( '' !== $args['description'] ) {
+			printf( '<p class="description">%s</p>', esc_html( $args['description'] ) );
+		}
 	}
 
 	/**
@@ -3277,7 +3519,7 @@ class Settings {
 	 */
 	public function render_number_field( array $args ): void {
 		$options = get_option( $args['option_name'], array() );
-		$value   = $options[ $args['field'] ] ?? $this->field_default( $args ) ?? 0;
+		$value   = $args['value'] ?? $options[ $args['field'] ] ?? $this->field_default( $args ) ?? 0;
 
 		$min  = (float) ( $args['min'] ?? 0 );
 		$max  = (float) ( $args['max'] ?? 100 );
@@ -3780,7 +4022,7 @@ class Settings {
 	 */
 	public function render_checkbox_field( array $args ): void {
 		$options = get_option( $args['option_name'], array() );
-		$value   = $options[ $args['field'] ] ?? $this->field_default( $args ) ?? false;
+		$value   = $args['value'] ?? $options[ $args['field'] ] ?? $this->field_default( $args ) ?? false;
 
 		/*
 		 * The hidden 0 is what makes unchecking possible.
@@ -4202,6 +4444,8 @@ class Settings {
 	 */
 	public function sanitize_tax_settings( ?array $input ): array {
 		$input     = $input ?? array();
+		$stored    = get_option( 'wpss_tax', array() );
+		$stored    = is_array( $stored ) ? $stored : array();
 		$sanitized = array();
 
 		$sanitized['enable_tax'] = ! empty( $input['enable_tax'] );
@@ -4210,9 +4454,7 @@ class Settings {
 		if ( '' === trim( $sanitized['tax_label'] ) ) {
 			$sanitized['tax_label'] = __( 'Tax', 'wp-sell-services' );
 		}
-		$stored = get_option( 'wpss_tax', array() );
-		$stored = is_array( $stored ) ? $stored : array();
-		$rate   = $input['tax_rate'] ?? 0;
+		$rate = $input['tax_rate'] ?? 0;
 		if ( ! is_numeric( $rate ) || (float) $rate < 0 || (float) $rate > 100 ) {
 			add_settings_error( 'wpss_tax', 'wpss_tax_rate_range', __( 'The tax rate must be a number from 0 to 100, so the previous rate was kept.', 'wp-sell-services' ) );
 			$rate = $stored['tax_rate'] ?? 0;
@@ -4221,24 +4463,149 @@ class Settings {
 		$sanitized['tax_included'] = ! empty( $input['tax_included'] );
 		$sanitized['tax_tips']     = ! empty( $input['tax_tips'] );
 
-		// Keys this tab does not post: whether WPSS uses its own rates, and its country rules.
-		foreach ( array( 'own_rates', 'rules' ) as $key ) {
-			if ( array_key_exists( $key, $stored ) ) {
-				$sanitized[ $key ] = $stored[ $key ];
+		// Not the Tax tab (a programmatic update_option, or WordPress's second pass when the option is
+		// new): keep whether WPSS uses its own rates, its rules and the review note as given, else stored.
+		if ( empty( $input['rules_posted'] ) ) {
+			foreach ( array( 'own_rates', 'rules', 'rules_review' ) as $key ) {
+				if ( array_key_exists( $key, $input ) ) {
+					$sanitized[ $key ] = $input[ $key ];
+				} elseif ( array_key_exists( $key, $stored ) ) {
+					$sanitized[ $key ] = $stored[ $key ];
+				}
 			}
+
+			return $sanitized;
 		}
 
-		// While WPSS follows the site's shared rules, this tab edits them: one site, one set of
-		// rules (Wbcom Tax Standard section 12). Their country rules are kept as they are.
-		if ( ! wpss_tax_own_rates() ) {
-			$shared = wpss_tax_rules_from_option( $sanitized );
-			$site   = wpss_shared_tax_rules_clean( get_option( WPSS_SHARED_TAX_RULES_OPTION, array() ) );
-			$shared['rules']   = $site['rules'];
-			$shared['version'] = $site['version'];
-			update_option( WPSS_SHARED_TAX_RULES_OPTION, $shared );
+		// The Tax tab. Saving it is the owner's review, so the upgrade's note goes.
+		$cleaned = self::sanitize_tax_rules( $input['rules'] ?? array() );
+		if ( $cleaned['refused'] ) {
+			add_settings_error(
+				'wpss_tax',
+				'wpss_tax_rules_refused',
+				/* translators: %s: list of places, e.g. "Canada / Ontario, Germany (twice)" */
+				sprintf( __( 'These rates were not saved: %s. Each needs a country from the list, a state code of 1 to 3 letters (or All), a rate from 0 to 100, and no second row for the same place.', 'wp-sell-services' ), implode( ', ', $cleaned['refused'] ) )
+			);
+		}
+		$sanitized['rules'] = $cleaned['rules'];
+
+		$was_own = wpss_tax_own_rates();
+		$own     = array_key_exists( 'own_rates', $input ) ? ! empty( $input['own_rates'] ) : $was_own;
+		$shared  = get_option( WPSS_SHARED_TAX_RULES_OPTION, null );
+
+		if ( ! $own ) {
+			// The site's shared rules are what this tab shows and edits; WPSS's own keep their values
+			// for the day the owner switches "Use different rates" back on.
+			$stored_posted = array();
+			foreach ( array( 'enable_tax', 'tax_label', 'tax_rate', 'tax_included', 'rules' ) as $key ) {
+				$posted = $sanitized[ $key ];
+				unset( $sanitized[ $key ] );
+				if ( array_key_exists( $key, $stored ) ) {
+					$sanitized[ $key ] = $stored[ $key ];
+				}
+				$stored_posted[ $key ] = $posted;
+			}
+			// Switching the override off reads the shared rules as they are: the screen showed WPSS's
+			// own, and writing those over the shared copy would change the other plugins' tax.
+			if ( ! $was_own || ! is_array( $shared ) ) {
+				$site             = wpss_shared_tax_rules_clean( is_array( $shared ) ? $shared : array() );
+				$write            = wpss_tax_rules_from_option( $stored_posted );
+				$write['version'] = $site['version'];
+				update_option( WPSS_SHARED_TAX_RULES_OPTION, $write );
+			}
+		}
+		$sanitized['own_rates'] = $own ? 1 : 0;
+
+		if ( isset( $input['business'] ) && is_array( $input['business'] ) ) {
+			// The logo is kept: this tab has no logo field.
+			update_option( WPSS_SHARED_BUSINESS_OPTION, wpss_business_details_clean( wp_unslash( $input['business'] ) + wpss_business_details() ) );
 		}
 
 		return $sanitized;
+	}
+
+	/**
+	 * Clean the posted rates by country and state.
+	 *
+	 * The only writer of the rules: each row needs a country from the list and at least one tax with a
+	 * rate from 0 to 100; the state is optional (the whole country) and, when given, the 1 to 3 character
+	 * code checkout matches on (NY, ON, NSW), never a name. A second row for the same place is refused,
+	 * so one address never has two rates. Blank rows are dropped quietly. Refused rows are named, never
+	 * cut or saved half-right. Saved rows are sorted by country name, then state.
+	 *
+	 * @since 2.1.0
+	 *
+	 * @param mixed $raw Rows as posted: [ { country, state, label, components: [ { name, rate, compound } ] } ].
+	 * @return array{rules: array<int, array{country:string, state:string, label:string, components:array<int, array{name:string, rate:float, compound:bool}>}>, refused: string[]}
+	 */
+	public static function sanitize_tax_rules( $raw ): array {
+		$countries = wpss_get_countries();
+		$rules     = array();
+		$refused   = array();
+		$seen      = array();
+
+		foreach ( (array) $raw as $row ) {
+			if ( ! is_array( $row ) ) {
+				continue;
+			}
+			$country    = strtoupper( sanitize_text_field( wp_unslash( (string) ( $row['country'] ?? '' ) ) ) );
+			$state      = strtoupper( trim( sanitize_text_field( wp_unslash( (string) ( $row['state'] ?? '' ) ) ) ) );
+			$components = array();
+			$bad_part   = false;
+			foreach ( (array) ( $row['components'] ?? array() ) as $part ) {
+				if ( ! is_array( $part ) ) {
+					continue;
+				}
+				$part_rate = trim( (string) ( $part['rate'] ?? '' ) );
+				$part_name = sanitize_text_field( wp_unslash( (string) ( $part['name'] ?? '' ) ) );
+				if ( '' === $part_rate && '' === $part_name ) {
+					continue;
+				}
+				if ( ! is_numeric( $part_rate ) || (float) $part_rate < 0 || (float) $part_rate > 100 ) {
+					$bad_part = true;
+					continue;
+				}
+				$components[] = array(
+					'name'     => $part_name,
+					'rate'     => round( (float) $part_rate, 4 ), // not-money: a rate.
+					// The first tax is on the price; only a later one can be charged on top.
+					'compound' => $components && ! empty( $part['compound'] ),
+				);
+			}
+			if ( '' === $country && '' === $state && ! $components && ! $bad_part ) {
+				continue;
+			}
+
+			$place = (string) ( $countries[ $country ] ?? ( '' !== $country ? $country : __( 'a row with no country', 'wp-sell-services' ) ) );
+			$place = '' !== $state ? $place . ' / ' . $state : $place;
+			if ( ! isset( $countries[ $country ] ) || $bad_part || ! $components || ( '' !== $state && 1 !== preg_match( '/^[A-Z0-9]{1,3}$/', $state ) ) ) {
+				$refused[] = $place;
+				continue;
+			}
+			if ( isset( $seen[ $country . '|' . $state ] ) ) {
+				/* translators: %s: country / state, e.g. Canada / BC */
+				$refused[] = sprintf( __( '%s (twice)', 'wp-sell-services' ), $place );
+				continue;
+			}
+			$seen[ $country . '|' . $state ] = true;
+
+			$rules[] = array(
+				'country'    => $country,
+				'state'      => $state,
+				'label'      => $components[0]['name'],
+				'components' => $components,
+			);
+		}
+
+		usort(
+			$rules,
+			static fn( array $a, array $b ): int => array( remove_accents( (string) $countries[ $a['country'] ] ), $a['state'] ) <=> array( remove_accents( (string) $countries[ $b['country'] ] ), $b['state'] )
+		);
+
+		return array(
+			'rules'   => $rules,
+			'refused' => $refused,
+		);
 	}
 
 	/**

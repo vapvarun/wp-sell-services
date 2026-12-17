@@ -9,8 +9,10 @@
  * 3. Resolution order: state rule, country rule, site rate, wpss_tax_rate last; tax off is 0 even
  *    with the filter attached; the deprecated wpss_checkout_tax_rate still applies while tax is on.
  * 4. Upgrade: the 2.1.0 seeding never changes what WPSS charges.
- * 5. Settings save: keeps own_rates and rules, edits the shared rules while following them, and
- *    refuses a rate outside 0 to 100 with a message instead of clamping it.
+ * 5. Settings save: the rates grid refuses bad rows by name; following the shared rules the Tax tab
+ *    edits them and WPSS's own keys keep their values; "Use different rates" on keeps the shared rules
+ *    untouched, and switching it off never writes WPSS's own over them; a programmatic write keeps its
+ *    keys; a rate outside 0 to 100 is refused with a message; seller details go to the shared option.
  *
  * Fails on 2.0.0: none of these functions exist there. Every option it touches is restored.
  *
@@ -29,7 +31,9 @@ $check = static function ( string $label, bool $ok, string $detail = '' ) use ( 
 
 $saved_tax    = get_option( 'wpss_tax', null );
 $saved_shared = get_option( 'wbcom_tax_rules', null );
-$restore      = static function () use ( $saved_tax, $saved_shared ) {
+$saved_biz    = get_option( 'wbcom_business_details', null );
+$restore      = static function () use ( $saved_tax, $saved_shared, $saved_biz ) {
+	null === $saved_biz ? delete_option( 'wbcom_business_details' ) : update_option( 'wbcom_business_details', $saved_biz );
 	null === $saved_tax ? delete_option( 'wpss_tax' ) : update_option( 'wpss_tax', $saved_tax );
 	null === $saved_shared ? delete_option( 'wbcom_tax_rules' ) : update_option( 'wbcom_tax_rules', $saved_shared );
 };
@@ -180,23 +184,74 @@ try {
 	$seed->invoke( $schema );
 	$check( 'upgrade runs twice without changing the answer', 1 === get_option( 'wpss_tax' )['own_rates'] && 0.0 === wpss_tax_rate() );
 
-	// 5. Settings save.
+	// 5. Settings save (the Tax tab posts rules_posted; anything else is a programmatic write).
 	$settings = new \WPSellServices\Admin\Settings();
-	update_option( 'wbcom_tax_rules', $fixture['option'] );
-	update_option( 'wpss_tax', array( 'own_rates' => 0, 'tax_rate' => 5 ) );
-	$saved = $settings->sanitize_tax_settings(
-		array(
-			'enable_tax' => '1',
-			'tax_rate'   => '8.875',
-			'tax_label'  => 'Sales tax',
-		)
+	$form     = static fn( array $extra ): array => $extra + array(
+		'rules_posted' => '1',
+		'enable_tax'   => '1',
+		'tax_rate'     => '8.875',
+		'tax_label'    => 'Sales tax',
+		'rules'        => array(
+			array(
+				'country'    => 'CA',
+				'state'      => 'bc',
+				'components' => array(
+					array( 'name' => 'GST', 'rate' => '5' ),
+					array( 'name' => 'PST', 'rate' => '7', 'compound' => '1' ),
+				),
+			),
+			array( 'country' => 'CA', 'state' => 'Ontario', 'components' => array( array( 'rate' => '13' ) ) ),
+			array( 'country' => 'DE', 'components' => array( array( 'name' => 'MwSt', 'rate' => '19', 'compound' => '1' ) ) ),
+			array( 'country' => 'DE', 'components' => array( array( 'rate' => '16' ) ) ),
+			array( 'country' => 'FR', 'components' => array( array( 'rate' => '120' ) ) ),
+			array( 'country' => 'ZZ', 'components' => array( array( 'rate' => '5' ) ) ),
+			array( 'country' => '', 'state' => '', 'components' => array( array( 'name' => '', 'rate' => '' ) ) ),
+		),
 	);
+
+	// a. Rows: refused ones are named and never saved half-right.
+	$clean   = \WPSellServices\Admin\Settings::sanitize_tax_rules( $form( array() )['rules'] );
+	$places  = array_map( static fn( $r ) => $r['country'] . '/' . $r['state'], $clean['rules'] );
+	$check( 'rules: Canada/BC and Germany kept, sorted by country name', array( 'CA/BC', 'DE/' ) === $places, wp_json_encode( $places ) );
+	$check( 'rules: a state name, a duplicate, a rate over 100 and an unknown country are refused by name', 4 === count( $clean['refused'] ) && in_array( 'Germany (twice)', $clean['refused'], true ) && in_array( 'Canada / ONTARIO', $clean['refused'], true ), wp_json_encode( $clean['refused'] ) );
+	$check( 'rules: a blank row is dropped quietly, the first tax is never compound, a later one can be', ! $clean['rules'][1]['components'][0]['compound'] && $clean['rules'][0]['components'][1]['compound'] );
+
+	// b. Following the shared rules: the tab writes them; WPSS's own keys keep their values.
+	update_option( 'wbcom_tax_rules', $fixture['option'] );
+	update_option( 'wpss_tax', array( 'own_rates' => 0, 'tax_rate' => 5, 'rules_review' => 1 ) );
+	$saved  = $settings->sanitize_tax_settings( $form( array() ) );
 	$shared = get_option( 'wbcom_tax_rules' );
-	$check( 'save while following the shared rules: edits them, keeps their country rules', 8.875 === (float) $shared['default_rate'] && 'Sales tax' === $shared['default_label'] && count( $shared['rules'] ) === count( $fixture['option']['rules'] ) && 0 === $saved['own_rates'], wp_json_encode( $shared ) );
+	$check( 'shared: the tab edits the shared rules', 8.875 === (float) $shared['default_rate'] && 'Sales tax' === $shared['default_label'] && 2 === count( $shared['rules'] ) && $shared['enabled'], wp_json_encode( $shared ) );
+	$check( 'shared: WPSS\'s own rate is kept, own_rates stays 0, the review note goes', 5 === (int) $saved['tax_rate'] && 0 === $saved['own_rates'] && ! isset( $saved['rules_review'] ), wp_json_encode( $saved ) );
 	update_option( 'wpss_tax', $saved );
-	$saved = $settings->sanitize_tax_settings( array( 'tax_rate' => '150' ) );
+	$check( 'shared: after saving, the reader reads 8.875 and the BC rule at 12%', 8.875 === wpss_tax_settings()['rate'] && 12.35 === wpss_tax_rate( array( 'billing_country' => 'CA', 'billing_state' => 'BC' ) ) );
+
+	// c. Switching "Use different rates" on: the posted values become WPSS's own; the shared copy is untouched.
+	$before = get_option( 'wbcom_tax_rules' );
+	$saved  = $settings->sanitize_tax_settings( $form( array( 'own_rates' => '1', 'tax_rate' => '20' ) ) );
+	$check( 'own on: WPSS keeps the posted rate and rules, the shared rules are untouched', 20.0 === $saved['tax_rate'] && 1 === $saved['own_rates'] && 2 === count( $saved['rules'] ) && get_option( 'wbcom_tax_rules' ) == $before, wp_json_encode( $saved ) ); // phpcs:ignore Universal.Operators.StrictComparisons.LooseEqual
+	update_option( 'wpss_tax', $saved );
+
+	// d. Switching it off: the screen showed WPSS's own rates, which must not overwrite the other plugins'.
+	$saved = $settings->sanitize_tax_settings( $form( array( 'own_rates' => '0', 'tax_rate' => '20' ) ) );
+	$check( 'own off: the shared rules are not overwritten with WPSS\'s own', get_option( 'wbcom_tax_rules' ) == $before && 0 === $saved['own_rates'], wp_json_encode( get_option( 'wbcom_tax_rules' ) ) ); // phpcs:ignore Universal.Operators.StrictComparisons.LooseEqual
+
+	// e. A programmatic write (not the tab) keeps own_rates, rules and the review note, and writes no shared rules.
+	update_option( 'wpss_tax', array( 'own_rates' => 1, 'rules' => array( array( 'country' => 'US' ) ), 'rules_review' => 1 ) );
+	$saved = $settings->sanitize_tax_settings( array( 'tax_rate' => '7', 'own_rates' => 0 ) );
+	$check( 'programmatic: keys given win, others are kept, nothing shared is written', 0 === $saved['own_rates'] && 1 === $saved['rules_review'] && 'US' === $saved['rules'][0]['country'] && get_option( 'wbcom_tax_rules' ) == $before, wp_json_encode( $saved ) ); // phpcs:ignore Universal.Operators.StrictComparisons.LooseEqual
+
+	// f. A rate over 100 is refused with a message and the previous rate kept.
+	update_option( 'wpss_tax', array( 'own_rates' => 1, 'tax_rate' => 8.875 ) );
+	$saved = $settings->sanitize_tax_settings( $form( array( 'own_rates' => '1', 'tax_rate' => '150' ) ) );
 	$codes = wp_list_pluck( get_settings_errors( 'wpss_tax' ), 'code' );
-	$check( 'a rate of 150 is refused with a message and the previous rate kept', 8.875 === $saved['tax_rate'] && in_array( 'wpss_tax_rate_range', $codes, true ), wp_json_encode( $saved ) );
+	$check( 'a rate of 150 is refused with a message and the previous rate kept', 8.875 === $saved['tax_rate'] && in_array( 'wpss_tax_rate_range', $codes, true ) && in_array( 'wpss_tax_rules_refused', $codes, true ), wp_json_encode( $saved ) );
+
+	// g. Seller details go to the shared option; the logo, which the tab has no field for, is kept.
+	update_option( 'wbcom_business_details', array( 'name' => 'Old', 'logo_id' => 42 ) );
+	$settings->sanitize_tax_settings( $form( array( 'own_rates' => '1', 'business' => array( 'name' => ' Pixel Studio Ltd ', 'country' => 'gb', 'tax_number' => 'GB123456789', 'email' => 'not-an-email' ) ) ) );
+	$biz = wpss_business_details();
+	$check( 'seller details: written to the shared option, country checked, email cleaned, logo kept', 'Pixel Studio Ltd' === $biz['name'] && 'GB' === $biz['country'] && '' === $biz['email'] && 42 === $biz['logo_id'] && 'GB' === wpss_seller_country(), wp_json_encode( $biz ) );
 } finally {
 	$restore();
 }
