@@ -544,7 +544,7 @@ function wpss_vat_number_check( string $number, string $country ): array {
 }
 
 /**
- * Would checking this number call VIES: it passes the format and has no answer cached yet?
+ * Would checking this number call VIES: a cross-border EU sale, a number that passes the format, no answer cached yet?
  *
  * @since 2.1.0
  *
@@ -553,7 +553,10 @@ function wpss_vat_number_check( string $number, string $country ): array {
  * @return bool
  */
 function wpss_vat_number_needs_lookup( string $number, string $country ): bool {
-	if ( ! in_array( strtoupper( $country ), wpss_eu_countries(), true ) || ! wpss_vat_number_format_ok( $number, $country ) ) {
+	$eu     = wpss_eu_countries();
+	$seller = strtoupper( wpss_seller_country() );
+	// Only a cross-border EU sale asks VIES (wpss_tax_decision()): an EU seller, a buyer in another EU country.
+	if ( ! in_array( $seller, $eu, true ) || ! in_array( strtoupper( $country ), $eu, true ) || strtoupper( $country ) === $seller || ! wpss_vat_number_format_ok( $number, $country ) ) {
 		return false;
 	}
 	$prefix = wpss_vat_prefix( $country );

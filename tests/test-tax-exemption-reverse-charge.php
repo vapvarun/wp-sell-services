@@ -225,6 +225,7 @@ try {
 	}
 	$check( 'quote: 10 new VAT numbers are checked, the 11th is refused (429) without a VIES call', 10 === count( array_filter( $statuses, static fn( $st ) => 200 === $st ) ) && 429 === end( $statuses ) && 10 === $calls - $before, wp_json_encode( $statuses ) . ' calls ' . ( $calls - $before ) );
 	\WPSellServices\Core\RateLimiter::clear( 'vat_check', $buyer );
+	$check( 'quote: a number that never reaches VIES is not counted (same country as the seller)', ! wpss_vat_number_needs_lookup( wpss_seller_country() . '123456789', wpss_seller_country() ) && wpss_vat_number_needs_lookup( 'DE100000099', 'DE' ) );
 	for ( $i = 10; $i < 22; $i++ ) {
 		$fresh( 'DE1000000' . $i );
 	}
