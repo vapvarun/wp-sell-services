@@ -290,7 +290,7 @@ class TippingService {
 		$currency     = ( $parent->currency ?: wpss_get_currency() );
 		$tip_message  = sanitize_textarea_field( $message );
 
-		$priced = \WPSellServices\Checkout\CheckoutIntentService::price_sub_order( 'tip', $amount, (int) $parent->service_id, (int) $parent->vendor_id );
+		$priced = \WPSellServices\Checkout\CheckoutIntentService::price_sub_order( 'tip', $amount, (int) $parent->service_id, (int) $parent->vendor_id, $parent );
 
 		// phpcs:disable WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
 		$inserted = $wpdb->insert(

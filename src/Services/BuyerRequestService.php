@@ -997,7 +997,7 @@ class BuyerRequestService {
 		// order carried no tax and took whatever rate applied at completion.
 		$parent_subtotal = $is_milestone_contract ? 0.0 : (float) $proposal->proposed_price;
 		$parent_service  = isset( $proposal->service_id ) ? (int) $proposal->service_id : 0;
-		$line            = CheckoutIntentService::price_line( $parent_service, $parent_subtotal, 0.0, (int) $proposal->vendor_id );
+		$line            = CheckoutIntentService::price_line( $parent_service, $parent_subtotal, 0.0, (int) $proposal->vendor_id, (int) $request->author_id );
 		$breakdown       = CommissionService::compute_breakdown(
 			(float) $line['net'],
 			(object) array(
@@ -1089,7 +1089,7 @@ class BuyerRequestService {
 						[
 							'proposal_snapshot' => $proposal_snapshot,
 							'contract_type'     => $proposal->contract_type ?? ProposalService::CONTRACT_TYPE_FIXED,
-							...wpss_order_tax_meta( (float) $line['tax_rate'], (float) $line['tax'], (bool) $line['tax_included'], (string) ( $line['tax_label'] ?? '' ) ),
+							...wpss_order_tax_meta( (float) $line['tax_rate'], (float) $line['tax'], (bool) $line['tax_included'], (string) ( $line['tax_label'] ?? '' ), $line ),
 						]
 					)
 				),

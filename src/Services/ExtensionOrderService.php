@@ -217,7 +217,7 @@ class ExtensionOrderService {
 		$order_number     = 'EXT-' . strtoupper( wp_generate_password( 8, false, false ) );
 		$currency         = ( $parent->currency ?: wpss_get_currency() );
 
-		$priced = \WPSellServices\Checkout\CheckoutIntentService::price_sub_order( 'extension', $amount, (int) $parent->service_id, (int) $parent->vendor_id );
+		$priced = \WPSellServices\Checkout\CheckoutIntentService::price_sub_order( 'extension', $amount, (int) $parent->service_id, (int) $parent->vendor_id, $parent );
 
 		$wpdb->query( 'START TRANSACTION' );
 

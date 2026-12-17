@@ -319,60 +319,83 @@ class CheckoutIntentService {
 	 * @param float $subtotal     Package / proposal price (times quantity).
 	 * @param float $addons_total Add-ons total.
 	 * @param int   $vendor_id    Vendor, when the service cannot say (proposals).
-	 * @return array{subtotal:float,addons_total:float,tax:float,tax_rate:float,total:float,net:float,tax_included:bool,tax_label:string}
+	 * @param int   $buyer_id     The buyer, whose billing address picks the rate; 0 is the current user.
+	 * @return array{subtotal:float,addons_total:float,tax:float,tax_rate:float,total:float,net:float,tax_included:bool,tax_label:string,tax_components:array<int, array<string, mixed>>,tax_country:string,tax_state:string}
 	 */
-	public static function price_line( int $service_id, float $subtotal, float $addons_total, int $vendor_id = 0 ): array {
+	public static function price_line( int $service_id, float $subtotal, float $addons_total, int $vendor_id = 0, int $buyer_id = 0 ): array {
 		$vendor_id = $vendor_id > 0 ? $vendor_id : (int) get_post_field( 'post_author', $service_id );
-		$tax       = wpss_calculate_tax( $subtotal + $addons_total, $vendor_id, $service_id );
+		$tax       = wpss_calculate_tax( $subtotal + $addons_total, $vendor_id, $service_id, $buyer_id );
 
 		return array(
-			'subtotal'     => $subtotal,
-			'addons_total' => $addons_total,
-			'tax'          => (float) $tax['amount'],
-			'tax_rate'     => (float) $tax['rate'],
-			'total'        => (float) $tax['total'],
-			'net'          => (float) $tax['net'],
-			'tax_included' => (bool) $tax['included'],
-			'tax_label'    => (string) $tax['label'],
+			'subtotal'       => $subtotal,
+			'addons_total'   => $addons_total,
+			'tax'            => (float) $tax['amount'],
+			'tax_rate'       => (float) $tax['rate'],
+			'total'          => (float) $tax['total'],
+			'net'            => (float) $tax['net'],
+			'tax_included'   => (bool) $tax['included'],
+			'tax_label'      => (string) $tax['label'],
+			'tax_components' => $tax['components'],
+			'tax_country'    => $tax['country'],
+			'tax_state'      => $tax['state'],
 		);
 	}
 
 	/**
-	 * Price a phase, an extension or a tip the way the order it hangs off is priced.
+	 * Price a phase, an extension or a tip on the terms of the order it hangs off.
 	 *
-	 * Phases and extensions carry the site's tax like any other part of the service. A tip is taxed
-	 * only when the owner turns on "Tax tips" (off by default: it is often treated as a gift). The row
-	 * keeps the quoted amount as `subtotal` and the taxed `total` (what the buyer pays on every rail),
-	 * with the rate, amount and tax_included flag in `meta`; wpss_order_commission_base() takes the tax
-	 * out of an inclusive subtotal, so commission is never taken on tax in either mode.
+	 * A sub-order reuses its parent's frozen tax terms (rate, each tax, inclusive or not, and the place),
+	 * so a milestone paid a year later, or after the buyer moved, is taxed the way the contract was
+	 * (Wbcom Tax Standard section 13). A parent with no tax stays untaxed. A parent from before 2.1.0
+	 * recorded no terms, so its sub-orders are taxed by the current settings, as they always were. A tip
+	 * is taxed only when the owner turns on "Tax tips" (off by default: it is often treated as a gift).
+	 * The row keeps the quoted amount as `subtotal` and the taxed `total` (what the buyer pays on every
+	 * rail), with the terms in `meta`; wpss_order_commission_base() takes the tax out of an inclusive
+	 * subtotal, so commission is never taken on tax in either mode.
 	 *
 	 * @since 1.9.1
+	 * @since 2.1.0 Reuses the parent order's frozen tax terms.
 	 *
-	 * @param string $kind       'milestone', 'extension' or 'tip'.
-	 * @param float  $amount     Amount the vendor quoted or the buyer tipped.
-	 * @param int    $service_id Parent order's service ID (0 for a custom request).
-	 * @param int    $vendor_id  Parent order's vendor.
+	 * @param string      $kind       'milestone', 'extension' or 'tip'.
+	 * @param float       $amount     Amount the vendor quoted or the buyer tipped.
+	 * @param int         $service_id Parent order's service ID (0 for a custom request).
+	 * @param int         $vendor_id  Parent order's vendor.
+	 * @param object|null $parent     The parent order, whose terms are reused.
 	 * @return array{subtotal:float,total:float,tax_meta:array<string,mixed>}
 	 */
-	public static function price_sub_order( string $kind, float $amount, int $service_id, int $vendor_id ): array {
-		$taxable = 'tip' !== $kind || wpss_tips_are_taxed();
-		$line    = $taxable
-			? self::price_line( $service_id, $amount, 0.0, $vendor_id )
-			: array(
+	public static function price_sub_order( string $kind, float $amount, int $service_id, int $vendor_id, ?object $parent = null ): array {
+		$terms   = $parent ? wpss_get_order_tax( $parent ) : array( 'treatment' => '' );
+		$taxable = ( 'tip' !== $kind || wpss_tips_are_taxed() ) && 'untaxed' !== $terms['treatment'];
+
+		if ( $taxable && 'taxed' === $terms['treatment'] ) {
+			$quote = wpss_tax_quote( $amount, (string) ( $parent->currency ?? '' ), array(), $terms['rate'], $terms['included'], $terms['components'] );
+			$line  = array(
+				'tax'            => $quote['tax'],
+				'tax_rate'       => $quote['rate'],
+				'total'          => $quote['gross'],
+				'tax_included'   => $quote['inclusive'],
+				'tax_label'      => $terms['label'],
+				'tax_components' => $quote['components'],
+				'tax_country'    => $terms['country'],
+				'tax_state'      => $terms['state'],
+			);
+		} elseif ( $taxable ) {
+			$line = self::price_line( $service_id, $amount, 0.0, $vendor_id, (int) ( $parent->customer_id ?? 0 ) );
+		} else {
+			$line = array(
 				'tax'          => 0.0,
 				'tax_rate'     => 0.0,
 				'total'        => $amount,
 				'tax_included' => false,
 				'tax_label'    => '',
 			);
+		}
 
 		return array(
 			'subtotal' => $amount,
 			// To the currency's minor unit: the column holds 3 places, and every rail charges in minor units.
 			'total'    => round( (float) $line['total'], wpss_get_currency_decimals() ),
-			'tax_meta' => $line['tax'] > 0
-				? wpss_order_tax_meta( (float) $line['tax_rate'], (float) $line['tax'], (bool) $line['tax_included'], (string) $line['tax_label'] )
-				: array(),
+			'tax_meta' => wpss_order_tax_meta( (float) $line['tax_rate'], (float) $line['tax'], (bool) $line['tax_included'], (string) $line['tax_label'], $line ),
 		);
 	}
 

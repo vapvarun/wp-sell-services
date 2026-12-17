@@ -73,7 +73,7 @@ Tax is applied to everything the buyer pays for on a service:
 - every **milestone phase** payment
 - every paid **extension** on an existing order
 
-Each is charged with the same rate and label, and the checkout shows the tax on its own line.
+The buyer's billing address picks the rate when the order is placed, and the order keeps those terms: each tax with its amount, the place, and your business details as the seller. A later change to your rates, or the buyer moving, never changes a past order. Milestone phases, extensions and taxed tips are charged on their order's terms, so a phase paid months later costs what the contract said. An order placed while tax was off keeps its phases and extensions untaxed. Each tax shows on its own line at checkout.
 
 **Tips are not taxed** unless you turn on **Tax tips** in the same settings section. Many tax authorities treat a tip as a gift rather than a sale, so check with your accountant before enabling it.
 

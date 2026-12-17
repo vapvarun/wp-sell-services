@@ -555,7 +555,8 @@ class ManualOrderPage {
 			$subtotal_input,
 			$addons_raw,
 			isset( $_POST['total_override'] ) ? (float) $_POST['total_override'] : 0.0,
-			$commission_rate
+			$commission_rate,
+			$customer_id
 		);
 
 		if ( is_wp_error( $priced ) ) {
@@ -623,7 +624,7 @@ class ManualOrderPage {
 			'revisions_included' => $revisions_included,
 			'revisions_used'     => 0,
 			'meta'               => wp_json_encode(
-				wpss_order_tax_meta( (float) $line['tax_rate'], (float) $line['tax'], (bool) $line['tax_included'], (string) ( $line['tax_label'] ?? '' ) )
+				wpss_order_tax_meta( (float) $line['tax_rate'], (float) $line['tax'], (bool) $line['tax_included'], (string) ( $line['tax_label'] ?? '' ), $line )
 			),
 			'created_at'         => current_time( 'mysql', true ),
 			'updated_at'         => current_time( 'mysql', true ),
@@ -763,9 +764,10 @@ class ManualOrderPage {
 	 * @param array<mixed> $addons_raw      Add-on selection as posted.
 	 * @param float        $total_override  Exact total, 0 for none.
 	 * @param float        $commission_rate Rate the admin entered.
+	 * @param int          $customer_id     The buyer, whose billing address picks the tax rate.
 	 * @return array<string, mixed>|\WP_Error
 	 */
-	private function price_manual_order( int $service_id, string $package_raw, int $vendor_id, float $subtotal_input, array $addons_raw, float $total_override, float $commission_rate ) {
+	private function price_manual_order( int $service_id, string $package_raw, int $vendor_id, float $subtotal_input, array $addons_raw, float $total_override, float $commission_rate, int $customer_id = 0 ) {
 		// Package: by stable id or index, '' for none.
 		$resolved   = '' === $package_raw ? null : wpss_resolve_service_package( $service_id, (int) $package_raw );
 		$package_id = $resolved ? (int) $resolved['index'] : null;
@@ -803,7 +805,8 @@ class ManualOrderPage {
 			$subtotal = max( 0.0, $total_override - $addons_total );
 		}
 
-		$line = CheckoutIntentService::price_line( $service_id, $subtotal, $addons_total, $vendor_id );
+		// The buyer's billing address picks the rate, not the admin's.
+		$line = CheckoutIntentService::price_line( $service_id, $subtotal, $addons_total, $vendor_id, $customer_id );
 
 		if ( $total_override > 0 ) {
 			$line = array(
@@ -887,7 +890,8 @@ class ManualOrderPage {
 			isset( $_POST['subtotal'] ) ? (float) $_POST['subtotal'] : 0.0,
 			isset( $_POST['addons'] ) ? (array) wp_unslash( $_POST['addons'] ) : array(), // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- normalised by wpss_price_addons().
 			isset( $_POST['total_override'] ) ? (float) $_POST['total_override'] : 0.0,
-			isset( $_POST['commission_rate'] ) ? (float) $_POST['commission_rate'] : CommissionService::get_global_commission_rate()
+			isset( $_POST['commission_rate'] ) ? (float) $_POST['commission_rate'] : CommissionService::get_global_commission_rate(),
+			absint( $_POST['customer_id'] ?? 0 )
 		);
 
 		if ( is_wp_error( $priced ) ) {

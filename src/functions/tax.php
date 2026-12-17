@@ -572,7 +572,7 @@ function wpss_tax_split_minor( int $minor, float $rate, bool $inclusive, int $st
  * @param float|null                            $rate       A rate already resolved for this order (a sub-order keeps its parent's), or null to resolve.
  * @param bool|null                             $inclusive  Whether $amount includes tax, or null for the setting.
  * @param array<int, array<string, mixed>>|null $components The taxes $rate adds up to, or null for one tax at $rate.
- * @return array{net:float, tax:float, gross:float, rate:float, inclusive:bool, label:string, components:array<int, array{name:string, rate:float, compound:bool, tax:float}>}
+ * @return array{country:string, state:string, net:float, tax:float, gross:float, rate:float, inclusive:bool, label:string, components:array<int, array{name:string, rate:float, compound:bool, tax:float}>}
  */
 function wpss_tax_quote( float $amount, string $currency = '', array $context = array(), ?float $rate = null, ?bool $inclusive = null, ?array $components = null ): array {
 	$currency = '' !== $currency ? strtoupper( $currency ) : wpss_get_currency();
@@ -620,7 +620,12 @@ function wpss_tax_quote( float $amount, string $currency = '', array $context = 
 		);
 	}
 
+	$place = wpss_tax_context( $context );
+
 	return array(
+		// Where the buyer was taxed, frozen on the order with its taxes (wpss_order_tax_meta()).
+		'country'    => $place['billing_country'],
+		'state'      => $place['billing_state'],
 		'net'        => wpss_amount_from_minor_units( $net, $currency ),
 		'tax'        => wpss_amount_from_minor_units( $tax, $currency ),
 		'gross'      => wpss_amount_from_minor_units( $gross, $currency ),

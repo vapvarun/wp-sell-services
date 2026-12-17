@@ -452,16 +452,17 @@ function wpss_get_currency_decimals( string $currency = '' ): int {
  * @param float $base       Pre-tax amount (package price plus add-ons).
  * @param int   $vendor_id  Vendor user ID, for the rate filter.
  * @param int   $service_id Service post ID, for the rate filter.
- * @return array{rate: float, amount: float, base: float, total: float, net: float, included: bool, label: string, enabled: bool, components: array<int, array<string, mixed>>}
+ * @param int   $buyer_id   Who is buying, whose billing address picks the rate; 0 is the current user.
+ * @return array{rate: float, amount: float, base: float, total: float, net: float, included: bool, label: string, enabled: bool, components: array<int, array<string, mixed>>, country: string, state: string}
  */
-function wpss_calculate_tax( float $base, int $vendor_id = 0, int $service_id = 0 ): array {
+function wpss_calculate_tax( float $base, int $vendor_id = 0, int $service_id = 0, int $buyer_id = 0 ): array {
 	// A thin caller of the one quote (src/functions/tax.php), kept for its callers' shape.
 	$settings = wpss_tax_settings();
 	$quote    = wpss_tax_quote(
 		$base,
 		'',
 		array(
-			'user_id'   => get_current_user_id(),
+			'user_id'   => $buyer_id > 0 ? $buyer_id : get_current_user_id(),
 			'vendor_id' => $vendor_id,
 			'item_type' => 'service',
 			'item_id'   => $service_id,
@@ -482,32 +483,52 @@ function wpss_calculate_tax( float $base, int $vendor_id = 0, int $service_id = 
 		// Tax is held for someone else; the platform never takes a cut of it.
 		'net'        => $quote['net'],
 		'components' => $quote['components'],
+		'country'    => $quote['country'],
+		'state'      => $quote['state'],
 	);
 }
 
 /**
- * The tax keys an order stores in its meta, in one shape for every order creator.
+ * The tax terms an order freezes in its meta, in one shape for every order creator.
  *
- * The label is stored with the order so a later change to the Tax label setting
- * does not rename the line on orders already priced. `wpss_get_order_tax()` reads these keys.
+ * Everything the sale was taxed on is stored with it, so a later change to the
+ * settings, the buyer's address or the seller's details never rewrites a past
+ * sale (Wbcom Tax Standard section 13): the label, rate, each tax with its
+ * amount, the place, whether it was taxed at all (milestones, extensions and
+ * tips reuse these terms), and the seller as the invoice prints it.
+ * `wpss_get_order_tax()` reads these keys.
  *
  * @since 1.9.1
+ * @since 2.1.0 Freezes the taxes, the place, the treatment and the seller.
  *
- * @param float  $rate     Tax rate in percent.
- * @param float  $amount   Tax amount.
- * @param bool   $included Whether the price already includes the tax.
- * @param string $label    Tax label; empty uses the current setting.
- * @return array{tax_rate: float, tax_amount: float, tax_included: bool, tax_label: string}
+ * @param float                $rate     Tax rate in percent.
+ * @param float                $amount   Tax amount.
+ * @param bool                 $included Whether the price already includes the tax.
+ * @param string               $label    Tax label; empty uses the current setting.
+ * @param array<string, mixed> $terms    tax_components (each with its tax), tax_country, tax_state.
+ * @return array<string, mixed>
  */
-function wpss_order_tax_meta( float $rate, float $amount, bool $included, string $label = '' ): array {
+function wpss_order_tax_meta( float $rate, float $amount, bool $included, string $label = '', array $terms = array() ): array {
 	$label = trim( $label );
-
-	return array(
-		'tax_rate'     => $rate,
-		'tax_amount'   => round( $amount, wpss_get_currency_decimals() ),
-		'tax_included' => $included,
-		'tax_label'    => '' !== $label ? $label : wpss_tax_settings()['label'],
+	$meta  = array(
+		'tax_rate'      => $rate,
+		'tax_amount'    => round( $amount, wpss_get_currency_decimals() ),
+		'tax_included'  => $included,
+		'tax_label'     => '' !== $label ? $label : wpss_tax_settings()['label'],
+		// 'untaxed' when no tax applied (tax off, or a 0% place): its milestones and extensions stay untaxed too.
+		'tax_treatment' => $rate > 0 ? 'taxed' : 'untaxed',
+		'tax_country'   => strtoupper( (string) ( $terms['tax_country'] ?? '' ) ),
+		'tax_state'     => strtoupper( (string) ( $terms['tax_state'] ?? '' ) ),
 	);
+	if ( $rate > 0 && ! empty( $terms['tax_components'] ) ) {
+		$meta['tax_components'] = array_values( (array) $terms['tax_components'] );
+	}
+	$seller = array_filter( array_diff_key( wpss_business_details(), array_flip( array( 'version', 'logo_id' ) ) ) );
+	if ( $seller ) {
+		$meta['seller'] = $seller;
+	}
+
+	return $meta;
 }
 
 /**
@@ -518,19 +539,41 @@ function wpss_order_tax_meta( float $rate, float $amount, bool $included, string
  *
  * @since 1.9.1
  *
+ * Orders from before 2.1.0 have no taxes list: their one tax is read as one
+ * component, and their treatment is '' (unknown), so a milestone or extension
+ * on one is taxed by the current settings, as it always was.
+ *
  * @param object $order Order row (JSON meta string) or ServiceOrder (decoded meta array).
- * @return array{amount: float, rate: float, label: string, included: bool}
+ * @return array{amount: float, rate: float, label: string, included: bool, components: array<int, array<string, mixed>>, country: string, state: string, treatment: string}
  */
 function wpss_get_order_tax( object $order ): array {
-	$meta  = $order->meta ?? array();
-	$meta  = is_string( $meta ) ? (array) json_decode( $meta, true ) : (array) $meta;
-	$label = trim( (string) ( $meta['tax_label'] ?? '' ) );
+	$meta       = $order->meta ?? array();
+	$meta       = is_string( $meta ) ? (array) json_decode( $meta, true ) : (array) $meta;
+	$label      = trim( (string) ( $meta['tax_label'] ?? '' ) );
+	$label      = '' !== $label ? $label : wpss_tax_settings()['label'];
+	$rate       = (float) ( $meta['tax_rate'] ?? 0 );
+	$amount     = (float) ( $meta['tax_amount'] ?? 0 );
+	$components = array_values( array_filter( (array) ( $meta['tax_components'] ?? array() ), 'is_array' ) );
+	if ( ! $components && $rate > 0 ) {
+		$components = array(
+			array(
+				'name'     => $label,
+				'rate'     => $rate,
+				'compound' => false,
+				'tax'      => $amount,
+			),
+		);
+	}
 
 	return array(
-		'amount'   => (float) ( $meta['tax_amount'] ?? 0 ),
-		'rate'     => (float) ( $meta['tax_rate'] ?? 0 ),
-		'label'    => '' !== $label ? $label : wpss_tax_settings()['label'],
-		'included' => ! empty( $meta['tax_included'] ),
+		'amount'     => $amount,
+		'rate'       => $rate,
+		'label'      => $label,
+		'included'   => ! empty( $meta['tax_included'] ),
+		'components' => $components,
+		'country'    => (string) ( $meta['tax_country'] ?? '' ),
+		'state'      => (string) ( $meta['tax_state'] ?? '' ),
+		'treatment'  => in_array( $meta['tax_treatment'] ?? '', array( 'taxed', 'untaxed' ), true ) ? (string) $meta['tax_treatment'] : '',
 	);
 }
 

@@ -59,7 +59,7 @@ class StandaloneOrderProvider implements OrderProviderInterface {
 		 * displayed total, the charged amount and this order row are the same
 		 * arithmetic by construction.
 		 */
-		$tax = wpss_calculate_tax( (float) $total, (int) $service->vendor_id, (int) $service->id );
+		$tax = wpss_calculate_tax( (float) $total, (int) $service->vendor_id, (int) $service->id, (int) ( $order_data['customer_id'] ?? 0 ) );
 
 		$tax_rate   = (float) $tax['rate'];
 		$tax_amount = (float) $tax['amount'];
@@ -140,7 +140,17 @@ class StandaloneOrderProvider implements OrderProviderInterface {
 				'meta'               => wp_json_encode(
 					array_filter(
 						[
-							...wpss_order_tax_meta( (float) $tax_rate, (float) $tax_amount, (bool) $tax['included'], (string) ( $tax['label'] ?? '' ) ),
+							...wpss_order_tax_meta(
+								(float) $tax_rate,
+								(float) $tax_amount,
+								(bool) $tax['included'],
+								(string) ( $tax['label'] ?? '' ),
+								array(
+									'tax_components' => $tax['components'],
+									'tax_country'    => $tax['country'],
+									'tax_state'      => $tax['state'],
+								)
+							),
 							'package_snapshot' => $package_snapshot,
 						]
 					)
