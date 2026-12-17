@@ -9,7 +9,7 @@ msgstr ""
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2026-12-17T21:53:58+00:00\n"
+"POT-Creation-Date: 2026-12-17T22:07:14+00:00\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "X-Generator: WP-CLI 2.12.0\n"
 "X-Domain: wp-sell-services\n"
@@ -1171,7 +1171,7 @@ msgstr ""
 #: src/Blocks/SellerCard.php:205
 #: src/functions/order-status.php:74
 #: src/functions/order-status.php:153
-#: src/Privacy/PersonalData.php:680
+#: src/Privacy/PersonalData.php:673
 #: templates/emails/order-completed.php:98
 #: templates/order/timeline.php:72
 #: templates/order/timeline.php:190
@@ -1227,9 +1227,9 @@ msgstr ""
 #: src/Blocks/BlocksManager.php:150
 #: src/Frontend/Shortcodes.php:824
 #: src/Integrations/Gateways/OfflineGateway.php:1046
-#: src/Privacy/PersonalData.php:396
-#: src/Privacy/PersonalData.php:410
-#: src/Privacy/PersonalData.php:422
+#: src/Privacy/PersonalData.php:389
+#: src/Privacy/PersonalData.php:403
+#: src/Privacy/PersonalData.php:415
 #: templates/dashboard/sections/disputes.php:374
 #: templates/dashboard/sections/disputes.php:409
 #: templates/emails/requirements-reminder.php:69
@@ -1286,7 +1286,7 @@ msgstr ""
 #: src/Admin/Settings.php:2773
 #: src/Admin/Tables/OrdersListTable.php:55
 #: src/Frontend/SingleServiceView.php:137
-#: src/Privacy/PersonalData.php:672
+#: src/Privacy/PersonalData.php:665
 #: templates/cart/cart.php:612
 #: templates/checkout/summary.php:72
 #: templates/emails/new-order.php:102
@@ -1327,13 +1327,13 @@ msgstr ""
 #: src/Admin/Tables/DisputesListTable.php:58
 #: src/Admin/Tables/OrdersListTable.php:56
 #: src/Frontend/Shortcodes.php:827
-#: src/Privacy/PersonalData.php:386
-#: src/Privacy/PersonalData.php:400
-#: src/Privacy/PersonalData.php:413
-#: src/Privacy/PersonalData.php:436
-#: src/Privacy/PersonalData.php:448
-#: src/Privacy/PersonalData.php:460
-#: src/Privacy/PersonalData.php:668
+#: src/Privacy/PersonalData.php:379
+#: src/Privacy/PersonalData.php:393
+#: src/Privacy/PersonalData.php:406
+#: src/Privacy/PersonalData.php:429
+#: src/Privacy/PersonalData.php:441
+#: src/Privacy/PersonalData.php:453
+#: src/Privacy/PersonalData.php:661
 #: templates/dashboard/sections/disputes.php:376
 #: templates/dashboard/sections/disputes.php:412
 #: templates/dashboard/sections/earnings.php:531
@@ -1374,7 +1374,7 @@ msgstr ""
 #: src/Frontend/Shortcodes.php:828
 #: src/Frontend/UnifiedDashboard.php:213
 #: src/functions/requirements.php:137
-#: src/Privacy/PersonalData.php:845
+#: src/Privacy/PersonalData.php:838
 #: templates/dashboard/sections/earnings.php:528
 #: templates/dashboard/sections/earnings.php:538
 #: templates/order/invoice.php:75
@@ -2083,8 +2083,8 @@ msgstr ""
 #: src/Admin/Pages/ReportsPage.php:325
 #: src/Admin/Pages/ReportsPage.php:346
 #: src/Admin/Tables/DisputesListTable.php:57
-#: src/Privacy/PersonalData.php:384
-#: src/Privacy/PersonalData.php:458
+#: src/Privacy/PersonalData.php:377
+#: src/Privacy/PersonalData.php:451
 #: templates/dashboard/sections/disputes.php:188
 #: templates/dashboard/sections/disputes.php:375
 #: templates/dashboard/sections/disputes.php:411
@@ -2099,7 +2099,7 @@ msgid "At stake"
 msgstr ""
 
 #: src/Admin/Admin.php:3716
-#: src/Privacy/PersonalData.php:388
+#: src/Privacy/PersonalData.php:381
 #: templates/dashboard/sections/disputes.php:377
 #: templates/dashboard/sections/disputes.php:417
 msgid "Opened"
@@ -2138,7 +2138,7 @@ msgstr ""
 #: src/Admin/Pages/VendorsPage.php:1871
 #: src/Admin/RequestListScreen.php:68
 #: src/Admin/Tables/OrdersListTable.php:53
-#: src/Privacy/PersonalData.php:664
+#: src/Privacy/PersonalData.php:657
 #: src/Services/EmailService.php:3112
 #: src/Services/NotificationService.php:381
 #: src/Services/NotificationService.php:556
@@ -2164,7 +2164,7 @@ msgstr ""
 #: src/Admin/Tables/OrdersListTable.php:54
 #: src/Blocks/BlocksManager.php:140
 #: src/Frontend/UnifiedDashboard.php:817
-#: src/Privacy/PersonalData.php:665
+#: src/Privacy/PersonalData.php:658
 #: src/Services/EmailService.php:3122
 #: src/Services/NotificationService.php:383
 #: src/Services/NotificationService.php:558
@@ -2210,7 +2210,7 @@ msgstr[1] ""
 
 #: src/Admin/Admin.php:3847
 #: src/Admin/Admin.php:3885
-#: src/Privacy/PersonalData.php:387
+#: src/Privacy/PersonalData.php:380
 msgid "Resolution"
 msgstr ""
 
@@ -2571,8 +2571,8 @@ msgstr ""
 #: src/Frontend/ServiceWizard.php:1201
 #: src/Frontend/UnifiedDashboard.php:215
 #: src/Integrations/Gateways/OfflineGateway.php:468
-#: src/Privacy/PersonalData.php:385
-#: src/Privacy/PersonalData.php:857
+#: src/Privacy/PersonalData.php:378
+#: src/Privacy/PersonalData.php:850
 #: templates/dashboard/sections/create-request.php:62
 #: templates/dashboard/sections/edit-request.php:117
 #: templates/dashboard/sections/portfolio.php:176
@@ -2727,8 +2727,8 @@ msgstr ""
 #: src/Admin/Pages/VendorsPage.php:806
 #: src/Admin/Pages/VendorsPage.php:1095
 #: src/Admin/Pages/VendorsPage.php:1252
-#: src/Privacy/PersonalData.php:491
-#: src/Privacy/PersonalData.php:783
+#: src/Privacy/PersonalData.php:484
+#: src/Privacy/PersonalData.php:776
 #: templates/order/order-view.php:1989
 #: assets/js/blocks.js:103
 msgid "Rating"
@@ -2759,7 +2759,7 @@ msgstr ""
 #: src/Admin/Metaboxes/ServiceMetabox.php:1820
 #: src/Admin/Pages/VendorsPage.php:2421
 #: src/Integrations/Gateways/OfflineGateway.php:462
-#: src/Privacy/PersonalData.php:470
+#: src/Privacy/PersonalData.php:463
 #: templates/dashboard/sections/create-request.php:45
 #: templates/dashboard/sections/edit-request.php:101
 #: templates/dashboard/sections/portfolio.php:171
@@ -3331,7 +3331,7 @@ msgstr ""
 #: src/Admin/Pages/AuditLogPage.php:288
 #: src/Admin/Pages/AuditLogPage.php:357
 #: src/functions/private-offers.php:39
-#: src/Privacy/PersonalData.php:459
+#: src/Privacy/PersonalData.php:452
 msgid "Details"
 msgstr ""
 
@@ -3876,7 +3876,7 @@ msgstr ""
 
 #: src/Admin/Pages/ReportsPage.php:324
 #: src/Admin/Pages/ReportsPage.php:340
-#: src/Privacy/PersonalData.php:457
+#: src/Privacy/PersonalData.php:450
 msgid "Reported"
 msgstr ""
 
@@ -4066,8 +4066,8 @@ msgstr ""
 #: src/Admin/Pages/VendorsPage.php:883
 #: src/functions/moderation.php:157
 #: src/Integrations/Standalone/StandaloneCheckoutProvider.php:1343
-#: src/Privacy/PersonalData.php:492
-#: src/Privacy/PersonalData.php:787
+#: src/Privacy/PersonalData.php:485
+#: src/Privacy/PersonalData.php:780
 msgid "Review"
 msgstr ""
 
@@ -4081,7 +4081,7 @@ msgstr ""
 #: src/Admin/Pages/ServiceModerationPage.php:460
 #: src/Admin/Pages/ServiceModerationPage.php:481
 #: src/Admin/Pages/ServiceModerationPage.php:586
-#: src/Privacy/PersonalData.php:425
+#: src/Privacy/PersonalData.php:418
 msgid "Submitted"
 msgstr ""
 
@@ -5438,7 +5438,7 @@ msgid "Profile information"
 msgstr ""
 
 #: src/Admin/Pages/VendorsPage.php:1566
-#: src/Privacy/PersonalData.php:890
+#: src/Privacy/PersonalData.php:883
 #: templates/dashboard/sections/profile.php:157
 msgid "Bio"
 msgstr ""
@@ -5450,7 +5450,7 @@ msgid "Not provided"
 msgstr ""
 
 #: src/Admin/Pages/VendorsPage.php:1570
-#: src/Privacy/PersonalData.php:889
+#: src/Privacy/PersonalData.php:882
 #: templates/dashboard/sections/profile.php:152
 msgid "Tagline"
 msgstr ""
@@ -5465,13 +5465,13 @@ msgstr ""
 #: src/Admin/Settings.php:2736
 #: src/Admin/Settings.php:2739
 #: src/functions/billing.php:124
-#: src/Privacy/PersonalData.php:891
+#: src/Privacy/PersonalData.php:884
 #: templates/dashboard/sections/profile.php:163
 msgid "Country"
 msgstr ""
 
 #: src/Admin/Pages/VendorsPage.php:1584
-#: src/Privacy/PersonalData.php:892
+#: src/Privacy/PersonalData.php:885
 #: templates/dashboard/sections/profile.php:185
 msgid "City"
 msgstr ""
@@ -5481,13 +5481,13 @@ msgid "Timezone"
 msgstr ""
 
 #: src/Admin/Pages/VendorsPage.php:1592
-#: src/Privacy/PersonalData.php:893
+#: src/Privacy/PersonalData.php:886
 #: templates/dashboard/sections/profile.php:208
 msgid "Website"
 msgstr ""
 
 #: src/Admin/Pages/VendorsPage.php:1609
-#: src/Privacy/PersonalData.php:894
+#: src/Privacy/PersonalData.php:887
 msgid "Social links"
 msgstr ""
 
@@ -5658,8 +5658,8 @@ msgstr ""
 #: src/Admin/Tables/DisputesListTable.php:55
 #: src/Frontend/Shortcodes.php:826
 #: src/Frontend/UnifiedDashboard.php:216
-#: src/Privacy/PersonalData.php:433
-#: src/Privacy/PersonalData.php:853
+#: src/Privacy/PersonalData.php:426
+#: src/Privacy/PersonalData.php:846
 #: templates/dashboard/sections/earnings.php:300
 #: templates/dashboard/sections/earnings.php:529
 #: templates/dashboard/sections/earnings.php:539
@@ -5677,14 +5677,14 @@ msgstr ""
 #: src/Admin/Pages/VendorsPage.php:2066
 #: src/Admin/Settings.php:2394
 #: src/Integrations/Gateways/OfflineGateway.php:1054
-#: src/Privacy/PersonalData.php:434
+#: src/Privacy/PersonalData.php:427
 #: templates/dashboard/sections/earnings.php:530
 #: templates/dashboard/sections/earnings.php:540
 msgid "Method"
 msgstr ""
 
 #: src/Admin/Pages/VendorsPage.php:2068
-#: src/Privacy/PersonalData.php:437
+#: src/Privacy/PersonalData.php:430
 msgid "Requested"
 msgstr ""
 
@@ -5711,8 +5711,8 @@ msgstr ""
 #: src/Admin/Pages/VendorsPage.php:2201
 #: src/Admin/Pages/VendorsPage.php:2217
 #: src/Frontend/UnifiedDashboard.php:214
-#: src/Privacy/PersonalData.php:469
-#: src/Privacy/PersonalData.php:849
+#: src/Privacy/PersonalData.php:462
+#: src/Privacy/PersonalData.php:842
 #: templates/partials/notifications-list.php:144
 msgid "Type"
 msgstr ""
@@ -9351,8 +9351,8 @@ msgid "Exclude orders in these statuses. Repeatable."
 msgstr ""
 
 #: src/API/OrdersController.php:2773
-#: src/Privacy/PersonalData.php:480
-#: src/Privacy/PersonalData.php:658
+#: src/Privacy/PersonalData.php:473
+#: src/Privacy/PersonalData.php:651
 #: templates/dashboard/partials/order-filters.php:31
 #: templates/order/order-requirements.php:120
 #: templates/order/order-view.php:666
@@ -11033,7 +11033,7 @@ msgid "The buyer request ID to submit a proposal for."
 msgstr ""
 
 #: src/Core/AbilitiesRegistrar.php:867
-#: src/Privacy/PersonalData.php:446
+#: src/Privacy/PersonalData.php:439
 msgid "Proposed price"
 msgstr ""
 
@@ -15148,9 +15148,9 @@ msgid "Member"
 msgstr ""
 
 #: src/functions/moderation.php:158
-#: src/Privacy/PersonalData.php:397
-#: src/Privacy/PersonalData.php:471
-#: src/Privacy/PersonalData.php:735
+#: src/Privacy/PersonalData.php:390
+#: src/Privacy/PersonalData.php:464
+#: src/Privacy/PersonalData.php:728
 #: templates/dashboard/sections/messages.php:174
 #: templates/order/conversation.php:292
 #: templates/order/tip-view.php:148
@@ -16191,7 +16191,7 @@ msgid "Accepted"
 msgstr ""
 
 #: src/functions/order-status.php:69
-#: src/Privacy/PersonalData.php:401
+#: src/Privacy/PersonalData.php:394
 #: templates/order/timeline.php:54
 msgid "Delivered"
 msgstr ""
@@ -16272,7 +16272,7 @@ msgstr ""
 
 #: src/functions/orders.php:944
 #: src/Integrations/Gateways/OfflineGateway.php:1060
-#: src/Privacy/PersonalData.php:411
+#: src/Privacy/PersonalData.php:404
 #: templates/order/payment.php:48
 msgid "Payment reference"
 msgstr ""
@@ -18608,148 +18608,156 @@ msgstr ""
 msgid "Yes"
 msgstr ""
 
-#: src/Privacy/PersonalData.php:350
+#. translators: %d: number of orders still in progress
+#: src/Privacy/PersonalData.php:318
+#, php-format
+msgid "Marketplace data was kept: %d order is still in progress or awaiting payout. Settle or cancel it, then run the erasure again."
+msgid_plural "Marketplace data was kept: %d orders are still in progress or awaiting payout. Settle or cancel them, then run the erasure again."
+msgstr[0] ""
+msgstr[1] ""
+
+#: src/Privacy/PersonalData.php:343
 msgid "Removed: the account, vendor profile, portfolio, saved items, notifications, devices, app passwords and sessions, the files uploaded as proof of payment, and abuse reports filed by or about this member. Listings were taken down."
 msgstr ""
 
-#: src/Privacy/PersonalData.php:351
+#: src/Privacy/PersonalData.php:344
 msgid "Kept and anonymised: orders, deliveries and their files, payment receipts (without their files), requirement answers, messages, disputes, reviews, proposals, the earnings ledger and withdrawals. The member is shown on them as a deleted user, and their billing address, payment reference, reviewer name, vendor notes and payout details on those rows were blanked. They belong to the other party as well, and the marketplace owner needs them for accounting and tax records."
 msgstr ""
 
-#: src/Privacy/PersonalData.php:379
+#: src/Privacy/PersonalData.php:372
 msgid "Marketplace disputes"
 msgstr ""
 
-#: src/Privacy/PersonalData.php:383
+#: src/Privacy/PersonalData.php:376
 msgid "Dispute number"
 msgstr ""
 
-#: src/Privacy/PersonalData.php:392
+#: src/Privacy/PersonalData.php:385
 msgid "Marketplace deliveries"
 msgstr ""
 
-#: src/Privacy/PersonalData.php:398
-#: src/Privacy/PersonalData.php:412
-#: src/Privacy/PersonalData.php:424
+#: src/Privacy/PersonalData.php:391
+#: src/Privacy/PersonalData.php:405
+#: src/Privacy/PersonalData.php:417
 msgid "Files"
 msgstr ""
 
-#: src/Privacy/PersonalData.php:399
+#: src/Privacy/PersonalData.php:392
 msgid "Version"
 msgstr ""
 
-#: src/Privacy/PersonalData.php:406
+#: src/Privacy/PersonalData.php:399
 msgid "Marketplace payment receipts"
 msgstr ""
 
-#: src/Privacy/PersonalData.php:414
+#: src/Privacy/PersonalData.php:407
 msgid "Uploaded"
 msgstr ""
 
-#: src/Privacy/PersonalData.php:418
+#: src/Privacy/PersonalData.php:411
 msgid "Marketplace requirement answers"
 msgstr ""
 
-#: src/Privacy/PersonalData.php:423
+#: src/Privacy/PersonalData.php:416
 msgid "Answers"
 msgstr ""
 
-#: src/Privacy/PersonalData.php:429
+#: src/Privacy/PersonalData.php:422
 msgid "Marketplace withdrawals"
 msgstr ""
 
-#: src/Privacy/PersonalData.php:435
+#: src/Privacy/PersonalData.php:428
 #: src/Services/EarningsService.php:1404
 msgid "Payout details"
 msgstr ""
 
-#: src/Privacy/PersonalData.php:441
+#: src/Privacy/PersonalData.php:434
 msgid "Marketplace proposals"
 msgstr ""
 
-#: src/Privacy/PersonalData.php:445
+#: src/Privacy/PersonalData.php:438
 #: templates/single-request.php:561
 msgid "Cover letter"
 msgstr ""
 
-#: src/Privacy/PersonalData.php:447
+#: src/Privacy/PersonalData.php:440
 msgid "Proposed days"
 msgstr ""
 
-#: src/Privacy/PersonalData.php:449
-#: src/Privacy/PersonalData.php:472
-#: src/Privacy/PersonalData.php:731
+#: src/Privacy/PersonalData.php:442
+#: src/Privacy/PersonalData.php:465
+#: src/Privacy/PersonalData.php:724
 #: templates/order/order-view.php:1522
 msgid "Sent"
 msgstr ""
 
-#: src/Privacy/PersonalData.php:453
+#: src/Privacy/PersonalData.php:446
 msgid "Marketplace reports filed"
 msgstr ""
 
-#: src/Privacy/PersonalData.php:461
+#: src/Privacy/PersonalData.php:454
 msgid "Filed"
 msgstr ""
 
-#: src/Privacy/PersonalData.php:465
+#: src/Privacy/PersonalData.php:458
 msgid "Marketplace notifications"
 msgstr ""
 
-#: src/Privacy/PersonalData.php:476
+#: src/Privacy/PersonalData.php:469
 msgid "Marketplace billing addresses"
 msgstr ""
 
-#: src/Privacy/PersonalData.php:482
+#: src/Privacy/PersonalData.php:475
 #: templates/order/invoice.php:73
 msgid "Invoice number"
 msgstr ""
 
-#: src/Privacy/PersonalData.php:483
+#: src/Privacy/PersonalData.php:476
 msgid "Billing address"
 msgstr ""
 
-#: src/Privacy/PersonalData.php:487
+#: src/Privacy/PersonalData.php:480
 msgid "Marketplace reviews received"
 msgstr ""
 
-#: src/Privacy/PersonalData.php:493
-#: src/Privacy/PersonalData.php:791
+#: src/Privacy/PersonalData.php:486
+#: src/Privacy/PersonalData.php:784
 msgid "Written"
 msgstr ""
 
-#: src/Privacy/PersonalData.php:654
+#: src/Privacy/PersonalData.php:647
 msgid "Marketplace orders"
 msgstr ""
 
-#: src/Privacy/PersonalData.php:662
+#: src/Privacy/PersonalData.php:655
 msgid "Role"
 msgstr ""
 
-#: src/Privacy/PersonalData.php:676
+#: src/Privacy/PersonalData.php:669
 msgid "Placed"
 msgstr ""
 
-#: src/Privacy/PersonalData.php:681
+#: src/Privacy/PersonalData.php:674
 msgid "Not completed"
 msgstr ""
 
-#: src/Privacy/PersonalData.php:727
+#: src/Privacy/PersonalData.php:720
 msgid "Marketplace messages"
 msgstr ""
 
-#: src/Privacy/PersonalData.php:779
+#: src/Privacy/PersonalData.php:772
 msgid "Marketplace reviews"
 msgstr ""
 
-#: src/Privacy/PersonalData.php:841
+#: src/Privacy/PersonalData.php:834
 msgid "Marketplace earnings ledger"
 msgstr ""
 
-#: src/Privacy/PersonalData.php:895
+#: src/Privacy/PersonalData.php:888
 msgid "Vendor since"
 msgstr ""
 
-#: src/Privacy/PersonalData.php:917
+#: src/Privacy/PersonalData.php:910
 msgid "Marketplace vendor profile"
 msgstr ""
 

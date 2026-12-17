@@ -50,14 +50,7 @@ class InvoiceService {
 	 */
 	public function init(): void {
 		// Early, so the order-paid emails sent at the default priority already carry the number.
-		add_action(
-			'wpss_order_paid',
-			static function ( $order_id ): void {
-				self::assign( (int) $order_id );
-			},
-			5,
-			1
-		);
+		add_action( 'wpss_order_paid', array( self::class, 'on_order_paid' ), 5, 1 );
 		add_action( 'template_redirect', array( $this, 'maybe_render' ) );
 	}
 
@@ -130,6 +123,18 @@ class InvoiceService {
 	 */
 	public static function url( object $order ): string {
 		return self::has_invoice( $order ) ? add_query_arg( self::QUERY_ARG, (int) $order->id, home_url( '/' ) ) : '';
+	}
+
+	/**
+	 * Number the invoice when an order is paid. The hook callback; assign() returns the number for its callers.
+	 *
+	 * @since 2.1.0
+	 *
+	 * @param int $order_id Order ID.
+	 * @return void
+	 */
+	public static function on_order_paid( $order_id ): void {
+		self::assign( (int) $order_id );
 	}
 
 	/**

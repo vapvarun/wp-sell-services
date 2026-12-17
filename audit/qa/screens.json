@@ -1158,7 +1158,7 @@
         "hash-tab-walk"
       ],
       "verified": {
-        "commit": "7ff9e810",
+        "commit": "99936a0b",
         "date": "2026-12-18"
       },
       "expects": [
@@ -1196,7 +1196,7 @@
         "hash-tab-walk"
       ],
       "verified": {
-        "commit": "7ff9e810",
+        "commit": "99936a0b",
         "date": "2026-12-18"
       },
       "expects": [
@@ -1234,7 +1234,7 @@
         "hash-tab-walk"
       ],
       "verified": {
-        "commit": "7ff9e810",
+        "commit": "99936a0b",
         "date": "2026-12-18"
       },
       "expects": [
@@ -1274,7 +1274,7 @@
         "hash-tab-walk"
       ],
       "verified": {
-        "commit": "7ff9e810",
+        "commit": "99936a0b",
         "date": "2026-12-18"
       },
       "expects": [
@@ -1314,7 +1314,7 @@
         "hash-tab-walk"
       ],
       "verified": {
-        "commit": "7ff9e810",
+        "commit": "99936a0b",
         "date": "2026-12-18"
       },
       "expects": [
@@ -1356,7 +1356,7 @@
         "hash-tab-walk"
       ],
       "verified": {
-        "commit": "7ff9e810",
+        "commit": "99936a0b",
         "date": "2026-12-18"
       },
       "expects": [
@@ -1402,7 +1402,7 @@
         "hash-tab-walk"
       ],
       "verified": {
-        "commit": "7ff9e810",
+        "commit": "99936a0b",
         "date": "2026-12-18"
       },
       "expects": [
@@ -1449,7 +1449,7 @@
         "hash-tab-walk"
       ],
       "verified": {
-        "commit": "7ff9e810",
+        "commit": "99936a0b",
         "date": "2026-12-18"
       },
       "expects": [
@@ -1487,7 +1487,7 @@
         "hash-tab-walk"
       ],
       "verified": {
-        "commit": "7ff9e810",
+        "commit": "99936a0b",
         "date": "2026-12-18"
       },
       "expects": [
@@ -1525,7 +1525,7 @@
         "hash-tab-walk"
       ],
       "verified": {
-        "commit": "7ff9e810",
+        "commit": "99936a0b",
         "date": "2026-12-18"
       },
       "expects": [
@@ -1563,7 +1563,7 @@
         "hash-tab-walk"
       ],
       "verified": {
-        "commit": "7ff9e810",
+        "commit": "99936a0b",
         "date": "2026-12-18"
       },
       "expects": [
@@ -1601,7 +1601,7 @@
         "hash-tab-walk"
       ],
       "verified": {
-        "commit": "7ff9e810",
+        "commit": "99936a0b",
         "date": "2026-12-18"
       },
       "expects": [
@@ -1639,7 +1639,7 @@
         "hash-tab-walk"
       ],
       "verified": {
-        "commit": "7ff9e810",
+        "commit": "99936a0b",
         "date": "2026-12-18"
       },
       "requires": "white_label module",
@@ -2973,7 +2973,9 @@
         "templates/order/cancellation.php",
         "templates/order/timeline.php",
         "templates/order/payment.php",
-        "src/Services/OrderService.php"
+        "src/Services/OrderService.php",
+        "templates/order/invoice.php",
+        "assets/css/invoice.css"
       ],
       "symbols": [
         "WPSellServices\\Services\\OrderService"
@@ -2996,7 +2998,8 @@
         "date": "2026-12-18"
       },
       "expects": [
-        "The invoice has a gap-free number with the prefix and the seller's tax number; a visitor cannot open it"
+        "The invoice has a gap-free number with the prefix and the seller's tax number; a visitor cannot open it",
+        "Printed or saved as PDF in any colour scheme, every invoice label is dark on white [10618961899]"
       ],
       "agrees_with": [
         {

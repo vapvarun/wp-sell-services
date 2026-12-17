@@ -326,6 +326,7 @@ Full tax support: rates by country and state, invoices, a tax report, exempt buy
 * Fix      - The order page, admin order screen, sales history, REST and orders CSV show the same vendor earnings after a refund made before the vendor was paid.
 * Fix      - A retried earnings credit after a partial refund no longer reduces the vendor's share twice.
 * Fix      - Order emails show the discount the order page and invoice show.
+* Fix      - An invoice printed or saved as PDF from a browser in dark mode keeps its labels dark on white, so they stay readable.
 * Fix      - Balances, the order page, private offers, the admin refund form and checkout keep a three-decimal (KWD) or zero-decimal (JPY) currency's own decimals.
 * Fix      - A milestone contract's paid total counts partial refunds, and a vendor's tips total leaves out refunded and pending tips.
 * Fix      - A vendor's average commission rate is worked out on the amount before tax.

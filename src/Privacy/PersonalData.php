@@ -313,21 +313,14 @@ class PersonalData {
 		// on the member's own delete button. Erasing here would strand the
 		// person on the other side of those orders.
 		if ( ! empty( $obligations['blocked'] ) ) {
+			$count = (int) ( $obligations['order_count'] ?? 0 );
+			/* translators: %d: number of orders still in progress */
+			$kept = _n( 'Marketplace data was kept: %d order is still in progress or awaiting payout. Settle or cancel it, then run the erasure again.', 'Marketplace data was kept: %d orders are still in progress or awaiting payout. Settle or cancel them, then run the erasure again.', $count, 'wp-sell-services' );
+
 			return array(
 				'items_removed'  => false,
 				'items_retained' => true,
-				'messages'       => array(
-					sprintf(
-						/* translators: %d: number of orders still in progress */
-						_n(
-							'Marketplace data was kept: %d order is still in progress or awaiting payout. Settle or cancel it, then run the erasure again.',
-							'Marketplace data was kept: %d orders are still in progress or awaiting payout. Settle or cancel them, then run the erasure again.',
-							(int) ( $obligations['order_count'] ?? 0 ),
-							'wp-sell-services'
-						),
-						(int) ( $obligations['order_count'] ?? 0 )
-					),
-				),
+				'messages'       => array( sprintf( $kept, $count ) ),
 				'done'           => true,
 			);
 		}
