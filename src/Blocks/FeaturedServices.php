@@ -37,7 +37,7 @@ class FeaturedServices extends AbstractBlock {
 	 * @return string
 	 */
 	public function get_title(): string {
-		return __( 'Featured Services', 'wp-sell-services' );
+		return __( 'Featured services', 'wp-sell-services' );
 	}
 
 	/**

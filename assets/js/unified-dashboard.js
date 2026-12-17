@@ -1120,6 +1120,9 @@
 							.text(cfg.viewLabel)
 							.appendTo($done);
 						$form.empty().append($done);
+						if (window.lucide && typeof window.lucide.createIcons === 'function') {
+							window.lucide.createIcons();
+						}
 					} else {
 						wpssToast((response.data && response.data.message) || cfg.error, 'error');
 						$button.prop('disabled', false).html(originalHtml);

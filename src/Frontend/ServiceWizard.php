@@ -478,7 +478,7 @@ class ServiceWizard {
 
 			<div class="wpss-form-group">
 				<label for="service_title" class="wpss-form-label">
-					<?php esc_html_e( 'Service title.', 'wp-sell-services' ); ?>
+					<?php esc_html_e( 'Service title', 'wp-sell-services' ); ?>
 					<span class="wpss-required">*</span>
 				</label>
 				<input type="text"

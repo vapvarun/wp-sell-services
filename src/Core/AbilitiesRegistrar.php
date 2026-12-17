@@ -336,7 +336,7 @@ class AbilitiesRegistrar {
 				'route'       => 'POST orders/{order_id}/dispute',
 				'input'       => array(
 					'reason'      => $text( __( 'Short reason.', 'wp-sell-services' ) ),
-					'description' => $text( __( 'What happened.', 'wp-sell-services' ) ),
+					'description' => $text( __( 'What happened', 'wp-sell-services' ) ),
 				),
 				'required'    => array( 'reason', 'description' ),
 				'who'         => 'member',
@@ -738,7 +738,7 @@ class AbilitiesRegistrar {
 				'description' => __( 'Create a new service listing with packages, pricing, and delivery time. Requires vendor role.', 'wp-sell-services' ),
 				'route'       => 'POST services',
 				'input'       => array(
-					'title'       => $text( __( 'Service title.', 'wp-sell-services' ) ),
+					'title'       => $text( __( 'Service title', 'wp-sell-services' ) ),
 					'description' => $text( __( 'Full service description.', 'wp-sell-services' ) ),
 					'category'    => array(
 						'type'        => 'integer',
@@ -827,7 +827,7 @@ class AbilitiesRegistrar {
 				'description' => __( 'Post a buyer request for vendors to bid on with proposals.', 'wp-sell-services' ),
 				'route'       => 'POST buyer-requests',
 				'input'       => array(
-					'title'       => $text( __( 'Request title.', 'wp-sell-services' ) ),
+					'title'       => $text( __( 'Request title', 'wp-sell-services' ) ),
 					'description' => $text( __( 'Detailed description of what you need.', 'wp-sell-services' ) ),
 					'budget'      => array(
 						'type'        => 'number',

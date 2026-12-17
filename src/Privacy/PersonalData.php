@@ -172,7 +172,7 @@ class PersonalData {
 					continue;
 				}
 				$rows[] = array(
-					'name'  => 'billing_tax_exempt' === $key ? __( 'Tax exempt', 'wp-sell-services' ) : (string) ( $labels[ $key ]['label'] ?? $key ),
+					'name'  => 'billing_tax_exempt' === $key ? __( 'Tax-exempt buyer', 'wp-sell-services' ) : (string) ( $labels[ $key ]['label'] ?? $key ),
 					'value' => 'billing_tax_exempt' === $key ? __( 'Yes', 'wp-sell-services' ) : $value,
 				);
 			}

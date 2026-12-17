@@ -275,7 +275,7 @@ class Frontend {
 					'sendMessage'                    => __( 'Send', 'wp-sell-services' ),
 					'uploadFile'                     => __( 'Upload file', 'wp-sell-services' ),
 					'confirmTitle'                   => __( 'Are you sure?', 'wp-sell-services' ),
-					'submitting'                     => __( 'Submitting...', 'wp-sell-services' ),
+					'submitting'                     => __( 'Submitting…', 'wp-sell-services' ),
 					'saved'                          => __( 'Saved', 'wp-sell-services' ),
 					'disputeEscalateConfirm'         => __( 'Ask a site administrator to review this dispute and decide it? You and the other party can keep adding messages while they look at it.', 'wp-sell-services' ),
 					'disputeEscalateBtn'             => __( 'Ask for a reviewer', 'wp-sell-services' ),

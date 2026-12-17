@@ -37,7 +37,7 @@ class ServiceCategories extends AbstractBlock {
 	 * @return string
 	 */
 	public function get_title(): string {
-		return __( 'Service Categories', 'wp-sell-services' );
+		return __( 'Service categories', 'wp-sell-services' );
 	}
 
 	/**

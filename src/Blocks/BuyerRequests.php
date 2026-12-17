@@ -37,7 +37,7 @@ class BuyerRequests extends AbstractBlock {
 	 * @return string
 	 */
 	public function get_title(): string {
-		return __( 'Buyer Requests', 'wp-sell-services' );
+		return __( 'Buyer requests', 'wp-sell-services' );
 	}
 
 	/**

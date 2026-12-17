@@ -42,9 +42,13 @@ $page = static function () use ( $id ): string {
 };
 $sells   = static fn( string $html ): bool => (bool) preg_match( '/class="[^"]*\bwpss-order-btn\b(?!--)[^"]*"/', $html );
 $noindex = static fn( string $html ): bool => (bool) preg_match( '/<meta name=[\'"]robots[\'"][^>]*noindex/i', $html );
-$mapped  = static function () use ( $id ): bool {
+$map_why = '';
+$mapped  = static function () use ( $id, &$map_why ): bool {
 	// The SEO hooks load on front-end requests only, so ask the real core sitemap.
-	$xml = (string) wp_remote_retrieve_body( wp_remote_get( (string) get_sitemap_url( 'posts', 'wpss_service', 1 ), array( 'timeout' => 30 ) ) );
+	$url      = (string) get_sitemap_url( 'posts', 'wpss_service', 1 );
+	$response = wp_remote_get( $url, array( 'timeout' => 30 ) );
+	$xml      = (string) wp_remote_retrieve_body( $response );
+	$map_why  = sprintf( '%s answered %s with %d <loc>; looking for %s', $url, wp_remote_retrieve_response_code( $response ), substr_count( $xml, '<loc>' ), get_permalink( $id ) );
 	return str_contains( $xml, '<loc>' . esc_url( get_permalink( $id ) ) . '</loc>' );
 };
 
@@ -56,7 +60,7 @@ $check( 'active seller: the buy button is live', $sells( $html ) );
 $check( 'active seller: Contact me is offered', $contact( $html ) );
 $check( 'active seller: the page is indexable', ! $noindex( $html ) );
 $check( '  in exactly one robots tag', 1 === preg_match_all( '/<meta name=[\'"]robots[\'"]/i', $html ) );
-$check( 'active seller: the service is in the sitemap', $mapped() );
+$check( 'active seller: the service is in the sitemap', $mapped(), $map_why );
 
 // Vacation blocks buying only; the page stays indexed and in the sitemap (owner, Basecamp 10618431983).
 $repo = new \WPSellServices\Database\Repositories\VendorProfileRepository();
@@ -64,7 +68,7 @@ $repo->set_vacation_mode( (int) $vendor->ID, true, 'Back soon' );
 $html = $page();
 $check( 'vacation: no live buy button', ! $sells( $html ) );
 $check( 'vacation: the page stays indexable', ! $noindex( $html ) );
-$check( 'vacation: the service stays in the sitemap', $mapped() );
+$check( 'vacation: the service stays in the sitemap', $mapped(), $map_why );
 $check( 'vacation: not off the market', ! wpss_service_is_off_market( $id ) );
 $check( 'vacation: still hidden from the catalog list', in_array( (int) $vendor->ID, wpss_get_unlisted_seller_ids(), true ) );
 $repo->set_vacation_mode( (int) $vendor->ID, false );

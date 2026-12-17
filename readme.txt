@@ -363,6 +363,7 @@ Full tax support: rates by country and state, invoices, a tax report, exempt buy
 * Fix      - Service cards in a row end level with the price at the bottom, and a narrow card wraps its rating and delivery time instead of cutting them off.
 * Fix      - A buyer's offline payment receipts are in the personal data export, and erasing the buyer keeps the receipt for the accounts with the payment reference blanked and deletes the uploaded proof file.
 * Fix      - Deleting an order's data also removes its payment receipt records, not only their files.
+* Fix      - The success tick after posting a buyer request now shows.
 * Security - The public checkout quote allows 10 new VAT number checks per 10 minutes per user or IP.
 * Dev      - New template vendor/profile-content.php holds the profile body; vendor/profile.php adds the theme header and footer around it.
 * Dev      - Every ability is one REST route dispatched one way; wpss/manage-favorites is replaced by wpss/list-favorites, wpss/add-favorite and wpss/remove-favorite.

@@ -1850,7 +1850,10 @@
       "verified": {
         "commit": "7ff9e810",
         "date": "2026-12-18"
-      }
+      },
+      "expects": [
+        "A buyer can attach files, remove one before posting, and the posted request keeps only the files left; the page says the request is live and links to My requests"
+      ]
     },
     {
       "id": "dashboard.edit-request",
@@ -1884,7 +1887,10 @@
       "verified": {
         "commit": "7ff9e810",
         "date": "2026-12-18"
-      }
+      },
+      "expects": [
+        "Saving waits while an attachment is still uploading and says so; once it finishes, the new title and every kept file are saved"
+      ]
     },
     {
       "id": "dashboard.services",
@@ -2886,7 +2892,10 @@
       "verified": {
         "commit": "7ff9e810",
         "date": "2026-12-18"
-      }
+      },
+      "expects": [
+        "Removing a service takes it out of the cart at once; with two or more services the checkout lists each one, and on a phone the order summary sits under the items"
+      ]
     },
     {
       "id": "public.checkout",
@@ -3044,7 +3053,10 @@
       "verified": {
         "commit": "7ff9e810",
         "date": "2026-12-18"
-      }
+      },
+      "expects": [
+        "The progress bar counts the answered questions (0, 1, 2 of 2); submitting saves the answers and the order moves to In progress"
+      ]
     },
     {
       "id": "public.order-extras",

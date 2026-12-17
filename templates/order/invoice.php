@@ -184,7 +184,7 @@ $wpss_buyer_name   = trim( ( $wpss_buyer['billing_first_name'] ?? '' ) . ' ' . (
 	</table>
 
 	<?php if ( $wpss_tax_info['included'] && $wpss_tax_info['amount'] > 0 ) : ?>
-		<p class="wpss-invoice__note"><?php esc_html_e( 'Prices include tax.', 'wp-sell-services' ); ?></p>
+		<p class="wpss-invoice__note"><?php esc_html_e( 'All prices include tax.', 'wp-sell-services' ); ?></p>
 	<?php endif; ?>
 
 	<p class="wpss-invoice__print"><button type="button" data-wpss-invoice-print><?php esc_html_e( 'Print / save as PDF', 'wp-sell-services' ); ?></button></p>
