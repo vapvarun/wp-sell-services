@@ -453,9 +453,10 @@ function wpss_get_currency_decimals( string $currency = '' ): int {
  * @param int   $vendor_id  Vendor user ID, for the rate filter.
  * @param int   $service_id Service post ID, for the rate filter.
  * @param int   $buyer_id   Who is buying, whose billing address picks the rate; 0 is the current user.
+ * @param bool|null $inclusive True when $base already includes the tax (an exact total), null for the setting.
  * @return array{rate: float, amount: float, base: float, total: float, net: float, included: bool, label: string, enabled: bool, components: array<int, array<string, mixed>>, country: string, state: string}
  */
-function wpss_calculate_tax( float $base, int $vendor_id = 0, int $service_id = 0, int $buyer_id = 0 ): array {
+function wpss_calculate_tax( float $base, int $vendor_id = 0, int $service_id = 0, int $buyer_id = 0, ?bool $inclusive = null ): array {
 	// A thin caller of the one quote (src/functions/tax.php), kept for its callers' shape.
 	$settings = wpss_tax_settings();
 	$quote    = wpss_tax_quote(
@@ -466,7 +467,9 @@ function wpss_calculate_tax( float $base, int $vendor_id = 0, int $service_id = 
 			'vendor_id' => $vendor_id,
 			'item_type' => 'service',
 			'item_id'   => $service_id,
-		)
+		),
+		null,
+		$inclusive
 	);
 
 	return array(

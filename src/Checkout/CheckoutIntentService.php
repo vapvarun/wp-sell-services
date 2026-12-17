@@ -335,11 +335,12 @@ class CheckoutIntentService {
 	 * @param float $addons_total Add-ons total.
 	 * @param int   $vendor_id    Vendor, when the service cannot say (proposals).
 	 * @param int   $buyer_id     The buyer, whose billing address picks the rate; 0 is the current user.
+	 * @param bool|null $inclusive True when the amounts already include the tax (an exact total), null for the setting.
 	 * @return array{subtotal:float,addons_total:float,tax:float,tax_rate:float,total:float,net:float,tax_included:bool,tax_label:string,tax_components:array<int, array<string, mixed>>,tax_country:string,tax_state:string}
 	 */
-	public static function price_line( int $service_id, float $subtotal, float $addons_total, int $vendor_id = 0, int $buyer_id = 0 ): array {
+	public static function price_line( int $service_id, float $subtotal, float $addons_total, int $vendor_id = 0, int $buyer_id = 0, ?bool $inclusive = null ): array {
 		$vendor_id = $vendor_id > 0 ? $vendor_id : (int) get_post_field( 'post_author', $service_id );
-		$tax       = wpss_calculate_tax( $subtotal + $addons_total, $vendor_id, $service_id, $buyer_id );
+		$tax       = wpss_calculate_tax( $subtotal + $addons_total, $vendor_id, $service_id, $buyer_id, $inclusive );
 
 		return array(
 			'subtotal'       => $subtotal,

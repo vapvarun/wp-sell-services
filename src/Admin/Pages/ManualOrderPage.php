@@ -801,22 +801,13 @@ class ManualOrderPage {
 		$addons_total = (float) $priced_addons['addons_total'];
 
 		// An exact total already includes the add-ons, so the subtotal is the rest.
-		if ( $total_override > 0 && $subtotal_input <= 0 ) {
+		if ( $total_override > 0 ) {
 			$subtotal = max( 0.0, $total_override - $addons_total );
 		}
 
-		// The buyer's billing address picks the rate, not the admin's.
-		$line = CheckoutIntentService::price_line( $service_id, $subtotal, $addons_total, $vendor_id, $customer_id );
-
-		if ( $total_override > 0 ) {
-			$line = array(
-				'total'        => $total_override,
-				'net'          => $total_override,
-				'tax'          => 0.0,
-				'tax_rate'     => 0.0,
-				'tax_included' => false,
-			) + $line;
-		}
+		// The buyer's billing address picks the rate, not the admin's. An exact total is what the buyer pays,
+		// so the buyer's tax is inside it, recorded and reported (a buyer who pays none is marked Tax exempt).
+		$line = CheckoutIntentService::price_line( $service_id, $subtotal, $addons_total, $vendor_id, $customer_id, $total_override > 0 ? true : null );
 
 		if ( (float) $line['total'] <= 0 ) {
 			return new \WP_Error( 'wpss_manual_order_no_price', __( 'Enter a price for this order: the package and service have none.', 'wp-sell-services' ) );

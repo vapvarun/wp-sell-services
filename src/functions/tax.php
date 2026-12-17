@@ -311,6 +311,27 @@ function wpss_tax_component_split( int $net, int $tax, array $components, int $s
 }
 
 /**
+ * What a rule's tax line is called: one tax, its name; several, the rule's own name (HST), else every
+ * tax's name ("GST + PST"). A several-tax rule saved before 2.1.0 was named after its first tax alone,
+ * which read as if it charged only that tax; that name is read as no name.
+ *
+ * @since 2.1.0
+ *
+ * @param string                           $label      The rule's saved name.
+ * @param array<int, array<string, mixed>> $components Its taxes.
+ * @return string '' when nothing names it.
+ */
+function wpss_tax_rule_label( string $label, array $components ): string {
+	$names = array_values( array_filter( array_map( static fn( $c ): string => trim( (string) ( $c['name'] ?? '' ) ), $components ) ) );
+	$label = trim( $label );
+	if ( count( $components ) < 2 ) {
+		return $names[0] ?? $label;
+	}
+
+	return '' !== $label && $label !== ( $names[0] ?? '' ) ? $label : implode( ' + ', $names );
+}
+
+/**
  * The owner's tax rule for a billing address, or null when none applies: a
  * rule for the country and state wins, then one for the whole country.
  *
@@ -759,8 +780,8 @@ function wpss_tax_resolve( array $context = array() ): array {
 		return $checked + $none;
 	}
 	$rule       = wpss_tax_rule_for( $context['billing_country'], $context['billing_state'] );
-	$rule       = wpss_tax_rule_for( $context['billing_country'], $context['billing_state'] );
-	$label      = $rule && '' !== $rule['label'] ? $rule['label'] : $settings['label'];
+	$label      = $rule ? wpss_tax_rule_label( (string) $rule['label'], $rule['components'] ) : '';
+	$label      = '' !== $label ? $label : $settings['label'];
 	$components = $rule ? $rule['components'] : array(
 		array(
 			'name'     => $settings['label'],

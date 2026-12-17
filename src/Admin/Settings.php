@@ -4596,8 +4596,8 @@ class Settings {
 			$rules[] = array(
 				'country'    => $country,
 				'state'      => $state,
-				// One tax: the rule is named by it. Several: the rule keeps its own name (HST), else the first tax's.
-				'label'      => ( 1 === count( $components ) && '' !== $components[0]['name'] ) || '' === $label ? $components[0]['name'] : $label,
+				// One tax: the rule is named by it. Several: its own name (HST), else every tax's ("GST + PST").
+				'label'      => wpss_tax_rule_label( $label, $components ),
 				'components' => $components,
 			);
 		}

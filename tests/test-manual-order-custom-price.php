@@ -42,4 +42,47 @@ $order->platform   = 'manual';
 $order->meta       = array();
 $check( 'order without a package reads Custom order', 'Custom order' === $order->get_package_name() );
 
+// An exact total is what the buyer pays: the buyer's tax is inside it and recorded, not dropped.
+$saved_rules = get_option( 'wbcom_tax_rules' );
+$saved_tax   = get_option( 'wpss_tax' );
+$buyer       = (int) get_users( array( 'role__not_in' => array( 'administrator' ), 'number' => 1, 'fields' => 'ID' ) )[0];
+$saved_addr  = array( get_user_meta( $buyer, 'billing_country', true ), get_user_meta( $buyer, 'billing_state', true ) );
+try {
+	update_option( 'wpss_tax', array_merge( (array) $saved_tax, array( 'own_rates' => 0 ) ) );
+	update_option(
+		'wbcom_tax_rules',
+		array(
+			'version'      => 1,
+			'enabled'      => true,
+			'inclusive'    => false,
+			'default_rate' => 10,
+			'rules'        => array(
+				array(
+					'country'    => 'CA',
+					'state'      => 'BC',
+					'label'      => 'GST',
+					'components' => array(
+						array( 'name' => 'GST', 'rate' => 5, 'compound' => false ),
+						array( 'name' => 'PST', 'rate' => 7, 'compound' => false ),
+					),
+				),
+			),
+		)
+	);
+	update_user_meta( $buyer, 'billing_country', 'CA' );
+	update_user_meta( $buyer, 'billing_state', 'BC' );
+	$taxed = $price->invoke( new ManualOrderPage(), $service, '0', 1, 0.0, array(), 56.00, 10.0, $buyer );
+	$line  = is_wp_error( $taxed ) ? array() : $taxed['line'];
+	$check( 'exact total 56.00 for a CA/BC buyer: still 56.00, with 6.00 GST + PST inside it (net 50.00)', 56.0 === (float) ( $taxed['total'] ?? 0 ) && 6.0 === (float) ( $line['tax'] ?? 0 ) && 50.0 === (float) ( $line['net'] ?? 0 ) && ! empty( $line['tax_included'] ) );
+	$meta = wpss_order_tax_meta( (float) $line['tax_rate'], (float) $line['tax'], (bool) $line['tax_included'], (string) $line['tax_label'], $line );
+	$check( '  recorded as taxed, each tax kept, so its milestones are taxed the same way', 'taxed' === $meta['tax_treatment'] && 2 === count( $meta['tax_components'] ?? array() ) );
+	$check( '  commission is taken on the net, never on the tax', 5.0 === (float) $taxed['platform_fee'] );
+	$check( 'a two-tax rule left named after its first tax reads "GST + PST"', 'GST + PST' === (string) $line['tax_label'] );
+} finally {
+	update_option( 'wbcom_tax_rules', $saved_rules );
+	update_option( 'wpss_tax', $saved_tax );
+	update_user_meta( $buyer, 'billing_country', $saved_addr[0] );
+	update_user_meta( $buyer, 'billing_state', $saved_addr[1] );
+}
+
 exit( $fails ? 1 : 0 );
