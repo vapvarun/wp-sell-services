@@ -132,6 +132,8 @@ class AbilitiesRegistrar {
 						),
 					),
 					'additionalProperties' => false,
+					// Called with no input at all, core validates this default instead of null.
+					'default'              => array(),
 				),
 				'output_schema'       => array(
 					'type'        => 'object',
@@ -339,6 +341,8 @@ class AbilitiesRegistrar {
 						),
 					),
 					'additionalProperties' => false,
+					// Called with no input at all, core validates this default instead of null.
+					'default'              => array(),
 				),
 				'output_schema'       => array(
 					'type'        => 'object',
@@ -427,6 +431,8 @@ class AbilitiesRegistrar {
 					'type'                 => 'object',
 					'properties'           => new \stdClass(),
 					'additionalProperties' => false,
+					// Called with no input at all, core validates this default instead of null.
+					'default'              => array(),
 				),
 				'output_schema'       => array(
 					'type'        => 'object',
@@ -721,6 +727,8 @@ class AbilitiesRegistrar {
 						),
 					),
 					'additionalProperties' => false,
+					// Called with no input at all, core validates this default instead of null.
+					'default'              => array(),
 				),
 				'output_schema'       => array(
 					'type'        => 'object',

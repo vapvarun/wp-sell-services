@@ -94,6 +94,21 @@ $seen = null;
 $abilities->execute_view_notifications( array( 'unread_only' => true ) );
 $check( 'unread_only asks the route for unread rows', array_key_exists( 'is_read', (array) ( $seen['params'] ?? array() ) ) && ! $seen['params']['is_read'] );
 
+// Called through core with no input at all: an ability whose input is all optional must accept it
+// (core validates the schema default, else null against type object). Admin, so permission passes.
+$admins = get_users( array( 'role' => 'administrator', 'number' => 1, 'fields' => 'ID' ) );
+wp_set_current_user( (int) ( $admins[0] ?? 0 ) );
+foreach ( wp_get_abilities() as $ability ) {
+	$name   = $ability->get_name();
+	$schema = $ability->get_input_schema();
+	if ( 0 !== strpos( $name, 'wpss/' ) || ! empty( $schema['required'] ) ) {
+		continue;
+	}
+	$result = $ability->execute();
+	$check( "{$name} runs with no input", ! ( is_wp_error( $result ) && 'ability_invalid_input' === $result->get_error_code() ), is_wp_error( $result ) ? $result->get_error_message() : '' );
+}
+wp_set_current_user( 0 );
+
 remove_filter( 'rest_request_before_callbacks', $stop, 10 );
 
 echo $fails ? "\n{$fails} failed\n" : "\nAll passed\n";
