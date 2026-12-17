@@ -29,6 +29,17 @@ defined( 'ABSPATH' ) || exit;
 abstract class AbstractPaymentGateway implements PaymentGatewayInterface {
 
 	/**
+	 * Does this gateway take sandbox payments (test keys)? Such a sale gets no invoice number.
+	 *
+	 * @since 2.1.0
+	 *
+	 * @return bool
+	 */
+	public function is_test_mode(): bool {
+		return false;
+	}
+
+	/**
 	 * Features this gateway has, read through supports().
 	 *
 	 * - manual_confirmation: the money arrives outside the site and the owner confirms it (Mark as paid,

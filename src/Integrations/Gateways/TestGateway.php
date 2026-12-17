@@ -26,6 +26,15 @@ defined( 'ABSPATH' ) || exit;
 class TestGateway extends AbstractPaymentGateway {
 
 	/**
+	 * Every payment here is a test.
+	 *
+	 * @return bool
+	 */
+	public function is_test_mode(): bool {
+		return true;
+	}
+
+	/**
 	 * Gateway ID.
 	 */
 	private const GATEWAY_ID = 'test';

@@ -2805,6 +2805,18 @@ class EmailService {
 
 
 	/**
+	 * Is a transaction open on this request? A second START TRANSACTION would commit it implicitly, so a
+	 * writer that needs one joins it instead (InvoiceService::assign()).
+	 *
+	 * @since 2.1.0
+	 *
+	 * @return bool
+	 */
+	public static function in_transaction(): bool {
+		return self::$in_transaction;
+	}
+
+	/**
 	 * Send the mail held for a committed transaction.
 	 *
 	 * Also bound to `shutdown`. Mail still held there, never released by a COMMIT, belongs to a transaction

@@ -343,8 +343,6 @@ class CheckoutIntentService {
 		$tax       = wpss_calculate_tax( $subtotal + $addons_total, $vendor_id, $service_id, $buyer_id, $inclusive );
 
 		return array(
-			// Whose billing the order freezes for its invoice (wpss_order_tax_meta()).
-			'buyer_id'       => $buyer_id > 0 ? $buyer_id : get_current_user_id(),
 			'subtotal'       => $subtotal,
 			'addons_total'   => $addons_total,
 			'tax'            => (float) $tax['amount'],
@@ -417,8 +415,6 @@ class CheckoutIntentService {
 				'vat_checked_at' => 'untaxed' === $terms['treatment'] ? (string) ( $terms['vat_checked_at'] ?? '' ) : '',
 			);
 		}
-
-		$line['buyer_id'] = (int) ( $parent->customer_id ?? 0 );
 
 		return array(
 			'subtotal' => $amount,

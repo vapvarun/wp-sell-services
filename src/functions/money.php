@@ -514,8 +514,7 @@ function wpss_calculate_tax( float $base, int $vendor_id = 0, int $service_id = 
  * @param bool                 $included Whether the price already includes the tax.
  * @param string               $label    Tax label; empty uses the current setting.
  * @param array<string, mixed> $terms    tax_components (each with its tax), tax_country, tax_state, and when
- *                                       charged no tax tax_exemption, tax_number, vat_status, vat_checked_at;
- *                                       buyer_id, whose billing details are frozen as `buyer` for the invoice.
+ *                                       charged no tax tax_exemption, tax_number, vat_status, vat_checked_at.
  * @return array<string, mixed>
  */
 function wpss_order_tax_meta( float $rate, float $amount, bool $included, string $label = '', array $terms = array() ): array {
@@ -542,11 +541,6 @@ function wpss_order_tax_meta( float $rate, float $amount, bool $included, string
 		if ( '' !== (string) ( $terms[ $key ] ?? '' ) ) {
 			$meta[ $key ] = (string) $terms[ $key ];
 		}
-	}
-	// The buyer as the invoice prints them, as they were at the sale.
-	$buyer = wpss_billing_snapshot( (int) ( $terms['buyer_id'] ?? 0 ) );
-	if ( $buyer ) {
-		$meta['buyer'] = $buyer;
 	}
 	$seller = array_filter( array_diff_key( wpss_business_details(), array_flip( array( 'version', 'logo_id' ) ) ) );
 	if ( $seller ) {

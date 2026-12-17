@@ -283,6 +283,9 @@ final class Plugin {
 		// no listener, so the retention setting never trimmed the table.
 		( new \WPSellServices\Services\AuditLogService() )->init();
 
+		// Invoices: numbered when an order is paid, printed at ?wpss_invoice=<id>.
+		( new \WPSellServices\Services\InvoiceService() )->init();
+
 		// Notification retention: read rows older than 90 days (UTC cutoff).
 		add_action(
 			\WPSellServices\Services\NotificationService::CLEANUP_HOOK,

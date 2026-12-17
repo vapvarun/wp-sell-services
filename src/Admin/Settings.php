@@ -1075,6 +1075,20 @@ class Settings {
 			'email'      => array( __( 'Email', 'wp-sell-services' ), 'email', '' ),
 			'phone'      => array( __( 'Phone', 'wp-sell-services' ), 'text', '' ),
 		);
+		add_settings_field(
+			'invoice_prefix',
+			__( 'Invoice number prefix', 'wp-sell-services' ),
+			array( $this, 'render_text_field' ),
+			'wpss_tax',
+			'wpss_business_section',
+			array(
+				'option_name' => 'wpss_tax',
+				'field'       => 'invoice_prefix',
+				'default'     => 'INV-',
+				'description' => __( 'Printed before the number on every invoice, for example INV-000042. Changing it affects new invoices only.', 'wp-sell-services' ),
+			)
+		);
+
 		foreach ( $business_fields as $key => $field ) {
 			add_settings_field(
 				'business_' . $key,
@@ -4465,6 +4479,9 @@ class Settings {
 		$sanitized['tax_rate']     = max( 0.0, min( 100.0, (float) $rate ) );
 		$sanitized['tax_included'] = ! empty( $input['tax_included'] );
 		$sanitized['tax_tips']     = ! empty( $input['tax_tips'] );
+		// Letters, digits and - _ / only, 0-12 long: it prints on every invoice and must stay readable.
+		$prefix                      = array_key_exists( 'invoice_prefix', $input ) ? (string) preg_replace( '/[^A-Za-z0-9\-_\/]/', '', (string) $input['invoice_prefix'] ) : (string) ( $stored['invoice_prefix'] ?? 'INV-' );
+		$sanitized['invoice_prefix'] = substr( $prefix, 0, 12 );
 
 		// Not the Tax tab (a programmatic update_option, or WordPress's second pass when the option is
 		// new): keep whether WPSS uses its own rates, its rules and the review note as given, else stored.

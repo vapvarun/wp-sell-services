@@ -153,7 +153,6 @@ class StandaloneOrderProvider implements OrderProviderInterface {
 									'tax_number'     => $tax['tax_number'] ?? '',
 									'vat_status'     => $tax['vat_status'] ?? '',
 									'vat_checked_at' => $tax['vat_checked_at'] ?? '',
-									'buyer_id'       => (int) $order_data['customer_id'],
 								)
 							),
 							'package_snapshot' => $package_snapshot,
@@ -424,7 +423,8 @@ class StandaloneOrderProvider implements OrderProviderInterface {
 		// Only written when it is not already set — a re-run of mark_as_paid()
 		// must not overwrite the address the buyer actually paid under.
 		if ( empty( $order->billing_address ) ) {
-			$billing = wpss_get_billing_address( (int) $order->customer_id );
+			// Every saved field, the tax number included: the invoice prints this copy (InvoiceService::buyer()).
+			$billing = wpss_billing_snapshot( (int) $order->customer_id );
 
 			if ( ! empty( array_filter( $billing ) ) ) {
 				$update_data['billing_address'] = wp_json_encode( $billing );
@@ -482,6 +482,14 @@ class StandaloneOrderProvider implements OrderProviderInterface {
 		}
 
 		if ( $result ) {
+			// A sandbox sale is no sale: frozen now, so it never gets an invoice number or counts in the tax report.
+			$gateway = wpss()->get_payment_gateway( (string) $payment_method );
+			if ( $gateway && method_exists( $gateway, 'is_test_mode' ) && $gateway->is_test_mode() ) {
+				\WPSellServices\Services\OrderService::write_meta_keys( $order_id, array( 'test_mode' => true ) );
+			}
+			// Numbered before the status hooks below send the paid emails, so they print the same number as the page.
+			\WPSellServices\Services\InvoiceService::assign( $order_id );
+
 			// Fire status-change hooks only for real service orders. Sub-orders
 			// manage their own lifecycle via their service handler on wpss_order_paid.
 			if ( ! $is_sub_order ) {

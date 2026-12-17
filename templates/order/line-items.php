@@ -114,3 +114,14 @@ $wpss_extras = ( new \WPSellServices\Database\Repositories\OrderRepository() )->
 		?>
 	</tfoot>
 </table>
+<?php $wpss_invoice_url = \WPSellServices\Services\InvoiceService::url( $wpss_order ); ?>
+<?php if ( '' !== $wpss_invoice_url ) : ?>
+	<p class="wpss-line-items__invoice">
+		<a href="<?php echo esc_url( $wpss_invoice_url ); ?>" target="_blank" rel="noopener">
+			<?php
+			/* translators: %s: invoice number */
+			echo esc_html( sprintf( __( 'View invoice %s', 'wp-sell-services' ), \WPSellServices\Services\InvoiceService::label( $wpss_order ) ) );
+			?>
+		</a>
+	</p>
+<?php endif; ?>

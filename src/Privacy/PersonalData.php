@@ -430,10 +430,12 @@ class PersonalData {
 			),
 			'billing'          => array(
 				'label'  => __( 'Marketplace billing addresses', 'wp-sell-services' ),
-				'sql'    => "SELECT id, order_number, billing_address FROM {$p}orders WHERE customer_id = %d AND billing_address IS NOT NULL AND billing_address <> '' ORDER BY id DESC",
+				'sql'    => "SELECT id, order_number, JSON_UNQUOTE( JSON_EXTRACT( meta, '$.invoice_number' ) ) AS invoice_number, billing_address FROM {$p}orders WHERE customer_id = %d AND billing_address IS NOT NULL AND billing_address <> '' ORDER BY id DESC",
 				'params' => 1,
 				'fields' => array(
 					'order_number'    => __( 'Order number', 'wp-sell-services' ),
+					// The invoice these details are printed on; a tax record kept with the order.
+					'invoice_number'  => __( 'Invoice number', 'wp-sell-services' ),
 					'billing_address' => array( __( 'Billing address', 'wp-sell-services' ), $flatten ),
 				),
 			),

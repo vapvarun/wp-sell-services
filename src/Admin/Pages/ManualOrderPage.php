@@ -675,6 +675,12 @@ class ManualOrderPage {
 		if ( 'paid' === $payment_status ) {
 			$data['paid_at'] = current_time( 'mysql', true );
 			$format[]        = '%s';
+			// Paid now, so the buyer's billing details are frozen now, as mark_as_paid() does for a checkout.
+			$billing = wpss_billing_snapshot( $customer_id );
+			if ( $billing ) {
+				$data['billing_address'] = wp_json_encode( $billing );
+				$format[]                = '%s';
+			}
 		}
 		if ( 'completed' === $status ) {
 			$data['completed_at'] = current_time( 'mysql', true );
@@ -728,6 +734,11 @@ class ManualOrderPage {
 		);
 		ob_start();
 		wpss_after_order_created( $order_id, $order_data );
+		if ( 'paid' === $payment_status ) {
+			// Created paid, so wpss_order_paid never fires for it: number its invoice here.
+			\WPSellServices\Services\InvoiceService::assign( $order_id );
+		}
+
 		do_action( 'wpss_order_status_changed', $order_id, $status, '' );
 		do_action( "wpss_order_status_{$status}", $order_id, '' );
 		ob_end_clean();

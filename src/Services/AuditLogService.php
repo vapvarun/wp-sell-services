@@ -61,6 +61,7 @@ class AuditLogService {
 		return array(
 			'order.status_change'            => __( 'Order status changed', 'wp-sell-services' ),
 			'order.paid'                     => __( 'Order paid', 'wp-sell-services' ),
+			'order.billing_revised'          => __( 'Invoice billing details revised', 'wp-sell-services' ),
 			'order.cancel'                   => __( 'Order cancelled', 'wp-sell-services' ),
 			'order.refund'                   => __( 'Order refunded', 'wp-sell-services' ),
 			'order.refund_pending'           => __( 'Refund to send by hand', 'wp-sell-services' ),
@@ -274,6 +275,25 @@ class AuditLogService {
 							'amount'    => (float) ( $withdrawal->amount ?? 0 ),
 							'method'    => (string) ( $withdrawal->method ?? '' ),
 						),
+					)
+				);
+			},
+			10,
+			3
+		);
+
+		add_action(
+			'wpss_order_billing_revised',
+			function ( int $order_id, array $before, array $after ): void {
+				$changed = array_keys( array_diff_assoc( $after, $before ) + array_diff_assoc( $before, $after ) );
+				$this->log(
+					'order.billing_revised',
+					'order',
+					$order_id,
+					array(
+						'action'     => 'revise',
+						'from_value' => (string) wp_json_encode( array_intersect_key( $before, array_flip( $changed ) ) ),
+						'to_value'   => (string) wp_json_encode( array_intersect_key( $after, array_flip( $changed ) ) ),
 					)
 				);
 			},

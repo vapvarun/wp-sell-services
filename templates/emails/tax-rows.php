@@ -1,7 +1,8 @@
 <?php
 /**
  * Email rows for an order's tax: one per tax ("GST (5%)", "PST (7%)"), or a zero row saying why none was
- * charged (reverse charge with the buyer's VAT number, tax exempt). Drawn before the Total by the order emails.
+ * charged (reverse charge with the buyer's VAT number, tax exempt). Drawn before the Total by the order emails,
+ * after the invoice row of a paid order the site collected (its number, linking the invoice page).
  *
  * Override: {theme}/wp-sell-services/emails/tax-rows.php
  *
@@ -17,6 +18,27 @@ defined( 'ABSPATH' ) || exit;
 if ( empty( $wpss_order ) ) {
 	return;
 }
+
+$wpss_invoice_url = \WPSellServices\Services\InvoiceService::url( $wpss_order );
+if ( '' !== $wpss_invoice_url ) :
+	?>
+	<tr>
+		<th style="padding: 12px; text-align: left; border-bottom: 1px solid #e5e5e5; font-weight: 600;"><?php esc_html_e( 'Invoice', 'wp-sell-services' ); ?></th>
+		<td style="padding: 12px; border-bottom: 1px solid #e5e5e5;"><a href="<?php echo esc_url( $wpss_invoice_url ); ?>"><?php echo esc_html( \WPSellServices\Services\InvoiceService::label( $wpss_order ) ); ?></a></td>
+	</tr>
+	<?php
+endif;
+
+$wpss_tax_info = wpss_get_order_tax( $wpss_order );
+// Tax on top: the subtotal the taxes were added to, so the rows add up to the Total below them.
+if ( $wpss_tax_info['amount'] > 0 && ! $wpss_tax_info['included'] ) :
+	?>
+	<tr>
+		<th style="padding: 12px; text-align: left; border-bottom: 1px solid #e5e5e5; font-weight: 600;"><?php esc_html_e( 'Subtotal', 'wp-sell-services' ); ?></th>
+		<td style="padding: 12px; border-bottom: 1px solid #e5e5e5;"><?php echo wp_kses_post( wpss_format_price( (float) $wpss_order->total - $wpss_tax_info['amount'], (string) $wpss_order->currency ) ); ?></td>
+	</tr>
+	<?php
+endif;
 
 foreach ( wpss_order_tax_rows( $wpss_order ) as $wpss_tax_row ) :
 	?>

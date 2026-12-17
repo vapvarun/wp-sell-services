@@ -1391,6 +1391,15 @@ class PayPalGateway extends AbstractPaymentGateway {
 	}
 
 	/**
+	 * Sandbox payments are test payments.
+	 *
+	 * @return bool
+	 */
+	public function is_test_mode(): bool {
+		return $this->is_sandbox_mode();
+	}
+
+	/**
 	 * Get API base URL.
 	 *
 	 * @return string

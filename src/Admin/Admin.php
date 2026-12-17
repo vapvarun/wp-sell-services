@@ -444,6 +444,7 @@ class Admin {
 		add_action( 'admin_post_wpss_disable_demo_payments', array( $this, 'disable_demo_payments' ) );
 		add_action( 'admin_post_wpss_export_orders', array( $this, 'export_orders_csv' ) );
 		add_action( 'admin_post_wpss_mark_refund_sent', array( $this, 'handle_mark_refund_sent' ) );
+		add_action( 'admin_post_wpss_revise_billing', array( $this, 'handle_revise_billing' ) );
 		add_action( 'admin_post_wpss_retry_refund', array( $this, 'handle_retry_refund' ) );
 		add_action( 'admin_post_wpss_assign_pending_refund', array( $this, 'handle_assign_pending_refund' ) );
 	}
@@ -668,6 +669,94 @@ class Admin {
 		}
 
 		wp_safe_redirect( add_query_arg( $args, admin_url( 'admin.php' ) ) );
+		exit;
+	}
+
+	/**
+	 * The invoice link and "Edit billing details" on the admin order screen: the buyer block of the issued
+	 * invoice, editable; amounts and taxes are not (a tax change is a refund).
+	 *
+	 * @since 2.1.0
+	 *
+	 * @param ServiceOrder $order The order.
+	 * @return void
+	 */
+	private function render_invoice_billing_form( ServiceOrder $order ): void {
+		$buyer   = \WPSellServices\Services\InvoiceService::buyer( $order );
+		$fields  = wpss_get_all_billing_field_definitions();
+		$revised = \WPSellServices\Services\InvoiceService::revised_at( $order );
+		?>
+		<details class="wpss-invoice-billing">
+			<summary><?php esc_html_e( 'Edit billing details', 'wp-sell-services' ); ?></summary>
+			<p class="description">
+				<?php esc_html_e( 'Corrects the buyer details printed on this invoice. The amounts and taxes do not change; to change the tax, refund the order.', 'wp-sell-services' ); ?>
+				<?php if ( '' !== $revised ) : ?>
+					<?php /* translators: %s: date */ ?>
+					<?php echo esc_html( sprintf( __( 'Last revised %s.', 'wp-sell-services' ), wpss_date_label( $revised ) ) ); ?>
+				<?php endif; ?>
+			</p>
+			<form method="post" action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>">
+				<input type="hidden" name="action" value="wpss_revise_billing">
+				<input type="hidden" name="order_id" value="<?php echo esc_attr( (string) $order->id ); ?>">
+				<?php wp_nonce_field( 'wpss_revise_billing_' . $order->id, 'wpss_revise_billing_nonce' ); ?>
+				<table class="form-table" role="presentation">
+					<?php foreach ( \WPSellServices\Services\InvoiceService::REVISABLE as $key ) : ?>
+						<tr>
+							<th scope="row"><label for="wpss-revise-<?php echo esc_attr( $key ); ?>"><?php echo esc_html( $fields[ $key ]['label'] ?? $key ); ?></label></th>
+							<td>
+								<?php if ( 'billing_country' === $key ) : ?>
+									<select id="wpss-revise-<?php echo esc_attr( $key ); ?>" name="billing[<?php echo esc_attr( $key ); ?>]">
+										<option value=""><?php esc_html_e( 'Choose a country', 'wp-sell-services' ); ?></option>
+										<?php foreach ( wpss_get_countries() as $code => $label ) : ?>
+											<option value="<?php echo esc_attr( $code ); ?>" <?php selected( $buyer[ $key ] ?? '', $code ); ?>><?php echo esc_html( $label ); ?></option>
+										<?php endforeach; ?>
+									</select>
+								<?php else : ?>
+									<input type="text" class="regular-text" id="wpss-revise-<?php echo esc_attr( $key ); ?>" name="billing[<?php echo esc_attr( $key ); ?>]" value="<?php echo esc_attr( $buyer[ $key ] ?? '' ); ?>">
+								<?php endif; ?>
+							</td>
+						</tr>
+					<?php endforeach; ?>
+				</table>
+				<?php submit_button( __( 'Save billing details', 'wp-sell-services' ), 'secondary', 'submit', false ); ?>
+			</form>
+		</details>
+		<?php
+	}
+
+	/**
+	 * The owner corrects the buyer's details on an issued invoice (InvoiceService::revise_buyer()).
+	 *
+	 * @since 2.1.0
+	 * @return void
+	 */
+	public function handle_revise_billing(): void {
+		$order_id = isset( $_POST['order_id'] ) ? absint( $_POST['order_id'] ) : 0;
+
+		if ( ! isset( $_POST['wpss_revise_billing_nonce'] ) || ! wp_verify_nonce( sanitize_text_field( wp_unslash( $_POST['wpss_revise_billing_nonce'] ) ), 'wpss_revise_billing_' . $order_id ) ) {
+			wp_die( esc_html__( 'Security check failed.', 'wp-sell-services' ), '', array( 'back_link' => true ) );
+		}
+		if ( ! current_user_can( 'manage_options' ) && ! current_user_can( 'wpss_manage_orders' ) ) {
+			wp_die( esc_html__( 'Permission denied.', 'wp-sell-services' ), '', array( 'back_link' => true ) );
+		}
+
+		$posted = isset( $_POST['billing'] ) && is_array( $_POST['billing'] ) ? map_deep( wp_unslash( $_POST['billing'] ), 'sanitize_text_field' ) : array();
+		$result = \WPSellServices\Services\InvoiceService::revise_buyer( $order_id, $posted, get_current_user_id() );
+		if ( is_wp_error( $result ) ) {
+			wp_die( esc_html( $result->get_error_message() ), '', array( 'back_link' => true ) );
+		}
+
+		wp_safe_redirect(
+			add_query_arg(
+				array(
+					'page'     => 'wpss-orders',
+					'action'   => 'view',
+					'order_id' => $order_id,
+					'updated'  => '1',
+				),
+				admin_url( 'admin.php' )
+			)
+		);
 		exit;
 	}
 
@@ -2858,6 +2947,10 @@ class Admin {
 									)
 								);
 								echo '</tfoot></table>';
+							}
+
+							if ( \WPSellServices\Services\InvoiceService::has_invoice( $order ) && ( current_user_can( 'manage_options' ) || current_user_can( 'wpss_manage_orders' ) ) ) {
+								$this->render_invoice_billing_form( $order );
 							}
 							?>
 							<?php if ( wpss_is_manual_payment_method( (string) ( $order->payment_method ?? '' ) ) && in_array( $order->platform ?? '', array( ServiceOrder::SUB_ORDER_TYPE_TIP, ServiceOrder::SUB_ORDER_TYPE_MILESTONE, ServiceOrder::SUB_ORDER_TYPE_EXTENSION ), true ) && 'paid' !== ( $order->payment_status ?? '' ) && empty( $order->paid_at ) ) : ?>

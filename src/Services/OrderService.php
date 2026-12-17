@@ -439,13 +439,22 @@ class OrderService {
 	 * @return array<string, mixed>
 	 */
 	/**
-	 * Write the order's refund-tax keys in place (JSON_SET; null removes a key), leaving the rest of its meta alone.
+	 * Write some of an order's meta keys in place (JSON_SET; null removes a key), leaving the rest of its meta
+	 * alone, so two writers of different keys never overwrite each other (refund tax, invoice number, buyer).
+	 *
+	 * @since 2.1.0
 	 *
 	 * @param int                  $order_id Order ID.
-	 * @param array<string, mixed> $keys     tax_refunded, tax_refunded_components.
+	 * @param array<string, mixed> $keys     Key => value; keys are plain snake_case names.
 	 */
-	private static function write_refund_tax_meta( int $order_id, array $keys ): void {
+	public static function write_meta_keys( int $order_id, array $keys ): void {
 		global $wpdb;
+
+		foreach ( array_keys( $keys ) as $key ) {
+			if ( ! preg_match( '/^[a-z_]+$/', (string) $key ) ) {
+				return; // The names are written into the SQL path.
+			}
+		}
 
 		$set    = array();
 		$remove = array();
@@ -603,7 +612,7 @@ class OrderService {
 		// gateway call above took time, and a copy of the whole meta read before it would undo other writers.
 		$tax_share = wpss_refund_tax_share( $order, $delta, $delta >= $remaining );
 		if ( $tax_share['meta'] ) {
-			self::write_refund_tax_meta( $order_id, $tax_share['meta'] );
+			self::write_meta_keys( $order_id, $tax_share['meta'] );
 		}
 
 		self::$refund_deltas[ $order_id ] = $delta;
@@ -645,7 +654,7 @@ class OrderService {
 			);
 			if ( $tax_share['meta'] ) {
 				// Back to the refund tax the order had before this refund (none: the keys go).
-				self::write_refund_tax_meta( $order_id, array_intersect_key( $order->meta, $tax_share['meta'] ) + array_fill_keys( array_keys( $tax_share['meta'] ), null ) );
+				self::write_meta_keys( $order_id, array_intersect_key( $order->meta, $tax_share['meta'] ) + array_fill_keys( array_keys( $tax_share['meta'] ), null ) );
 			}
 
 			wpss_log(

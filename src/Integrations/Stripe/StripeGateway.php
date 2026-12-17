@@ -1894,7 +1894,7 @@ class StripeGateway extends AbstractPaymentGateway {
 	 *
 	 * @return bool
 	 */
-	private function is_test_mode(): bool {
+	public function is_test_mode(): bool {
 		return ! empty( $this->settings['test_mode'] );
 	}
 

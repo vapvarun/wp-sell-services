@@ -464,6 +464,26 @@ class OrdersController extends RestController {
 			)
 		);
 
+		// The owner corrects the buyer's details on an issued invoice; amounts never change.
+		register_rest_route(
+			$this->namespace,
+			'/' . $this->rest_base . '/(?P<id>[\d]+)/billing',
+			array(
+				array(
+					'methods'             => 'PATCH',
+					'callback'            => array( $this, 'revise_billing' ),
+					'permission_callback' => static fn() => current_user_can( 'manage_options' ) || current_user_can( 'wpss_manage_orders' ),
+					'args'                => array_fill_keys(
+						\WPSellServices\Services\InvoiceService::REVISABLE,
+						array(
+							'type'              => 'string',
+							'sanitize_callback' => 'sanitize_text_field',
+						)
+					),
+				),
+			)
+		);
+
 		// Remove requirement file.
 		register_rest_route(
 			$this->namespace,
@@ -486,6 +506,30 @@ class OrdersController extends RestController {
 						),
 					),
 				),
+			)
+		);
+	}
+
+	/**
+	 * PATCH /orders/{id}/billing: revise the buyer block of an issued invoice.
+	 *
+	 * @since 2.1.0
+	 *
+	 * @param WP_REST_Request $request Request object.
+	 * @return WP_REST_Response|WP_Error
+	 */
+	public function revise_billing( WP_REST_Request $request ) {
+		$fields = array_intersect_key( $request->get_params(), array_flip( \WPSellServices\Services\InvoiceService::REVISABLE ) );
+		$buyer  = \WPSellServices\Services\InvoiceService::revise_buyer( (int) $request->get_param( 'id' ), $fields, get_current_user_id() );
+		if ( is_wp_error( $buyer ) ) {
+			return $buyer;
+		}
+		$order = wpss_get_order( (int) $request->get_param( 'id' ) );
+
+		return rest_ensure_response(
+			array(
+				'buyer'      => $buyer,
+				'revised_at' => $order ? \WPSellServices\Services\InvoiceService::revised_at( $order ) : '',
 			)
 		);
 	}
@@ -2296,6 +2340,12 @@ class OrdersController extends RestController {
 			// The tax inside `total`, from the same reader as the pay page and the
 			// emails. amount is 0 when the order carries none.
 			'tax'                 => $this->get_tax_payload( $order ),
+			// The invoice: its number (or the order number for an order paid before 2.1.0) and print page.
+			// Empty for an unpaid order and for one a shop (WooCommerce, EDD, FluentCart) took the money for.
+			'invoice'             => array(
+				'number' => \WPSellServices\Services\InvoiceService::has_invoice( $order ) ? \WPSellServices\Services\InvoiceService::label( $order ) : '',
+				'url'    => \WPSellServices\Services\InvoiceService::url( $order ),
+			),
 			// Revisions. Both numbers were already ON the order row and simply
 			// never exposed, so a client could not tell a buyer how many
 			// revisions were left before requesting one -- nor a vendor before
@@ -2646,6 +2696,12 @@ class OrdersController extends RestController {
 					),
 					'tax'          => array(
 						'description' => __( 'Tax included in the total: amount, amount_minor, rate, label, whether the price already included it, the rows the order shows (one per tax, or why none was charged), the place, the buyer\'s tax number and the refunded tax.', 'wp-sell-services' ),
+						'type'        => 'object',
+						'context'     => array( 'view', 'edit' ),
+						'readonly'    => true,
+					),
+					'invoice'      => array(
+						'description' => __( 'The invoice: number and print page url. Empty for an unpaid order and one a shop took the money for.', 'wp-sell-services' ),
 						'type'        => 'object',
 						'context'     => array( 'view', 'edit' ),
 						'readonly'    => true,
