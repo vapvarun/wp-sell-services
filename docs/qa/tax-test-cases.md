@@ -14,7 +14,7 @@ Each test is listed with the automated test that covers it. Browser runs go at 1
 | 7 | Test sales | no invoice, not in the tax report or Analytics revenue; still in vendor earnings | test-revenue-test-sales |
 | 8 | Gateway keys | refused or unchecked new keys are off checkout; keys from before 2.1.0 stay offered | test-gateway-key-check |
 | 9 | Remove a saved secret | tick plus save clears it; blank keeps it | test-secret-remove |
-| 10 | Stripe Connect | application fee = total - vendor earnings (commission + tax); a refund returns the fee's tax share once per refund id | Pro test-connect-suborder-fee-pretax, test-connect-refund-fee-tax |
+| 10 | Stripe Connect | application fee = total - vendor earnings (commission + tax); a refund sends refund_application_fee=true, so Stripe returns the fee pro rata and the vendor nets their WPSS earnings | Pro test-connect-suborder-fee-pretax, test-connect-refund-returns-fee-pro-rata |
 | 11 | Real Stripe sandbox | checkout, receipt, invoice, partial refund recorded in `real-processor/2.1.0.md` | manual |
 
 Run one: `wp eval-file wp-content/plugins/wp-sell-services/tests/<name>.php`.
