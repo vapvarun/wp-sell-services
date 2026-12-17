@@ -129,8 +129,11 @@ $0.62 PST). The parts always add up to exactly the tax collected.
 
 With Stripe Connect the platform is the seller, so the tax stays with the
 platform inside its application fee; the vendor receives their earnings
-before tax. When a sale is refunded, the platform refunds the tax share of
-its fee and keeps its commission.
+before tax. When a sale is refunded, Stripe gives back the platform's fee in
+proportion to the refund (its commission and the tax it holds), so the vendor
+keeps at Stripe exactly the earnings WP Sell Services shows. A site that wants
+to keep its whole fee on refunds can turn this off with the
+`wpss_stripe_refund_args` filter.
 
 ### Payment keys are checked when you save them
 

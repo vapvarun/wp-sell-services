@@ -526,53 +526,6 @@ class StripeGateway extends AbstractPaymentGateway {
 	}
 
 	/**
-	 * Give back part of the platform's application fee on a refunded Connect charge.
-	 *
-	 * A Connect refund reverses the vendor's transfer, so the vendor funds the whole refund while the
-	 * platform's fee holds the order's tax. The platform keeps its commission but returns the tax share
-	 * of each refund (owner, 2026-12-17). The caller decides the amount; this only moves it.
-	 *
-	 * @since 2.1.0
-	 *
-	 * @param string $refund_id Stripe refund id (re_...).
-	 * @param float  $amount    Amount to give back, in major units.
-	 * @param string $currency  Currency code.
-	 * @return array{success: bool, fee_refund_id?: string, error?: string}
-	 */
-	public function refund_application_fee_share( string $refund_id, float $amount, string $currency ): array {
-		$refund = $this->api_request( 'refunds/' . rawurlencode( $refund_id ) . '?expand[]=charge', array(), 'GET' );
-		$fee    = $refund['charge']['application_fee'] ?? '';
-		$fee    = is_array( $fee ) ? (string) ( $fee['id'] ?? '' ) : (string) $fee;
-		if ( isset( $refund['error'] ) || '' === $fee ) {
-			return array(
-				'success' => false,
-				'error'   => (string) ( $refund['error']['message'] ?? __( 'The charge has no application fee.', 'wp-sell-services' ) ),
-			);
-		}
-
-		$response = $this->api_request(
-			'application_fees/' . rawurlencode( $fee ) . '/refunds',
-			array(
-				'amount'   => $this->format_amount( $amount, $currency ),
-				'metadata' => array( 'wpss_refund_id' => $refund_id ),
-			),
-			'POST',
-			'wpss-fee-tax-' . $refund_id
-		);
-		if ( isset( $response['error'] ) ) {
-			return array(
-				'success' => false,
-				'error'   => (string) ( $response['error']['message'] ?? __( 'The fee refund failed.', 'wp-sell-services' ) ),
-			);
-		}
-
-		return array(
-			'success'       => true,
-			'fee_refund_id' => (string) ( $response['id'] ?? '' ),
-		);
-	}
-
-	/**
 	 * Build the argument array for a POST /v1/refunds request.
 	 *
 	 * Stripe Connect semantics for destination charges (PaymentIntents created
@@ -584,10 +537,12 @@ class StripeGateway extends AbstractPaymentGateway {
 	 *   platform out of pocket, so this gateway defaults it to TRUE for
 	 *   Connect split payments. On partial refunds Stripe reverses the
 	 *   transfer proportionally — only the flag needs to be passed.
-	 * - `refund_application_fee` — when true, the platform's application fee
-	 *   is also refunded. Stripe's API default is FALSE; this gateway keeps
-	 *   FALSE so the platform retains its commission (common marketplace
-	 *   policy). Override per refund via the `wpss_stripe_refund_args` filter.
+	 * - `refund_application_fee` — when true, Stripe also refunds the platform's
+	 *   application fee (commission and the tax it holds) in proportion to the
+	 *   amount refunded. Sent TRUE (owner, 2026-12-17): the platform gives back
+	 *   its share as the wallet path does, so the vendor nets at Stripe what
+	 *   WPSS reports. A site that keeps its whole fee sets it false through the
+	 *   `wpss_stripe_refund_args` filter.
 	 *
 	 * Both flags are sent only when the original PaymentIntent was a Connect
 	 * split (detected via `transfer_data.destination` on the retrieved
@@ -624,15 +579,15 @@ class StripeGateway extends AbstractPaymentGateway {
 		// (injected by Pro via the wpss_stripe_payment_intent_args filter).
 		if ( ! empty( $payment_intent['transfer_data']['destination'] ) ) {
 			$args['reverse_transfer']       = true;
-			$args['refund_application_fee'] = false;
+			$args['refund_application_fee'] = true;
 		}
 
 		/**
 		 * Filter the Stripe refund request arguments.
 		 *
 		 * Lets platforms (and Pro) override the Connect refund flags per
-		 * refund — e.g. set `refund_application_fee` to true to return the
-		 * platform commission to the customer, or `reverse_transfer` to
+		 * refund — e.g. set `refund_application_fee` to false to keep the
+		 * whole platform fee on a refund, or `reverse_transfer` to
 		 * false to fund the refund from the platform balance instead of the
 		 * connected vendor account.
 		 *
