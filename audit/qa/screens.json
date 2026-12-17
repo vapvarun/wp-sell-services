@@ -1009,7 +1009,9 @@
       "verified": {
         "commit": "7ff9e810",
         "date": "2026-12-18"
-      }
+      },
+      "optional": true,
+      "note": "Free only: ProTeaser returns early when WPSS_PRO_VERSION is defined, so with Pro active the page is not registered and nothing links to it."
     },
     {
       "id": "admin.subscriptions",
@@ -2500,7 +2502,7 @@
       "id": "public.vendor-profile",
       "area": "public",
       "title": "Vendor profile",
-      "path": "/vendors-2/?vendor=<id|slug> (also /provider/<slug>/)",
+      "path": "/vendors-2/?vendor=<user_nicename> (also /provider/<slug>/)",
       "roles": [
         "(logged out)",
         "subscriber"
