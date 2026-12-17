@@ -1089,7 +1089,7 @@ class OrderRepository extends AbstractRepository {
 		// read $9.83 instead of $14.87).
 		$share = "CASE WHEN {$credited} THEN 1 WHEN total > 0 THEN ( total - {$refund} ) / total ELSE 0 END";
 		// The tax inside revenue: what each order froze (meta.tax_amount) less the tax its refunds gave back.
-		$tax_key = static fn( string $key ): string => "COALESCE( CAST( JSON_UNQUOTE( JSON_EXTRACT( meta, '$.{$key}' ) ) AS DECIMAL( 20, 6 ) ), 0 )";
+		$tax_key = static fn( string $key ): string => "COALESCE( CAST( " . wpss_order_meta_sql( $key ) . " AS DECIMAL( 20, 6 ) ), 0 )";
 		$tax     = $tax_key( 'tax_amount' ) . ' - ' . $tax_key( 'tax_refunded' );
 
 		$where  = array(

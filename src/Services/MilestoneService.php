@@ -886,7 +886,7 @@ class MilestoneService {
 		// phases for weeks while the vendor produces deliverables. Only
 		// ad-hoc milestones the vendor proposed mid-flight without buyer
 		// commitment go to the abandon-cron. The marker is stored in the
-		// sub-order's meta JSON; we filter on the JSON text so the
+		// sub-order's meta JSON; we read that key (wpss_order_meta_sql) so the
 		// cleanup stays a single SQL statement.
 
 		/*
@@ -904,11 +904,11 @@ class MilestoneService {
 				AND status = %s
 				AND created_at < %s
 				AND NOT {$manual}
-				AND ( meta IS NULL OR meta NOT LIKE %s )",
+				AND COALESCE( " . wpss_order_meta_sql( 'is_contract_milestone' ) . ", '' ) NOT IN ( %s, '1' )",
 				self::ORDER_TYPE,
 				'pending_payment',
 				$threshold,
-				'%"is_contract_milestone":true%'
+				'true'
 			)
 		);
 
@@ -925,12 +925,12 @@ class MilestoneService {
 				AND status = %s
 				AND created_at < %s
 				AND NOT {$manual}
-				AND ( meta IS NULL OR meta NOT LIKE %s )",
+				AND COALESCE( " . wpss_order_meta_sql( 'is_contract_milestone' ) . ", '' ) NOT IN ( %s, '1' )",
 				current_time( 'mysql', true ),
 				self::ORDER_TYPE,
 				'pending_payment',
 				$threshold,
-				'%"is_contract_milestone":true%'
+				'true'
 			)
 		);
 

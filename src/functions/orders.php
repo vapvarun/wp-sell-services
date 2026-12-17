@@ -642,6 +642,25 @@ function wpss_is_test_sale( object $order ): bool {
 }
 
 /**
+ * SQL for one key of an order's meta JSON, as text: NULL when the key is absent or the meta is not JSON.
+ *
+ * Always read a meta key this way, never with LIKE on the text: MySQL's JSON_SET rewrites the whole
+ * document as "key": value (with a space), so a text match misses every row it has touched.
+ *
+ * @since 2.1.0
+ *
+ * @param string $key    Meta key (letters, digits, underscores).
+ * @param string $column Column holding the JSON, optionally table-qualified.
+ * @return string SQL expression.
+ */
+function wpss_order_meta_sql( string $key, string $column = 'meta' ): string {
+	$key    = (string) preg_replace( '/[^A-Za-z0-9_]/', '', $key );
+	$column = (string) preg_replace( '/[^A-Za-z0-9_.]/', '', $column );
+
+	return "JSON_UNQUOTE( JSON_EXTRACT( IF( JSON_VALID( {$column} ), {$column}, NULL ), '$.{$key}' ) )";
+}
+
+/**
  * wpss_is_test_sale() as a predicate on the orders table: true for a test sale.
  *
  * @since 2.1.0
@@ -649,7 +668,7 @@ function wpss_is_test_sale( object $order ): bool {
  * @return string SQL to AND (or AND NOT) into a WHERE clause on wpss_orders.
  */
 function wpss_test_sale_sql(): string {
-	return "( COALESCE( payment_method, '' ) = 'test' OR COALESCE( JSON_UNQUOTE( JSON_EXTRACT( meta, '$.test_mode' ) ), '' ) IN ( 'true', '1' ) )";
+	return "( COALESCE( payment_method, '' ) = 'test' OR COALESCE( " . wpss_order_meta_sql( 'test_mode' ) . ", '' ) IN ( 'true', '1' ) )";
 }
 
 /**
