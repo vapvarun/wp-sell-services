@@ -215,8 +215,12 @@
 			if ( e.target.closest( 'input, select, textarea, button:not(.wpss-card__toggle)' ) ) {
 				return;
 			}
-			var card = head.closest( '.wpss-card[data-gateway]' );
-			card.classList.toggle( 'is-collapsed' );
+			var card   = head.closest( '.wpss-card[data-gateway]' );
+			var toggle = head.querySelector( '.wpss-card__toggle' );
+			var open   = ! card.classList.toggle( 'is-collapsed' );
+			if ( toggle ) {
+				toggle.setAttribute( 'aria-expanded', open ? 'true' : 'false' );
+			}
 		} );
 	} );
 } )();

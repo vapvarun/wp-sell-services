@@ -1057,7 +1057,7 @@ class OfflineGateway extends AbstractPaymentGateway {
 						<?php $wpss_reference = self::payment_reference( $order ); ?>
 						<?php if ( '' !== $wpss_reference ) : ?>
 							<tr>
-								<th><?php esc_html_e( 'Reference', 'wp-sell-services' ); ?></th>
+								<th><?php esc_html_e( 'Payment reference', 'wp-sell-services' ); ?></th>
 								<td><?php echo esc_html( $wpss_reference ); ?></td>
 							</tr>
 						<?php endif; ?>

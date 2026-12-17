@@ -323,6 +323,8 @@ Full tax support: rates by country and state, invoices, a tax report, exempt buy
 * Fix      - Every settings field is named by its row title for screen readers, including each payment gateway's keys and fees.
 * Fix      - The browser tab on each dashboard page names its section, as the page heading does.
 * Fix      - A payment receipt for an approved offline payment shows the bank reference the buyer typed, not an internal id.
+* Fix      - The payment reference has one name, Payment reference, on the buyer's receipt, the order page and the admin order screen.
+* Fix      - Each payment method panel in settings is named after its method, and screen readers hear whether it is open.
 * Dev      - wpss_tax_quote() is the one tax formula and wpss_tax_settings() the one reader, shared with the other Wbcom plugins through the wbcom_tax_rules and wbcom_business_details options.
 * Dev      - New wpss_order_meta_sql() reads one order meta key in SQL; use it instead of LIKE on the meta text.
 * Dev      - New filter wpss_stripe_webhook_retry lets a Stripe webhook listener ask Stripe to resend an event it could not handle yet.

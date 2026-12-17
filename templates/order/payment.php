@@ -45,7 +45,7 @@ if ( $wpss_by_phase ) {
 <?php $wpss_reference = \WPSellServices\Integrations\Gateways\OfflineGateway::payment_reference( $wpss_order ); ?>
 <?php if ( '' !== $wpss_reference ) : ?>
 	<div class="wpss-order-detail-item">
-		<span class="wpss-order-detail-item__label"><?php esc_html_e( 'Transaction ID', 'wp-sell-services' ); ?></span>
+		<span class="wpss-order-detail-item__label"><?php esc_html_e( 'Payment reference', 'wp-sell-services' ); ?></span>
 		<span class="wpss-order-detail-item__value wpss-order-detail-item__value--id"><?php echo esc_html( $wpss_reference ); ?></span>
 	</div>
 <?php endif; ?>

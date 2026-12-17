@@ -2450,7 +2450,7 @@ class Settings {
 				<span class="wpss-gateway-badge <?php echo esc_attr( $badge_class ); ?>" data-card-status data-on="<?php esc_attr_e( 'Enabled', 'wp-sell-services' ); ?>" data-off="<?php esc_attr_e( 'Disabled', 'wp-sell-services' ); ?>">
 					<?php echo esc_html( $badge_text ); ?>
 				</span>
-				<button type="button" class="wpss-card__toggle" aria-label="<?php esc_attr_e( 'Toggle', 'wp-sell-services' ); ?>">
+				<button type="button" class="wpss-card__toggle" aria-expanded="<?php echo $collapsed ? 'false' : 'true'; ?>" aria-label="<?php /* translators: %s: payment method name, e.g. Stripe */ echo esc_attr( sprintf( __( '%s settings', 'wp-sell-services' ), $title ) ); ?>">
 					<i data-lucide="chevron-down"></i>
 				</button>
 			</div>
