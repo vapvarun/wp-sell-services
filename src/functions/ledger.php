@@ -96,7 +96,9 @@ function wpss_get_ledger_non_earning_types(): array {
 	 *
 	 * @param string[] $types Credit types excluded from total earned and clearance.
 	 */
-	$types = apply_filters( 'wpss_ledger_non_earning_types', array( 'balance_write_off' ) );
+	// A payout PayPal sent back is the vendor's own money returning, not a new earning. Listed in Free, like the
+	// rail debit types, so the rows read right with Pro off (Basecamp 10615775894).
+	$types = apply_filters( 'wpss_ledger_non_earning_types', array( 'balance_write_off', 'paypal_payout_return' ) );
 
 	return array_values( array_unique( array_map( 'sanitize_key', (array) $types ) ) );
 }
