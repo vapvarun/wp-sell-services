@@ -63,4 +63,10 @@ $d = $order(
 ( new OrderWorkflowManager() )->handle_order_cancelled( $d, 'in_progress' );
 $check( 'KWD: cancel after 2.005 refunded asks for 10.340', 10.34 === round( $asked( $d ), 3 ), (string) $asked( $d ) );
 
+// 5. The refund engine reads "already refunded" through the one reader: a payment marked refunded with no
+//    amount recorded (the full-refund NULL state) is refunded in full already, so a second refund is refused.
+$e   = $order( array( 'status' => 'completed', 'payment_status' => 'refunded' ) );
+$res = ( new \WPSellServices\Services\OrderService() )->refund( $e, null, \WPSellServices\Models\ServiceOrder::STATUS_REFUNDED );
+$check( 'refund engine refuses an order whose payment is already refunded in full (NULL amount)', is_array( $res ) && false === $res['ok'] && 'refused' === $res['outcome'], wp_json_encode( $res ) );
+
 echo $fails ? "\n{$fails} failed\n" : "\nAll passed\n";

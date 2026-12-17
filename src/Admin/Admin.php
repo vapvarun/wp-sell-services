@@ -3199,7 +3199,7 @@ class Admin {
 									<?php wp_nonce_field( 'wpss_assign_pending_refund_' . $order_id, 'wpss_assign_refund_nonce' ); ?>
 									<p>
 										<label for="wpss-assign-refund-<?php echo esc_attr( (string) $order_id ); ?>"><strong><?php esc_html_e( 'Amount for this service', 'wp-sell-services' ); ?></strong></label><br>
-										<input type="number" id="wpss-assign-refund-<?php echo esc_attr( (string) $order_id ); ?>" name="amount" min="0" step="0.01" max="<?php echo esc_attr( (string) round( (float) $wpss_unassigned['remaining'], wpss_get_currency_decimals( (string) $order->currency ) ) ); ?>" value="<?php echo esc_attr( (string) round( (float) $wpss_unassigned['remaining'], wpss_get_currency_decimals( (string) $order->currency ) ) ); ?>" style="width: 140px;">
+										<input type="number" id="wpss-assign-refund-<?php echo esc_attr( (string) $order_id ); ?>" name="amount" min="0" step="0.01" max="<?php echo esc_attr( (string) (float) $wpss_unassigned['remaining'] ); ?>" value="<?php echo esc_attr( (string) (float) $wpss_unassigned['remaining'] ); ?>" style="width: 140px;">
 									</p>
 									<?php submit_button( __( 'Assign to this service', 'wp-sell-services' ), 'primary', 'submit', false, array( 'id' => 'wpss-order-assign-service' ) ); ?>
 								</form>
@@ -3211,8 +3211,8 @@ class Admin {
 					<?php if ( '' === $wpss_money_rail && current_user_can( 'manage_options' ) && wpss_order_is_refundable( $order ) ) : ?>
 						<?php
 						$wpss_already_refunded = wpss_get_order_refunded_amount( $order );
-						// Rounded to the currency, so the field never carries float noise (40.399999999).
-						$wpss_refundable_left  = round( max( 0, (float) $order->total - $wpss_already_refunded ), wpss_get_currency_decimals( (string) $order->currency ) );
+						// Worked out in minor units (the money rule: compare and subtract stored amounts as integers).
+						$wpss_refundable_left  = wpss_amount_from_minor_units( max( 0, wpss_amount_to_minor_units( (float) $order->total, (string) $order->currency ) - wpss_amount_to_minor_units( $wpss_already_refunded, (string) $order->currency ) ), (string) $order->currency );
 						?>
 						<div class="postbox">
 							<h2 class="hndle" style="padding: 0 12px;"><?php esc_html_e( 'Admin actions', 'wp-sell-services' ); ?></h2>

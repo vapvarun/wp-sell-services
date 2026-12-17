@@ -528,14 +528,17 @@ class OrderService {
 
 		$table    = $wpdb->prefix . 'wpss_orders';
 		$total    = (float) $order->total;
-		$decimals = wpss_get_currency_decimals( (string) ( $order->currency ?? '' ) );
+		$currency = (string) ( $order->currency ?? '' );
 
 		// Refunds ACCUMULATE. `refunded_amount` is the running total; this call
-		// adds one event to it. What is left is what can still go back.
-		$previous  = ServiceOrder::STATUS_REFUNDED === $order->status ? $total : (float) ( $order->refunded_amount ?? 0 );
-		$remaining = round( $total - $previous, $decimals );
+		// adds one event to it. What is left is what can still go back. Read through
+		// the one refund reader and counted in minor units (the money rule).
+		$total_m     = wpss_amount_to_minor_units( $total, $currency );
+		$previous_m  = ServiceOrder::STATUS_REFUNDED === $order->status ? $total_m : wpss_amount_to_minor_units( wpss_get_order_refunded_amount( $order ), $currency );
+		$remaining_m = $total_m - $previous_m;
+		$amount_m    = null === $amount ? 0 : wpss_amount_to_minor_units( $amount, $currency );
 
-		if ( $remaining <= 0 ) {
+		if ( $remaining_m <= 0 ) {
 			wpss_log( sprintf( 'Refused a refund on order %d: the full total %s is already refunded.', $order_id, (string) $total ), 'error' );
 			return $result( false, 'refused', 0.0, (string) $order->status, null, __( 'This order has already been refunded in full.', 'wp-sell-services' ) );
 		}
@@ -551,7 +554,7 @@ class OrderService {
 		// instruction, and one for the whole total is a full refund - the caller
 		// should say so, rather than leave a row that claims both.
 		if ( ServiceOrder::STATUS_PARTIALLY_REFUNDED === $status
-			&& ( null === $amount || $amount <= 0 || $amount >= $total ) ) {
+			&& ( $amount_m <= 0 || $amount_m >= $total_m ) ) {
 			wpss_log(
 				sprintf(
 					'Refused a partial refund on order %d: amount %s is not between 0 and the order total %s.',
@@ -569,15 +572,15 @@ class OrderService {
 		// is recorded as one; a larger amount is clamped to what is left rather
 		// than trusted - it would otherwise claw back more from the vendor than
 		// they ever earned. NULL / 0 for a full refund means "the remainder".
-		$delta = ( null === $amount || $amount <= 0 || $amount >= $remaining )
-			? $remaining
-			: round( $amount, $decimals );
+		$delta_m = ( $amount_m <= 0 || $amount_m >= $remaining_m ) ? $remaining_m : $amount_m;
+		$closes  = $delta_m >= $remaining_m;
 
-		if ( $delta >= $remaining ) {
+		if ( $closes ) {
 			$status = ServiceOrder::STATUS_REFUNDED;
 		}
 
-		$cumulative = round( $previous + $delta, $decimals );
+		$delta      = wpss_amount_from_minor_units( $delta_m, $currency );
+		$cumulative = wpss_amount_from_minor_units( $previous_m + $delta_m, $currency );
 
 		// Refuse before any money moves if the order may not take this status.
 		// Asking afterwards is how a refunded buyer ended up on an order that
@@ -590,7 +593,7 @@ class OrderService {
 		$gateway = null;
 
 		if ( ! $settled_at_rail ) {
-			$gateway = ( new OrderWorkflowManager() )->refund_at_gateway( $order, $delta, $delta < $remaining );
+			$gateway = ( new OrderWorkflowManager() )->refund_at_gateway( $order, $delta, ! $closes );
 
 			if ( is_array( $gateway ) && empty( $gateway['success'] ) && empty( $gateway['manual'] ) ) {
 				$message = (string) ( $gateway['message'] ?? '' );
@@ -618,7 +621,7 @@ class OrderService {
 
 		// The refund's tax, tax by tax (wpss_refund_tax_share()). Only these keys are written, in place: the
 		// gateway call above took time, and a copy of the whole meta read before it would undo other writers.
-		$tax_share = wpss_refund_tax_share( $order, $delta, $delta >= $remaining );
+		$tax_share = wpss_refund_tax_share( $order, $delta, $closes );
 		// Each refund is kept with its date, so the tax report puts it in the period it happened in, not the sale's
 		// (a refund next quarter must not rewrite a period already filed). Under the per-order refund lock.
 		$events   = is_array( $order->meta['refund_events'] ?? null ) ? $order->meta['refund_events'] : array();
