@@ -313,9 +313,9 @@ class AbilitiesRegistrar {
 			),
 			'wpss/decline-order-cancellation'  => array(
 				'label'       => __( 'Decline a cancellation', 'wp-sell-services' ),
-				'description' => __( 'Refuse the cancellation the other side asked for, so the order goes on.', 'wp-sell-services' ),
+				'description' => __( 'Refuse the cancellation the other side asked for. When the buyer declines, work continues; when the vendor declines, a dispute opens for the site owner to decide.', 'wp-sell-services' ),
 				'route'       => 'POST orders/{order_id}/reject-cancellation',
-				'input'       => array( 'reason' => $text( __( 'Why the order should go on.', 'wp-sell-services' ) ) ),
+				'input'       => array( 'reason' => $text( __( 'Why you are declining. When the vendor declines, this becomes the dispute description.', 'wp-sell-services' ) ) ),
 				'required'    => array( 'reason' ),
 				'who'         => 'member',
 				'kind'        => 'write',
