@@ -800,6 +800,7 @@ class EarningsService {
 		}
 
 		$withdrawal_id = (int) $written['withdrawal_id'];
+		$amount        = (float) $written['amount']; // What was stored, in whole minor units.
 
 		// Notify admin (respects email settings) and give the vendor a row.
 		( new EmailService() )->send_withdrawal_notification( $vendor_id, $amount, $withdrawal_id );
@@ -826,6 +827,7 @@ class EarningsService {
 			'success'       => true,
 			'message'       => __( 'Withdrawal request submitted successfully.', 'wp-sell-services' ),
 			'withdrawal_id' => $withdrawal_id,
+			'amount'        => $amount,
 		);
 	}
 
@@ -999,6 +1001,20 @@ class EarningsService {
 			'withdrawal_id' => (int) $wpdb->insert_id,
 			'amount'        => $amount,
 		);
+	}
+
+	/**
+	 * One withdrawal row by id, as stored.
+	 *
+	 * @since 2.1.0
+	 *
+	 * @param int $withdrawal_id Withdrawal ID.
+	 * @return array<string, mixed> Empty when there is no such row.
+	 */
+	public function get_withdrawal( int $withdrawal_id ): array {
+		global $wpdb;
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
+		return (array) $wpdb->get_row( $wpdb->prepare( "SELECT * FROM {$wpdb->prefix}wpss_withdrawals WHERE id = %d", $withdrawal_id ), ARRAY_A );
 	}
 
 	/**

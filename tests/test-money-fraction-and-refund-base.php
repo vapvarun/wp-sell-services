@@ -24,13 +24,14 @@ $check = static function ( string $label, bool $ok ) use ( &$fails ): void {
 	$fails += $ok ? 0 : 1;
 };
 
-// 1. Withdrawal fraction.
+// 1. Withdrawal fraction: the private writer, then the REST route's 201 body.
 $vendor = get_user_by( 'login', 'wpss_vendor_maya' );
-if ( $vendor ) {
+if ( $vendor && ( new \WPSellServices\Services\EarningsService() )->count_open_withdrawals( $vendor->ID ) ) {
+	echo "SKIP withdrawal checks: Maya already has an open withdrawal (another session's fixture)\n";
+} elseif ( $vendor ) {
 	$service   = new \WPSellServices\Services\EarningsService();
 	$available = (float) $service->get_summary( $vendor->ID )['available_balance'];
 	$writer    = new ReflectionMethod( $service, 'write_withdrawal' );
-	$writer->setAccessible( true );
 	$result = $writer->invoke( $service, $vendor->ID, $available + 0.004, '', array(), false );
 	$id     = (int) ( $result['withdrawal_id'] ?? 0 );
 	if ( $id ) {
@@ -41,6 +42,25 @@ if ( $vendor ) {
 	} else {
 		$check( 'withdrawal written (' . ( $result['code'] ?? '?' ) . ')', false );
 	}
+
+	// The 201 body is the stored row, not the posted amount. Mail is held and every row it writes is removed.
+	add_filter( 'pre_wp_mail', '__return_true' );
+	$floor = (int) $wpdb->get_var( "SELECT COALESCE(MAX(id),0) FROM {$wpdb->prefix}wpss_notifications" );
+	wp_set_current_user( $vendor->ID );
+	$req = new WP_REST_Request( 'POST', '/wpss/v1/withdrawals' );
+	$req->set_body_params( array( 'amount' => $available + 0.004, 'method' => \WPSellServices\Services\EarningsService::get_payout_profile( $vendor->ID )['method'] ) );
+	$res  = rest_do_request( $req );
+	$body = $res->get_data();
+	$id   = (int) ( $body['id'] ?? 0 );
+	wp_set_current_user( 0 );
+	if ( $id ) {
+		$wpdb->delete( $wpdb->prefix . 'wpss_withdrawals', array( 'id' => $id ) );
+		$wpdb->delete( $wpdb->prefix . 'wpss_audit_log', array( 'object_type' => 'withdrawal', 'object_id' => $id ) );
+		$wpdb->query( $wpdb->prepare( "DELETE FROM {$wpdb->prefix}wpss_notifications WHERE id > %d AND user_id = %d AND type = 'withdrawal_requested'", $floor, $vendor->ID ) );
+	}
+	$check( 'POST /withdrawals answers 201', 201 === $res->get_status() );
+	$check( "the 201 body has the stored amount ({$available}, got " . ( $body['amount'] ?? '?' ) . ')', isset( $body['amount_minor'] ) && wpss_amount_to_minor_units( $available ) === (int) $body['amount_minor'] && abs( (float) $body['amount'] - $available ) < 0.0001 );
+	$check( 'the 201 body is the list shape (status, details, created_at)', isset( $body['status'], $body['details'], $body['created_at'], $body['vendor_id'] ) );
 } else {
 	echo "SKIP no demo vendor\n";
 }
@@ -55,7 +75,6 @@ $order = (object) array(
 	'currency'        => 'USD',
 );
 $net = new ReflectionMethod( \WPSellServices\Services\CommissionService::class, 'net_locked_breakdown' );
-$net->setAccessible( true );
 $half = $net->invoke( null, $order );
 $check( "half refund: earnings 36.00 (got {$half['vendor_earnings']})", 36.0 === (float) $half['vendor_earnings'] );
 $check( "half refund: fee 4.00 (got {$half['platform_fee']})", 4.0 === (float) $half['platform_fee'] );

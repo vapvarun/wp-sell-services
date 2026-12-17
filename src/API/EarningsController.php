@@ -543,20 +543,9 @@ class EarningsController extends RestController {
 			);
 		}
 
-		$withdrawal_id = (int) $result['withdrawal_id'];
-
-		return new WP_REST_Response(
-			array(
-				'id'           => $withdrawal_id,
-				'amount'       => $amount,
-				'amount_minor' => wpss_amount_to_minor_units( (float) $amount, wpss_get_currency() ),
-				'currency'     => wpss_get_currency(),
-				'method'       => $method,
-				'status'       => 'pending',
-				'created_at'   => current_time( 'mysql', true ),
-			),
-			201
-		);
+		// The stored row, as GET /withdrawals shows it: the amount is what was checked and saved,
+		// not what was posted (28050.904 is saved as 28050.90, QA 10618431846).
+		return new WP_REST_Response( $this->prepare_withdrawal( ( new \WPSellServices\Services\EarningsService() )->get_withdrawal( (int) $result['withdrawal_id'] ) ), 201 );
 	}
 
 	/**
@@ -637,31 +626,44 @@ class EarningsController extends RestController {
 
 		$withdrawals = array();
 		foreach ( $items ?: array() as $item ) {
-			$wd = array(
-				'id'           => (int) $item['id'],
-				'vendor_id'    => (int) $item['vendor_id'],
-				'amount'       => (float) $item['amount'],
-				// See get_summary(): float kept, integer added. This is the
-				// value a client compares against available_balance_minor.
-				'amount_minor' => wpss_amount_to_minor_units( (float) $item['amount'], wpss_get_currency() ),
-				'currency'     => wpss_get_currency(),
-				'method'       => $item['method'],
-				'details'      => json_decode( wpss_decrypt_secret( (string) ( $item['details'] ?? '' ) ), true ) ?: array(),
-				'status'       => $item['status'],
-				'notes'        => $item['admin_note'] ?? '',
-				'processed_at' => $this->format_datetime( $item['processed_at'] ?? null ),
-				'created_at'   => $this->format_datetime( $item['created_at'] ),
-			);
-
-			if ( $is_admin ) {
-				$user              = get_user_by( 'id', $item['vendor_id'] );
-				$wd['vendor_name'] = wpss_get_member_display_name( (int) ( $user->ID ?? 0 ), __( 'Unknown', 'wp-sell-services' ) );
-			}
-
-			$withdrawals[] = $wd;
+			$withdrawals[] = $this->prepare_withdrawal( $item, $is_admin );
 		}
 
 		return $this->paginated_response( $withdrawals, $total, $pagination['page'], $pagination['per_page'] );
+	}
+
+	/**
+	 * One withdrawal row as the API returns it: the list and the create response share it.
+	 *
+	 * @since 2.1.0
+	 *
+	 * @param array<string, mixed> $item     Row from wpss_withdrawals.
+	 * @param bool                 $is_admin Add the vendor's name for the admin.
+	 * @return array<string, mixed>
+	 */
+	public function prepare_withdrawal( array $item, bool $is_admin = false ): array {
+		$wd = array(
+			'id'           => (int) $item['id'],
+			'vendor_id'    => (int) $item['vendor_id'],
+			'amount'       => (float) $item['amount'],
+			// See get_summary(): float kept, integer added. This is the
+			// value a client compares against available_balance_minor.
+			'amount_minor' => wpss_amount_to_minor_units( (float) $item['amount'], wpss_get_currency() ),
+			'currency'     => wpss_get_currency(),
+			'method'       => $item['method'],
+			'details'      => json_decode( wpss_decrypt_secret( (string) ( $item['details'] ?? '' ) ), true ) ?: array(),
+			'status'       => $item['status'],
+			'notes'        => $item['admin_note'] ?? '',
+			'processed_at' => $this->format_datetime( $item['processed_at'] ?? null ),
+			'created_at'   => $this->format_datetime( $item['created_at'] ),
+		);
+
+		if ( $is_admin ) {
+			$user              = get_user_by( 'id', $item['vendor_id'] );
+			$wd['vendor_name'] = wpss_get_member_display_name( (int) ( $user->ID ?? 0 ), __( 'Unknown', 'wp-sell-services' ) );
+		}
+
+		return $wd;
 	}
 
 	/**
