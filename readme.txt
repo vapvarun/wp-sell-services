@@ -278,6 +278,7 @@ Full tax support: rates by country and state, invoices, a tax report, exempt buy
 * New      - A shared Billing details section on the user profile, with the buyer's company and tax number, and the billing data included in WordPress personal data export and erasure.
 * New      - Every saved payment secret has a Remove box: tick it and save to clear the key.
 * New      - Admins can approve, reject, suspend or reactivate a vendor over the REST API (POST /wpss/v1/vendors/{id}/status), with the same emails and audit entry as the Vendors screen.
+* New      - AI agents get one ability per outcome, such as start, deliver, complete or cancel an order, answer requirements, handle milestones and disputes, and approve services, and none of them moves money.
 * Improve  - Each order freezes its tax place, rates and buyer details, so its page, emails, invoice and API show the same tax, and milestones, extensions and tips reuse them.
 * Improve  - A refund gives back its share of each tax, and the parts always add up to exactly the tax collected.
 * Improve  - New Stripe, PayPal and Razorpay keys are checked with the processor when you save them, and keys it refuses or cannot confirm stay off checkout until a save passes.
@@ -329,6 +330,7 @@ Full tax support: rates by country and state, invoices, a tax report, exempt buy
 * Dev      - The notification label and icon registry filter is now wpss_notification_type_registry, so it no longer shares a name with the Settings > Emails list, and the new wpss_notification_type_settings filter lets an add-on map its types to its own checkbox.
 * Dev      - New ServiceOrder::get_price_adjustment(), wpss_tax_settings() returns the invoice prefix, and the unused OrderRepository::get_vendor_tip_stats() is removed.
 * Dev      - Payment gateways draw their settings table through AbstractPaymentGateway::render_settings_rows(), replacing five private copies.
+* Dev      - wpss/manage-orders is replaced by single abilities such as wpss/start-order and wpss/cancel-order.
 * Compat   - Pro 2.1.0 keeps the tax inside the Stripe Connect application fee. Install both updates together.
 
 = 2.0.0 - November 2026 =

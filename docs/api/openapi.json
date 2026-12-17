@@ -7145,6 +7145,10 @@
                                         "type": "string",
                                         "description": "deliver only: the delivery note. A delivery needs a note or files."
                                     },
+                                    "description": {
+                                        "type": "string",
+                                        "description": "dispute only: what happened. Defaults to the reason."
+                                    },
                                     "amount": {
                                         "type": "number",
                                         "description": "assign-refund only: part of the waiting refund to assign to this order."
@@ -13384,6 +13388,35 @@
         },
         "/wpss/v1/stripe-connect/settings": {
             "x-wpss-tier": "pro",
+            "get": {
+                "tags": [
+                    "Stripe-connect"
+                ],
+                "operationId": "get_wpss_v1_stripe_connect_settings",
+                "security": [
+                    {
+                        "basicAuth": []
+                    },
+                    {
+                        "cookieAuth": [],
+                        "wpNonce": []
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Success"
+                    },
+                    "401": {
+                        "description": "Authentication required or invalid."
+                    },
+                    "403": {
+                        "description": "Not permitted."
+                    },
+                    "404": {
+                        "description": "Not found."
+                    }
+                }
+            },
             "post": {
                 "tags": [
                     "Stripe-connect"

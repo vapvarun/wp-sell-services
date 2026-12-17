@@ -1472,5 +1472,15 @@
     },
     "seller_cancellation": "OrderService::request_seller_cancellation() / decline_seller_cancellation() (statuses from seller_cancellation_statuses()); ServiceOrder::is_cancellation_requested_by_vendor(). No timer: OrderWorkflowManager::process_cancellation_timeouts skips requested_by == vendor_id. Doors: REST cancel / accept-cancellation / reject-cancellation, AJAX cancel_order / accept_cancellation / reject_cancellation, order-view.php buttons.",
     "orders_csv": "admin_post_wpss_export_orders (Admin::export_orders_csv, manage_options, nonce wpss_export_orders); filter SQL shared via OrdersListTable::get_filter_sql()."
+  },
+  "abilities": {
+    "count": 58,
+    "source": "src/Core/AbilitiesRegistrar.php: route_abilities() table (47, one REST route each, meta wpss_route) plus 11 hand-written; register_route_ability()/dispatch_route() is the one dispatcher, used by Pro too",
+    "rules": "one outcome per ability, honest readonly/destructive annotations, no ability moves money (no checkout, pay, tip, refund, payout approval); wpss/manage-orders removed in 2.1.0",
+    "tests": [
+      "tests/test-abilities-reach-real-routes.php",
+      "tests/test-abilities-run-over-http.php"
+    ],
+    "doc": "docs/website/developer-guide/abilities-api.md"
   }
 }

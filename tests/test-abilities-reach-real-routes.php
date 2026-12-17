@@ -54,12 +54,6 @@ $cases     = array(
 	'browse-services (price range)' => array( 'execute_browse_services', array( 'min_price' => 5, 'max_price' => 50, 'sort_by' => 'price_low' ) ),
 	'view-service'                  => array( 'execute_view_service', array( 'id' => 1 ) ),
 	'create-service'                => array( 'execute_create_service', array( 'title' => 'QA', 'description' => 'QA', 'category' => 1, 'packages' => array() ) ),
-	'manage-orders list'            => array( 'execute_manage_orders', array( 'action' => 'list' ) ),
-	'manage-orders view'            => array( 'execute_manage_orders', array( 'action' => 'view', 'order_id' => 1 ) ),
-	'manage-orders accept'          => array( 'execute_manage_orders', array( 'action' => 'accept', 'order_id' => 1 ) ),
-	'manage-orders deliver'         => array( 'execute_manage_orders', array( 'action' => 'deliver', 'order_id' => 1, 'message' => 'Done' ) ),
-	'manage-orders complete'        => array( 'execute_manage_orders', array( 'action' => 'complete', 'order_id' => 1 ) ),
-	'manage-orders cancel'          => array( 'execute_manage_orders', array( 'action' => 'cancel', 'order_id' => 1, 'reason' => 'Buyer asked' ) ),
 	'send-message'                  => array( 'execute_send_message', array( 'order_id' => 1, 'message' => 'Hi' ) ),
 	'view-earnings'                 => array( 'execute_view_earnings', array() ),
 	'request-withdrawal'            => array( 'execute_request_withdrawal', array( 'amount' => 10, 'method' => 'paypal' ) ),
@@ -82,21 +76,67 @@ foreach ( $cases as $label => list( $method, $input ) ) {
 }
 
 $seen = null;
-$abilities->execute_manage_orders( array( 'action' => 'accept', 'order_id' => 1 ) );
-$check( 'accept is the start route', null !== $seen && str_ends_with( $seen['route'], '/orders/1/start' ) );
-$seen = null;
-$abilities->execute_manage_orders( array( 'action' => 'cancel', 'order_id' => 1, 'reason' => 'Buyer asked' ) );
-$check( 'cancel carries the reason', 'Buyer asked' === ( $seen['params']['reason'] ?? '' ) );
-$seen = null;
-$abilities->execute_manage_orders( array( 'action' => 'deliver', 'order_id' => 1, 'message' => 'Files attached' ) );
-$check( 'deliver carries the delivery note', 'Files attached' === ( $seen['params']['message'] ?? '' ) );
-$seen = null;
 $abilities->execute_view_notifications( array( 'unread_only' => true ) );
 $check( 'unread_only asks the route for unread rows', array_key_exists( 'is_read', (array) ( $seen['params'] ?? array() ) ) && ! $seen['params']['is_read'] );
 
+// One-outcome abilities (Free and Pro, from meta wpss_route): sample input built from each ability's own
+// schema, run through core as an admin, so the schema, the ability's permission and the route's args are
+// all exercised; the request still stops before the route's callback.
+$admins = get_users( array( 'role' => 'administrator', 'number' => 1, 'fields' => 'ID' ) );
+wp_set_current_user( (int) ( $admins[0] ?? 0 ) );
+$sample = static function ( array $prop ) {
+	switch ( $prop['type'] ?? 'string' ) {
+		case 'integer':
+			return max( 1, (int) ( $prop['minimum'] ?? 1 ) );
+		case 'number':
+			return 10;
+		case 'boolean':
+			return true;
+		case 'object':
+			return array( '1' => 'QA' );
+		case 'array':
+			return array();
+		default:
+			return $prop['enum'][0] ?? 'QA';
+	}
+};
+$routed = 0;
+foreach ( wp_get_abilities() as $ability ) {
+	$route = (string) ( $ability->get_meta()['wpss_route'] ?? '' );
+	if ( '' === $route ) {
+		continue;
+	}
+	++$routed;
+	$name   = $ability->get_name();
+	$schema = $ability->get_input_schema();
+	$input  = array();
+	foreach ( (array) ( $schema['properties'] ?? array() ) as $key => $prop ) {
+		$input[ $key ] = $sample( $prop );
+	}
+	$seen   = null;
+	$result = $ability->execute( $input ?: null );
+	list( $verb, $path ) = explode( ' ', $route, 2 );
+	$expect = '/wpss/v1/' . preg_replace( '/\{\w+\}/', '1', $path );
+	if ( null === $seen ) {
+		$check( "{$name}: reaches its route", false, is_wp_error( $result ) ? $result->get_error_code() . ' ' . $result->get_error_message() : 'no request' );
+		continue;
+	}
+	$check( "{$name}: {$verb} {$expect}, params match the route", $expect === $seen['route'] && array() === $seen['problems'], $seen['route'] . ' ' . implode( '; ', $seen['problems'] ) );
+	$notes = (array) ( $ability->get_meta()['annotations'] ?? array() );
+	$check( "{$name}: annotations are honest", ( 'GET' === $verb ) === ! empty( $notes['readonly'] ) && ! ( ! empty( $notes['readonly'] ) && ! empty( $notes['destructive'] ) ) );
+}
+$check( 'one-outcome abilities are registered', $routed >= 40, "{$routed} found" );
+$check( 'wpss/manage-orders is gone', null === wp_get_ability( 'wpss/manage-orders' ) );
+
+// No ability moves money: none reaches a payment, checkout, tip, refund or payout-approval route.
+foreach ( wp_get_abilities() as $ability ) {
+	$route = (string) ( $ability->get_meta()['wpss_route'] ?? '' );
+	$check( $ability->get_name() . ': moves no money', ! preg_match( '#(^|/)(pay|cart|checkout|tip|mark-paid|refund|retry-refund|assign-refund|resolve|payments)(/|$)#', explode( ' ', $route . ' ' )[1] ) );
+}
+wp_set_current_user( 0 );
+
 // Called through core with no input at all: an ability whose input is all optional must accept it
 // (core validates the schema default, else null against type object). Admin, so permission passes.
-$admins = get_users( array( 'role' => 'administrator', 'number' => 1, 'fields' => 'ID' ) );
 wp_set_current_user( (int) ( $admins[0] ?? 0 ) );
 foreach ( wp_get_abilities() as $ability ) {
 	$name   = $ability->get_name();

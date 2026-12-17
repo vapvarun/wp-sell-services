@@ -1,7 +1,7 @@
 # Abilities API
 
-WP Sell Services registers **12 abilities** through the WordPress Abilities API,
-and Pro adds **3 more**. They give AI agents, MCP clients, and any Abilities-aware
+WP Sell Services registers **58 abilities** through the WordPress Abilities API,
+and Pro adds **4 more**. They give AI agents, MCP clients, and any Abilities-aware
 tool a described, permission-checked way to work with your marketplace -- browse
 services, place and manage orders, message, review, and read earnings -- without
 that client needing to learn the REST surface.
@@ -45,14 +45,76 @@ Registered on `wp_abilities_api_categories_init`; the abilities themselves on
 
 ## Free abilities
 
-All are exposed to REST (`show_in_rest`) and none are marked destructive.
+All are exposed to REST (`show_in_rest`).
+
+**No ability moves money.** There is no ability for checkout, paying an order or a milestone,
+tipping, refunds or approving a payout. An agent can read what is due (`wpss/get-order`,
+`wpss/list-milestones`, `wpss/list-extensions`) and the member pays it themselves.
+
+### One outcome per ability
+
+Each of these is exactly one REST route, shown below with its `wpss/v1` path. Ids in the path are
+inputs; an input marked `*` is required. **Read** abilities are annotated `readonly` and idempotent,
+**Destructive** ones `destructive`, so a client knows when to confirm with a human first. The route's
+own permission check still runs: `wpss/get-order` for an order you are not part of answers `403`.
+
+| Ability | Permission | Kind | Route | Input |
+|---------|-----------|------|-------|-------|
+| `wpss/list-orders` | Logged in | Read | `GET orders` | `role`, `status`, `page`, `per_page` |
+| `wpss/get-order` | Logged in | Read | `GET orders/{order_id}` | `order_id`* |
+| `wpss/start-order` | Logged in | Write | `POST orders/{order_id}/start` | `order_id`* |
+| `wpss/deliver-order` | Logged in | Write | `POST orders/{order_id}/deliver` | `message`*, `order_id`* |
+| `wpss/complete-order` | Logged in | Write | `POST orders/{order_id}/complete` | `order_id`* |
+| `wpss/request-order-revision` | Logged in | Write | `POST orders/{order_id}/revision` | `reason`*, `order_id`* |
+| `wpss/cancel-order` | Logged in | Destructive | `POST orders/{order_id}/cancel` | `reason`*, `order_id`* |
+| `wpss/accept-order-cancellation` | Logged in | Destructive | `POST orders/{order_id}/accept-cancellation` | `order_id`* |
+| `wpss/decline-order-cancellation` | Logged in | Write | `POST orders/{order_id}/reject-cancellation` | `reason`*, `order_id`* |
+| `wpss/get-order-requirements` | Logged in | Read | `GET orders/{order_id}/requirements` | `order_id`* |
+| `wpss/submit-order-requirements` | Logged in | Write | `POST orders/{order_id}/requirements` | `requirements`*, `order_id`* |
+| `wpss/open-dispute` | Logged in | Write | `POST orders/{order_id}/dispute` | `reason`*, `description`*, `order_id`* |
+| `wpss/list-extensions` | Logged in | Read | `GET orders/{order_id}/extensions` | `order_id`* |
+| `wpss/request-extension` | Logged in | Write | `POST orders/{order_id}/extensions` | `amount`*, `extra_days`*, `reason`*, `order_id`* |
+| `wpss/decline-extension` | Logged in | Write | `POST extensions/{extension_id}/decline` | `note`, `extension_id`* |
+| `wpss/list-milestones` | Logged in | Read | `GET orders/{order_id}/milestones` | `order_id`* |
+| `wpss/propose-milestone` | Logged in | Write | `POST orders/{order_id}/milestones` | `title`*, `description`, `amount`*, `days`, `deliverables`, `order_id`* |
+| `wpss/submit-milestone` | Logged in | Write | `POST milestones/{milestone_id}/submit` | `note`, `milestone_id`* |
+| `wpss/approve-milestone` | Logged in | Write | `POST milestones/{milestone_id}/approve` | `milestone_id`* |
+| `wpss/request-milestone-revision` | Logged in | Write | `POST milestones/{milestone_id}/request-revision` | `reason`, `milestone_id`* |
+| `wpss/decline-milestone` | Logged in | Destructive | `POST milestones/{milestone_id}/decline` | `milestone_id`* |
+| `wpss/list-disputes` | Logged in | Read | `GET disputes` | `status`, `page`, `per_page` |
+| `wpss/get-dispute` | Logged in | Read | `GET disputes/{dispute_id}` | `dispute_id`* |
+| `wpss/respond-to-dispute` | Logged in | Write | `POST disputes/{dispute_id}/respond` | `response`*, `dispute_id`* |
+| `wpss/cancel-dispute` | Logged in | Write | `POST disputes/{dispute_id}/cancel` | `reason`, `dispute_id`* |
+| `wpss/list-buyer-requests` | Logged in | Read | `GET buyer-requests` | `search`, `category`, `budget_min`, `budget_max`, `page`, `per_page` |
+| `wpss/list-my-buyer-requests` | Logged in | Read | `GET buyer-requests/mine` | `page`, `per_page` |
+| `wpss/get-buyer-request` | Logged in | Read | `GET buyer-requests/{request_id}` | `request_id`* |
+| `wpss/close-buyer-request` | Logged in | Write | `PUT buyer-requests/{request_id}` | `request_id`* |
+| `wpss/list-request-proposals` | Logged in | Read | `GET buyer-requests/{request_id}/proposals` | `page`, `per_page`, `request_id`* |
+| `wpss/accept-proposal` | Logged in | Write | `POST buyer-requests/{request_id}/proposals/{proposal_id}/accept` | `request_id`*, `proposal_id`* |
+| `wpss/reject-proposal` | Logged in | Write | `POST buyer-requests/{request_id}/proposals/{proposal_id}/reject` | `reason`, `request_id`*, `proposal_id`* |
+| `wpss/list-my-proposals` | Logged in | Read | `GET proposals` | `status`, `page`, `per_page` |
+| `wpss/list-conversations` | Logged in | Read | `GET conversations` | `page`, `per_page` |
+| `wpss/list-conversation-messages` | Logged in | Read | `GET conversations/{conversation_id}/messages` | `page`, `per_page`, `conversation_id`* |
+| `wpss/reply-to-conversation` | Logged in | Write | `POST conversations/{conversation_id}/messages` | `content`*, `conversation_id`* |
+| `wpss/mark-notification-read` | Logged in | Write | `POST notifications/{notification_id}/read` | `notification_id`* |
+| `wpss/mark-all-notifications-read` | Logged in | Write | `POST notifications/read-all` | none |
+| `wpss/list-earnings-history` | Logged in | Read | `GET earnings/history` | `period`, `page`, `per_page` |
+| `wpss/list-withdrawals` | Logged in | Read | `GET withdrawals` | `status`, `page`, `per_page` |
+| `wpss/get-vendor-profile` | Logged in | Read | `GET vendors/me` | none |
+| `wpss/get-seller-level` | Logged in | Read | `GET vendors/me/level` | none |
+| `wpss/set-vacation-mode` | Logged in | Write | `POST vendors/me/vacation` | `enabled`*, `message`, `return_date` |
+| `wpss/list-pending-services` | `manage_options` | Read | `GET moderation/pending` | `page`, `per_page` |
+| `wpss/approve-service` | `manage_options` | Write | `POST moderation/{service_id}/approve` | `notes`, `service_id`* |
+| `wpss/reject-service` | `manage_options` | Write | `POST moderation/{service_id}/reject` | `reason`*, `service_id`* |
+| `wpss/get-tax-report` | `manage_options` | Read | `GET orders/tax-report` | `first`*, `last`* |
+
+### Other abilities
 
 | Ability | Permission | Read-only | Input |
 |---------|-----------|-----------|-------|
 | `wpss/browse-services` | Public | Yes | `search`, `category`, `min_price`, `max_price`, `sort_by`, `page`, `per_page` |
 | `wpss/view-service` | Public | Yes | `id` |
 | `wpss/create-service` | `wpss_manage_services` | No | `title`, `description`, `category`, `packages[]` |
-| `wpss/manage-orders` | Logged in | No | `action` (`list`, `view`, `accept`, `deliver`, `complete`, `cancel`), `order_id`, `reason` (required for `cancel`), `message` (required for `deliver`), `status`, `page`, `per_page` |
 | `wpss/send-message` | Logged in | No | `order_id`, `message` |
 | `wpss/view-earnings` | `wpss_manage_services` | Yes | none (all-time summary) |
 | `wpss/request-withdrawal` | `wpss_manage_services` | No | `amount`, `method` (both required) |
@@ -68,11 +130,11 @@ catalog a visitor can already see. Everything else requires at least a logged-in
 user.
 
 Every ability sends its route exactly the fields that route declares; `tests/test-abilities-reach-real-routes.php`
-checks this for each one.
+checks this for each one, and `tests/test-abilities-run-over-http.php` runs them over HTTP as a buyer, an
+unrelated member and a guest.
 
-`wpss/manage-orders` and `wpss/manage-favorites` take an `action` enum rather
-than splitting into one ability per verb, which keeps the surface small for
-clients enumerating what they can do.
+`wpss/manage-favorites` keeps an `action` enum (`list`, `add`, `remove`). `wpss/manage-orders` was
+removed in 2.1.0: use the order abilities above, such as `wpss/start-order` and `wpss/cancel-order`.
 
 ## Pro abilities **[PRO]**
 
@@ -81,8 +143,19 @@ Registered whenever Pro is active. The license does not affect them.
 | Ability | Permission | Read-only | Input |
 |---------|-----------|-----------|-------|
 | `wpss/analytics-overview` | `manage_options` or `wpss_view_analytics` | Yes | `period`, `metrics[]` (`revenue`, `orders`, `services`, `vendors`; omit for all) |
-| `wpss/manage-vendor-subscriptions` | `manage_options` | Yes | `action` (`list_plans`, `list_subscriptions`, `view_plan`, `view_subscription`), `plan_id`, `vendor_id`, `subscription_id` |
-| `wpss/configure-stripe-connect` | `manage_options` | Yes | `action` |
+
+These three are one route each, read only:
+
+| Ability | Permission | Kind | Route | Input |
+|---------|-----------|------|-------|-------|
+| `wpss/get-stripe-connect-status` | `manage_options` | Read | `GET stripe-connect/settings` | none |
+| `wpss/list-plans` | Logged in | Read | `GET subscription-plans` | none |
+| `wpss/get-plan` | Logged in | Read | `GET subscription-plans/{plan_id}` | `plan_id`* |
+
+`wpss/list-plans` and `wpss/get-plan` are registered only while the Vendor subscriptions module is on.
+`wpss/get-stripe-connect-status` returns the site-wide state: `enabled`, `auto_payouts`, `mode`
+(`test` or `live`), `fee` and `connected_vendors`. In 2.1.0 it replaced `wpss/configure-stripe-connect`,
+and the plan abilities replaced `wpss/manage-vendor-subscriptions`.
 
 ## Consuming them
 
@@ -116,7 +189,7 @@ import { store as abilitiesStore } from '@wordpress/abilities';
 They are complementary, not alternatives:
 
 - **Abilities** are self-describing. A client can enumerate what exists, read the input schema, and call it without prior knowledge of your API. That is what makes them useful to an AI agent.
-- **REST** is finer-grained and complete. Every route in [REST API Controllers](rest-api-controllers.md) is available; abilities cover the twelve highest-value marketplace actions.
+- **REST** is finer-grained and complete. Every route in [REST API Controllers](rest-api-controllers.md) is available; abilities cover the member and owner outcomes that move no money.
 
 Build a normal integration on REST. Reach for abilities when the caller is an
 agent, an MCP server, or anything that has to discover capability at runtime.
