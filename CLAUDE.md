@@ -133,7 +133,7 @@ WPSellServices\API\           # REST API endpoints
 
 ### Where does X go
 
-Class, helper, CSS and JS placement is one table in `docs/standards/skeleton.md`; `php bin/check-skeleton.php` enforces the helper rules. New third-party integrations follow `docs/standards/integration-seams.md` (base class + filter registry, no core edit).
+Class, helper, CSS and JS placement is one table in `docs/standards/skeleton.md`; `php bin/check-skeleton.php` enforces the helper rules. New third-party integrations follow `docs/standards/integration-seams.md` (base class + filter registry, no core edit). Any AI feature goes through the WordPress 7.0 core AI client only, and every member and owner outcome is an executable ability that calls its REST route: `docs/standards/ai-integration.md`.
 
 ### Directory Structure
 ```

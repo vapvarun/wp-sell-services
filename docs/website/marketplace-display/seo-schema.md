@@ -42,6 +42,10 @@ Vendor profile pages include structured data with:
 - Job title or tagline
 - Average rating and review count
 
+Each vendor profile is its own page in search: its canonical link, social-share URL and title are the vendor's own, with or without Yoast SEO, Rank Math or All in One SEO. Your theme and page builder treat a profile as your Vendors page, so the header and footer you set there apply.
+
+The checkout page for a single service is kept out of search (noindex), as a checkout is not a landing page.
+
 ### Category Pages
 
 Category archive pages include structured data that lists the services within them, helping Google understand the relationship between your categories and service listings.

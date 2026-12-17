@@ -310,7 +310,11 @@ class AbilitiesRegistrar {
 						'action'   => array(
 							'type'        => 'string',
 							'enum'        => array( 'list', 'view', 'accept', 'deliver', 'complete', 'cancel' ),
-							'description' => __( 'The action to perform on orders.', 'wp-sell-services' ),
+							'description' => __( 'The action to perform on orders. accept starts the work.', 'wp-sell-services' ),
+						),
+						'reason'   => array(
+							'type'        => 'string',
+							'description' => __( 'Why the order is cancelled (required for cancel).', 'wp-sell-services' ),
 						),
 						'order_id' => array(
 							'type'        => 'integer',
@@ -908,7 +912,12 @@ class AbilitiesRegistrar {
 				return new \WP_Error( 'missing_order_id', __( 'Order ID is required for this action.', 'wp-sell-services' ), array( 'status' => 400 ) );
 			}
 
-			$request = new \WP_REST_Request( 'POST', '/' . self::API_NAMESPACE . '/orders/' . (int) $input['order_id'] . '/' . sanitize_key( $action ) );
+			// The order action route names accepting an order 'start'.
+			$route   = 'accept' === $action ? 'start' : sanitize_key( $action );
+			$request = new \WP_REST_Request( 'POST', '/' . self::API_NAMESPACE . '/orders/' . (int) $input['order_id'] . '/' . $route );
+			if ( isset( $input['reason'] ) ) {
+				$request->set_body_params( array( 'reason' => (string) $input['reason'] ) );
+			}
 		}
 
 		$response = rest_do_request( $request );
@@ -981,7 +990,7 @@ class AbilitiesRegistrar {
 			return new \WP_Error( 'missing_amount', __( 'Withdrawal amount is required.', 'wp-sell-services' ), array( 'status' => 400 ) );
 		}
 
-		$request = new \WP_REST_Request( 'POST', '/' . self::API_NAMESPACE . '/earnings/withdrawals' );
+		$request = new \WP_REST_Request( 'POST', '/' . self::API_NAMESPACE . '/withdrawals' );
 		$request->set_body_params(
 			array(
 				'amount' => $input['amount'],

@@ -52,7 +52,7 @@ All are exposed to REST (`show_in_rest`) and none are marked destructive.
 | `wpss/browse-services` | Public | Yes | `search`, `category`, `min_price`, `max_price`, `sort_by`, `page`, `per_page` |
 | `wpss/view-service` | Public | Yes | `id` |
 | `wpss/create-service` | `wpss_manage_services` | No | `title`, `description`, `category`, `packages[]` |
-| `wpss/manage-orders` | Logged in | No | `action`, `order_id`, `status`, `page`, `per_page` |
+| `wpss/manage-orders` | Logged in | No | `action` (`list`, `view`, `accept`, `deliver`, `complete`, `cancel`), `order_id`, `reason` (required for `cancel`), `status`, `page`, `per_page` |
 | `wpss/send-message` | Logged in | No | `order_id`, `message` |
 | `wpss/view-earnings` | `wpss_manage_services` | Yes | `period` |
 | `wpss/request-withdrawal` | `wpss_manage_services` | No | `amount`, `method` |
