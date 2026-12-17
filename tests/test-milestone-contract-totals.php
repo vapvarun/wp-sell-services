@@ -81,6 +81,25 @@ $check( 'commission is on paid phases only', 10.0 === (float) $t['commission'] )
 $check( 'earnings are on paid phases only', 90.0 === (float) $t['earnings'] );
 $check( 'phase count skips cancelled', 3 === (int) $t['count'] );
 
+// A phase partly refunded before the vendor was credited counts what was kept: 80 paid, 20 back, 8/72 split.
+$parent2 = $row( array() );
+$row(
+	array(
+		'platform'          => 'milestone',
+		'platform_order_id' => $parent2,
+		'status'            => 'partially_refunded',
+		'payment_status'    => 'paid',
+		'paid_at'           => current_time( 'mysql' ),
+		'subtotal'          => 80,
+		'total'             => 80,
+		'refunded_amount'   => 20,
+		'platform_fee'      => 8,
+		'vendor_earnings'   => 72,
+	)
+);
+$t2 = ( new MilestoneService() )->get_contract_totals( $parent2 );
+$check( 'a partly refunded phase counts 60.00 paid, 6.00 commission and 54.00 earnings', 60.0 === (float) $t2['paid'] && wpss_amounts_match( (float) $t2['commission'], 6.0 ) && wpss_amounts_match( (float) $t2['earnings'], 54.0 ) );
+
 // Offline sub-order abandoned for 3 days: the sweep must leave it alone.
 $old = $row(
 	array(

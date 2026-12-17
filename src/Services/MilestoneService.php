@@ -968,7 +968,10 @@ class MilestoneService {
 			'paid_count' => 0,
 		);
 
-		foreach ( $this->get_for_parent( $parent_order_id ) as $phase ) {
+		$phases = $this->get_for_parent( $parent_order_id );
+		wpss_get_credited_order_ids( array_map( 'intval', array_column( $phases, 'id' ) ) ); // One query for the reader below.
+
+		foreach ( $phases as $phase ) {
 			$status = (string) ( $phase['status'] ?? '' );
 
 			if ( in_array( $status, array( 'cancelled', 'rejected' ), true ) ) {
@@ -980,12 +983,25 @@ class MilestoneService {
 			++$totals['count'];
 			$totals['total'] += $amount;
 
-			// Refunded was paid and came back, so it is contracted but no longer paid.
+			// Refunded was paid and came back, so it is contracted but no longer paid. What a phase paid, and its
+			// commission and earnings, come from the one revenue reader, so a partly refunded phase counts its net.
 			if ( 'paid' === ( $phase['payment_status'] ?? '' ) && 'refunded' !== $status ) {
-				$totals['paid'] += $amount;
+				$money = wpss_get_order_revenue(
+					(object) array(
+						'id'              => (int) $phase['id'],
+						'status'          => $status,
+						'payment_status'  => (string) $phase['payment_status'],
+						'paid_at'         => $phase['paid_at'] ?? null,
+						'total'           => $amount,
+						'refunded_amount' => (float) ( $phase['refunded_amount'] ?? 0 ),
+						'platform_fee'    => $phase['platform_fee'] ?? 0,
+						'vendor_earnings' => $phase['vendor_earnings'] ?? 0,
+					)
+				);
+				$totals['paid'] += $money->revenue;
 				++$totals['paid_count'];
-				$totals['commission'] += (float) ( $phase['platform_fee'] ?? 0 );
-				$totals['earnings']   += (float) ( $phase['vendor_earnings'] ?? 0 );
+				$totals['commission'] += $money->commission;
+				$totals['earnings']   += $money->vendor_earnings;
 			}
 		}
 
@@ -1045,6 +1061,8 @@ class MilestoneService {
 				'payment_status'        => (string) $row->payment_status,
 				'amount'                => (float) $row->total,
 				'amount_minor'          => wpss_amount_to_minor_units( (float) $row->total, $row_currency ),
+				'refunded_amount'       => wpss_get_order_refunded_amount( $row ),
+				'paid_at'               => $row->paid_at ?? null,
 				'vendor_earnings'       => $vendor_earnings,
 				'vendor_earnings_minor' => null !== $vendor_earnings ? wpss_amount_to_minor_units( $vendor_earnings, $row_currency ) : null,
 				'platform_fee'          => $platform_fee,

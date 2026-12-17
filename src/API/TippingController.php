@@ -230,7 +230,7 @@ class TippingController extends RestController {
 		// matched nothing, so the tips list/total/badge were always empty.
 		$total = (int) $wpdb->get_var(
 			$wpdb->prepare(
-				"SELECT COUNT(*) FROM {$wallet_table} WHERE user_id = %d AND type = 'tip'",
+				"SELECT COUNT(*) FROM {$wallet_table} WHERE user_id = %d AND type = 'tip' AND status = 'completed'",
 				$vendor_id
 			)
 		);
@@ -289,16 +289,12 @@ class TippingController extends RestController {
 		$vendor_id    = (int) $request->get_param( 'vendor_id' );
 		$wallet_table = $wpdb->prefix . 'wpss_wallet_transactions';
 
-		$total = (float) $wpdb->get_var(
-			$wpdb->prepare(
-				"SELECT COALESCE(SUM(amount), 0) FROM {$wallet_table} WHERE user_id = %d AND type = 'tip'",
-				$vendor_id
-			)
-		);
+		// The one tips total (TippingService), completed rows only, as the dashboard reads it.
+		$total = ( new \WPSellServices\Services\TippingService() )->get_vendor_tips_total( $vendor_id );
 
 		$count = (int) $wpdb->get_var(
 			$wpdb->prepare(
-				"SELECT COUNT(*) FROM {$wallet_table} WHERE user_id = %d AND type = 'tip'",
+				"SELECT COUNT(*) FROM {$wallet_table} WHERE user_id = %d AND type = 'tip' AND status = 'completed'",
 				$vendor_id
 			)
 		);

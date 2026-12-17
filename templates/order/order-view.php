@@ -570,9 +570,10 @@ do_action( 'wpss_before_order_view', $order );
 		foreach ( $milestones as $_m ) {
 			if ( 'completed' === $_m['status'] ) {
 				++$ms_approved_count;
-				$ms_total_paid += (float) $_m['amount'];
 			}
 		}
+		// The contract's one paid figure, as the Financial Summary and admin read it.
+		$ms_total_paid = $milestone_service->get_contract_totals( (int) $order->id )['paid'];
 		$ms_all_done_banner = ! empty( $milestones ) && $ms_approved_count === count( $milestones ) && 'completed' === $order->status;
 	}
 	?>
