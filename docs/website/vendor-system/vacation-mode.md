@@ -55,7 +55,7 @@ Your services become available instantly. Order buttons reappear and your vacati
 
 **Vendor level:** Vacation mode does not directly affect your vendor level. Your ratings, review history, and statistics all remain the same. However, extended inactivity may indirectly impact your level if you stop completing orders and responding to messages.
 
-**Search visibility:** Your services stay in search results during vacation, though some marketplace searches may filter out vendors on vacation. Your SEO position is maintained.
+**Search engines:** Your service pages stay indexed and in the sitemap during vacation, so a break costs no search ranking. On the marketplace itself they are hidden from listings and search until you are back, and the order button stays off.
 
 ## Important Limitations
 

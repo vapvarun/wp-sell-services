@@ -2561,7 +2561,7 @@ class VendorsPage {
 			<h3><?php esc_html_e( 'Vacation mode (admin override)', 'wp-sell-services' ); ?></h3>
 			<div class="wpss-settings-section">
 				<p class="description">
-					<?php esc_html_e( 'Toggle vacation mode on the vendor\'s behalf. While on vacation the vendor cannot accept new orders and their services are hidden from search.', 'wp-sell-services' ); ?>
+					<?php esc_html_e( 'Toggle vacation mode on the vendor\'s behalf. While on vacation the vendor cannot accept new orders and their services are hidden from this marketplace\'s listings and search. Their pages stay listed on search engines.', 'wp-sell-services' ); ?>
 				</p>
 				<div class="wpss-toggle-row">
 					<label for="wpss-vacation-mode-toggle">
