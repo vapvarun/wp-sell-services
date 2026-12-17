@@ -67,7 +67,7 @@ class TaxReportService {
 		$last_id = 0;
 		do {
 			// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.InterpolatedNotPrepared
-			$rows = $wpdb->get_results( $wpdb->prepare( "SELECT * FROM {$table} WHERE refunded_amount > 0 AND paid_at < %s AND id > %d ORDER BY id ASC LIMIT %d", $to, $last_id, self::BATCH ) );
+			$rows = $wpdb->get_results( $wpdb->prepare( "SELECT * FROM {$table} WHERE ( refunded_amount > 0 OR ( refunded_amount IS NULL AND ( status = 'refunded' OR payment_status = 'refunded' ) ) ) AND paid_at < %s AND id > %d ORDER BY id ASC LIMIT %d", $to, $last_id, self::BATCH ) );
 			foreach ( $rows as $row ) {
 				$last_id = (int) $row->id;
 				if ( ! InvoiceService::has_invoice( $row ) ) {
@@ -77,11 +77,15 @@ class TaxReportService {
 				$events = (array) ( $meta['refund_events'] ?? array() );
 				if ( ! $events ) {
 					// shortcut: a refund made before 2.1.0 has no date of its own; the order's last change stands in for it.
+					// Its amount comes from the one refund reader (a full refund may be stored as NULL), and a full
+					// refund with no tax recorded against it gave all the order's tax back.
+					$amount = wpss_get_order_refunded_amount( $row );
+					$full   = wpss_amounts_match( $amount, (float) $row->total, (string) $row->currency );
 					$events = array(
 						array(
 							'at'     => (string) $row->updated_at,
-							'amount' => (float) $row->refunded_amount,
-							'tax'    => (float) ( $meta['tax_refunded'] ?? 0 ),
+							'amount' => $amount,
+							'tax'    => (float) ( $meta['tax_refunded'] ?? ( $full ? wpss_get_order_tax( $row )['amount'] : 0 ) ),
 							'parts'  => array_values( (array) ( $meta['tax_refunded_components'] ?? array() ) ),
 						),
 					);

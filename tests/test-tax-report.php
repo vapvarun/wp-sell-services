@@ -120,4 +120,14 @@ $check( 'REST: a buyer is refused', in_array( $rest( $f->buyer, array( 'first' =
 $check( 'REST: a last day before the first is refused', 400 === $rest( $admin, array( 'first' => '2031-03-31', 'last' => '2031-01-01' ) )->get_status() );
 wp_set_current_user( 0 );
 
+// A full refund from before 2.1.0 stored as NULL (no amount, no tax refunded): it is still a refund, read
+// through the one refund reader, and gave all the order's tax back. Its own period (Q1 2032) keeps the counts above.
+$sale( '2031-12-01 10:00:00', $bc, array( 'status' => 'refunded', 'payment_status' => 'refunded', 'updated_at' => '2032-02-01 10:00:00' ) );
+$null_lines = array();
+TaxReportService::each_line( '2032-01-01 00:00:00', '2032-04-01 00:00:00', static function ( array $l ) use ( &$null_lines ): void {
+	$null_lines[] = $l;
+} );
+$null_refund = array_values( array_filter( $null_lines, static fn( $l ) => 'refund' === $l['type'] ) );
+$check( 'a full refund stored with no amount is reported, with all 5.88 of its tax', 1 === count( $null_refund ) && -588 === ( $null_refund[0]['tax'] ?? 0 ), wp_json_encode( $null_refund ) );
+
 echo $fails ? "\n{$fails} failed\n" : "\nAll passed\n";
