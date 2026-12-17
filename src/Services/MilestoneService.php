@@ -538,11 +538,11 @@ class MilestoneService {
 			$wpdb->prefix . 'wpss_orders',
 			array(
 				'status'     => ServiceOrder::STATUS_PENDING_APPROVAL,
-				'meta'       => wp_json_encode( $meta ),
 				'updated_at' => current_time( 'mysql', true ),
 			),
 			array( 'id' => $milestone_id )
 		);
+		OrderService::write_meta_keys( $milestone_id, array_intersect_key( $meta, array_flip( array( 'submit_note', 'submitted_at' ) ) ) );
 
 		do_action( 'wpss_milestone_submitted', $milestone_id, (int) $sub->platform_order_id, $vendor_id, (int) $sub->customer_id );
 
@@ -668,11 +668,13 @@ class MilestoneService {
 			$wpdb->prefix . 'wpss_orders',
 			array(
 				'status'     => ServiceOrder::STATUS_REVISION_REQUESTED,
-				'meta'       => wp_json_encode( $meta ),
 				'updated_at' => current_time( 'mysql', true ),
 			),
 			array( 'id' => $milestone_id )
 		);
+		if ( false !== $updated && ! OrderService::write_meta_keys( $milestone_id, array_intersect_key( $meta, array_flip( array( 'revision_reason', 'revision_requested_at' ) ) ) ) ) {
+			$updated = false;
+		}
 
 		if ( false === $updated ) {
 			wpss_log( "Milestone revision request failed: could not update phase {$milestone_id}.", 'error' );

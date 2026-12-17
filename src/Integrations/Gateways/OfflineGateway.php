@@ -308,14 +308,7 @@ class OfflineGateway extends AbstractPaymentGateway {
 				'instructions' => $method['instructions'],
 			);
 
-			global $wpdb;
-
-			// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
-			$wpdb->update(
-				$wpdb->prefix . 'wpss_orders',
-				array( 'meta' => wp_json_encode( $meta ) ),
-				array( 'id' => $order_id )
-			);
+			\WPSellServices\Services\OrderService::write_meta_keys( $order_id, array( 'offline_method' => $meta['offline_method'] ) );
 
 			return;
 		}

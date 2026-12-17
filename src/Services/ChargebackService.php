@@ -199,7 +199,7 @@ class ChargebackService {
 				$list[ $dispute_id ]    = $next;
 				$meta[ self::META_KEY ] = $list;
 
-				if ( $this->orders->update( (int) $row->id, array( 'meta' => wp_json_encode( $meta ) ) ) ) {
+				if ( OrderService::write_meta_keys( (int) $row->id, array( self::META_KEY => $list ) ) ) {
 					$written[] = (int) $row->id;
 				}
 			}

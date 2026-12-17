@@ -446,13 +446,14 @@ class OrderService {
 	 *
 	 * @param int                  $order_id Order ID.
 	 * @param array<string, mixed> $keys     Key => value; keys are plain snake_case names.
+	 * @return bool Whether the write ran.
 	 */
-	public static function write_meta_keys( int $order_id, array $keys ): void {
+	public static function write_meta_keys( int $order_id, array $keys ): bool {
 		global $wpdb;
 
 		foreach ( array_keys( $keys ) as $key ) {
 			if ( ! preg_match( '/^[a-z_]+$/', (string) $key ) ) {
-				return; // The names are written into the SQL path.
+				return false; // The names are written into the SQL path.
 			}
 		}
 
@@ -474,7 +475,7 @@ class OrderService {
 		$args[] = $order_id;
 
 		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- keys are the fixed names above.
-		$wpdb->query( $wpdb->prepare( "UPDATE {$wpdb->prefix}wpss_orders SET meta = {$expr} WHERE id = %d", $args ) );
+		return false !== $wpdb->query( $wpdb->prepare( "UPDATE {$wpdb->prefix}wpss_orders SET meta = {$expr} WHERE id = %d", $args ) );
 	}
 
 	private function apply_refund( int $order_id, ?float $amount, string $status, array $ctx ): array {
@@ -1457,9 +1458,8 @@ class OrderService {
 		}
 
 		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
-		$written = $wpdb->update( $table, array( 'meta' => wp_json_encode( $meta ) ), array( 'id' => $order_id ) );
-
-		return false === $written ? null : $old_meta;
+		// Only this key: a whole-meta write from this copy could undo another writer's key (an invoice number).
+		return self::write_meta_keys( $order_id, array( 'cancellation_request' => $meta['cancellation_request'] ) ) ? $old_meta : null;
 	}
 
 	/**

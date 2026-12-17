@@ -291,9 +291,9 @@ class AuditLogService {
 					'order',
 					$order_id,
 					array(
-						'action'     => 'revise',
-						'from_value' => (string) wp_json_encode( array_intersect_key( $before, array_flip( $changed ) ) ),
-						'to_value'   => (string) wp_json_encode( array_intersect_key( $after, array_flip( $changed ) ) ),
+						// The fields only, never their values: the log outlives the buyer's personal data.
+						'action'  => 'revise',
+						'context' => array( 'fields' => $changed ),
 					)
 				);
 			},

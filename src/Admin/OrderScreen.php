@@ -273,7 +273,7 @@ class OrderScreen {
 		// Store admin notes in the meta JSON column (no admin_notes column exists).
 		$meta                = $order->meta;
 		$meta['admin_notes'] = $notes;
-		$this->order_repo->update( $order_id, array( 'meta' => wp_json_encode( $meta ) ) );
+		\WPSellServices\Services\OrderService::write_meta_keys( $order_id, array( 'admin_notes' => $meta['admin_notes'] ) );
 
 		wp_send_json_success(
 			array(

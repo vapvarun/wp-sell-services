@@ -377,14 +377,7 @@ class DisputeService {
 		$order_meta                          = is_string( $order->meta ?? null ) ? ( json_decode( $order->meta, true ) ?: array() ) : ( (array) ( $order->meta ?? array() ) );
 		$order_meta['status_before_dispute'] = $order->status;
 
-		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
-		$wpdb->update(
-			$wpdb->prefix . 'wpss_orders',
-			array( 'meta' => wp_json_encode( $order_meta ) ),
-			array( 'id' => $order_id ),
-			array( '%s' ),
-			array( '%d' )
-		);
+		OrderService::write_meta_keys( $order_id, array( 'status_before_dispute' => $order_meta['status_before_dispute'] ) );
 
 		// Via OrderService so the order hooks (notifications, emails) fire.
 		if ( ! $this->order_service->update_status( $order_id, ServiceOrder::STATUS_DISPUTED ) ) {

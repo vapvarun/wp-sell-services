@@ -850,14 +850,7 @@ function wpss_capture_order_package_snapshot( int $order_id ): bool {
 
 	$meta['package_snapshot'] = $snapshot;
 
-	// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
-	return false !== $wpdb->update(
-		$table,
-		array( 'meta' => wp_json_encode( $meta ) ),
-		array( 'id' => $order_id ),
-		array( '%s' ),
-		array( '%d' )
-	);
+	return \WPSellServices\Services\OrderService::write_meta_keys( $order_id, array( 'package_snapshot' => $snapshot ) );
 }
 
 /**
