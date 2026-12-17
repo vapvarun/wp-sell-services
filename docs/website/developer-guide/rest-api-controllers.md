@@ -706,6 +706,7 @@ without persisting anything -- use it to explain a rate in your own UI.
 | GET, POST/PUT/PATCH, DELETE | `/subscription-plans/(?P<id>[\d]+)` |
 | GET | `/subscription-plans/my-subscription` |
 | POST, DELETE | `/subscription-plans/subscribe` |
+| POST | `/subscription-plans/billing-portal` |
 
 ### Recurring services
 
