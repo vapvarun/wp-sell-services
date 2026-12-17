@@ -709,6 +709,8 @@ without persisting anything -- use it to explain a rate in your own UI.
 | POST, DELETE | `/subscription-plans/subscribe` |
 | POST | `/subscription-plans/billing-portal` |
 
+A subscription in a response carries `next_plan_id`: the plan it becomes at `current_period_end`, or `0`. `POST /subscription-plans/subscribe` with a free plan while a Stripe-billed plan is live schedules that downgrade (Stripe `cancel_at_period_end`) and answers `200` with the subscription; it answers `502 wpss_downgrade_failed` if Stripe refuses, and nothing changes.
+
 ### Recurring services
 
 | Method | Route |
