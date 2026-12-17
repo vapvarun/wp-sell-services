@@ -119,7 +119,11 @@
       "verified": {
         "commit": "7ff9e810",
         "date": "2026-12-18"
-      }
+      },
+      "expects": [
+        "The owner sees what waits on them first (disputes, manual refunds) with counts that open the filtered list",
+        "A Pro licence that isn't activated says features keep working and only updates need it"
+      ]
     },
     {
       "id": "admin.services.list",
@@ -159,7 +163,10 @@
       "verified": {
         "commit": "7ff9e810",
         "date": "2026-12-18"
-      }
+      },
+      "expects": [
+        "Every service with its vendor and status; pending ones can be approved from the list"
+      ]
     },
     {
       "id": "admin.services.edit",
@@ -200,7 +207,10 @@
       "verified": {
         "commit": "7ff9e810",
         "date": "2026-12-18"
-      }
+      },
+      "expects": [
+        "Packages, gallery, requirements and FAQs edit in one screen, and saving keeps every package price"
+      ]
     },
     {
       "id": "admin.categories",
@@ -340,7 +350,10 @@
       "verified": {
         "commit": "7ff9e810",
         "date": "2026-12-18"
-      }
+      },
+      "expects": [
+        "Orders filter by status and search by number; each row shows buyer, vendor, total and status"
+      ]
     },
     {
       "id": "admin.orders.detail",
@@ -449,7 +462,16 @@
         "commit": "7ff9e810",
         "date": "2026-12-18"
       },
-      "optional": true
+      "optional": true,
+      "expects": [
+        "The owner can create an order for a buyer and service; the total shown is the total charged"
+      ],
+      "agrees_with": [
+        {
+          "screen": "admin.orders.detail",
+          "about": "order total"
+        }
+      ]
     },
     {
       "id": "admin.disputes",
@@ -626,9 +648,19 @@
         "a11y"
       ],
       "verified": {
-        "commit": "7ff9e810",
+        "commit": "fc73aef8",
         "date": "2026-12-18"
-      }
+      },
+      "expects": [
+        "Total vendors and total earned at the top; filters for active, pending and suspended",
+        "Each vendor row shows services, orders, rating, earned and status"
+      ],
+      "agrees_with": [
+        {
+          "screen": "dashboard.earnings",
+          "about": "vendor earned"
+        }
+      ]
     },
     {
       "id": "admin.withdrawals",
@@ -674,7 +706,7 @@
         "a11y"
       ],
       "verified": {
-        "commit": "7ff9e810",
+        "commit": "fc73aef8",
         "date": "2026-12-18"
       },
       "note": "PayPal batch and Connect-account routes are Pro; UI consumer for batches not confirmed in a screen of their own.",
@@ -764,7 +796,10 @@
       "verified": {
         "commit": "7ff9e810",
         "date": "2026-12-18"
-      }
+      },
+      "expects": [
+        "Who did what and when, newest first, filterable, so the owner can answer 'who changed this order'"
+      ]
     },
     {
       "id": "admin.notifications",
@@ -1125,7 +1160,10 @@
       "verified": {
         "commit": "7ff9e810",
         "date": "2026-12-18"
-      }
+      },
+      "expects": [
+        "Marketplace name, currency and basics; saving with no change keeps every value"
+      ]
     },
     {
       "id": "admin.settings.checkout",
@@ -1160,7 +1198,10 @@
       "verified": {
         "commit": "7ff9e810",
         "date": "2026-12-18"
-      }
+      },
+      "expects": [
+        "Choose the checkout (standalone or a shop) and what buyers must fill in"
+      ]
     },
     {
       "id": "admin.settings.pages",
@@ -1195,7 +1236,10 @@
       "verified": {
         "commit": "7ff9e810",
         "date": "2026-12-18"
-      }
+      },
+      "expects": [
+        "Each marketplace page is picked from the site's pages and links to view it; a missing page is offered to be created"
+      ]
     },
     {
       "id": "admin.settings.features",
@@ -1232,7 +1276,10 @@
       "verified": {
         "commit": "7ff9e810",
         "date": "2026-12-18"
-      }
+      },
+      "expects": [
+        "Each feature switch says in plain words what turns on or off for members"
+      ]
     },
     {
       "id": "admin.settings.payments",
@@ -1269,7 +1316,10 @@
       "verified": {
         "commit": "7ff9e810",
         "date": "2026-12-18"
-      }
+      },
+      "expects": [
+        "Each payment method shows whether it is ready to take money and what is missing"
+      ]
     },
     {
       "id": "admin.settings.commission",
@@ -1308,7 +1358,16 @@
       "verified": {
         "commit": "7ff9e810",
         "date": "2026-12-18"
-      }
+      },
+      "expects": [
+        "The commission rate and tax rules shown are the ones applied to the next order"
+      ],
+      "agrees_with": [
+        {
+          "screen": "admin.orders.detail",
+          "about": "platform fee"
+        }
+      ]
     },
     {
       "id": "admin.settings.payouts",
@@ -1343,7 +1402,16 @@
       "verified": {
         "commit": "7ff9e810",
         "date": "2026-12-18"
-      }
+      },
+      "expects": [
+        "Minimum withdrawal, clearing days and payout methods; vendors see the same numbers on Earnings"
+      ],
+      "agrees_with": [
+        {
+          "screen": "dashboard.earnings",
+          "about": "minimum withdrawal and clearing period"
+        }
+      ]
     },
     {
       "id": "admin.settings.vendor",
@@ -1419,7 +1487,10 @@
       "verified": {
         "commit": "7ff9e810",
         "date": "2026-12-18"
-      }
+      },
+      "expects": [
+        "Delivery, revision, cancellation and dispute windows in days, the same windows members are told"
+      ]
     },
     {
       "id": "admin.settings.emails",
@@ -1454,7 +1525,10 @@
       "verified": {
         "commit": "7ff9e810",
         "date": "2026-12-18"
-      }
+      },
+      "expects": [
+        "Every email the marketplace sends is listed with an on/off switch and who receives it"
+      ]
     },
     {
       "id": "admin.settings.integrations",
@@ -1489,7 +1563,10 @@
       "verified": {
         "commit": "7ff9e810",
         "date": "2026-12-18"
-      }
+      },
+      "expects": [
+        "The delivery provider choice explains what happens once a provider is chosen"
+      ]
     },
     {
       "id": "admin.settings.advanced",
@@ -1524,7 +1601,10 @@
       "verified": {
         "commit": "7ff9e810",
         "date": "2026-12-18"
-      }
+      },
+      "expects": [
+        "The System tab shows status and tools; nothing here deletes data without asking"
+      ]
     },
     {
       "id": "admin.settings.branding",
@@ -1601,7 +1681,7 @@
         "a11y"
       ],
       "verified": {
-        "commit": "7ff9e810",
+        "commit": "fc73aef8",
         "date": "2026-12-18"
       },
       "expects": [
@@ -1683,7 +1763,7 @@
         "a11y"
       ],
       "verified": {
-        "commit": "7ff9e810",
+        "commit": "fc73aef8",
         "date": "2026-12-18"
       },
       "expects": [
@@ -1731,7 +1811,10 @@
       "verified": {
         "commit": "7ff9e810",
         "date": "2026-12-18"
-      }
+      },
+      "expects": [
+        "A buyer sees their requests with proposal counts and can post a new one"
+      ]
     },
     {
       "id": "dashboard.create-request",
@@ -1883,9 +1966,12 @@
         "a11y"
       ],
       "verified": {
-        "commit": "7ff9e810",
+        "commit": "fc73aef8",
         "date": "2026-12-18"
-      }
+      },
+      "expects": [
+        "A vendor creates a service step by step (basic info, pricing, gallery, requirements, extras, review); a buyer is sent to their own dashboard"
+      ]
     },
     {
       "id": "dashboard.sales",
@@ -1976,7 +2062,10 @@
       "verified": {
         "commit": "7ff9e810",
         "date": "2026-12-18"
-      }
+      },
+      "expects": [
+        "A vendor sees every proposal they sent with its state: pending, accepted, not selected"
+      ]
     },
     {
       "id": "dashboard.reviews",
@@ -2016,7 +2105,16 @@
       "verified": {
         "commit": "7ff9e810",
         "date": "2026-12-18"
-      }
+      },
+      "expects": [
+        "A vendor sees their reviews and average rating, the same rating shown on their profile"
+      ],
+      "agrees_with": [
+        {
+          "screen": "public.vendor-profile",
+          "about": "rating and review count"
+        }
+      ]
     },
     {
       "id": "dashboard.earnings",
@@ -2067,7 +2165,7 @@
         "a11y"
       ],
       "verified": {
-        "commit": "7ff9e810",
+        "commit": "fc73aef8",
         "date": "2026-12-18"
       },
       "expects": [
@@ -2124,7 +2222,7 @@
         "a11y"
       ],
       "verified": {
-        "commit": "7ff9e810",
+        "commit": "fc73aef8",
         "date": "2026-12-18"
       },
       "expects": [
@@ -2182,7 +2280,7 @@
         "a11y"
       ],
       "verified": {
-        "commit": "7ff9e810",
+        "commit": "fc73aef8",
         "date": "2026-12-18"
       },
       "expects": [
@@ -2236,7 +2334,10 @@
       "verified": {
         "commit": "7ff9e810",
         "date": "2026-12-18"
-      }
+      },
+      "expects": [
+        "Notifications filter by unread and type; Mark all as read clears the menu badge"
+      ]
     },
     {
       "id": "dashboard.disputes",
@@ -2287,7 +2388,10 @@
       "verified": {
         "commit": "7ff9e810",
         "date": "2026-12-18"
-      }
+      },
+      "expects": [
+        "Each dispute shows order, reason, status and when it was opened, with counts per status"
+      ]
     },
     {
       "id": "dashboard.profile",
@@ -2331,7 +2435,7 @@
         "a11y"
       ],
       "verified": {
-        "commit": "7ff9e810",
+        "commit": "fc73aef8",
         "date": "2026-12-18"
       },
       "expects": [
@@ -2530,7 +2634,16 @@
       "verified": {
         "commit": "7ff9e810",
         "date": "2026-12-18"
-      }
+      },
+      "expects": [
+        "Visitors browse, sort and filter services; each card shows vendor, level badge, price from and rating"
+      ],
+      "agrees_with": [
+        {
+          "screen": "public.service-single",
+          "about": "starting price"
+        }
+      ]
     },
     {
       "id": "public.service-single",
@@ -2620,7 +2733,7 @@
         "a11y"
       ],
       "verified": {
-        "commit": "7ff9e810",
+        "commit": "fc73aef8",
         "date": "2026-12-18"
       },
       "expects": [
@@ -2672,7 +2785,7 @@
         "a11y"
       ],
       "verified": {
-        "commit": "7ff9e810",
+        "commit": "fc73aef8",
         "date": "2026-12-18"
       },
       "expects": [
@@ -2819,7 +2932,7 @@
         "a11y"
       ],
       "verified": {
-        "commit": "7ff9e810",
+        "commit": "fc73aef8",
         "date": "2026-12-18"
       },
       "expects": [
@@ -2876,7 +2989,7 @@
         "a11y"
       ],
       "verified": {
-        "commit": "7ff9e810",
+        "commit": "fc73aef8",
         "date": "2026-12-18"
       },
       "expects": [
@@ -2976,7 +3089,10 @@
       "verified": {
         "commit": "7ff9e810",
         "date": "2026-12-18"
-      }
+      },
+      "expects": [
+        "Order panels (deliveries, revisions, extras, timeline) show only what applies to that order and its role"
+      ]
     },
     {
       "id": "public.account-pages",
@@ -3007,9 +3123,12 @@
         "a11y"
       ],
       "verified": {
-        "commit": "7ff9e810",
+        "commit": "fc73aef8",
         "date": "2026-12-18"
-      }
+      },
+      "expects": [
+        "Sign in, create account and become a vendor each explain what the member gets and work at 390"
+      ]
     },
     {
       "id": "block.service-grid",
@@ -3131,7 +3250,10 @@
       "verified": {
         "commit": "7ff9e810",
         "date": "2026-12-18"
-      }
+      },
+      "expects": [
+        "Shows the featured services as cards; with none featured it shows a clear empty note"
+      ]
     },
     {
       "id": "block.seller-card",
@@ -3161,7 +3283,16 @@
       "verified": {
         "commit": "7ff9e810",
         "date": "2026-12-18"
-      }
+      },
+      "expects": [
+        "Shows the chosen vendor's avatar, bio, rating and services count, matching their profile"
+      ],
+      "agrees_with": [
+        {
+          "screen": "public.vendor-profile",
+          "about": "rating and services count"
+        }
+      ]
     },
     {
       "id": "block.buyer-requests",
@@ -3219,9 +3350,12 @@
         "a11y"
       ],
       "verified": {
-        "commit": "7ff9e810",
+        "commit": "fc73aef8",
         "date": "2026-12-18"
-      }
+      },
+      "expects": [
+        "Prints the service grid with the same cards as the Services page"
+      ]
     },
     {
       "id": "shortcode.wpss_service_search",
@@ -3249,9 +3383,12 @@
         "a11y"
       ],
       "verified": {
-        "commit": "7ff9e810",
+        "commit": "fc73aef8",
         "date": "2026-12-18"
-      }
+      },
+      "expects": [
+        "A search box with a category filter that opens the Services page with the results"
+      ]
     },
     {
       "id": "shortcode.wpss_featured_services",
@@ -3279,9 +3416,12 @@
         "a11y"
       ],
       "verified": {
-        "commit": "7ff9e810",
+        "commit": "fc73aef8",
         "date": "2026-12-18"
-      }
+      },
+      "expects": [
+        "Prints the featured services, the same as the block"
+      ]
     },
     {
       "id": "shortcode.wpss_service_categories",
@@ -3309,9 +3449,12 @@
         "a11y"
       ],
       "verified": {
-        "commit": "7ff9e810",
+        "commit": "fc73aef8",
         "date": "2026-12-18"
-      }
+      },
+      "expects": [
+        "Lists categories with their service counts, each linking to its services"
+      ]
     },
     {
       "id": "shortcode.wpss_vendors",
@@ -3339,9 +3482,12 @@
         "a11y"
       ],
       "verified": {
-        "commit": "7ff9e810",
+        "commit": "fc73aef8",
         "date": "2026-12-18"
-      }
+      },
+      "expects": [
+        "Prints the vendors directory with sort and filters, the same as the Vendors page"
+      ]
     },
     {
       "id": "shortcode.wpss_vendor_profile",
@@ -3369,7 +3515,7 @@
         "a11y"
       ],
       "verified": {
-        "commit": "7ff9e810",
+        "commit": "fc73aef8",
         "date": "2026-12-18"
       },
       "expects": [
@@ -3402,9 +3548,12 @@
         "a11y"
       ],
       "verified": {
-        "commit": "7ff9e810",
+        "commit": "fc73aef8",
         "date": "2026-12-18"
-      }
+      },
+      "expects": [
+        "Lists top vendors with rating and orders, each linking to their profile"
+      ]
     },
     {
       "id": "shortcode.wpss_seller_card",
@@ -3432,9 +3581,12 @@
         "a11y"
       ],
       "verified": {
-        "commit": "7ff9e810",
+        "commit": "fc73aef8",
         "date": "2026-12-18"
-      }
+      },
+      "expects": [
+        "user_id picks the vendor; with no id it shows the author or signed-in member, and prints nothing for a visitor"
+      ]
     },
     {
       "id": "shortcode.wpss_buyer_requests",
@@ -3462,9 +3614,12 @@
         "a11y"
       ],
       "verified": {
-        "commit": "7ff9e810",
+        "commit": "fc73aef8",
         "date": "2026-12-18"
-      }
+      },
+      "expects": [
+        "Lists open buyer requests with budget and age; each opens the request"
+      ]
     },
     {
       "id": "shortcode.wpss_post_request",
@@ -3492,9 +3647,12 @@
         "a11y"
       ],
       "verified": {
-        "commit": "7ff9e810",
+        "commit": "fc73aef8",
         "date": "2026-12-18"
-      }
+      },
+      "expects": [
+        "The page keeps its own title; the form posts a request for a signed-in buyer and asks a visitor to sign in [10618706824]"
+      ]
     },
     {
       "id": "shortcode.wpss_my_orders",
@@ -3522,9 +3680,12 @@
         "a11y"
       ],
       "verified": {
-        "commit": "7ff9e810",
+        "commit": "fc73aef8",
         "date": "2026-12-18"
-      }
+      },
+      "expects": [
+        "A buyer's orders table, or 'No orders yet' with what to do next; a visitor is asked to sign in"
+      ]
     },
     {
       "id": "shortcode.wpss_order_details",
@@ -3552,7 +3713,7 @@
         "a11y"
       ],
       "verified": {
-        "commit": "7ff9e810",
+        "commit": "fc73aef8",
         "date": "2026-12-18"
       },
       "expects": [
@@ -3585,9 +3746,12 @@
         "a11y"
       ],
       "verified": {
-        "commit": "7ff9e810",
+        "commit": "fc73aef8",
         "date": "2026-12-18"
-      }
+      },
+      "expects": [
+        "A visitor or buyer sees how to start selling; an existing vendor is told they're already a vendor and pointed to their dashboard"
+      ]
     },
     {
       "id": "shortcode.wpss_login",
@@ -3615,9 +3779,12 @@
         "a11y"
       ],
       "verified": {
-        "commit": "7ff9e810",
+        "commit": "fc73aef8",
         "date": "2026-12-18"
-      }
+      },
+      "expects": [
+        "The sign-in form; a signed-in member is told so and offered the dashboard"
+      ]
     },
     {
       "id": "shortcode.wpss_register",
@@ -3645,9 +3812,12 @@
         "a11y"
       ],
       "verified": {
-        "commit": "7ff9e810",
+        "commit": "fc73aef8",
         "date": "2026-12-18"
-      }
+      },
+      "expects": [
+        "The create-account form; a signed-in member is told so and offered the dashboard"
+      ]
     },
     {
       "id": "shortcode.wpss_cart",
@@ -3675,9 +3845,12 @@
         "a11y"
       ],
       "verified": {
-        "commit": "7ff9e810",
+        "commit": "fc73aef8",
         "date": "2026-12-18"
-      }
+      },
+      "expects": [
+        "The buyer's cart with each service and vendor; a visitor is asked to sign in and told the cart is saved to their account"
+      ]
     },
     {
       "id": "shortcode.wpss_service_wizard",
@@ -3705,7 +3878,7 @@
         "a11y"
       ],
       "verified": {
-        "commit": "7ff9e810",
+        "commit": "fc73aef8",
         "date": "2026-12-18"
       },
       "expects": [
@@ -3738,9 +3911,12 @@
         "a11y"
       ],
       "verified": {
-        "commit": "7ff9e810",
+        "commit": "fc73aef8",
         "date": "2026-12-18"
-      }
+      },
+      "expects": [
+        "Renders the member dashboard inside the page, tab named for the section"
+      ]
     },
     {
       "id": "shortcode.wpss_checkout",
@@ -3768,7 +3944,7 @@
         "a11y"
       ],
       "verified": {
-        "commit": "7ff9e810",
+        "commit": "fc73aef8",
         "date": "2026-12-18"
       },
       "expects": [
