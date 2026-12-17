@@ -128,6 +128,7 @@
 
 						if (!response.success) {
 							this.showError(response.data?.message || wpssPayPal.i18n.createFailed);
+							document.dispatchEvent(new CustomEvent('wpss:payment-refused'));
 							return Promise.reject(new Error(response.data?.message));
 						}
 

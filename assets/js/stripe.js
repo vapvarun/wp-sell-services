@@ -257,6 +257,7 @@
 					const response = await this.createPaymentIntent(this.deferred.amount, this.deferred.currency, this.deferred.serviceId, this.deferred.packageId);
 					if (!response.success) {
 						this.showError(response.data?.message || wpssStripe.i18n.initFailed);
+						document.dispatchEvent(new CustomEvent('wpss:payment-refused'));
 						this.setLoading(false);
 						return;
 					}

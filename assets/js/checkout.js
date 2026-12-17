@@ -272,6 +272,7 @@
 						window.location.href = data.data.redirect;
 					} else {
 						showNotice((data.data && data.data.message) ? data.data.message : i18n.paymentFailed);
+						document.dispatchEvent(new CustomEvent('wpss:payment-refused'));
 						restoreButton();
 					}
 				});
@@ -448,6 +449,12 @@
 			} else if (e.target.name === 'billing_state' || e.target.name === 'billing_gst') {
 				requote(false);
 			}
+		});
+
+		// A payment was refused (often "The total is now ..."): show the server's price again, so the
+		// summary and the amount sent next match it. Every gateway script fires this on a refusal.
+		document.addEventListener('wpss:payment-refused', function() {
+			requote(false);
 		});
 	}
 
