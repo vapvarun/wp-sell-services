@@ -217,14 +217,14 @@ class FavoritesController extends RestController {
 			return new WP_Error( 'not_found', __( 'Service not found.', 'wp-sell-services' ), array( 'status' => 404 ) );
 		}
 
-		$favorites = FavoritesService::add( $user_id, $service_id );
+		FavoritesService::add( $user_id, $service_id );
 
 		return new WP_REST_Response(
 			array(
 				'success'    => true,
 				'favorited'  => true,
 				'service_id' => $service_id,
-				'count'      => count( $favorites ),
+				'count'      => FavoritesService::count( $user_id ),
 			),
 			201
 		);
@@ -239,14 +239,14 @@ class FavoritesController extends RestController {
 	public function remove_favorite( WP_REST_Request $request ): WP_REST_Response {
 		$service_id = (int) $request->get_param( 'service_id' );
 		$user_id    = get_current_user_id();
-		$favorites  = FavoritesService::remove( $user_id, $service_id );
+		FavoritesService::remove( $user_id, $service_id );
 
 		return new WP_REST_Response(
 			array(
 				'success'    => true,
 				'favorited'  => false,
 				'service_id' => $service_id,
-				'count'      => count( $favorites ),
+				'count'      => FavoritesService::count( $user_id ),
 			)
 		);
 	}

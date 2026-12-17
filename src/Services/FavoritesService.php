@@ -62,6 +62,38 @@ class FavoritesService {
 	}
 
 	/**
+	 * How many of the user's favorites they can see: published services only.
+	 *
+	 * The one count for the badge and the add/remove replies. The stored list can still name a service
+	 * that was since unpublished or deleted, which the list never shows (QA 10618249818).
+	 *
+	 * @since 2.1.0
+	 *
+	 * @param int $user_id User ID.
+	 * @return int
+	 */
+	public static function count( int $user_id ): int {
+		$ids = self::get_ids( $user_id );
+		if ( ! $ids ) {
+			return 0;
+		}
+
+		$query = new \WP_Query(
+			array(
+				'post_type'              => 'wpss_service',
+				'post_status'            => 'publish',
+				'post__in'               => $ids,
+				'posts_per_page'         => 1,
+				'fields'                 => 'ids',
+				'update_post_meta_cache' => false,
+				'update_post_term_cache' => false,
+			)
+		);
+
+		return (int) $query->found_posts;
+	}
+
+	/**
 	 * Whether a service is in the user's favorites.
 	 *
 	 * @param int $user_id    User ID.

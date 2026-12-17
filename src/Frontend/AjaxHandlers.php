@@ -1790,12 +1790,12 @@ class AjaxHandlers {
 			wp_send_json_error( array( 'message' => __( 'Invalid request.', 'wp-sell-services' ) ) );
 		}
 
-		$favorites = \WPSellServices\Services\FavoritesService::add( $user_id, $service_id );
+		\WPSellServices\Services\FavoritesService::add( $user_id, $service_id );
 
 		wp_send_json_success(
 			array(
 				'message' => __( 'Added to favorites.', 'wp-sell-services' ),
-				'count'   => count( $favorites ),
+				'count'   => \WPSellServices\Services\FavoritesService::count( $user_id ),
 			)
 		);
 	}
@@ -1815,12 +1815,12 @@ class AjaxHandlers {
 			wp_send_json_error( array( 'message' => __( 'Invalid request.', 'wp-sell-services' ) ) );
 		}
 
-		$favorites = \WPSellServices\Services\FavoritesService::remove( $user_id, $service_id );
+		\WPSellServices\Services\FavoritesService::remove( $user_id, $service_id );
 
 		wp_send_json_success(
 			array(
 				'message' => __( 'Removed from favorites.', 'wp-sell-services' ),
-				'count'   => count( $favorites ),
+				'count'   => \WPSellServices\Services\FavoritesService::count( $user_id ),
 			)
 		);
 	}

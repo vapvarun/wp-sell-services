@@ -39,4 +39,4 @@ Order-received and My Account > View order on a dark theme and on a light one, 1
 ### Woo cart lines show the package price (found in the 1.9.0 browser walk)
 As a signed-in buyer on the Woo rail, add a service, then reload any page.
 
-**Expect** the header mini cart reads "1 x $85.00" (the package price), never "1 x $0.00" beside a correct subtotal. check: wp-sell-services-pro/tests/test-woo-cart-session-price.php
+**Expect** the header mini cart reads "1 x $85.00" (the package price), never "1 x $0.00" beside a correct subtotal. check: tests/pro/test-woo-cart-session-price.php

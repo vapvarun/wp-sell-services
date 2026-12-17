@@ -97,6 +97,10 @@
     "run": "${WP_CLI:-wp} --require=bin/qa-catalog-admin.php eval-file bin/qa-catalog-check.php ."
    },
    {
+    "id": "favorites-count-visible",
+    "run": "${WP_CLI:-wp} eval-file tests/test-favorites-count-visible.php"
+   },
+   {
     "id": "account-standing",
     "run": "${WP_CLI:-wp} eval-file tests/test-account-standing.php"
    },

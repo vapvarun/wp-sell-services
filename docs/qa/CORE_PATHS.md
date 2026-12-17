@@ -18,8 +18,8 @@ Last confirmed: **NOT YET CONFIRMED — seeded 2026-09-15 by QA, needs one human
 Three evidence sources, none of them opinion:
 
 1. **What activation creates** — 13 pages inserted, one role (`wpss_vendor`),
-   22 DB tables in Free (`CREATE TABLE` in SchemaManager) plus 7 in Pro, and 166 `register_rest_route`
-   calls in Free plus 51 in Pro, 198 `wpss/v1` routes served with both active (re-measured 2026-12-17). The inserted pages are the owner's marketplace:
+   22 DB tables in Free (`CREATE TABLE` in SchemaManager) plus 7 in Pro, and 167 `register_rest_route`
+   calls in Free plus 53 in Pro, 202 `wpss/v1` routes served with both active (re-measured 2026-12-18). The inserted pages are the owner's marketplace:
    services, dashboard, become-a-vendor, cart, checkout, vendors, registration.
 2. **The 21 cards in this cycle's Ready for Testing column.** What people
    actually reported against is the strongest available signal for what people
