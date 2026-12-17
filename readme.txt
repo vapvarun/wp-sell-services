@@ -302,7 +302,6 @@ Full tax support: rates by country and state, invoices, a tax report, exempt buy
 * Fix      - Balances, the order page, private offers, the admin refund form and checkout keep a three-decimal (KWD) or zero-decimal (JPY) currency's own decimals.
 * Fix      - A milestone contract's paid total counts partial refunds, and a vendor's tips total leaves out refunded and pending tips.
 * Fix      - A vendor's average commission rate is worked out on the amount before tax.
-* Security - The public checkout quote allows 10 new VAT number checks per 10 minutes per user or IP.
 * Fix      - Price decimal places follow a currency change made before the first order, so a switch to KWD shows three decimals; places you set yourself are kept.
 * Fix      - The order page shows the Discount row before the tax rows, as the invoice and the emails do, and reads "1 review" for a single review.
 * Fix      - Earnings and wallet rows name the order by its order number, and the commission they show is on the amount it was taken from.
@@ -314,6 +313,7 @@ Full tax support: rates by country and state, invoices, a tax report, exempt buy
 * Fix      - Paid digital purchases show in the buyer's downloads again, and the abandoned-milestone sweep never cancels a contract milestone, after an order's details were updated.
 * Fix      - Each vendor profile gives search engines its own canonical link and title instead of the Vendors page, and theme builders treat profile and single-service checkout pages as real pages; the checkout is kept out of search.
 * Fix      - Abilities for AI agents send each REST route the fields it expects: accepting, delivering and cancelling an order, withdrawals, messages, reviews, service and request posting, price filters and unread notifications all work.
+* Security - The public checkout quote allows 10 new VAT number checks per 10 minutes per user or IP.
 * Dev      - wpss_tax_quote() is the one tax formula and wpss_tax_settings() the one reader, shared with the other Wbcom plugins through the wbcom_tax_rules and wbcom_business_details options.
 * Dev      - New wpss_order_meta_sql() reads one order meta key in SQL; use it instead of LIKE on the meta text.
 * Dev      - New filter wpss_stripe_webhook_retry lets a Stripe webhook listener ask Stripe to resend an event it could not handle yet.

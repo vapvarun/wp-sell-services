@@ -80,7 +80,7 @@ Registered whenever Pro is active. The license does not affect them.
 
 | Ability | Permission | Read-only | Input |
 |---------|-----------|-----------|-------|
-| `wpss/analytics-overview` | `manage_options` or `wpss_view_analytics` | Yes | `period`, `metrics[]` |
+| `wpss/analytics-overview` | `manage_options` or `wpss_view_analytics` | Yes | `period`, `metrics[]` (`revenue`, `orders`, `services`, `vendors`; omit for all) |
 | `wpss/manage-vendor-subscriptions` | `manage_options` | Yes | `action` (`list_plans`, `list_subscriptions`, `view_plan`, `view_subscription`), `plan_id`, `vendor_id`, `subscription_id` |
 | `wpss/configure-stripe-connect` | `manage_options` | Yes | `action` |
 
