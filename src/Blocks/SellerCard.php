@@ -115,8 +115,6 @@ class SellerCard extends AbstractBlock {
 	public function render( array $attributes, string $content = '' ): string {
 		wpss_enqueue_frontend_assets();
 
-		$this->start_render();
-
 		$defaults = array(
 			'userId'       => 0,
 			'showBio'      => true,
@@ -141,6 +139,9 @@ class SellerCard extends AbstractBlock {
 		if ( ! $user ) {
 			return '';
 		}
+
+		// Buffer only once there is a card to render: the early returns above left a buffer open, swallowing the rest of the page.
+		$this->start_render();
 
 		// Canonical vendor data lives in the wpss_vendor_profiles table (1.2.0
 		// migration) — the old wpss_seller_title / wpss_avg_response_time /
