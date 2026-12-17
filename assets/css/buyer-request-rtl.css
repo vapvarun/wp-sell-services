@@ -849,15 +849,13 @@
 	white-space: nowrap;
 }
 
-.wpss-details-list .wpss-detail-item {
-	flex-wrap: wrap;
-}
-
-/* A value too long for the row moves under its label whole, instead of orphaning "am (UTC)". */
+/* A long value stays beside its label and wraps in even lines ("December 20, 2026" / "5:00 am (UTC)"),
+   instead of dropping to a line of its own or orphaning "(UTC)". */
 .wpss-details-list .wpss-detail-value {
+	flex: 1 1 0;
+	min-width: 0;
 	text-align: end;
-	white-space: nowrap;
-	margin-inline-start: auto;
+	text-wrap: balance;
 }
 
 .wpss-detail-label {
