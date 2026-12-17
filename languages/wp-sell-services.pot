@@ -9,7 +9,7 @@ msgstr ""
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2026-12-17T23:43:02+00:00\n"
+"POT-Creation-Date: 2026-12-17T23:56:28+00:00\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "X-Generator: WP-CLI 2.12.0\n"
 "X-Domain: wp-sell-services\n"
@@ -3488,7 +3488,7 @@ msgstr ""
 #: src/Admin/Pages/ManualOrderPage.php:125
 #: src/Admin/Pages/ManualOrderPage.php:698
 #: src/Checkout/CheckoutIntentService.php:1189
-#: src/Integrations/Gateways/AbstractPaymentGateway.php:399
+#: src/Integrations/Gateways/AbstractPaymentGateway.php:402
 #: src/Integrations/Gateways/TestGateway.php:283
 #: src/Integrations/PayPal/PayPalGateway.php:941
 #: src/Integrations/Stripe/StripeGateway.php:1064
@@ -8664,7 +8664,7 @@ msgstr ""
 #: src/Checkout/CheckoutIntentService.php:447
 #: src/Frontend/AjaxHandlers.php:2215
 #: src/Frontend/AjaxHandlers.php:2335
-#: src/Integrations/Gateways/AbstractPaymentGateway.php:358
+#: src/Integrations/Gateways/AbstractPaymentGateway.php:361
 msgid "You cannot purchase your own service."
 msgstr ""
 
@@ -8908,7 +8908,7 @@ msgstr ""
 #: src/Frontend/AjaxHandlers.php:2210
 #: src/Frontend/ServiceWizard.php:252
 #: src/functions/services.php:654
-#: src/Integrations/Gateways/AbstractPaymentGateway.php:354
+#: src/Integrations/Gateways/AbstractPaymentGateway.php:357
 #: src/Integrations/Standalone/StandaloneCheckoutProvider.php:454
 #: src/Integrations/Standalone/StandaloneCheckoutProvider.php:540
 #: src/Services/ModerationService.php:187
@@ -9456,7 +9456,7 @@ msgstr ""
 
 #: src/API/PaymentController.php:300
 #: src/Checkout/CheckoutIntentService.php:159
-#: src/Integrations/Gateways/AbstractPaymentGateway.php:309
+#: src/Integrations/Gateways/AbstractPaymentGateway.php:312
 #: src/Integrations/Standalone/StandaloneCheckoutProvider.php:441
 #: templates/cart/cart.php:51
 msgid "Your cart is empty."
@@ -10299,7 +10299,7 @@ msgstr ""
 #: src/Frontend/AjaxHandlers.php:637
 #: src/Frontend/AjaxHandlers.php:729
 #: src/Frontend/AjaxHandlers.php:904
-#: src/Integrations/Gateways/AbstractPaymentGateway.php:242
+#: src/Integrations/Gateways/AbstractPaymentGateway.php:245
 msgid "Invalid order."
 msgstr ""
 
@@ -10336,7 +10336,7 @@ msgid "This payment was refunded and cannot pay for an order."
 msgstr ""
 
 #: src/Checkout/CheckoutIntentService.php:980
-#: src/Integrations/Gateways/AbstractPaymentGateway.php:196
+#: src/Integrations/Gateways/AbstractPaymentGateway.php:199
 #: src/Integrations/PayPal/PayPalGateway.php:843
 msgid "The paid amount does not match the order total."
 msgstr ""
@@ -16458,7 +16458,7 @@ msgstr ""
 #. translators: %s: formatted total
 #. translators: %s: formatted price
 #: src/functions/payments.php:747
-#: src/Integrations/Gateways/AbstractPaymentGateway.php:81
+#: src/Integrations/Gateways/AbstractPaymentGateway.php:84
 #: templates/checkout/summary.php:100
 #: templates/order/order-view.php:314
 #, php-format
@@ -16975,68 +16975,68 @@ msgstr ""
 msgid "This confirmation link is invalid or has already been used. Request a new one from the Start selling button."
 msgstr ""
 
-#: src/Integrations/Gateways/AbstractPaymentGateway.php:96
+#: src/Integrations/Gateways/AbstractPaymentGateway.php:99
 msgid "We are confirming your payment. Please check your orders in a moment, and do not pay again."
 msgstr ""
 
-#: src/Integrations/Gateways/AbstractPaymentGateway.php:123
+#: src/Integrations/Gateways/AbstractPaymentGateway.php:126
 msgid "This gateway is not supported for REST payments."
 msgstr ""
 
-#: src/Integrations/Gateways/AbstractPaymentGateway.php:147
+#: src/Integrations/Gateways/AbstractPaymentGateway.php:150
 msgid "This gateway does not support REST confirmation."
 msgstr ""
 
-#: src/Integrations/Gateways/AbstractPaymentGateway.php:202
+#: src/Integrations/Gateways/AbstractPaymentGateway.php:205
 msgid "This payment has already been used for another order."
 msgstr ""
 
-#: src/Integrations/Gateways/AbstractPaymentGateway.php:251
+#: src/Integrations/Gateways/AbstractPaymentGateway.php:254
 msgid "Could not record the payment method on this order."
 msgstr ""
 
-#: src/Integrations/Gateways/AbstractPaymentGateway.php:323
+#: src/Integrations/Gateways/AbstractPaymentGateway.php:326
 msgid "Failed to create orders. Please try again."
 msgstr ""
 
-#: src/Integrations/Gateways/AbstractPaymentGateway.php:423
+#: src/Integrations/Gateways/AbstractPaymentGateway.php:426
 msgid "Please complete your payment using the offline instructions. Your order will be activated once payment is confirmed."
 msgstr ""
 
 #. translators: 1: gateway name, 2: "test" or "live"
-#: src/Integrations/Gateways/AbstractPaymentGateway.php:705
+#: src/Integrations/Gateways/AbstractPaymentGateway.php:708
 #, php-format
 msgid "Settings saved, but your %2$s keys could not be checked with %1$s, so buyers do not see it at checkout yet. Save again to retry."
 msgstr ""
 
 #. translators: 1: gateway name, 2: "test" or "live"
-#: src/Integrations/Gateways/AbstractPaymentGateway.php:707
+#: src/Integrations/Gateways/AbstractPaymentGateway.php:710
 #, php-format
 msgid "Settings saved, but %1$s refused your %2$s keys, so buyers do not see it at checkout. Paste the keys again from your %1$s dashboard and save."
 msgstr ""
 
-#: src/Integrations/Gateways/AbstractPaymentGateway.php:708
+#: src/Integrations/Gateways/AbstractPaymentGateway.php:711
 msgid "live"
 msgstr ""
 
-#: src/Integrations/Gateways/AbstractPaymentGateway.php:708
+#: src/Integrations/Gateways/AbstractPaymentGateway.php:711
 msgid "test"
 msgstr ""
 
 #. translators: 1: gateway name, 2: date and time
-#: src/Integrations/Gateways/AbstractPaymentGateway.php:757
+#: src/Integrations/Gateways/AbstractPaymentGateway.php:760
 #, php-format
 msgid "%1$s accepted these keys on %2$s."
 msgstr ""
 
 #. translators: 1: gateway name, 2: date and time
-#: src/Integrations/Gateways/AbstractPaymentGateway.php:762
+#: src/Integrations/Gateways/AbstractPaymentGateway.php:765
 #, php-format
 msgid "These keys could not be checked with %1$s on %2$s, so buyers do not see it at checkout yet. Save again to retry."
 msgstr ""
 
 #. translators: 1: gateway name, 2: date and time
-#: src/Integrations/Gateways/AbstractPaymentGateway.php:764
+#: src/Integrations/Gateways/AbstractPaymentGateway.php:767
 #, php-format
 msgid "%1$s refused these keys on %2$s, so buyers do not see it at checkout. Paste the keys again from your %1$s dashboard and save."
 msgstr ""
