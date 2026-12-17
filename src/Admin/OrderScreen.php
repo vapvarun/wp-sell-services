@@ -461,6 +461,9 @@ class OrderScreen {
 					esc_url( $url ),
 					esc_html__( 'Open the uploaded file', 'wp-sell-services' )
 				);
+			} elseif ( 0 === (int) $receipt->uploaded_by ) {
+				// Erasing a member deletes their proof file and blanks the uploader (DataCascadeHandler::erase_receipt_files()).
+				printf( '<p style="margin:0 0 6px;"><em>%s</em></p>', esc_html__( 'File deleted at the member\'s request.', 'wp-sell-services' ) );
 			}
 
 			if ( 'submitted' === (string) $receipt->status ) {

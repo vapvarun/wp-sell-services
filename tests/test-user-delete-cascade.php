@@ -193,6 +193,16 @@ if ( $receipt ) {
 	// Owner decision 2026-12-18: the row stays, the uploaded proof (often a bank statement) goes.
 	$check( empty( $receipt->attachments ), 'wp_delete_user(buyer): the receipt row still lists the uploaded file.' );
 	$check( ! file_exists( $receipt_dir . 'statement-f9.pdf' ), 'wp_delete_user(buyer): the uploaded receipt file is still on disk.' );
+	// The owner sees why the proof has no file (QA note on 10618081308). Receipts on for this render only.
+	$receipts_on = static fn( $v ) => array_merge( (array) $v, array( 'enabled' => 1 ) );
+	add_filter( 'option_wpss_offline_receipt_settings', $receipts_on );
+	add_filter( 'default_option_wpss_offline_receipt_settings', $receipts_on );
+	ob_start();
+	( new ReflectionMethod( \WPSellServices\Admin\OrderScreen::class, 'render_receipt_review' ) )->invoke( new \WPSellServices\Admin\OrderScreen(), $order_id );
+	$proof_box = (string) ob_get_clean();
+	remove_filter( 'option_wpss_offline_receipt_settings', $receipts_on );
+	remove_filter( 'default_option_wpss_offline_receipt_settings', $receipts_on );
+	$check( str_contains( $proof_box, 'deleted at the member' ), 'admin order screen: the erased receipt does not say its file was deleted at the member\'s request.' );
 }
 
 $order = $row( 'orders', $order_id );
