@@ -762,6 +762,16 @@ function wpss_save_billing_address( int $user_id, array $address, bool $all_fiel
 	$fields  = $all_fields ? wpss_get_all_billing_field_definitions() : wpss_get_billing_fields();
 	$written = false;
 
+	// A state that is not one of the country's known states (left from another country) is dropped:
+	// it would pick the wrong tax rule. The profile then offers the new country's list.
+	if ( isset( $address['billing_state'] ) && '' !== (string) $address['billing_state'] ) {
+		$country = (string) ( $address['billing_country'] ?? get_user_meta( $user_id, 'billing_country', true ) );
+		$states  = wpss_get_country_states( $country );
+		if ( $states && ! in_array( strtoupper( sanitize_text_field( (string) $address['billing_state'] ) ), array_map( 'strtoupper', array_keys( $states ) ), true ) ) {
+			$address['billing_state'] = '';
+		}
+	}
+
 	foreach ( $fields as $key => $definition ) {
 		if ( ! array_key_exists( $key, $address ) ) {
 			continue;

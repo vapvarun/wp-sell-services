@@ -124,8 +124,8 @@ $wpss_summary_addr = array_filter(
 							</option>
 						<?php endforeach; ?>
 					</select>
-				<?php elseif ( $wpss_card && 'billing_state' === $wpss_key && wpss_get_country_states( (string) ( $wpss_billing['billing_country'] ?? '' ) ) ) : ?>
-					<?php // Checkout only: a list where the country's states are known, swapped by checkout.js when the country changes. ?>
+				<?php elseif ( 'billing_state' === $wpss_key && wpss_get_country_states( (string) ( $wpss_billing['billing_country'] ?? '' ) ) ) : ?>
+					<?php // A list where the country's states are known: checkout.js swaps it when the country changes; on the profile, saving a new country drops the old state and the next view lists the new one. ?>
 					<select id="<?php echo esc_attr( $wpss_id ); ?>"
 						name="<?php echo esc_attr( $wpss_key ); ?>"
 						class="wpss-input"

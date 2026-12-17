@@ -81,6 +81,14 @@ try {
 	$check( 'the export lists the account\'s billing details', in_array( 'DE123456789', $values, true ) && in_array( 'QA GmbH', $values, true ), wp_json_encode( $values ) );
 	$erase = $privacy->erase_billing_profile( $user->user_email );
 	$check( 'the eraser removes them', $erase['items_removed'] && '' === get_user_meta( $user_id, 'billing_gst', true ) && '' === get_user_meta( $user_id, 'billing_company', true ) );
+
+	// A state left from another country is dropped on save (it would pick the wrong tax rule); a real one is kept.
+	wpss_save_billing_address( $user_id, array( 'billing_country' => 'CA', 'billing_state' => 'BC' ), true );
+	$kept = get_user_meta( $user_id, 'billing_state', true );
+	wpss_save_billing_address( $user_id, array( 'billing_country' => 'US', 'billing_state' => 'BC' ), true );
+	$check( 'state: CA/BC kept; BC with the country changed to US is dropped', 'BC' === $kept && '' === get_user_meta( $user_id, 'billing_state', true ), $kept . '|' . get_user_meta( $user_id, 'billing_state', true ) );
+	wpss_save_billing_address( $user_id, array( 'billing_country' => 'FR', 'billing_state' => 'Normandie' ), true );
+	$check( 'state: free text kept for a country with no known states', 'Normandie' === get_user_meta( $user_id, 'billing_state', true ) );
 } finally {
 	$_POST = array();
 	require_once ABSPATH . 'wp-admin/includes/user.php';
