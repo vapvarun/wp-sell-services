@@ -808,15 +808,13 @@ do_action( 'wpss_before_order_view', $order );
 				// above (which is what they paid); vendors additionally see what they
 				// actually receive after the platform commission, so the detail view
 				// reconciles with the Revenue stat on the sales list and the wallet.
+				// Read through wpss_get_order_revenue(), the reader the order list and the Earnings stat use,
+				// so a refund takes its share off here too and the two never disagree.
 				if ( $is_vendor ) :
-					$detail_gross = (float) $order->total;
-					$detail_net   = isset( $order->vendor_earnings ) && null !== $order->vendor_earnings
-						? (float) $order->vendor_earnings
-						: $detail_gross;
-					$detail_fee   = isset( $order->platform_fee ) && null !== $order->platform_fee
-						? (float) $order->platform_fee
-						: max( 0.0, $detail_gross - $detail_net );
-					if ( abs( $detail_gross - $detail_net ) > 0.005 ) :
+					$detail_money = wpss_get_order_revenue( $order );
+					$detail_net   = (float) $detail_money->vendor_earnings;
+					$detail_fee   = (float) $detail_money->commission;
+					if ( $detail_money->counts && ! wpss_amounts_match( $detail_net, (float) $order->total, (string) $order->currency ) ) :
 						?>
 						<div class="wpss-order-detail-item">
 							<span class="wpss-order-detail-item__label"><?php esc_html_e( 'Platform fee', 'wp-sell-services' ); ?></span>

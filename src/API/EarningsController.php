@@ -332,7 +332,7 @@ class EarningsController extends RestController {
 
 		$orders = $wpdb->get_results(
 			$wpdb->prepare(
-				"SELECT id, order_number, service_id, total, vendor_earnings, platform_fee, currency, completed_at, created_at
+				"SELECT id, order_number, service_id, status, payment_status, paid_at, total, refunded_amount, vendor_earnings, platform_fee, currency, completed_at, created_at
 				FROM {$orders_table}
 				WHERE vendor_id = %d AND status = 'completed'
 				ORDER BY completed_at DESC
@@ -344,26 +344,31 @@ class EarningsController extends RestController {
 			ARRAY_A
 		);
 
+		// One query for the page: the earnings reader asks which orders were credited.
+		wpss_get_credited_order_ids( array_map( 'intval', wp_list_pluck( $orders ?: array(), 'id' ) ) );
+
 		$items = array();
 		foreach ( $orders ?: array() as $order ) {
 			$service = get_post( $order['service_id'] );
 
 			$row_currency = (string) $order['currency'];
+			// The one earnings reader, so a refunded order reads here as on the dashboard.
+			$money = wpss_get_order_revenue( (object) $order );
 
 			$items[] = array(
 				'order_id'              => (int) $order['id'],
 				'order_number'          => $order['order_number'],
 				'service_title'         => $service ? $service->post_title : __( 'Deleted service', 'wp-sell-services' ),
 				'total'                 => (float) $order['total'],
-				'vendor_earnings'       => (float) $order['vendor_earnings'],
-				'commission'            => (float) $order['platform_fee'],
+				'vendor_earnings'       => (float) $money->vendor_earnings,
+				'commission'            => (float) $money->commission,
 				// Minor units alongside the floats, same contract as /orders
 				// and /earnings/summary. Per-row currency, not the site
 				// default, because a historic row keeps the currency it was
 				// sold in and zero-decimal currencies scale differently.
 				'total_minor'           => wpss_amount_to_minor_units( (float) $order['total'], $row_currency ),
-				'vendor_earnings_minor' => wpss_amount_to_minor_units( (float) $order['vendor_earnings'], $row_currency ),
-				'commission_minor'      => wpss_amount_to_minor_units( (float) $order['platform_fee'], $row_currency ),
+				'vendor_earnings_minor' => wpss_amount_to_minor_units( (float) $money->vendor_earnings, $row_currency ),
+				'commission_minor'      => wpss_amount_to_minor_units( (float) $money->commission, $row_currency ),
 				'currency'              => $row_currency,
 				'completed_at'          => $this->format_datetime( $order['completed_at'] ),
 			);

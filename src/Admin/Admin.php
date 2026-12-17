@@ -2396,11 +2396,14 @@ class Admin {
 				$users[ (int) $u->ID ] = $u;
 			}
 
+			wpss_get_credited_order_ids( array_map( 'intval', wp_list_pluck( $rows, 'id' ) ) ); // One query per batch for the earnings reader.
+
 			foreach ( $rows as $row ) {
 				$last_id = (int) $row->id;
 				// The row's own currency precision, so a three-decimal or zero-decimal store exports what was charged.
 				$dec = wpss_get_currency_decimals( (string) $row->currency );
-				$tax = wpss_get_order_tax( $row );
+				$tax   = wpss_get_order_tax( $row );
+				$money = wpss_get_order_revenue( $row ); // The one earnings reader, as every screen reads it.
 				wpss_fputcsv(
 					$out,
 					array(
@@ -2417,13 +2420,13 @@ class Admin {
 						number_format( (float) $row->subtotal, $dec, '.', '' ),
 						number_format( (float) $row->total, $dec, '.', '' ),
 						number_format( (float) $tax['amount'], $dec, '.', '' ),
-						number_format( (float) ( json_decode( (string) $row->meta, true )['tax_refunded'] ?? 0 ), $dec, '.', '' ),
+						number_format( (float) $tax['refunded'], $dec, '.', '' ),
 						(string) $tax['country'],
 						(string) $tax['state'],
 						\WPSellServices\Services\InvoiceService::number( $row ),
-						number_format( (float) $row->platform_fee, $dec, '.', '' ),
-						number_format( (float) $row->vendor_earnings, $dec, '.', '' ),
-						number_format( (float) $row->refunded_amount, $dec, '.', '' ),
+						number_format( (float) $money->commission, $dec, '.', '' ),
+						number_format( (float) $money->vendor_earnings, $dec, '.', '' ),
+						number_format( wpss_get_order_refunded_amount( $row ), $dec, '.', '' ),
 						(string) $row->currency,
 						(string) $row->platform,
 						(string) $row->created_at,
@@ -2988,16 +2991,20 @@ class Admin {
 										<td><?php echo esc_html( wpss_format_price( $wpss_contract['earnings'], $order->currency ) ); ?></td>
 									</tr>
 								<?php endif; ?>
-								<?php if ( isset( $order->vendor_earnings ) && $order->vendor_earnings > 0 ) : ?>
+								<?php
+								// The one earnings reader, as the vendor's order page, list and Earnings stat read it.
+								$wpss_money = wpss_get_order_revenue( $order );
+								?>
+								<?php if ( $wpss_money->vendor_earnings > 0 ) : ?>
 									<tr>
 										<td><?php esc_html_e( 'Vendor earning', 'wp-sell-services' ); ?></td>
-										<td><?php echo esc_html( wpss_format_price( (float) $order->vendor_earnings, $order->currency ) ); ?></td>
+										<td><?php echo esc_html( wpss_format_price( (float) $wpss_money->vendor_earnings, $order->currency ) ); ?></td>
 									</tr>
 								<?php endif; ?>
-								<?php if ( isset( $order->platform_fee ) && $order->platform_fee > 0 ) : ?>
+								<?php if ( $wpss_money->commission > 0 ) : ?>
 									<tr>
 										<td><?php esc_html_e( 'Commission', 'wp-sell-services' ); ?></td>
-										<td><?php echo esc_html( wpss_format_price( (float) $order->platform_fee, $order->currency ) ); ?></td>
+										<td><?php echo esc_html( wpss_format_price( (float) $wpss_money->commission, $order->currency ) ); ?></td>
 									</tr>
 								<?php endif; ?>
 							</table>

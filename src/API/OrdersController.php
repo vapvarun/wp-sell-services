@@ -1798,6 +1798,9 @@ class OrdersController extends RestController {
 		}
 
 		$data = array();
+		// One query for the list: the earnings reader asks which orders were credited.
+		wpss_get_credited_order_ids( array_map( 'intval', wp_list_pluck( $rows ?: array(), 'id' ) ) );
+
 		foreach ( $rows ?: array() as $row ) {
 			// `meta` is a nullable column. The old guard tested `$row->meta ??
 			// ''` for is_string but then compared the RAW value to '', so a
@@ -1810,8 +1813,10 @@ class OrdersController extends RestController {
 			// alongside the floats rather than through wpss_rest_money() -
 			// that would repeat the shared 'currency' key three times.
 			$row_currency    = (string) $row->currency;
-			$vendor_earnings = isset( $row->vendor_earnings ) ? (float) $row->vendor_earnings : null;
-			$platform_fee    = isset( $row->platform_fee ) ? (float) $row->platform_fee : null;
+			// The one earnings reader (refunds take their share off); null while no split is recorded.
+			$money           = wpss_get_order_revenue( $row );
+			$vendor_earnings = isset( $row->vendor_earnings ) ? (float) $money->vendor_earnings : null;
+			$platform_fee    = isset( $row->platform_fee ) ? (float) $money->commission : null;
 
 			$item = array(
 				'id'                    => (int) $row->id,
