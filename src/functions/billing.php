@@ -48,6 +48,23 @@ function wpss_get_billing_fields(): array {
 	// choice - a tax plugin that genuinely needs the address can put it back.
 	$fields = wpss_filter_enabled_billing_fields( $fields );
 
+	// The tax follows the address (Wbcom Tax Standard section 4): once there are tax rules the country is asked,
+	// and the state where a rule names one, whatever the owner switched off. The state is required only for
+	// those countries (the checkout partial and checkout.js set it), so it is optional here.
+	$tax = wpss_tax_settings();
+	if ( ! empty( $tax['enabled'] ) && ! empty( $tax['rules'] ) ) {
+		$need = array( 'billing_country' => true ) + ( wpss_tax_state_rule_countries() ? array( 'billing_state' => true ) : array() );
+		$all  = $fields;
+		$fields = array();
+		foreach ( wpss_get_all_billing_field_definitions() as $key => $definition ) {
+			if ( isset( $all[ $key ] ) ) {
+				$fields[ $key ] = $all[ $key ];
+			} elseif ( isset( $need[ $key ] ) ) {
+				$fields[ $key ] = array( 'required' => 'billing_country' === $key ) + $definition;
+			}
+		}
+	}
+
 	/**
 	 * Filter the billing address fields.
 	 *
@@ -97,6 +114,13 @@ function wpss_get_all_billing_field_definitions(): array {
 			'type'         => 'text',
 			'autocomplete' => 'off',
 		),
+		// Country first, as WooCommerce asks it: it decides the state list and the tax.
+		'billing_country'    => array(
+			'label'        => __( 'Country', 'wp-sell-services' ),
+			'required'     => true,
+			'type'         => 'country',
+			'autocomplete' => 'country',
+		),
 		'billing_address_1'  => array(
 			'label'        => __( 'Street address', 'wp-sell-services' ),
 			'required'     => true,
@@ -126,12 +150,6 @@ function wpss_get_all_billing_field_definitions(): array {
 			'required'     => true,
 			'type'         => 'text',
 			'autocomplete' => 'postal-code',
-		),
-		'billing_country'    => array(
-			'label'        => __( 'Country', 'wp-sell-services' ),
-			'required'     => true,
-			'type'         => 'country',
-			'autocomplete' => 'country',
 		),
 		'billing_email'      => array(
 			'label'        => __( 'Email', 'wp-sell-services' ),
@@ -845,6 +863,11 @@ function wpss_is_billing_address_complete( $user_or_address = 0 ): bool {
 		if ( ! empty( $definition['required'] ) && empty( $address[ $key ] ) ) {
 			return false;
 		}
+	}
+
+	// A tax rule names a state for the buyer's country: without one the tax cannot be worked out.
+	if ( empty( $address['billing_state'] ) && in_array( strtoupper( (string) ( $address['billing_country'] ?? '' ) ), wpss_tax_state_rule_countries(), true ) ) {
+		return false;
 	}
 
 	return true;

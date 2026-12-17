@@ -51,6 +51,30 @@ class PaymentController extends RestController {
 	 * @return void
 	 */
 	public function register_routes(): void {
+		// POST /payments/quote - The checkout total for the billing address being typed (tax follows it).
+		register_rest_route(
+			$this->namespace,
+			'/' . $this->rest_base . '/quote',
+			array(
+				array(
+					'methods'             => WP_REST_Server::CREATABLE,
+					'callback'            => array( $this, 'quote' ),
+					// Guests check out too (the account is made at Pay); a quote reads public prices and saves nothing.
+					'permission_callback' => '__return_true',
+					'args'                => array(
+						'billing_country' => array(
+							'type'              => 'string',
+							'sanitize_callback' => 'sanitize_text_field',
+						),
+						'billing_state'   => array(
+							'type'              => 'string',
+							'sanitize_callback' => 'sanitize_text_field',
+						),
+					),
+				),
+			)
+		);
+
 		// POST /payments/confirm - Confirm payment and create/update order.
 		register_rest_route(
 			$this->namespace,
@@ -212,6 +236,84 @@ class PaymentController extends RestController {
 						),
 					),
 				),
+			)
+		);
+	}
+
+	/**
+	 * POST /payments/quote: the checkout total for the address the buyer is typing.
+	 *
+	 * Checkout calls it when the billing country or state changes, so the tax line and the total follow the
+	 * address before Pay (Wbcom Tax Standard section 4). Prices through the same line pricer the charge uses,
+	 * for the posted address, and saves nothing. An existing order (pay_order) kept the tax it was agreed at,
+	 * so it is not re-quoted.
+	 *
+	 * @since 2.1.0
+	 *
+	 * @param WP_REST_Request $request Request.
+	 * @return WP_REST_Response|WP_Error
+	 */
+	public function quote( WP_REST_Request $request ) {
+		$country = strtoupper( (string) $request->get_param( 'billing_country' ) );
+		if ( '' !== $country && ! isset( wpss_get_countries()[ $country ] ) ) {
+			return new WP_Error( 'wpss_invalid_country', __( 'Choose a country from the list.', 'wp-sell-services' ), array( 'status' => 400 ) );
+		}
+		$address = array(
+			'billing_country' => $country,
+			'billing_state'   => strtoupper( (string) $request->get_param( 'billing_state' ) ),
+		);
+		// The rest of what decides tax stays as saved (company, tax number) until the buyer pays.
+		foreach ( array( 'billing_postcode', 'billing_company', 'billing_gst' ) as $key ) {
+			$address[ $key ] = get_current_user_id() ? (string) get_user_meta( get_current_user_id(), $key, true ) : '';
+		}
+
+		$params = \WPSellServices\Checkout\CheckoutIntentService::request_from_post( wp_slash( $request->get_params() ) );
+		$lines  = array();
+		wpss_tax_quote_address( $address );
+		try {
+			if ( $params['is_multi_checkout'] ) {
+				foreach ( wpss_get_user_cart( get_current_user_id() ) as $item ) {
+					$line = \WPSellServices\Checkout\CheckoutIntentService::price_service_line( (int) ( $item['service_id'] ?? 0 ), (int) ( $item['package_id'] ?? 0 ), max( 1, (int) ( $item['quantity'] ?? 1 ) ), $item['addons'] ?? array() );
+					if ( ! is_wp_error( $line ) ) {
+						$lines[] = $line;
+					}
+				}
+			} else {
+				$line = \WPSellServices\Checkout\CheckoutIntentService::price_service_line( $params['service_id'], $params['package_id'], $params['quantity'], \WPSellServices\Checkout\CheckoutIntentService::request_selection( $params ) );
+				if ( is_wp_error( $line ) ) {
+					return $line;
+				}
+				$lines[] = $line;
+			}
+		} finally {
+			wpss_tax_quote_address( false );
+		}
+
+		if ( ! $lines ) {
+			return new WP_Error( 'wpss_empty_cart', __( 'Your cart is empty.', 'wp-sell-services' ), array( 'status' => 404 ) );
+		}
+
+		$currency = wpss_get_currency();
+		$summary  = \WPSellServices\Integrations\Standalone\StandaloneCheckoutProvider::tax_summary( $lines );
+		$labels   = array();
+		foreach ( wpss_get_checkout_gateways( $currency ) as $id => $gateway ) {
+			$labels[ $id ] = wpss_checkout_button_label( $gateway, $summary['total'], $currency );
+		}
+
+		return new WP_REST_Response(
+			array(
+				'total'           => $summary['total'],
+				'total_formatted' => wp_strip_all_tags( wpss_format_price( $summary['total'], $currency ) ),
+				'tax'             => $summary['tax'],
+				'tax_line'        => $summary['line'] ? array(
+					'label'  => (string) $summary['line']['label'],
+					'amount' => wp_strip_all_tags( wpss_format_price( (float) $summary['line']['amount'], $currency ) ),
+				) : null,
+				'button_labels'   => $labels,
+				// The state list for the country, so the form offers a choice where states are known.
+				'states'          => (object) wpss_get_country_states( $country ),
+				// A tax rule names a state for this country, so the state decides the tax and is required.
+				'state_required'  => in_array( $country, wpss_tax_state_rule_countries(), true ),
 			)
 		);
 	}

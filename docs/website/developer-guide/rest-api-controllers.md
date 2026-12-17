@@ -413,7 +413,10 @@ array says, new IDs are added, and `DELETE /media/{id}` on such a file answers
 | GET | `/payments/methods` |
 | POST | `/payments/create-intent` |
 | POST | `/payments/confirm` |
+| POST | `/payments/quote` (the checkout total for a billing `billing_country` / `billing_state`, with the tax line, the Pay labels and the country's state list; saves nothing; public, as checkout is) |
 | GET, POST | `/payments/settings` (admin only) |
+
+A payment request may send `expected_total`, the total the buyer was shown. When the server's price differs (the address or a rate changed) it refuses with `wpss_price_changed` (409) and the new total, before any money moves.
 
 These are the **standalone checkout** payment routes shipped in free. They serve
 every gateway, Pro's Razorpay included: pass `gateway` (`stripe`, `paypal`,

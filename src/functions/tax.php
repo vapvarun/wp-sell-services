@@ -343,6 +343,49 @@ function wpss_tax_rule_for( string $country, string $state = '' ): ?array {
 }
 
 /**
+ * The countries a tax rule names a state for, so checkout asks for (and requires) the state there.
+ *
+ * @since 2.1.0
+ *
+ * @return string[] Upper-case ISO codes; empty while tax is off.
+ */
+function wpss_tax_state_rule_countries(): array {
+	$tax = wpss_tax_settings();
+	if ( empty( $tax['enabled'] ) || empty( $tax['rules'] ) ) {
+		return array();
+	}
+	$countries = array();
+	foreach ( (array) $tax['rules'] as $rule ) {
+		if ( '' !== (string) ( $rule['state'] ?? '' ) ) {
+			$countries[] = strtoupper( (string) $rule['country'] );
+		}
+	}
+	return array_values( array_unique( $countries ) );
+}
+
+/**
+ * The address a checkout quote is priced for while the buyer is still typing it (POST /payment/quote).
+ *
+ * Set for one quote and cleared after it; while set, the current user's tax is worked out for it instead
+ * of the saved billing details, so the page shows the tax for the address in the form without saving it.
+ * Every rail saves the posted address before it prices the charge, so the charge is the same figure.
+ *
+ * @since 2.1.0
+ *
+ * @param array<string, string>|false|null $address The address to price for, false to clear, null to read.
+ * @return array<string, string>|null The address being priced for, or null when none.
+ */
+function wpss_tax_quote_address( $address = null ): ?array {
+	static $current = null;
+	if ( false === $address ) {
+		$current = null;
+	} elseif ( is_array( $address ) ) {
+		$current = $address;
+	}
+	return $current;
+}
+
+/**
  * The context a tax rate is resolved for, every key present, so a rule plugged
  * into `wpss_tax_rate` always receives the same shape whichever surface asked.
  * Billing fields not given are read from the buyer's saved billing details.
@@ -354,11 +397,16 @@ function wpss_tax_rule_for( string $country, string $state = '' ): ?array {
  */
 function wpss_tax_context( array $context = array() ): array {
 	$user_id = (int) ( $context['user_id'] ?? 0 );
+	$quoting = wpss_tax_quote_address();
 	$billing = array();
 	foreach ( array( 'billing_country', 'billing_state', 'billing_postcode', 'billing_company', 'billing_gst' ) as $key ) {
-		$billing[ $key ] = isset( $context[ $key ] )
-			? (string) $context[ $key ]
-			: ( $user_id > 0 ? (string) get_user_meta( $user_id, $key, true ) : '' );
+		if ( isset( $context[ $key ] ) ) {
+			$billing[ $key ] = (string) $context[ $key ];
+		} elseif ( null !== $quoting && $user_id === get_current_user_id() ) {
+			$billing[ $key ] = (string) ( $quoting[ $key ] ?? '' );
+		} else {
+			$billing[ $key ] = $user_id > 0 ? (string) get_user_meta( $user_id, $key, true ) : '';
+		}
 	}
 
 	return array(

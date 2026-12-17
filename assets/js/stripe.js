@@ -99,63 +99,20 @@
 				},
 			};
 
-			// A logged-out buyer has no account yet and the intent endpoint needs
-			// one, so the card field mounts from the amount alone (Stripe's
-			// deferred mode) and the intent is created on Pay, after the
-			// account step (Basecamp 10341174356). It showed "An error occurred"
-			// with no card field.
-			if (wpssStripe.isGuest) {
-				try {
-					this.deferred = { amount: amount, currency: currency, serviceId: serviceId, packageId: packageId };
-					this.elements = this.stripe.elements({
-						mode: 'payment',
-						amount: Math.round(amount * Math.pow(10, parseInt(wpssStripe.decimals, 10) || 0)),
-						currency: currency.toLowerCase(),
-						appearance: appearance,
-					});
-					this.paymentElement = this.elements.create('payment', this.paymentElementOptions());
-					this.paymentElement.mount(elementContainer);
-					this.paymentElement.on('change', (event) => {
-						if (event.error) {
-							this.showError(event.error.message);
-						} else {
-							this.hideError();
-						}
-					});
-				} catch (error) {
-					console.error('Stripe initialization error:', error);
-					this.showError(wpssStripe.i18n.error);
-				}
-				return;
-			}
-
-			// Create payment intent.
+			// The card field mounts from the amount alone (Stripe's deferred mode) and the intent is made on
+			// Pay, priced from the billing address then in the form. A logged-out buyer has no account until
+			// the account step (Basecamp 10341174356), and the tax follows the address the buyer may still
+			// change, so an intent made at page load was priced for an address that was not the one paid with.
 			try {
-				const response = await this.createPaymentIntent(amount, currency, serviceId, packageId);
-
-				if (!response.success) {
-					this.showError(response.data?.message || wpssStripe.i18n.initFailed);
-					return;
-				}
-
-				this.paymentIntentId = response.data.id;
-				document.getElementById('wpss-stripe-payment-intent-id').value = response.data.id;
-
-				// Create and mount Payment Element.
+				this.deferred = { amount: amount, currency: currency, serviceId: serviceId, packageId: packageId };
 				this.elements = this.stripe.elements({
-					clientSecret: response.data.client_secret,
+					mode: 'payment',
+					amount: this.toMinor(amount),
+					currency: currency.toLowerCase(),
 					appearance: appearance,
 				});
-
 				this.paymentElement = this.elements.create('payment', this.paymentElementOptions());
-
 				this.paymentElement.mount(elementContainer);
-
-				// No Stripe Address Element. Billing details are our own block
-				// (templates/partials/billing-fields.php), rendered above the
-				// payment section and identical on every gateway. We read the
-				// values out of it at confirm time — see readBillingDetails().
-
 				this.paymentElement.on('change', (event) => {
 					if (event.error) {
 						this.showError(event.error.message);
@@ -163,11 +120,25 @@
 						this.hideError();
 					}
 				});
-
+				// The total follows the billing address (checkout.js re-quotes it).
+				document.addEventListener('wpss:checkout-total', (event) => {
+					const total = parseFloat(event.detail && event.detail.total);
+					if (total > 0 && this.elements) {
+						this.deferred.amount = total;
+						this.elements.update({ amount: this.toMinor(total) });
+					}
+				});
 			} catch (error) {
 				console.error('Stripe initialization error:', error);
 				this.showError(wpssStripe.i18n.error);
 			}
+		},
+
+		/**
+		 * An amount in the currency's minor unit, as Stripe takes it.
+		 */
+		toMinor: function(amount) {
+			return Math.round(amount * Math.pow(10, parseInt(wpssStripe.decimals, 10) || 0));
 		},
 
 		/**
@@ -202,6 +173,8 @@
 						// so the multi-cart Payment Element mounts (BC 10134360287).
 						is_multi_checkout: (this.form && this.form.id === 'wpss-multi-checkout-form') ? 1 : '',
 						...(window.wpssCheckoutSelection ? window.wpssCheckoutSelection() : {}),
+						// Saved before the intent is priced, so the tax is for this address.
+						...(window.wpssBillingFields ? window.wpssBillingFields() : {}),
 					},
 					success: resolve,
 					error: () => {
@@ -270,8 +243,8 @@
 					billing_details: billing.details,
 				};
 
-				// Deferred (guest) mount: validate the card field, then make the
-				// intent now that the account step has signed the buyer in.
+				// Validate the card field, then make the intent now: the account step
+				// has signed a new buyer in, and the address in the form is the one priced.
 				let clientSecret;
 				if (this.deferred) {
 					const { error: submitError } = await this.elements.submit();

@@ -1173,6 +1173,10 @@ class StripeGateway extends AbstractPaymentGateway {
 			return; // Explicit return for defensive coding.
 		}
 
+		// The address the buyer typed decides the tax, so it is saved before the intent is priced, as every
+		// other rail does; priced from the old address, the charge and the confirm (which saves it) disagreed.
+		wpss_save_billing_from_request( $_POST ); // phpcs:ignore WordPress.Security.NonceVerification.Missing -- nonce checked above.
+
 		// Pricing + routing (single / multi-cart / pay-order) is resolved once,
 		// server-side, by the gateway-agnostic CheckoutIntentService — the client
 		// amount is never trusted. See docs/architecture/MONEY-FLOW.md.

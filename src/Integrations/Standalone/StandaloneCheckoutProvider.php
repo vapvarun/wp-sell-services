@@ -688,7 +688,7 @@ class StandaloneCheckoutProvider implements CheckoutProviderInterface {
 					'label'  => __( 'Subtotal', 'wp-sell-services' ),
 					'amount' => $tax_included ? $total : $total - $tax_amount,
 				);
-				$summary_lines[] = $this->tax_summary_line( $tax_label, $tax_rate, $tax_amount, $tax_included );
+				$summary_lines[] = self::tax_summary_line( $tax_label, $tax_rate, $tax_amount, $tax_included );
 			}
 			$summary_lines[] = array(
 				'label'  => __( 'Order total', 'wp-sell-services' ),
@@ -712,7 +712,7 @@ class StandaloneCheckoutProvider implements CheckoutProviderInterface {
 				);
 			}
 			if ( $tax_amount > 0 ) {
-				$summary_lines[] = $this->tax_summary_line( $tax_label, $tax_rate, $tax_amount, ! empty( $tax_included ) );
+				$summary_lines[] = self::tax_summary_line( $tax_label, $tax_rate, $tax_amount, ! empty( $tax_included ) );
 			}
 		}
 
@@ -1415,10 +1415,7 @@ class StandaloneCheckoutProvider implements CheckoutProviderInterface {
 
 		// Tax comes from the priced lines (the amount charged), never re-read from the option:
 		// a wpss_checkout_tax_rate filter changes the rate per line.
-		$tax_rates    = array();
-		$tax_included = false;
-		$tax_label    = '';
-		$tax_amount   = 0.0;
+		$priced_lines = array();
 
 		foreach ( $cart_items as $key => $item ) {
 			$service_id = (int) ( $item['service_id'] ?? 0 );
@@ -1443,12 +1440,7 @@ class StandaloneCheckoutProvider implements CheckoutProviderInterface {
 			$addon_lines      = $line['addons'];
 			$addons_total     = (float) $line['addons_total'];
 			$line_total       = (float) $line['total'];
-			$tax_amount      += (float) $line['tax'];
-			if ( (float) $line['tax'] > 0 ) {
-				$tax_rates[]  = (float) $line['tax_rate'];
-				$tax_included = ! empty( $line['tax_included'] );
-				$tax_label    = (string) $line['tax_label'];
-			}
+			$priced_lines[]   = $line;
 
 			$vendor        = get_userdata( $service->vendor_id );
 			$vendor_name   = $vendor ? $vendor->display_name : '';
@@ -1489,10 +1481,10 @@ class StandaloneCheckoutProvider implements CheckoutProviderInterface {
 				'amount' => $ei['line_subtotal'],
 			);
 		}
-		if ( $tax_amount > 0 ) {
-			// One rate shows as "(20%)"; lines taxed at different rates show the label alone.
-			$tax_rate        = 1 === count( array_unique( $tax_rates ) ) ? $tax_rates[0] : null;
-			$summary_lines[] = $this->tax_summary_line( $tax_label, $tax_rate, $tax_amount, $tax_included );
+		$tax_summary = self::tax_summary( $priced_lines );
+		$tax_amount  = $tax_summary['tax'];
+		if ( $tax_summary['line'] ) {
+			$summary_lines[] = $tax_summary['line'];
 		}
 
 		$this->enqueue_checkout_script();
@@ -1806,6 +1798,39 @@ class StandaloneCheckoutProvider implements CheckoutProviderInterface {
 	}
 
 	/**
+	 * The tax line and total of priced lines, for the checkout summary and the live quote (POST /payment/quote),
+	 * so the page and its refresh print the same thing.
+	 *
+	 * @since 2.1.0
+	 *
+	 * @param array<int, array<string, mixed>> $lines Lines from CheckoutIntentService::price_service_line().
+	 * @return array{tax: float, total: float, line: array<string, mixed>|null}
+	 */
+	public static function tax_summary( array $lines ): array {
+		$tax   = 0.0;
+		$total = 0.0;
+		$rates = array();
+		$label = '';
+		$incl  = false;
+		foreach ( $lines as $line ) {
+			$tax   += (float) $line['tax'];
+			$total += (float) $line['total'];
+			if ( (float) $line['tax'] > 0 ) {
+				$rates[] = (float) $line['tax_rate'];
+				$incl    = ! empty( $line['tax_included'] );
+				$label   = (string) $line['tax_label'];
+			}
+		}
+
+		return array(
+			'tax'   => $tax,
+			'total' => $total,
+			// One rate shows as "(20%)"; lines taxed at different rates show the label alone.
+			'line'  => $tax > 0 ? self::tax_summary_line( $label, 1 === count( array_unique( $rates ) ) ? $rates[0] : null, $tax, $incl ) : null,
+		);
+	}
+
+	/**
 	 * Build the tax line for templates/checkout/summary.php.
 	 *
 	 * Prices that already include tax show it as "(18%, included)", as the cart
@@ -1818,7 +1843,7 @@ class StandaloneCheckoutProvider implements CheckoutProviderInterface {
 	 * @param bool       $included Whether the prices above already include it.
 	 * @return array
 	 */
-	private function tax_summary_line( string $label, ?float $rate, float $amount, bool $included = false ): array {
+	public static function tax_summary_line( string $label, ?float $rate, float $amount, bool $included = false ): array {
 		$label = '' !== trim( $label ) ? $label : __( 'Tax', 'wp-sell-services' );
 
 		if ( null === $rate ) {
@@ -1862,11 +1887,15 @@ class StandaloneCheckoutProvider implements CheckoutProviderInterface {
 				// Server decides, never the client: true only when the visitor
 				// is logged out AND the owner enabled account-at-checkout.
 				'needsAccount' => ! is_user_logged_in() && wpss_checkout_creates_accounts(),
+				// The tax follows the billing address: POST /payments/quote re-prices on a country or state change.
+				'quoteUrl'     => rest_url( 'wpss/v1/payments/quote' ),
+				'restNonce'    => wp_create_nonce( 'wp_rest' ),
 				'i18n'         => array(
 					'selectMethod'  => __( 'Please select a payment method.', 'wp-sell-services' ),
 					'processing'    => __( 'Processing...', 'wp-sell-services' ),
 					'paymentFailed' => __( 'Payment failed. Please try again.', 'wp-sell-services' ),
 					'genericError'  => __( 'An error occurred. Please try again.', 'wp-sell-services' ),
+					'selectState'   => __( 'Select one', 'wp-sell-services' ),
 					'logIn'         => __( 'Sign in', 'wp-sell-services' ),
 					'accountFailed' => __( 'We could not create your account. Please check your details.', 'wp-sell-services' ),
 				),

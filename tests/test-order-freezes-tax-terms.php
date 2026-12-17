@@ -135,6 +135,21 @@ try {
 	$rate   = ! is_wp_error( $intent ) && $intent->taxable_base > 0 ? round( $intent->tax / $intent->taxable_base * 100 ) : -1;
 	$check( 'webhook settle (no current user): priced at the buyer\'s 25%, not the site 10%', 25.0 === (float) $rate, is_wp_error( $intent ) ? $intent->get_error_message() : (string) $rate );
 	wp_set_current_user( 1 );
+
+	// 6. Quote equals charge. The live quote prices the address being typed and saves nothing; a charge
+	// for a total other than the one shown is refused before any money moves.
+	wp_set_current_user( $buyer );
+	$quote_req = new WP_REST_Request( 'POST', '/wpss/v1/payments/quote' );
+	$quote_req->set_body_params( array( 'service_id' => (int) $service->ID, 'billing_country' => 'CA', 'billing_state' => 'BC' ) );
+	update_user_meta( $buyer, 'billing_country', 'DE' );
+	$quoted = rest_do_request( $quote_req )->get_data();
+	$check( 'quote: priced for the typed address (CA/BC 25%), the saved one (DE) left alone', isset( $quoted['tax_line']['label'] ) && false !== strpos( (string) $quoted['tax_line']['label'], '25' ) && 'DE' === get_user_meta( $buyer, 'billing_country', true ) && isset( $quoted['states']->BC ), wp_json_encode( $quoted ) );
+	update_user_meta( $buyer, 'billing_country', 'CA' );
+	$request = array( 'service_id' => (int) $service->ID, 'package_id' => 0, 'quantity' => 1 );
+	$right   = ( new CheckoutIntentService() )->resolve( $request + array( 'expected_total' => (float) $quoted['total'] ), $buyer );
+	$wrong   = ( new CheckoutIntentService() )->resolve( $request + array( 'expected_total' => (float) $quoted['total'] - 1 ), $buyer );
+	$check( 'charge: the shown total is charged; a different one is refused with the new total (409)', ! is_wp_error( $right ) && is_wp_error( $wrong ) && 'wpss_price_changed' === $wrong->get_error_code() && 409 === ( $wrong->get_error_data()['status'] ?? 0 ), is_wp_error( $right ) ? $right->get_error_message() : '' );
+	wp_set_current_user( 1 );
 } finally {
 	foreach ( array_filter( $orders ) as $id ) {
 		$wpdb->delete( $wpdb->prefix . 'wpss_orders', array( 'id' => $id ), array( '%d' ) ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery

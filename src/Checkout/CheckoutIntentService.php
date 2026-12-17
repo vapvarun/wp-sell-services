@@ -67,11 +67,24 @@ class CheckoutIntentService {
 			return $standing;
 		}
 
-		if ( ! empty( $request['is_multi_checkout'] ) ) {
-			return $this->resolve_cart( $buyer_id );
+		$intent = ! empty( $request['is_multi_checkout'] ) ? $this->resolve_cart( $buyer_id ) : $this->resolve_single( $request, $buyer_id );
+
+		// The page showed one total and the server now prices another (the address changed, the owner changed a
+		// rate): the buyer sees the new total before anything is charged, never after.
+		$shown = $request['expected_total'] ?? null;
+		if ( ! is_wp_error( $intent ) && null !== $shown && wpss_amount_to_minor_units( (float) $shown, $intent->currency ) !== wpss_amount_to_minor_units( $intent->amount, $intent->currency ) ) {
+			return new \WP_Error(
+				'wpss_price_changed',
+				/* translators: %s: the new total */
+				sprintf( __( 'The total is now %s. Please check it and pay again.', 'wp-sell-services' ), wp_strip_all_tags( wpss_format_price( $intent->amount, $intent->currency ) ) ),
+				array(
+					'status' => 409,
+					'total'  => $intent->amount,
+				)
+			);
 		}
 
-		return $this->resolve_single( $request, $buyer_id );
+		return $intent;
 	}
 
 	/**
@@ -508,6 +521,8 @@ class CheckoutIntentService {
 			'quantity'          => max( 1, absint( $post['quantity'] ?? 1 ) ),
 			'addon_sel'         => isset( $post['addon_sel'] ) ? (string) $post['addon_sel'] : '',
 			'addon_ids'         => isset( $post['addon_ids'] ) ? sanitize_text_field( (string) $post['addon_ids'] ) : '',
+			// The total the page showed, checked against the server's price; absent = not checked.
+			'expected_total'    => isset( $post['expected_total'] ) && is_numeric( $post['expected_total'] ) ? (float) $post['expected_total'] : null,
 		);
 	}
 

@@ -75,6 +75,8 @@ Tax is applied to everything the buyer pays for on a service:
 
 The buyer's billing address picks the rate when the order is placed, and the order keeps those terms: each tax with its amount, the place, and your business details as the seller. A later change to your rates, or the buyer moving, never changes a past order. Milestone phases, extensions and taxed tips are charged on their order's terms, so a phase paid months later costs what the contract said. An order placed while tax was off keeps its phases and extensions untaxed. Each tax shows on its own line at checkout.
 
+Once you have tax rules, checkout always asks for the buyer's country, even if you switched that field off, and asks for the state when one of your rules names a state for that country. Changing the country or state updates the tax and the total at once, and the buyer is charged the total they see. If a rate changes while a buyer is on the page, the payment is stopped and the new total is shown before anything is charged.
+
 **Tips are not taxed** unless you turn on **Tax tips** in the same settings section. Many tax authorities treat a tip as a gift rather than a sale, so check with your accountant before enabling it.
 
 ### Tax and your commission

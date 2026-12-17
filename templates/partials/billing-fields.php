@@ -19,7 +19,7 @@
  *
  * @package WPSellServices
  * @since   1.2.3
- * @version 2.0.0
+ * @version 2.1.0
  *
  * @var array<string,string> $wpss_billing  Current values (profile or posted).
  * @var bool                 $wpss_complete Whether every required field is set.
@@ -57,7 +57,7 @@ $wpss_summary_addr = array_filter(
 	)
 );
 ?>
-<section class="wpss-billing<?php echo $wpss_card ? ' wpss-card' : ''; ?>" data-wpss-billing data-complete="<?php echo $wpss_complete ? '1' : '0'; ?>">
+<section class="wpss-billing<?php echo $wpss_card ? ' wpss-card' : ''; ?>" data-wpss-billing data-complete="<?php echo $wpss_complete ? '1' : '0'; ?>" data-state-required="<?php echo ! empty( $wpss_fields['billing_state']['required'] ) && empty( $wpss_optional ) ? '1' : '0'; ?>">
 	<div class="wpss-billing__header<?php echo $wpss_card ? ' wpss-card__header' : ''; ?>">
 		<h3 class="wpss-billing__title<?php echo $wpss_card ? ' wpss-card__title' : ''; ?>"><?php esc_html_e( 'Billing details', 'wp-sell-services' ); ?></h3>
 		<?php if ( $wpss_complete ) : ?>
@@ -98,6 +98,10 @@ $wpss_summary_addr = array_filter(
 			<?php
 			$wpss_value = $wpss_billing[ $wpss_key ] ?? '';
 			$wpss_id    = 'wpss-' . str_replace( '_', '-', $wpss_key );
+			// A tax rule names a state for this country: the state decides the tax, so it is required here.
+			if ( $wpss_card && 'billing_state' === $wpss_key && in_array( strtoupper( (string) ( $wpss_billing['billing_country'] ?? '' ) ), wpss_tax_state_rule_countries(), true ) ) {
+				$wpss_field['required'] = true;
+			}
 			?>
 			<div class="wpss-form-group wpss-billing__field wpss-billing__field--<?php echo esc_attr( $wpss_key ); ?>">
 				<label for="<?php echo esc_attr( $wpss_id ); ?>">
@@ -118,6 +122,18 @@ $wpss_summary_addr = array_filter(
 							<option value="<?php echo esc_attr( $wpss_code ); ?>" <?php selected( $wpss_value, $wpss_code ); ?>>
 								<?php echo esc_html( $wpss_label ); ?>
 							</option>
+						<?php endforeach; ?>
+					</select>
+				<?php elseif ( $wpss_card && 'billing_state' === $wpss_key && wpss_get_country_states( (string) ( $wpss_billing['billing_country'] ?? '' ) ) ) : ?>
+					<?php // Checkout only: a list where the country's states are known, swapped by checkout.js when the country changes. ?>
+					<select id="<?php echo esc_attr( $wpss_id ); ?>"
+						name="<?php echo esc_attr( $wpss_key ); ?>"
+						class="wpss-input"
+						autocomplete="<?php echo esc_attr( $wpss_field['autocomplete'] ); ?>"
+						<?php echo ! empty( $wpss_field['required'] ) && empty( $wpss_optional ) ? 'required' : ''; ?>>
+						<option value=""><?php esc_html_e( 'Select one', 'wp-sell-services' ); ?></option>
+						<?php foreach ( wpss_get_country_states( (string) $wpss_billing['billing_country'] ) as $wpss_code => $wpss_label ) : ?>
+							<option value="<?php echo esc_attr( $wpss_code ); ?>" <?php selected( strtoupper( (string) $wpss_value ), strtoupper( (string) $wpss_code ) ); ?>><?php echo esc_html( $wpss_label ); ?></option>
 						<?php endforeach; ?>
 					</select>
 				<?php else : ?>
