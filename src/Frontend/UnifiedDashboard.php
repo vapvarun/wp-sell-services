@@ -73,6 +73,7 @@ class UnifiedDashboard {
 		add_shortcode( 'wpss_dashboard', array( $this, 'render' ) );
 		add_action( 'wp_ajax_wpss_become_vendor', array( $this, 'ajax_become_vendor' ) );
 		add_action( 'wp_enqueue_scripts', array( $this, 'enqueue_assets' ) );
+		add_filter( 'document_title_parts', array( $this, 'section_document_title' ) );
 
 		/**
 		 * Load the dashboard assets from wherever a dashboard surface renders.
@@ -89,6 +90,33 @@ class UnifiedDashboard {
 				$this->enqueue_assets( true );
 			}
 		);
+	}
+
+	/**
+	 * The browser tab names the dashboard section on screen, as the page heading does.
+	 *
+	 * Every section's tab read "Dashboard": the section is resolved in the shortcode, after the title
+	 * has printed (Basecamp 10617904533). Same resolution as render(), so tab and heading cannot differ.
+	 *
+	 * @since 2.1.0
+	 *
+	 * @param array<string, string> $parts Document title parts.
+	 * @return array<string, string>
+	 */
+	public function section_document_title( array $parts ): array {
+		if ( ! is_user_logged_in() || ! $this->is_dashboard_page() ) {
+			return $parts;
+		}
+
+		$this->sections = $this->get_sections();
+		$section        = $this->resolve_current_section();
+		if ( ! $this->can_access_section( $section ) ) {
+			$section = $this->default_section();
+		}
+
+		$parts['title'] = (string) $this->get_section_data( $section )['title'];
+
+		return $parts;
 	}
 
 	/**

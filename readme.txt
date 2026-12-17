@@ -320,6 +320,7 @@ Full tax support: rates by country and state, invoices, a tax report, exempt buy
 * Fix      - The payment receipt and the admin Billed to card keep a gutter between their text and the card border.
 * Fix      - A suspended or unlisted vendor's service page no longer offers a buy button and is kept out of search results and sitemaps.
 * Fix      - Every settings field is named by its row title for screen readers, including each payment gateway's keys and fees.
+* Fix      - The browser tab on each dashboard page names its section, as the page heading does.
 * Dev      - wpss_tax_quote() is the one tax formula and wpss_tax_settings() the one reader, shared with the other Wbcom plugins through the wbcom_tax_rules and wbcom_business_details options.
 * Dev      - New wpss_order_meta_sql() reads one order meta key in SQL; use it instead of LIKE on the meta text.
 * Dev      - New filter wpss_stripe_webhook_retry lets a Stripe webhook listener ask Stripe to resend an event it could not handle yet.
