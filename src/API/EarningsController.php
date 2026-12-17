@@ -296,6 +296,8 @@ class EarningsController extends RestController {
 				'pending_withdrawal'       => wpss_amount_from_minor_units( wpss_amount_to_minor_units( (float) $summary['pending_withdrawal'], $currency ), $currency ),
 				'available_balance'        => wpss_amount_from_minor_units( wpss_amount_to_minor_units( (float) $summary['available_balance'], $currency ), $currency ),
 				'in_clearance'             => wpss_amount_from_minor_units( wpss_amount_to_minor_units( (float) $summary['in_clearance'], $currency ), $currency ),
+				// The dashboard's "Clearing from open orders": open-order earnings plus in_clearance.
+				'pending_clearance'        => wpss_amount_from_minor_units( wpss_amount_to_minor_units( (float) $summary['pending_clearance'], $currency ), $currency ),
 				// 'negative' when the vendor owes the platform; clients show an explanation, not a bare minus figure.
 				// What the admin Vendors screen shows; available_balance also subtracts a withdrawal in progress.
 				'ledger_balance'           => wpss_amount_from_minor_units( wpss_amount_to_minor_units( (float) $summary['ledger_balance'], $currency ), $currency ),
@@ -305,6 +307,7 @@ class EarningsController extends RestController {
 				'pending_withdrawal_minor' => wpss_amount_to_minor_units( (float) $summary['pending_withdrawal'], $currency ),
 				'available_balance_minor'  => wpss_amount_to_minor_units( (float) $summary['available_balance'], $currency ),
 				'in_clearance_minor'       => wpss_amount_to_minor_units( (float) $summary['in_clearance'], $currency ),
+				'pending_clearance_minor'  => wpss_amount_to_minor_units( (float) $summary['pending_clearance'], $currency ),
 				'currency'                 => $currency,
 			)
 		);
