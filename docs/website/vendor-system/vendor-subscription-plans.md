@@ -36,11 +36,12 @@ site.
 
 1. A vendor chooses a plan and is sent to Stripe's hosted Checkout page.
 2. The subscription is created **only after payment succeeds**, and its status comes from the real Stripe status -- never forced to active.
-3. Access is granted while the subscription is `active` or `trialing`, and revoked otherwise.
+3. Access is granted while the subscription is `active`, `trialing` or `past_due`, and revoked otherwise.
 4. Switching plans cancels the previous subscription, so the vendor is not double-billed.
 5. When a vendor cancels a paid plan, it keeps working until the end of the period they paid for. Their Subscription page shows **Ending** and the end date, and the plan is not billed again. A free plan ends as soon as it is cancelled.
 6. When a plan payment fails, the plan stays active while Stripe retries the card, and the vendor's Subscription page shows **Past due** with a note and an **Update card** button. The button opens the Stripe customer portal, where the vendor replaces the card, and brings them back to the plan page. Stripe then retries the payment with the new card. The portal needs its settings saved once on the Customer portal page of your Stripe dashboard. The vendor gets an email and a notification that link to their plan, and site admins get a notice. The plan ends only when Stripe cancels the subscription or marks it unpaid. The vendor is told when the plan ends and when a retried payment goes through. Each of these three emails has its own checkbox under **Settings > Emails**, on by default.
 7. When a vendor's account is deleted, whether by the vendor or by an admin, their plan is cancelled at Stripe at once, so the card is not charged again. If Stripe refuses the cancel, the account is still deleted and the audit log shows **Plan not cancelled at Stripe** with the subscription ID, so you can cancel it in your Stripe dashboard.
+8. Every renewal, failed payment, cancel and reactivation is read back from Stripe when its webhook arrives, so the plan page always shows Stripe's current status and the **Next billing** or **Ends on** date. A late or repeated webhook cannot flip a plan to an old state, and a plan Stripe has ended cannot come back. A cancel or renewal the vendor makes in the Stripe customer portal shows here the same way.
 
 Because the subscription is finalised from Stripe's own return and webhook, a
 plan is never marked active before money actually moves.
