@@ -287,6 +287,7 @@ Full tax support: rates by country and state, invoices, a tax report, exempt buy
 * Improve  - Analytics revenue, the tax report and invoices leave test sales out, while vendor earnings still count them so a test order can be walked to a payout.
 * Improve  - Order exports and the vendor sales CSV include the tax, and Kuwaiti dinar tax rounds to the 10-fils step.
 * Improve  - The profile State field is a list wherever the country's states are known.
+* Fix      - The wpss/browse-services ability filters by category: it takes the category ID or slug the route expects instead of a number the route refused.
 * Fix      - An exact manual-order total now carries the buyer's tax inside it, and its milestones and extensions are taxed on top as on any order.
 * Fix      - Offline and every pay-later method refuse to place an order at a total the buyer was not shown, and a refused payment shows the new total.
 * Fix      - A buyer whose service needs no requirements gets the paid-order receipt straight away.
@@ -339,6 +340,7 @@ Full tax support: rates by country and state, invoices, a tax report, exempt buy
 * Fix      - Service cards in a row end level with the price at the bottom, and a narrow card wraps its rating and delivery time instead of cutting them off.
 * Fix      - A buyer's offline payment receipts are in the personal data export, and erasing the buyer keeps the receipt for the accounts with the payment reference blanked and deletes the uploaded proof file.
 * Fix      - Deleting an order's data also removes its payment receipt records, not only their files.
+* Dev      - Every ability is one REST route dispatched one way; wpss/manage-favorites is replaced by wpss/list-favorites, wpss/add-favorite and wpss/remove-favorite.
 * Dev      - Admin order totals cache in the object cache instead of transients; the pending moderation count and vendor rating summary read live, so neither writes to wp_options and the rating summary no longer lags an approved or deleted review.
 * Dev      - The WordPress 6.4-6.8 fallbacks are removed: the Abilities API and script modules are always present on 6.9.
 * Dev      - New wpss_service_card_display() returns a listing's card toggles through the wpss_service_card_display filter; content-service-card.php takes wpss_featured_badge.

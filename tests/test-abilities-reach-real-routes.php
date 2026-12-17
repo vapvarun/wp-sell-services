@@ -48,36 +48,33 @@ $stop = static function ( $response, $handler, WP_REST_Request $request ) use ( 
 };
 add_filter( 'rest_request_before_callbacks', $stop, 10, 3 );
 
-$abilities = new AbilitiesRegistrar();
-$cases     = array(
-	'browse-services (no filters)'  => array( 'execute_browse_services', array() ),
-	'browse-services (price range)' => array( 'execute_browse_services', array( 'min_price' => 5, 'max_price' => 50, 'sort_by' => 'price_low' ) ),
-	'view-service'                  => array( 'execute_view_service', array( 'id' => 1 ) ),
-	'create-service'                => array( 'execute_create_service', array( 'title' => 'QA', 'description' => 'QA', 'category' => 1, 'packages' => array() ) ),
-	'send-message'                  => array( 'execute_send_message', array( 'order_id' => 1, 'message' => 'Hi' ) ),
-	'view-earnings'                 => array( 'execute_view_earnings', array() ),
-	'request-withdrawal'            => array( 'execute_request_withdrawal', array( 'amount' => 10, 'method' => 'paypal' ) ),
-	'post-buyer-request'            => array( 'execute_post_buyer_request', array( 'title' => 'QA', 'description' => 'QA', 'budget' => 100, 'category' => 1 ) ),
-	'submit-proposal'               => array( 'execute_submit_proposal', array( 'request_id' => 1, 'price' => 50, 'delivery_days' => 3, 'cover_letter' => 'QA' ) ),
-	'leave-review'                  => array( 'execute_leave_review', array( 'order_id' => 1, 'rating' => 5, 'comment' => 'Great' ) ),
-	'view-notifications (unread)'   => array( 'execute_view_notifications', array( 'unread_only' => true ) ),
-	'manage-favorites list'         => array( 'execute_manage_favorites', array( 'action' => 'list' ) ),
-	'manage-favorites add'          => array( 'execute_manage_favorites', array( 'action' => 'add', 'service_id' => 1 ) ),
+// Abilities whose input the route names differently ('map'): the translation must reach the route's args.
+// Run as an admin so each ability's permission passes; the request still stops before the callback.
+$admins = get_users( array( 'role' => 'administrator', 'number' => 1, 'fields' => 'ID' ) );
+wp_set_current_user( (int) ( $admins[0] ?? 0 ) );
+$cases = array(
+	'browse-services (price range)' => array( 'wpss/browse-services', array( 'min_price' => 5, 'max_price' => 50, 'sort_by' => 'price_low' ) ),
+	'create-service (one category)' => array( 'wpss/create-service', array( 'title' => 'QA', 'description' => 'QA', 'category' => 1, 'packages' => array() ) ),
+	'post-buyer-request (budget)'   => array( 'wpss/post-buyer-request', array( 'title' => 'QA', 'description' => 'QA', 'budget' => 100, 'category' => 1 ) ),
+	'leave-review (comment)'        => array( 'wpss/leave-review', array( 'order_id' => 1, 'rating' => 5, 'comment' => 'Great' ) ),
 );
-
-foreach ( $cases as $label => list( $method, $input ) ) {
+foreach ( $cases as $label => list( $name, $input ) ) {
 	$seen   = null;
-	$result = $abilities->$method( $input );
+	$result = wp_get_ability( $name )->execute( $input );
 	if ( null === $seen ) {
 		$check( $label, false, 'no route matched: ' . ( is_wp_error( $result ) ? $result->get_error_code() : 'no request' ) );
 		continue;
 	}
 	$check( $label, array() === $seen['problems'], implode( '; ', $seen['problems'] ) );
 }
+$seen = null;
+wp_get_ability( 'wpss/browse-services' )->execute( array( 'sort_by' => 'price_low' ) );
+$check( 'browse-services sends price_low as orderby=price, order=ASC', 'price' === ( $seen['params']['orderby'] ?? '' ) && 'ASC' === ( $seen['params']['order'] ?? '' ) && ! isset( $seen['params']['sort_by'] ) );
 
 $seen = null;
-$abilities->execute_view_notifications( array( 'unread_only' => true ) );
+wp_get_ability( 'wpss/view-notifications' )->execute( array( 'unread_only' => true ) );
 $check( 'unread_only asks the route for unread rows', array_key_exists( 'is_read', (array) ( $seen['params'] ?? array() ) ) && ! $seen['params']['is_read'] );
+wp_set_current_user( 0 );
 
 // One-outcome abilities (Free and Pro, from meta wpss_route): sample input built from each ability's own
 // schema, run through core as an admin, so the schema, the ability's permission and the route's args are
@@ -127,6 +124,8 @@ foreach ( wp_get_abilities() as $ability ) {
 }
 $check( 'one-outcome abilities are registered', $routed >= 40, "{$routed} found" );
 $check( 'wpss/manage-orders is gone', null === wp_get_ability( 'wpss/manage-orders' ) );
+$check( 'wpss/manage-favorites is split into list/add/remove', null === wp_get_ability( 'wpss/manage-favorites' ) && wp_get_ability( 'wpss/add-favorite' ) && wp_get_ability( 'wpss/remove-favorite' ) && wp_get_ability( 'wpss/list-favorites' ) );
+$check( 'every Free ability is a route row (one dispatcher)', array() === array_filter( wp_get_abilities(), static fn( $a ) => str_starts_with( $a->get_name(), 'wpss/' ) && 'wpss/analytics-overview' !== $a->get_name() && '' === (string) ( $a->get_meta()['wpss_route'] ?? '' ) ) );
 
 // No ability moves money: none reaches a payment, checkout, tip, refund or payout-approval route.
 foreach ( wp_get_abilities() as $ability ) {

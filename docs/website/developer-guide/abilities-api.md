@@ -1,6 +1,6 @@
 # Abilities API
 
-WP Sell Services registers **58 abilities** through the WordPress Abilities API,
+WP Sell Services registers **60 abilities** through the WordPress Abilities API,
 and Pro adds **4 more**. They give AI agents, MCP clients, and any Abilities-aware
 tool a described, permission-checked way to work with your marketplace -- browse
 services, place and manage orders, message, review, and read earnings -- without
@@ -122,7 +122,9 @@ or your own words, shown as written; `note` adds detail.
 | `wpss/submit-proposal` | `wpss_respond_to_requests` | No | `request_id`, `price`, `delivery_days`, `cover_letter` |
 | `wpss/leave-review` | Logged in | No | `order_id`, `rating`, `comment` (all required) |
 | `wpss/view-notifications` | Logged in | Yes | `unread_only`, `page`, `per_page` |
-| `wpss/manage-favorites` | Logged in | No | `action`, `service_id` (for `add` and `remove`) |
+| `wpss/list-favorites` | Logged in | Yes | `page`, `per_page` |
+| `wpss/add-favorite` | Logged in | No | `service_id`* |
+| `wpss/remove-favorite` | Logged in | No | `service_id`* |
 
 `wpss/browse-services` and `wpss/view-service` are the only two with a permission
 callback that returns `true` unconditionally -- they expose the same public
@@ -133,8 +135,13 @@ Every ability sends its route exactly the fields that route declares; `tests/tes
 checks this for each one, and `tests/test-abilities-run-over-http.php` runs them over HTTP as a buyer, an
 unrelated member and a guest.
 
-`wpss/manage-favorites` keeps an `action` enum (`list`, `add`, `remove`). `wpss/manage-orders` was
-removed in 2.1.0: use the order abilities above, such as `wpss/start-order` and `wpss/cancel-order`.
+These are route abilities too: a few rename their input on the way (`sort_by` becomes `orderby` and `order`,
+one `category` becomes `categories`, `budget` becomes `budget_min` and `budget_max`, `comment` becomes `review`).
+`category` on `wpss/browse-services` is an ID or a slug, as a string.
+
+Removed in 2.1.0: `wpss/manage-orders` (use the order abilities above, such as `wpss/start-order` and
+`wpss/cancel-order`) and `wpss/manage-favorites` (use `wpss/list-favorites`, `wpss/add-favorite` and
+`wpss/remove-favorite`).
 
 ## Pro abilities **[PRO]**
 
