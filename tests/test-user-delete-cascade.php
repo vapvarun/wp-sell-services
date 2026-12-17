@@ -154,7 +154,10 @@ $wpdb->insert(
 	)
 );
 
-// The buyer's proof of an offline payment: a typed bank reference and a file.
+// The buyer's proof of an offline payment: a typed bank reference and a real file on disk.
+$receipt_dir = wpss_order_files_dirs()[0] . $order_id . '/';
+wp_mkdir_p( $receipt_dir );
+file_put_contents( $receipt_dir . 'statement-f9.pdf', '%PDF fixture' ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_file_put_contents
 $wpdb->insert(
 	"{$p}payment_receipts",
 	array(
@@ -182,6 +185,9 @@ $receipt = $row( 'payment_receipts', $receipt_id );
 $check( null !== $receipt, 'wp_delete_user(buyer): the payment receipt was deleted - the owner needs it for the accounts.' );
 if ( $receipt ) {
 	$check( 0 === (int) $receipt->uploaded_by && empty( $receipt->note ), 'wp_delete_user(buyer): the receipt still names the buyer or keeps the bank reference.' );
+	// Owner decision 2026-12-18: the row stays, the uploaded proof (often a bank statement) goes.
+	$check( empty( $receipt->attachments ), 'wp_delete_user(buyer): the receipt row still lists the uploaded file.' );
+	$check( ! file_exists( $receipt_dir . 'statement-f9.pdf' ), 'wp_delete_user(buyer): the uploaded receipt file is still on disk.' );
 }
 
 $order = $row( 'orders', $order_id );

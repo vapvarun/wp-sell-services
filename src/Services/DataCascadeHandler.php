@@ -270,6 +270,8 @@ class DataCascadeHandler {
 	 * @return void
 	 */
 	private function anonymise_user( int $user_id ): void {
+		$this->erase_receipt_files( $user_id );
+
 		$shared = array(
 			'orders'              => array(
 				'customer_id' => array( 'billing_address' ),
@@ -314,6 +316,45 @@ class DataCascadeHandler {
 
 				$this->wpdb->update( $this->prefix . $table, $data, array( $id_column => $user_id ), null, array( '%d' ) );
 			}
+		}
+	}
+
+	/**
+	 * Delete the proof-of-payment files a member uploaded; the receipt rows stay for the accounts.
+	 *
+	 * A bank statement screenshot is the most personal thing on the row, so erasure removes it
+	 * (owner decision, 2026-12-18) while the order, status and date remain the accounting record.
+	 *
+	 * @param int $user_id User ID.
+	 * @return void
+	 */
+	private function erase_receipt_files( int $user_id ): void {
+		$table = $this->prefix . 'payment_receipts';
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- Table name from $wpdb->prefix.
+		$rows = $this->wpdb->get_results( $this->wpdb->prepare( "SELECT id, order_id, attachment_id, attachments FROM {$table} WHERE uploaded_by = %d", $user_id ) );
+
+		foreach ( (array) $rows as $receipt ) {
+			foreach ( (array) json_decode( (string) $receipt->attachments, true ) as $record ) {
+				if ( is_array( $record ) ) {
+					wpss_discard_order_file( $record, (int) $receipt->order_id );
+				}
+			}
+
+			// A pre-1.7.1 receipt still in the media library.
+			if ( (int) $receipt->attachment_id > 0 && 'attachment' === get_post_type( (int) $receipt->attachment_id ) ) {
+				wp_delete_attachment( (int) $receipt->attachment_id, true );
+			}
+
+			$this->wpdb->update(
+				$table,
+				array(
+					'attachments'   => null,
+					'attachment_id' => 0,
+				),
+				array( 'id' => (int) $receipt->id ),
+				null,
+				array( '%d' )
+			);
 		}
 	}
 

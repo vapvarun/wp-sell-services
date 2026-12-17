@@ -334,7 +334,7 @@ Full tax support: rates by country and state, invoices, a tax report, exempt buy
 * Fix      - Featured Services sizes its cards from the block's own width, so a narrow content column shows fewer, readable cards, fewer services fill the row, and the arrows and dots hide when there is nothing to page through.
 * Fix      - A card's Featured label and category sit side by side in one row instead of on top of each other.
 * Fix      - Service cards in a row end level with the price at the bottom, and a narrow card wraps its rating and delivery time instead of cutting them off.
-* Fix      - A buyer's offline payment receipts are in the personal data export, and erasing the buyer keeps the receipt for the accounts with the payment reference blanked.
+* Fix      - A buyer's offline payment receipts are in the personal data export, and erasing the buyer keeps the receipt for the accounts with the payment reference blanked and deletes the uploaded proof file.
 * Fix      - Deleting an order's data also removes its payment receipt records, not only their files.
 * Dev      - The WordPress 6.4-6.8 fallbacks are removed: the Abilities API and script modules are always present on 6.9.
 * Dev      - New wpss_service_card_display() returns a listing's card toggles through the wpss_service_card_display filter; content-service-card.php takes wpss_featured_badge.
