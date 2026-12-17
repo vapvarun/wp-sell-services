@@ -97,7 +97,7 @@ class StripeGateway extends AbstractPaymentGateway {
 	 * @return bool
 	 */
 	public function is_enabled(): bool {
-		return ! empty( $this->settings['enabled'] ) && $this->has_required_keys();
+		return ! empty( $this->settings['enabled'] ) && $this->has_required_keys() && ! $this->keys_rejected( $this->settings );
 	}
 
 	/**
@@ -522,6 +522,53 @@ class StripeGateway extends AbstractPaymentGateway {
 			'message'           => '',
 			'amount'            => $this->parse_amount( (int) ( $response['amount'] ?? 0 ), (string) ( $response['currency'] ?? wpss_get_currency() ) ),
 			'transfer_reversed' => $transfer_reversed,
+		);
+	}
+
+	/**
+	 * Give back part of the platform's application fee on a refunded Connect charge.
+	 *
+	 * A Connect refund reverses the vendor's transfer, so the vendor funds the whole refund while the
+	 * platform's fee holds the order's tax. The platform keeps its commission but returns the tax share
+	 * of each refund (owner, 2026-12-17). The caller decides the amount; this only moves it.
+	 *
+	 * @since 2.1.0
+	 *
+	 * @param string $refund_id Stripe refund id (re_...).
+	 * @param float  $amount    Amount to give back, in major units.
+	 * @param string $currency  Currency code.
+	 * @return array{success: bool, fee_refund_id?: string, error?: string}
+	 */
+	public function refund_application_fee_share( string $refund_id, float $amount, string $currency ): array {
+		$refund = $this->api_request( 'refunds/' . rawurlencode( $refund_id ) . '?expand[]=charge', array(), 'GET' );
+		$fee    = $refund['charge']['application_fee'] ?? '';
+		$fee    = is_array( $fee ) ? (string) ( $fee['id'] ?? '' ) : (string) $fee;
+		if ( isset( $refund['error'] ) || '' === $fee ) {
+			return array(
+				'success' => false,
+				'error'   => (string) ( $refund['error']['message'] ?? __( 'The charge has no application fee.', 'wp-sell-services' ) ),
+			);
+		}
+
+		$response = $this->api_request(
+			'application_fees/' . rawurlencode( $fee ) . '/refunds',
+			array(
+				'amount'   => $this->format_amount( $amount, $currency ),
+				'metadata' => array( 'wpss_refund_id' => $refund_id ),
+			),
+			'POST',
+			'wpss-fee-tax-' . $refund_id
+		);
+		if ( isset( $response['error'] ) ) {
+			return array(
+				'success' => false,
+				'error'   => (string) ( $response['error']['message'] ?? __( 'The fee refund failed.', 'wp-sell-services' ) ),
+			);
+		}
+
+		return array(
+			'success'       => true,
+			'fee_refund_id' => (string) ( $response['id'] ?? '' ),
 		);
 	}
 
@@ -1694,7 +1741,21 @@ class StripeGateway extends AbstractPaymentGateway {
 			}
 		}
 
-		return $out;
+		return $this->check_keys(
+			$out,
+			(array) get_option( self::OPTION_NAME, array() ),
+			array(
+				'test' => array( 'test_secret_key', 'test_publishable_key' ),
+				'live' => array( 'live_secret_key', 'live_publishable_key' ),
+			),
+			static fn( array $s, string $mode ): ?bool => self::probe_keys(
+				'https://api.stripe.com/v1/balance',
+				array(
+					'method'  => 'GET',
+					'headers' => array( 'Authorization' => 'Bearer ' . $s[ $mode . '_secret_key' ] ),
+				)
+			)
+		);
 	}
 
 	/**
@@ -1720,6 +1781,7 @@ class StripeGateway extends AbstractPaymentGateway {
 				</tr>
 			<?php endforeach; ?>
 		</table>
+		<?php $this->render_key_status( $this->settings ); ?>
 
 		<div class="wpss-gateway-setup-guide" style="margin-top: 20px; padding: 15px; background: #f0f6fc; border: 1px solid #c8d8e6; border-radius: 4px;">
 			<h3 style="margin-top: 0;"><?php esc_html_e( 'Stripe setup guide', 'wp-sell-services' ); ?></h3>
@@ -1971,12 +2033,13 @@ class StripeGateway extends AbstractPaymentGateway {
 	/**
 	 * Make Stripe API request.
 	 *
-	 * @param string $endpoint API endpoint.
-	 * @param array  $data     Request data.
-	 * @param string $method   HTTP method.
+	 * @param string $endpoint        API endpoint.
+	 * @param array  $data            Request data.
+	 * @param string $method          HTTP method.
+	 * @param string $idempotency_key Optional Idempotency-Key, so a retried POST cannot move money twice.
 	 * @return array
 	 */
-	private function api_request( string $endpoint, array $data = array(), string $method = 'POST' ): array {
+	private function api_request( string $endpoint, array $data = array(), string $method = 'POST', string $idempotency_key = '' ): array {
 		$url = 'https://api.stripe.com/v1/' . $endpoint;
 
 		$args = array(
@@ -1988,6 +2051,10 @@ class StripeGateway extends AbstractPaymentGateway {
 			),
 			'timeout' => 30,
 		);
+
+		if ( '' !== $idempotency_key ) {
+			$args['headers']['Idempotency-Key'] = $idempotency_key;
+		}
 
 		if ( 'POST' === $method && ! empty( $data ) ) {
 			$args['body'] = $this->build_request_body( $data );

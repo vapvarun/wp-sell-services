@@ -195,11 +195,11 @@ class TaxReportPage {
 							<tr>
 								<th scope="col"><?php esc_html_e( 'Place', 'wp-sell-services' ); ?></th>
 								<th scope="col"><?php esc_html_e( 'Tax', 'wp-sell-services' ); ?></th>
+								<th scope="col" class="num"><?php esc_html_e( 'Tax due', 'wp-sell-services' ); ?></th>
 								<th scope="col" class="num"><?php esc_html_e( 'Sales', 'wp-sell-services' ); ?></th>
 								<th scope="col" class="num"><?php esc_html_e( 'Taxable amount', 'wp-sell-services' ); ?></th>
 								<th scope="col" class="num"><?php esc_html_e( 'Tax charged', 'wp-sell-services' ); ?></th>
 								<th scope="col" class="num"><?php esc_html_e( 'Tax refunded', 'wp-sell-services' ); ?></th>
-								<th scope="col" class="num"><?php esc_html_e( 'Tax due', 'wp-sell-services' ); ?></th>
 							</tr>
 						</thead>
 						<tbody>
@@ -207,11 +207,11 @@ class TaxReportPage {
 								<tr>
 									<td><?php echo esc_html( self::place( $row['country'], $row['state'] ) ); ?></td>
 									<td><?php echo esc_html( wpss_tax_line_label( $row['name'], (float) $row['rate'] ) ); ?></td>
+									<td class="num"><strong><?php echo esc_html( self::money( $row['tax'] - $row['refunded'], $currency ) ); ?></strong></td>
 									<td class="num"><?php echo esc_html( number_format_i18n( $row['count'] ) ); ?></td>
 									<td class="num"><?php echo esc_html( self::money( $row['taxable'], $currency ) ); ?></td>
 									<td class="num"><?php echo esc_html( self::money( $row['tax'], $currency ) ); ?></td>
 									<td class="num"><?php echo esc_html( self::money( $row['refunded'], $currency ) ); ?></td>
-									<td class="num"><strong><?php echo esc_html( self::money( $row['tax'] - $row['refunded'], $currency ) ); ?></strong></td>
 								</tr>
 							<?php endforeach; ?>
 						</tbody>

@@ -558,9 +558,12 @@ class OrdersController extends RestController {
 				'totals'   => array(
 					'sales'        => $data['totals']['sales'],
 					'refunds'      => $data['totals']['refunds'],
-					'net'          => $amount( $data['totals']['net'] ),
-					'tax'          => $amount( $data['totals']['tax'] ),
-					'refunded_tax' => $amount( $data['totals']['refunded_tax'] ),
+					'net'                => $amount( $data['totals']['net'] ),
+					'tax'                => $amount( $data['totals']['tax'] ),
+					'refunded_tax'       => $amount( $data['totals']['refunded_tax'] ),
+					'net_minor'          => $data['totals']['net'],
+					'tax_minor'          => $data['totals']['tax'],
+					'refunded_tax_minor' => $data['totals']['refunded_tax'],
 				),
 				'taxes'    => array_values(
 					array_map(
@@ -574,6 +577,11 @@ class OrdersController extends RestController {
 							'tax'          => $amount( $r['tax'] ),
 							'refunded_tax' => $amount( $r['refunded'] ),
 							'tax_due'      => $amount( $r['tax'] - $r['refunded'] ),
+							// The exact figures: floats can print as 4.3300000000000001 on some hosts.
+							'taxable_minor'      => $r['taxable'],
+							'tax_minor'          => $r['tax'],
+							'refunded_tax_minor' => $r['refunded'],
+							'tax_due_minor'      => $r['tax'] - $r['refunded'],
 						),
 						$data['rows']
 					)
@@ -584,6 +592,7 @@ class OrdersController extends RestController {
 							'treatment' => $why,
 							'sales'     => $b['count'],
 							'net'       => $amount( $b['net'] ),
+							'net_minor' => $b['net'],
 						),
 						array_keys( $data['untaxed'] ),
 						$data['untaxed']

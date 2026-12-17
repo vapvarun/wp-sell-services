@@ -223,7 +223,7 @@ class TaxReportService {
 			'country'    => (string) $tax['country'],
 			'state'      => (string) $tax['state'],
 			'treatment'  => $tax_m > 0 ? 'taxed' : ( '' !== (string) $tax['exemption'] ? (string) $tax['exemption'] : 'none' ),
-			'tax_number' => (string) $tax['tax_number'],
+			'tax_number' => InvoiceService::buyer_tax_number( $row ),
 			'net'        => $total - $tax_m,
 			'tax'        => $tax_m,
 			'parts'      => $parts,

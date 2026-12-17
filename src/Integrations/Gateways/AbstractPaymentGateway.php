@@ -645,4 +645,99 @@ abstract class AbstractPaymentGateway implements PaymentGatewayInterface {
 			'message' => $closed ? 'Chargeback closed on the order.' : 'No open chargeback for this dispute.',
 		);
 	}
+
+	/**
+	 * Keep each mode's "keys verified" flag in the gateway's own option (owner, 2026-12-17).
+	 *
+	 * On save, a mode whose keys changed is checked once with the processor: accepted writes
+	 * verified_<mode> = '1', a definite refusal writes '0' (the gateway then leaves checkout, see
+	 * keys_rejected()), and no answer writes nothing, so a network blip never hides a working gateway.
+	 * Unchanged keys keep their flag; an install from before 2.1.0 has none and counts as verified.
+	 *
+	 * @since 2.1.0
+	 *
+	 * @param array<string, mixed>               $out   Sanitized settings about to be saved.
+	 * @param array<string, mixed>               $saved Settings saved before this submit.
+	 * @param array<string, string[]>            $keys  Mode ('test', 'live') => the setting keys that hold its credentials.
+	 * @param callable(array<string, mixed>, string): ?bool $probe Asks the processor: true accepted, false refused, null no answer.
+	 * @return array<string, mixed> $out with the flags.
+	 */
+	protected function check_keys( array $out, array $saved, array $keys, callable $probe ): array {
+		foreach ( $keys as $mode => $fields ) {
+			$flag = 'verified_' . $mode;
+			$now  = array_map( static fn( $k ) => (string) ( $out[ $k ] ?? '' ), $fields );
+			if ( in_array( '', $now, true ) ) {
+				continue; // Not set up: no flag.
+			}
+			if ( array_map( static fn( $k ) => (string) ( $saved[ $k ] ?? '' ), $fields ) === $now && isset( $saved[ $flag ] ) ) {
+				$out[ $flag ]         = $saved[ $flag ];
+				$out[ $flag . '_at' ] = $saved[ $flag . '_at' ] ?? '';
+				continue;
+			}
+			$answer = $probe( $out, (string) $mode );
+			if ( null === $answer ) {
+				continue;
+			}
+			$out[ $flag ]         = $answer ? '1' : '0';
+			$out[ $flag . '_at' ] = gmdate( 'Y-m-d H:i:s' );
+			if ( ! $answer && function_exists( 'add_settings_error' ) ) {
+				/* translators: 1: gateway name, 2: test or live */
+				add_settings_error( 'wpss_gateways', 'wpss_keys_' . $this->get_id() . '_' . $mode, sprintf( __( '%1$s refused the %2$s keys. Buyers will not see it at checkout until the keys are corrected.', 'wp-sell-services' ), $this->get_name(), 'test' === $mode ? __( 'test', 'wp-sell-services' ) : __( 'live', 'wp-sell-services' ) ) );
+			}
+		}
+
+		return $out;
+	}
+
+	/**
+	 * Ask a processor whether it accepts a set of keys, with one light request.
+	 *
+	 * @since 2.1.0
+	 *
+	 * @param string               $url  The endpoint.
+	 * @param array<string, mixed> $args wp_remote_request() arguments (method, headers, body).
+	 * @return bool|null True accepted (2xx), false refused (401 or 403), null no answer.
+	 */
+	protected static function probe_keys( string $url, array $args ): ?bool {
+		$response = wp_remote_request( $url, $args + array( 'timeout' => 10 ) );
+		$code     = is_wp_error( $response ) ? 0 : (int) wp_remote_retrieve_response_code( $response );
+
+		return $code >= 200 && $code < 300 ? true : ( in_array( $code, array( 401, 403 ), true ) ? false : null );
+	}
+
+	/**
+	 * Whether the processor refused the keys of the mode in use (an unchecked key counts as fine).
+	 *
+	 * @since 2.1.0
+	 *
+	 * @param array<string, mixed> $settings The gateway's settings.
+	 * @return bool
+	 */
+	protected function keys_rejected( array $settings ): bool {
+		return '0' === (string) ( $settings[ 'verified_' . ( $this->is_test_mode() ? 'test' : 'live' ) ] ?? '' );
+	}
+
+	/**
+	 * The settings line under a gateway's keys: when the keys in use were checked, or that they were refused.
+	 *
+	 * @since 2.1.0
+	 *
+	 * @param array<string, mixed> $settings The gateway's settings.
+	 * @return void
+	 */
+	protected function render_key_status( array $settings ): void {
+		$mode = $this->is_test_mode() ? 'test' : 'live';
+		$flag = (string) ( $settings[ 'verified_' . $mode ] ?? '' );
+		if ( '' === $flag ) {
+			return;
+		}
+		$when = wpss_datetime_label( (string) ( $settings[ 'verified_' . $mode . '_at' ] ?? '' ) );
+		if ( '1' === $flag ) {
+			/* translators: 1: gateway name, 2: date and time */
+			echo '<p class="wpss-gateway-keys wpss-gateway-keys--ok">' . esc_html( sprintf( __( '%1$s accepted these keys on %2$s.', 'wp-sell-services' ), $this->get_name(), $when ) ) . '</p>';
+			return;
+		}
+		/* translators: 1: gateway name, 2: date and time */
+		echo '<p class="wpss-gateway-keys wpss-gateway-keys--refused notice notice-error inline">' . esc_html( sprintf( __( '%1$s refused these keys on %2$s, so buyers do not see it at checkout. Paste the keys again from your %1$s dashboard and save.', 'wp-sell-services' ), $this->get_name(), $when ) ) . '</p>';
+	}
 }

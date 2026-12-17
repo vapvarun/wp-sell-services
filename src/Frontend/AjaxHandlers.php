@@ -2836,7 +2836,7 @@ class AjaxHandlers {
 						self::sanitize_csv_cell( wpss_get_member_display_name( (int) $order->customer_id, 'N/A' ) ),
 						$order->status,
 						$order->total,
-						wpss_get_order_tax( $order )['amount'],
+						number_format( (float) wpss_get_order_tax( $order )['amount'], wpss_get_currency_decimals( (string) $order->currency ), '.', '' ),
 						$order->created_at,
 					)
 				);

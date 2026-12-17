@@ -50,7 +50,7 @@ $sale = static function ( string $paid_at, array $meta, array $more = array() ) 
 };
 
 // In the period (Q1 2031): two BC sales, one refunded in part inside the period and once after it.
-$a = $sale( '2031-01-10 10:00:00', $bc );
+$a = $sale( '2031-01-10 10:00:00', $bc, array( 'billing_address' => wp_json_encode( array( 'billing_gst' => '123456789RT0001' ) ) ) );
 $b = $sale(
 	'2031-02-10 10:00:00',
 	$bc + array(
@@ -95,6 +95,7 @@ TaxReportService::each_line( '2031-01-01 00:00:00', '2031-04-01 00:00:00', stati
 	$lines[] = $l;
 } );
 $refund = array_values( array_filter( $lines, static fn( $l ) => 'refund' === $l['type'] ) );
+$check( 'a taxed sale shows the buyer\'s tax number from their billing details, as the invoice does', in_array( '123456789RT0001', array_column( $lines, 'tax_number' ), true ) );
 $check( 'lines: 4 sales and 2 refunds, a refund negative (-1.07 tax, -8.93 net)', 6 === count( $lines ) && 2 === count( $refund ) && in_array( -107, array_column( $refund, 'tax' ), true ) && in_array( -893, array_column( $refund, 'net' ), true ), (string) count( $lines ) );
 
 // A real refund records its event with the date and each tax's part.
@@ -114,7 +115,7 @@ $admin = (int) ( get_users( array( 'role' => 'administrator', 'number' => 1, 'fi
 $res   = $rest( $admin, array( 'first' => '2031-01-01', 'last' => '2031-03-31' ) );
 $usd_r = array_values( array_filter( (array) ( $res->get_data()['currencies'] ?? array() ), static fn( $c ) => 'USD' === $c['currency'] ) )[0] ?? array();
 $same  = TaxReportService::report( ...TaxReportService::period( '2031-01-01', '2031-03-31' ) )['USD'];
-$check( 'REST: the owner gets the same numbers as the page', 200 === $res->get_status() && wpss_amount_from_minor_units( $same['totals']['tax'], 'USD' ) === (float) ( $usd_r['totals']['tax'] ?? -1 ) && count( $same['rows'] ) === count( (array) ( $usd_r['taxes'] ?? array() ) ), wp_json_encode( $res->get_data() ) );
+$check( 'REST: the owner gets the same numbers as the page', 200 === $res->get_status() && wpss_amount_from_minor_units( $same['totals']['tax'], 'USD' ) === (float) ( $usd_r['totals']['tax'] ?? -1 ) && $same['totals']['tax'] === ( $usd_r['totals']['tax_minor'] ?? -1 ) && count( $same['rows'] ) === count( (array) ( $usd_r['taxes'] ?? array() ) ), wp_json_encode( $res->get_data() ) );
 $check( 'REST: a buyer is refused', in_array( $rest( $f->buyer, array( 'first' => '2031-01-01', 'last' => '2031-03-31' ) )->get_status(), array( 401, 403 ), true ) );
 $check( 'REST: a last day before the first is refused', 400 === $rest( $admin, array( 'first' => '2031-03-31', 'last' => '2031-01-01' ) )->get_status() );
 wp_set_current_user( 0 );

@@ -205,6 +205,19 @@ class InvoiceService {
 	}
 
 	/**
+	 * The buyer's tax number on the invoice and in the tax report: the number the sale was decided on (a
+	 * reverse charge typed at checkout) before the one in the billing details frozen on the order.
+	 *
+	 * @param object $order Order row or model.
+	 * @return string
+	 */
+	public static function buyer_tax_number( object $order ): string {
+		$decided = (string) wpss_get_order_tax( $order )['tax_number'];
+
+		return '' !== $decided ? $decided : (string) ( self::buyer( $order )['billing_gst'] ?? '' );
+	}
+
+	/**
 	 * The buyer block of an invoice: the billing details frozen on the order when it was paid
 	 * (wpss_orders.billing_address, the same copy the order page shows), or for an order that has none, the
 	 * order's own buyer's saved details (never the viewer's).

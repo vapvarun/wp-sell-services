@@ -48,8 +48,7 @@ $wpss_place = static function ( array $who, string $prefix ) use ( $wpss_countri
 
 	return array_values( array_filter( array( $who[ $prefix . 'address_1' ] ?? '', $who[ $prefix . 'address_2' ] ?? '', $city, $wpss_countries[ $country ] ?? $country ) ) );
 };
-// The number the sale was decided on (a reverse charge typed at checkout) before the one saved on the profile.
-$wpss_buyer_tax_no = '' !== (string) $wpss_tax_info['tax_number'] ? (string) $wpss_tax_info['tax_number'] : (string) ( $wpss_buyer['billing_gst'] ?? '' );
+$wpss_buyer_tax_no = \WPSellServices\Services\InvoiceService::buyer_tax_number( $wpss_order );
 $wpss_buyer_name   = trim( ( $wpss_buyer['billing_first_name'] ?? '' ) . ' ' . ( $wpss_buyer['billing_last_name'] ?? '' ) );
 ?>
 <!DOCTYPE html>

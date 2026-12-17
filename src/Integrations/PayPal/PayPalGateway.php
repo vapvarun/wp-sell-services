@@ -102,7 +102,7 @@ class PayPalGateway extends AbstractPaymentGateway {
 	 * @return bool
 	 */
 	public function is_enabled(): bool {
-		return ! empty( $this->settings['enabled'] ) && $this->has_required_credentials();
+		return ! empty( $this->settings['enabled'] ) && $this->has_required_credentials() && ! $this->keys_rejected( $this->settings );
 	}
 
 	/**
@@ -1206,7 +1206,26 @@ class PayPalGateway extends AbstractPaymentGateway {
 			}
 		}
 
-		return $out;
+		return $this->check_keys(
+			$out,
+			(array) get_option( self::OPTION_NAME, array() ),
+			array(
+				'test' => array( 'sandbox_client_id', 'sandbox_client_secret' ),
+				'live' => array( 'live_client_id', 'live_client_secret' ),
+			),
+			static function ( array $s, string $mode ): ?bool {
+				$pre = 'test' === $mode ? 'sandbox' : 'live';
+				return self::probe_keys(
+					( 'test' === $mode ? self::SANDBOX_API_URL : self::LIVE_API_URL ) . '/v1/oauth2/token',
+					array(
+						'method'  => 'POST',
+						// phpcs:ignore WordPress.PHP.DiscouragedPHPFunctions.obfuscation_base64_encode -- HTTP Basic auth.
+						'headers' => array( 'Authorization' => 'Basic ' . base64_encode( $s[ $pre . '_client_id' ] . ':' . $s[ $pre . '_client_secret' ] ) ),
+						'body'    => array( 'grant_type' => 'client_credentials' ),
+					)
+				);
+			}
+		);
 	}
 
 	/**
@@ -1232,6 +1251,7 @@ class PayPalGateway extends AbstractPaymentGateway {
 				</tr>
 			<?php endforeach; ?>
 		</table>
+		<?php $this->render_key_status( $this->settings ); ?>
 
 		<div class="wpss-gateway-setup-guide" style="margin-top: 20px; padding: 15px; background: #f0f6fc; border: 1px solid #c8d8e6; border-radius: 4px;">
 			<h3 style="margin-top: 0;"><?php esc_html_e( 'PayPal setup guide', 'wp-sell-services' ); ?></h3>
