@@ -407,19 +407,35 @@ article.wpss-service-card:hover {
 	transform: scale(1.05);
 }
 
-/* Featured label on a card in a featured listing; the favourite button holds the other corner. */
-.wpss-service-card__badge--featured {
+/* The chip row: the Featured label and the category wrap here instead of stacking on one spot.
+   It stops short of the favourite button in the other corner. A theme's own card template without the
+   row keeps the category's absolute placement below. */
+.wpss-service-card__chips {
 	position: absolute;
 	inset-block-start: 10px;
 	inset-inline-start: 10px;
 	z-index: 2;
-	padding: var(--wpss-space-1) var(--wpss-space-2);
+	display: flex;
+	flex-wrap: wrap;
+	gap: var(--wpss-space-1);
+	max-width: calc(100% - 64px);
+}
+
+.wpss-service-card__chips .wpss-service-card__category {
+	position: static;
+	max-width: 100%;
+}
+
+.wpss-service-card__badge--featured {
+	padding: 4px 10px;
 	background: var(--wpss-primary);
 	color: var(--wpss-on-primary);
-	font-size: var(--wpss-text-xs);
+	font-size: 11px;
 	font-weight: 600;
-	line-height: 1.3;
-	border-radius: var(--wpss-radius-sm);
+	line-height: 1.4;
+	text-transform: uppercase;
+	letter-spacing: 0.02em;
+	border-radius: var(--wpss-radius);
 }
 
 .wpss-service-card__placeholder {

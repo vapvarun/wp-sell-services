@@ -110,10 +110,6 @@ do_action( 'wpss_before_service_card', $service_id );
 				</div>
 			<?php endif; ?>
 
-			<?php if ( $wpss_featured_badge ) : ?>
-				<span class="wpss-service-card__badge wpss-service-card__badge--featured"><?php esc_html_e( 'Featured', 'wp-sell-services' ); ?></span>
-			<?php endif; ?>
-
 			<?php
 			/**
 			 * Hook: wpss_service_card_image_overlay
@@ -145,8 +141,16 @@ do_action( 'wpss_before_service_card', $service_id );
 				<span class="screen-reader-text wpss-fav-toggle__label"><?php echo esc_html( $wpss_card_fav_label ); ?></span>
 			</button>
 
-			<?php if ( ! empty( $categories ) ) : ?>
-				<span class="wpss-service-card__category"><?php echo esc_html( $categories[0] ); ?></span>
+			<?php if ( $wpss_featured_badge || ! empty( $categories ) ) : ?>
+				<?php // One wrapping row, so the Featured label and the category never sit on each other. ?>
+				<div class="wpss-service-card__chips">
+					<?php if ( $wpss_featured_badge ) : ?>
+						<span class="wpss-service-card__badge wpss-service-card__badge--featured"><?php esc_html_e( 'Featured', 'wp-sell-services' ); ?></span>
+					<?php endif; ?>
+					<?php if ( ! empty( $categories ) ) : ?>
+						<span class="wpss-service-card__category"><?php echo esc_html( $categories[0] ); ?></span>
+					<?php endif; ?>
+				</div>
 			<?php endif; ?>
 		</div>
 

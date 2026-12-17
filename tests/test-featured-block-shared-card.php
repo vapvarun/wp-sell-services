@@ -27,6 +27,8 @@ $check( 'featured block renders cards', $cards >= 1, (string) $cards );
 $check( '  through the shared card template', 0 === substr_count( $featured, 'wpss-featured-card' ) );
 $check( '  each card fires wpss_service_card_header', $cards >= 1 && $cards === substr_count( $featured, 'qa-card-hook' ), substr_count( $featured, 'qa-card-hook' ) . " of {$cards}" );
 $check( '  each card carries the Featured label', $cards === substr_count( $featured, 'wpss-service-card__badge--featured' ) );
+// The label and the category share one wrapping row, so they never sit on one spot (QA, 10545807826).
+$check( '  the label sits in the chip row with the category', $cards === preg_match_all( '#<div class="wpss-service-card__chips">\s*<span class="wpss-service-card__badge wpss-service-card__badge--featured">#', $featured ) );
 $check( '  each card sits in a carousel slide', $cards === substr_count( $featured, 'class="wpss-featured-slide"' ) );
 
 $no_rating = do_blocks( '<!-- wp:wpss/featured-services {"layout":"grid","showRating":false,"showPrice":false} /-->' );
