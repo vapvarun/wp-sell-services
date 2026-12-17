@@ -2106,10 +2106,10 @@ h2.wpss-settings-subhead__title {
    start of the cell while the amounts sat at the end (Basecamp 10384370974). */
 .wpss-withdrawals-table th.column-amount > a { display: flex; justify-content: flex-end; }
 .wpss-withdrawals-table th.column-amount > a > span { float: none; }
-.wpss-withdrawals-table .column-method { width: 12%; }
+/* Payout to has no width: it takes what the fixed columns leave, so an email address fits. */
 .wpss-withdrawals-table .column-status { width: 7.5em; }
 .wpss-withdrawals-table .column-date { width: 15%; }
-.wpss-withdrawals-table .column-actions { width: 18%; }
+.wpss-withdrawals-table .column-actions { width: 11em; } /* Fits the two action buttons (QA 10584965277). */
 
 /* Tablet: seven columns leave the vendor column too narrow to carry the
    avatar as well as the name and email. */
