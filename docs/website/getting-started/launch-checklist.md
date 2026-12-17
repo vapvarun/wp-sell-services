@@ -94,7 +94,7 @@ Do not let a customer find the first bug.
 - **Withdrawals** need a human. Approve and pay them on a schedule your vendors can predict.
 - **Disputes** need answering quickly. A slow mediator loses both buyers and vendors.
 - **Moderation queue**, if enabled, blocks vendors from selling until you clear it.
-- **Renew Pro before it expires.** An expired license switches Pro features off.
+- **Keep Pro renewed** to receive updates and support. Pro features keep working if the licence lapses.
 
 ## Related
 

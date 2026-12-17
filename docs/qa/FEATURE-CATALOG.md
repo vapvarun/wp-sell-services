@@ -32,7 +32,7 @@ Counts from the 2026-10-18 browser walk, Free and Pro active. Guards are scripts
 
 | Tab | Journey | Guards | Gap |
 |---|---|---|---|
-| General, Pages, Branding, Integrations, System | 12 | `test-settings-heading-outline`, `test-settings-card-title-case`, `bin/settings-contract.py` | |
+| General, Pages, Integrations, System; Branding (Pro, injected by white label); Features (module switches, hidden while no module is registered) | 12 | `test-settings-heading-outline`, `test-settings-card-title-case`, `bin/settings-contract.py` | |
 | Checkout (account at checkout, billing fields) | 06, 12 | `test-billing-prefill-contract`, `test-guest-checkout-contract` | |
 | Payment Gateways | 06, 12 | `test-payment-gateway-seam`, `test-gateway-isolation-contract` | Stripe and PayPal live walk (money, held) |
 | Commission & Tax | 12 | `test-checkout-tax-contract`, `test-multi-checkout-tax-label`, `test-money-rules-gateway-independent` | Tax cards (money, held) |
@@ -42,6 +42,8 @@ Counts from the 2026-10-18 browser walk, Free and Pro active. Guards are scripts
 | Emails | 11, 12 | `test-notification-toggle-contract` | Mailpit read of each template |
 
 ## Member: vendor dashboard (14 sections)
+
+Downloads is added when the member owns a digital product. Create request and Edit request are sub-pages of Buyer Requests, not menu items, which is why `templates/dashboard/sections/` holds 17 templates.
 
 | Section | Journey | Guards | Gap |
 |---|---|---|---|
@@ -59,7 +61,7 @@ Counts from the 2026-10-18 browser walk, Free and Pro active. Guards are scripts
 
 ## Member: buyer dashboard (7 sections)
 
-My Orders, Favorites, Buyer Requests, Messages, Notifications, Disputes, Profile. Journeys 01, 02, 11, 14. Guards: `test-dashboard-nav-and-sales-filter`, `test-dashboard-section-registry`.
+My Orders, Downloads (only when the buyer owns a digital product), Favorites, Buyer Requests, Messages, Notifications, Disputes, Profile. Journeys 01, 02, 11, 14. Guards: `test-dashboard-nav-and-sales-filter`, `test-dashboard-section-registry`.
 
 ## Public
 
@@ -69,7 +71,7 @@ My Orders, Favorites, Buyer Requests, Messages, Notifications, Disputes, Profile
 | `/vendors/`, vendor profile | 04 | `test-vendor-profile-contract` | |
 | `/buyer-request/`, single request | 01 | | |
 | Cart, checkout (standalone) | 06 | `test-cart-link-carrier`, `test-post-payment-redirect-contract` | sticky sidebar on BuddyX Pro |
-| Cart, checkout (WooCommerce) | 07 | `test-cart-unavailable-contract` | |
+| Cart, checkout (WooCommerce) **[Pro]**, Free ships no Woo adapter | 07 | `test-cart-unavailable-contract` | |
 | `/become-a-vendor/`, `/login/` | 05 | `test-registration-page-contract`, `test-login-page-contract`, `test-login-lockout` | |
 
 ## Pro features (all QA and docs for Pro live here, in Free)
@@ -78,7 +80,7 @@ Everything below is off by default except the licence screen and vendor analytic
 
 | Flow (owner's words) | Role and surface | Journey | Guards |
 |---|---|---|---|
-| "My licence is active and Pro features are on" | admin, Sell Services > License | 12 | `test-license-gate-and-storage` |
+| "My licence is active, so I get updates and support" (Pro features run with or without a licence) | admin, Sell Services > License | 12 | `test-license-gate-and-storage` |
 | "Sellers can see how they are doing" | vendor, `/dashboard/analytics/` | 15 | `test-pro-perf-and-options` |
 | "I can see how the marketplace is doing" | admin, Sell Services > Analytics | 13 | same |
 | "I take a different cut per seller or category" | admin, Settings > Commission & tax | 12, 21 | `test-rest-partial-update` |
@@ -92,7 +94,7 @@ Everything below is off by default except the licence screen and vendor analytic
 | "I refund a Woo, EDD or FluentCart order in that platform and it shows here" | admin, the platform's order screen, then Sell Services > Orders | 07, 20 | `test-woo-line-money-contract`, `test-refund-dedupe-contract` |
 
 Pro checks to add to every Pro walk:
-- **Licence:** with a valid licence Pro features load; with it cleared they stop and the Free marketplace keeps working, no fatal. With Free deactivated, Pro shows an admin notice, not a fatal. Pro loads no second copy of a library Free ships.
+- **Licence:** Pro features load with or without a licence; clearing it stops updates and support only (`test-licence-updates-only`), no fatal. With Free deactivated, Pro shows an admin notice, not a fatal. Pro loads no second copy of a library Free ships.
 - **Zero config:** activate Pro on a working Free site with no Pro setting touched. The Free path (`/services/`, a service, checkout) behaves as before and the vendor dashboard gains Analytics. Anything else appearing is a finding.
 - **Money rails:** on the Woo rail a tip, paid extension and milestone phase each resolve to a real order-pay URL and charge the right amount. A Woo refund on the parent reverses its tip, extension and phase children. Switching rails never rewrites a past order. EDD and FluentCart are `skipped` unless installed and set as the rail.
 - **Payouts and wallet:** Stripe Connect and PayPal payout screens load. The active wallet provider balance equals `wpss_get_ledger_balance()` for the same vendor; a configured but inactive provider falls back to `internal`. `WalletManager` exposes no way to move money.
@@ -115,7 +117,7 @@ Pro checks to add to every Pro walk:
 
 ## Known gaps (no journey yet)
 
-Recurring services (switched off). Every other row has a journey; the walks themselves are recorded in `.qa-results/walks.json`. Product gaps the journeys name, for the owner: no admin list of vendor subscriptions (21), PayPal Payouts status sync has no screen button (18), an EDD refund does not reach WPSS (20), push has no automated test (23), and there is no "pay with wallet credit" gateway (19). Hook coverage: 103 hooks have no contract test.
+Recurring services (switched off). Every other row has a journey; the walks themselves are recorded in `.qa-results/walks.json`. Product gaps the journeys name, for the owner: no admin list of vendor subscriptions (21), PayPal Payouts status sync has no screen button (18), push has no automated test (23), and there is no "pay with wallet credit" gateway (19). Hook coverage: 103 hooks have no contract test.
 
 ## Keeping this current
 
