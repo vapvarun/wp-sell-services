@@ -15,7 +15,7 @@
   },
   "rest": {
     "namespace": "wpss/v1",
-    "endpoint_count": 139,
+    "endpoint_count": 140,
     "controllers": [
       {
         "class": "API",
@@ -160,6 +160,13 @@
     ],
     "endpoints_detail_at": "Counted by agent enumeration of register_rest_route( calls, not by write-manifest.mjs - the generator undercounts because controllers are registered through an array wrapper. 142 = 134 across 23 *Controller.php files + 7 generic routes in API.php + 1 in Frontend/Tour.php. RestController.php is the shared base class and registers none.",
     "recent_additions": [
+      {
+        "route": "/wpss/v1/vendors/{id}/status",
+        "method": "POST",
+        "auth": "admin",
+        "since": "2.1.0",
+        "why": "Approve, reject, suspend or reactivate a vendor (status active|pending|suspended|rejected, optional reason up to 500 chars). Calls VendorService::set_status(), the Vendors screen's writer, so the same email, in-app notice, wpss_vendor_status_updated and audit row follow. 404 wpss_vendor_not_found for a user with no vendor profile."
+      },
       {
         "route": "/wpss/v1/reviews/import",
         "method": "POST",

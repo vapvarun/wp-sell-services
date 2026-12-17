@@ -221,6 +221,33 @@ class VendorsController extends RestController {
 			)
 		);
 
+		// Admin: approve, reject, suspend or reactivate a vendor - the same writer as the Vendors screen.
+		register_rest_route(
+			$this->namespace,
+			'/' . $this->rest_base . '/(?P<id>[\d]+)/status',
+			array(
+				array(
+					'methods'             => WP_REST_Server::CREATABLE,
+					'callback'            => array( $this, 'update_status' ),
+					'permission_callback' => array( $this, 'check_admin_permissions' ),
+					'args'                => array(
+						'status' => array(
+							'description' => __( 'The new account status.', 'wp-sell-services' ),
+							'type'        => 'string',
+							'enum'        => array_keys( \WPSellServices\Services\VendorService::STATUS_EVENTS ),
+							'required'    => true,
+						),
+						'reason' => array(
+							'description'       => __( 'Why, for a rejection or suspension. Sent to the vendor and kept in the audit log.', 'wp-sell-services' ),
+							'type'              => 'string',
+							'maxLength'         => 500,
+							'sanitize_callback' => 'sanitize_textarea_field',
+						),
+					),
+				),
+			)
+		);
+
 		// Become a vendor (registration).
 		register_rest_route(
 			$this->namespace,
@@ -268,6 +295,37 @@ class VendorsController extends RestController {
 			array(
 				'written_off' => $result['amount'],
 				'balance'     => wpss_get_ledger_balance( (int) $request->get_param( 'id' ) ),
+			),
+			200
+		);
+	}
+
+	/**
+	 * Change a vendor's account status (admin). Same emails, in-app notice and audit row as the
+	 * Vendors screen, because both go through VendorService::set_status().
+	 *
+	 * @param WP_REST_Request $request Request object.
+	 * @return WP_REST_Response|WP_Error
+	 */
+	public function update_status( $request ) {
+		$vendor_id = (int) $request->get_param( 'id' );
+		$service   = new \WPSellServices\Services\VendorService();
+		$from      = $service->get_vendor_status( $vendor_id );
+
+		if ( null === $from ) {
+			return new WP_Error( 'wpss_vendor_not_found', __( 'This user has no vendor profile.', 'wp-sell-services' ), array( 'status' => 404 ) );
+		}
+
+		$status = (string) $request->get_param( 'status' );
+		if ( ! $service->set_status( $vendor_id, $status, (string) ( $request->get_param( 'reason' ) ?? '' ) ) ) {
+			return new WP_Error( 'wpss_vendor_status_failed', __( 'Failed to update vendor status.', 'wp-sell-services' ), array( 'status' => 500 ) );
+		}
+
+		return new WP_REST_Response(
+			array(
+				'id'       => $vendor_id,
+				'status'   => $service->get_vendor_status( $vendor_id ),
+				'previous' => $from,
 			),
 			200
 		);

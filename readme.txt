@@ -277,6 +277,7 @@ Full tax support: rates by country and state, invoices, a tax report, exempt buy
 * New      - EU reverse charge: a business buyer in another EU country with a VAT number that passes the format check and VIES pays no VAT, and the order records the check.
 * New      - A shared Billing details section on the user profile, with the buyer's company and tax number, and the billing data included in WordPress personal data export and erasure.
 * New      - Every saved payment secret has a Remove box: tick it and save to clear the key.
+* New      - Admins can approve, reject, suspend or reactivate a vendor over the REST API (POST /wpss/v1/vendors/{id}/status), with the same emails and audit entry as the Vendors screen.
 * Improve  - Each order freezes its tax place, rates and buyer details, so its page, emails, invoice and API show the same tax, and milestones, extensions and tips reuse them.
 * Improve  - A refund gives back its share of each tax, and the parts always add up to exactly the tax collected.
 * Improve  - New Stripe, PayPal and Razorpay keys are checked with the processor when you save them, and keys it refuses or cannot confirm stay off checkout until a save passes.

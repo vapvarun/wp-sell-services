@@ -15292,6 +15292,79 @@
                 }
             }
         },
+        "/wpss/v1/vendors/{id}/status": {
+            "x-wpss-tier": "free",
+            "post": {
+                "tags": [
+                    "Vendors"
+                ],
+                "operationId": "post_wpss_v1_vendors_id_status",
+                "security": [
+                    {
+                        "basicAuth": []
+                    },
+                    {
+                        "cookieAuth": [],
+                        "wpNonce": []
+                    }
+                ],
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string"
+                        },
+                        "description": ""
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Success"
+                    },
+                    "401": {
+                        "description": "Authentication required or invalid."
+                    },
+                    "403": {
+                        "description": "Not permitted."
+                    },
+                    "404": {
+                        "description": "Not found."
+                    }
+                },
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "type": "object",
+                                "properties": {
+                                    "status": {
+                                        "type": "string",
+                                        "enum": [
+                                            "active",
+                                            "pending",
+                                            "suspended",
+                                            "rejected"
+                                        ],
+                                        "description": "The new account status."
+                                    },
+                                    "reason": {
+                                        "type": "string",
+                                        "maxLength": 500,
+                                        "description": "Why, for a rejection or suspension. Sent to the vendor and kept in the audit log."
+                                    }
+                                },
+                                "required": [
+                                    "status"
+                                ]
+                            }
+                        }
+                    }
+                }
+            }
+        },
         "/wpss/v1/vendors/{vendor_id}/level": {
             "x-wpss-tier": "free",
             "get": {

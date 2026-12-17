@@ -339,6 +339,7 @@ is `pending_approval`.
 | GET | `/vendors/(?P<id>[\d]+)/stats` |
 | POST | `/vendors/register` |
 | POST | `/vendors/(?P<id>[\d]+)/balance/write-off` |
+| POST | `/vendors/(?P<id>[\d]+)/status` (admin: `status` active, pending, suspended or rejected; optional `reason`) |
 
 ### Vendor levels
 

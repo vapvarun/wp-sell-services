@@ -843,7 +843,7 @@ add_filter( 'wpss_settings_currencies', function( $currencies ) {
 | `wpss_realtime_settings` | `array $settings` | `RealtimeService.php` |
 | `wpss_review_window_days` | `$days` | `src/Services/ReviewService.php:574` |
 | `wpss_auto_approve_reviews` | `$auto_approve` (default true) | `src/Services/ReviewService.php:471` |
-| `wpss_vendor_registration_open` | `$open` (default true) | `src/API/VendorsController.php:654` |
+| `wpss_vendor_registration_open` | `$open` (default true) | `src/API/VendorsController.php:712` |
 | `wpss_auto_approve_vendors` | `$auto_approve` (default true) | `src/Services/VendorService.php:134` |
 | `wpss_delivery_allowed_file_types` | `$allowed` | `src/functions/files.php:445` |
 | `wpss_requirements_allowed_file_types` | `$allowed` | `src/functions/files.php:455` |

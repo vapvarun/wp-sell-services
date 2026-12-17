@@ -61,6 +61,8 @@ if ( ! function_exists( 'wpss_test_fixtures' ) ) {
 			foreach ( $f->users as $id ) {
 				$wpdb->delete( $wpdb->prefix . 'wpss_vendor_profiles', array( 'user_id' => $id ) );
 				$wpdb->delete( $wpdb->prefix . 'wpss_notifications', array( 'user_id' => $id ) );
+				// A status change audits the vendor as the object; deleting the user leaves the row.
+				$wpdb->delete( $wpdb->prefix . 'wpss_audit_log', array( 'object_type' => 'vendor', 'object_id' => $id ) );
 				wp_delete_user( $id );
 			}
 		};
