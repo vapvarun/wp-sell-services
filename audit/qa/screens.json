@@ -394,7 +394,26 @@
       "verified": {
         "commit": "e298b134",
         "date": "2026-12-18"
-      }
+      },
+      "expects": [
+        "Mark as paid asks to confirm, takes an optional bank reference as the transaction id, and the order moves to In progress",
+        "The money box shows total, platform fee and vendor earnings for this order",
+        "An erased member's receipt says the file was deleted at their request [10618081308]"
+      ],
+      "agrees_with": [
+        {
+          "screen": "dashboard.orders",
+          "about": "order total"
+        },
+        {
+          "screen": "dashboard.sales",
+          "about": "order total, platform fee, vendor earnings"
+        },
+        {
+          "screen": "public.order-view",
+          "about": "order total and invoice number"
+        }
+      ]
     },
     {
       "id": "admin.orders.create",
@@ -482,7 +501,11 @@
       "verified": {
         "commit": "7ff9e810",
         "date": "2026-12-18"
-      }
+      },
+      "expects": [
+        "The owner sees the amount at stake, both parties, the thread and Resolved vs Closed explained before ruling",
+        "A dispute opened by declining a cancellation shows the buyer's reason and details [10618432637]"
+      ]
     },
     {
       "id": "admin.moderation",
@@ -654,7 +677,18 @@
         "commit": "7ff9e810",
         "date": "2026-12-18"
       },
-      "note": "PayPal batch and Connect-account routes are Pro; UI consumer for batches not confirmed in a screen of their own."
+      "note": "PayPal batch and Connect-account routes are Pro; UI consumer for batches not confirmed in a screen of their own.",
+      "expects": [
+        "Each row shows who, how much, where the money goes and its status; emails never split mid-word at 1280 [10584965277]",
+        "Approve or Mark paid is the main button and Reject is a red outline beside it",
+        "Filters on the left, Export CSV on the right, as on Posts and Orders"
+      ],
+      "agrees_with": [
+        {
+          "screen": "dashboard.earnings",
+          "about": "withdrawal amount and status"
+        }
+      ]
     },
     {
       "id": "admin.analytics",
@@ -880,7 +914,17 @@
       "verified": {
         "commit": "7ff9e810",
         "date": "2026-12-18"
-      }
+      },
+      "expects": [
+        "Defaults to the current quarter; totals equal the sum of the invoiced orders in the period",
+        "Sample, test and $0 orders, and orders a shop collected, are left out and the page says so"
+      ],
+      "agrees_with": [
+        {
+          "screen": "public.order-view",
+          "about": "invoice exists for each counted sale"
+        }
+      ]
     },
     {
       "id": "admin.license",
@@ -1337,7 +1381,10 @@
       "verified": {
         "commit": "7ff9e810",
         "date": "2026-12-18"
-      }
+      },
+      "expects": [
+        "The vacation hint says services leave this marketplace's listings and search but stay on search engines [10618431983]"
+      ]
     },
     {
       "id": "admin.settings.orders",
@@ -1513,7 +1560,10 @@
         "commit": "7ff9e810",
         "date": "2026-12-18"
       },
-      "requires": "white_label module"
+      "requires": "white_label module",
+      "expects": [
+        "Saving with no change keeps every setting's meaning (the old default colour reads as no colour)"
+      ]
     },
     {
       "id": "dashboard.orders",
@@ -1553,7 +1603,17 @@
       "verified": {
         "commit": "7ff9e810",
         "date": "2026-12-18"
-      }
+      },
+      "expects": [
+        "The buyer can request cancellation with a reason; choosing Other makes the details required [10618432637]",
+        "The order page links the invoice by its number"
+      ],
+      "agrees_with": [
+        {
+          "screen": "admin.orders.detail",
+          "about": "order total"
+        }
+      ]
     },
     {
       "id": "dashboard.downloads",
@@ -1624,7 +1684,10 @@
       "verified": {
         "commit": "7ff9e810",
         "date": "2026-12-18"
-      }
+      },
+      "expects": [
+        "The list, its count and the app show the same published services [10618249818]"
+      ]
     },
     {
       "id": "dashboard.requests",
@@ -1857,7 +1920,21 @@
       "verified": {
         "commit": "7ff9e810",
         "date": "2026-12-18"
-      }
+      },
+      "expects": [
+        "The vendor sees the buyer's cancellation reason and details, and can accept or dispute it",
+        "Total, platform fee and your earnings are shown for the order"
+      ],
+      "agrees_with": [
+        {
+          "screen": "admin.orders.detail",
+          "about": "platform fee and vendor earnings"
+        },
+        {
+          "screen": "dashboard.earnings",
+          "about": "earning credited when the order completes"
+        }
+      ]
     },
     {
       "id": "dashboard.proposals",
@@ -1991,7 +2068,22 @@
       "verified": {
         "commit": "7ff9e810",
         "date": "2026-12-18"
-      }
+      },
+      "expects": [
+        "Available to withdraw equals the last running balance in the Export CSV",
+        "Clearing from open orders is the same figure the app gets from REST [10618432898]",
+        "A withdrawal is recorded to the cent the screen shows [10618431846]"
+      ],
+      "agrees_with": [
+        {
+          "screen": "admin.withdrawals",
+          "about": "withdrawal amount and status"
+        },
+        {
+          "screen": "dashboard.sales",
+          "about": "earning per completed order"
+        }
+      ]
     },
     {
       "id": "dashboard.portfolio",
@@ -2033,7 +2125,17 @@
       "verified": {
         "commit": "7ff9e810",
         "date": "2026-12-18"
-      }
+      },
+      "expects": [
+        "Opening a project previews exactly what buyers see: every image, the text, tags and link, no arrows [10585860681]",
+        "The preview opens with Enter or Space on the title and fits a 390 screen"
+      ],
+      "agrees_with": [
+        {
+          "screen": "public.vendor-profile",
+          "about": "portfolio preview"
+        }
+      ]
     },
     {
       "id": "dashboard.messages",
@@ -2081,7 +2183,16 @@
       "verified": {
         "commit": "7ff9e810",
         "date": "2026-12-18"
-      }
+      },
+      "expects": [
+        "The Messages menu item shows the unread count, hidden at 0, styled like Notifications [10585226767]"
+      ],
+      "agrees_with": [
+        {
+          "screen": "dashboard.notifications",
+          "about": "badge style"
+        }
+      ]
     },
     {
       "id": "dashboard.notifications",
@@ -2221,7 +2332,10 @@
       "verified": {
         "commit": "7ff9e810",
         "date": "2026-12-18"
-      }
+      },
+      "expects": [
+        "Vacation mode hides services from this marketplace and blocks new orders, and the page says so in those words"
+      ]
     },
     {
       "id": "dashboard.analytics",
@@ -2460,7 +2574,17 @@
       "verified": {
         "commit": "7ff9e810",
         "date": "2026-12-18"
-      }
+      },
+      "expects": [
+        "A vendor on vacation: the page stays indexed, says the vendor is away, and has no buy button [10618431983]",
+        "A suspended or blocked seller's page is noindex and not buyable"
+      ],
+      "agrees_with": [
+        {
+          "screen": "public.vendor-profile",
+          "about": "seller level badge"
+        }
+      ]
     },
     {
       "id": "public.vendors-directory",
@@ -2497,7 +2621,10 @@
       "verified": {
         "commit": "7ff9e810",
         "date": "2026-12-18"
-      }
+      },
+      "expects": [
+        "Each vendor card shows the same level badge as their profile"
+      ]
     },
     {
       "id": "public.vendor-profile",
@@ -2546,7 +2673,21 @@
       "verified": {
         "commit": "7ff9e810",
         "date": "2026-12-18"
-      }
+      },
+      "expects": [
+        "One page with one header and footer, on Reign and a block theme [10618363608]",
+        "The seller's level badge matches the service and vendor cards"
+      ],
+      "agrees_with": [
+        {
+          "screen": "public.vendors-directory",
+          "about": "seller level badge"
+        },
+        {
+          "screen": "dashboard.portfolio",
+          "about": "portfolio preview"
+        }
+      ]
     },
     {
       "id": "public.buyer-requests",
@@ -2585,7 +2726,11 @@
       "verified": {
         "commit": "7ff9e810",
         "date": "2026-12-18"
-      }
+      },
+      "expects": [
+        "Budget and details readable at 1280 and 390; the proposal form shows only to a vendor while the request is open",
+        "A hired request says it no longer takes proposals; a visitor is asked to sign in to see attachments"
+      ]
     },
     {
       "id": "public.cart",
@@ -2675,7 +2820,11 @@
       "verified": {
         "commit": "7ff9e810",
         "date": "2026-12-18"
-      }
+      },
+      "expects": [
+        "A service whose vendor is away cannot be ordered and says why",
+        "The browser tab names the checkout, never a blog post [10584751929]"
+      ]
     },
     {
       "id": "public.order-view",
@@ -2728,7 +2877,16 @@
       "verified": {
         "commit": "7ff9e810",
         "date": "2026-12-18"
-      }
+      },
+      "expects": [
+        "The invoice has a gap-free number with the prefix and the seller's tax number; a visitor cannot open it"
+      ],
+      "agrees_with": [
+        {
+          "screen": "admin.orders.detail",
+          "about": "order total and invoice number"
+        }
+      ]
     },
     {
       "id": "public.order-requirements",
@@ -3212,7 +3370,10 @@
       "verified": {
         "commit": "7ff9e810",
         "date": "2026-12-18"
-      }
+      },
+      "expects": [
+        "Inside a page it shows the profile body only: one document, the page's own header [10618432637]"
+      ]
     },
     {
       "id": "shortcode.wpss_top_vendors",
@@ -3392,7 +3553,10 @@
       "verified": {
         "commit": "7ff9e810",
         "date": "2026-12-18"
-      }
+      },
+      "expects": [
+        "No order, an unknown order or someone else's order each say so and offer View your orders [10618345336, 10618432637]"
+      ]
     },
     {
       "id": "shortcode.wpss_vendor_registration",
@@ -3542,7 +3706,10 @@
       "verified": {
         "commit": "7ff9e810",
         "date": "2026-12-18"
-      }
+      },
+      "expects": [
+        "On a block theme the title and description checks tick and the error box shows and hides [10618363608]"
+      ]
     },
     {
       "id": "shortcode.wpss_dashboard",
@@ -3602,7 +3769,23 @@
       "verified": {
         "commit": "7ff9e810",
         "date": "2026-12-18"
-      }
+      },
+      "expects": [
+        "The browser tab and a shared link show the owner's checkout page title, never a blog post's [10584751929]",
+        "One Checkout heading, the service with its seller, and a total that equals what the buyer is charged",
+        "A package the service does not have says Invalid package, with no order form",
+        "Search engines are told noindex: a checkout is not a landing page"
+      ],
+      "agrees_with": [
+        {
+          "screen": "public.checkout",
+          "about": "the same checkout, reached by /service-checkout/{id}/"
+        },
+        {
+          "screen": "public.service-single",
+          "about": "package price and service title"
+        }
+      ]
     },
     {
       "id": "shortcode.wpss_account",

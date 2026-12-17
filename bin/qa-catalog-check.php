@@ -48,6 +48,13 @@
  *
  *   C6 FAIL  a screen names a flow id that audit/qa/FLOWS.md does not define.
  *
+ *   C7 WARN  a screen has no "expects": what an owner or member must see and be able to do
+ *            there, in their words. FAIL with strict when the screen's own files changed since
+ *            since=<tag>: every fix and every bounce adds the expectation it broke.
+ *   C8 FAIL  "agrees_with": [ { "screen": "<id>", "about": "<fact>" } ] names a screen that does
+ *            not exist, or gives no "about". Use it for facts two screens must show the same
+ *            (a booking's amount in the list, the report and the invoice), and walk them together.
+ *
  * Not checkable here, so record them in the screen's "checks" and walk them by hand: settings
  * tabs routed by #hash, and pages registered then hidden with remove_submenu_page() (list
  * those with "optional": true so C3 does not demand them in the menu).
@@ -227,6 +234,7 @@ $qa_repo_of = static function ( string $qa_path ): array {
 };
 $qa_ids        = array();
 $qa_flows_text = null;
+$qa_agree_refs = array();
 foreach ( $qa_cat['screens'] as $qa_i => $qa_s ) {
 	$qa_id = (string) ( $qa_s['id'] ?? "#$qa_i" );
 	if ( isset( $qa_ids[ $qa_id ] ) ) {
@@ -362,6 +370,50 @@ foreach ( $qa_cat['screens'] as $qa_i => $qa_s ) {
 		}
 	}
 
+	// C7: a screen says, in owner or member words, what it must show and do ("expects"). A screen
+	// whose own files changed since the last release must carry at least one; the rest are
+	// reminded. Every fix and every bounce adds the expectation it broke, so the list grows.
+	$qa_expects = array_filter( array_map( 'trim', (array) ( $qa_s['expects'] ?? array() ) ) );
+	if ( ! $qa_expects ) {
+		$qa_e_line = "C7 $qa_id has no expects (what an owner or member must see here)";
+		$qa_e_hard = false;
+		if ( '' !== $qa_since && $qa_has_git && $qa_files ) {
+			list( $qa_e_id ) = $qa_repo_of( $qa_dir );
+			$qa_e_here = array();
+			$qa_e_top  = '';
+			foreach ( $qa_files as $qa_f ) {
+				$qa_abs                   = (string) realpath( "$qa_dir/$qa_f" );
+				list( $qa_id_f, $qa_top ) = $qa_repo_of( $qa_abs );
+				if ( '' !== $qa_id_f && $qa_id_f === $qa_e_id ) {
+					$qa_e_here[] = $qa_abs;
+					$qa_e_top    = $qa_top;
+				}
+			}
+			if ( $qa_e_here ) {
+				$qa_e_out  = trim( (string) shell_exec( 'git -C ' . escapeshellarg( $qa_e_top ) . ' log --oneline ' . escapeshellarg( $qa_since . '..HEAD' ) . ' -- ' . implode( ' ', array_map( 'escapeshellarg', $qa_e_here ) ) . ' 2>/dev/null' ) );
+				$qa_e_hard = '' !== $qa_e_out;
+			}
+		}
+		if ( $qa_e_hard ) {
+			$qa_warn[] = $qa_e_line . " and its files changed since $qa_since";
+		} else {
+			$qa_soft[] = $qa_e_line;
+		}
+	}
+
+	// C8: screens that must agree on a fact name each other ("agrees_with"), and the other exists.
+	foreach ( (array) ( $qa_s['agrees_with'] ?? array() ) as $qa_ag ) {
+		$qa_ag_id = (string) ( is_array( $qa_ag ) ? ( $qa_ag['screen'] ?? '' ) : $qa_ag );
+		if ( '' === $qa_ag_id ) {
+			$qa_fail[] = "C8 $qa_id has an agrees_with entry with no screen";
+		} else {
+			$qa_agree_refs[] = array( $qa_id, $qa_ag_id );
+		}
+		if ( is_array( $qa_ag ) && '' === trim( (string) ( $qa_ag['about'] ?? '' ) ) ) {
+			$qa_fail[] = "C8 $qa_id agrees_with $qa_ag_id but does not say about what";
+		}
+	}
+
 	// C6: every flow a screen names is written down in FLOWS.md.
 	if ( ! empty( $qa_s['flows'] ) && is_file( $qa_flows_file ) ) {
 		$qa_flows_text = $qa_flows_text ?? (string) file_get_contents( $qa_flows_file );
@@ -373,6 +425,11 @@ foreach ( $qa_cat['screens'] as $qa_i => $qa_s ) {
 	}
 }
 
+foreach ( $qa_agree_refs as $qa_ref ) {
+	if ( ! isset( $qa_ids[ $qa_ref[1] ] ) ) {
+		$qa_fail[] = "C8 {$qa_ref[0]} agrees_with {$qa_ref[1]}, which is no screen in this catalog";
+	}
+}
 foreach ( array_keys( $qa_routes ) as $qa_r ) {
 	if ( ! isset( $qa_listed_routes[ $qa_r ] ) ) {
 		$qa_fail[] = "C1 route $qa_r is on no screen (add it to a screen, or to ignore_routes with a reason)";
