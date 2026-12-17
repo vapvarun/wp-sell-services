@@ -10,9 +10,9 @@ Every hook fired by WP Sell Services and WP Sell Services Pro, taken from
 source rather than maintained by hand. `hooks-filters.md` is the readable
 guide; this is the complete index.
 
-**616 hooks** across **841** firing sites.
+**619 hooks** across **843** firing sites.
 
-## Actions (313)
+## Actions (314)
 
 | Hook | Args | Fired from | Description |
 |---|---|---|---|
@@ -211,6 +211,7 @@ guide; this is the complete index.
 | `wpss_pro_connect_transfer_reversed` | 3 | `src/StripeConnect/ConnectWebhookHandler.php` **[PRO]** | Fires when a Connect transfer reversal is confirmed by Stripe. |
 | `wpss_pro_loaded` | 1 | `wp-sell-services-pro.php` **[PRO]** | Fires after WP Sell Services Pro is fully loaded. |
 | `wpss_pro_payout_batch_created` | 5 | `src/PayPalPayouts/PayoutsBatchService.php` **[PRO]** | Fires after a payout batch is accepted by PayPal. |
+| `wpss_pro_vendor_subscription_status_changed` | 3 | `src/VendorSubscriptions/VendorSubscriptionService.php` **[PRO]** | Fires when a vendor's plan subscription changes status. |
 | `wpss_product_file_added` | 2 | `src/functions/downloads.php` | Fires after a digital product gets a new version of its file. |
 | `wpss_profile_form_fields` | 1 | `templates/dashboard/sections/profile.php` | Fires in the profile form before the submit button. |
 | `wpss_proposal_accepted` | 3 | `src/Services/BuyerRequestService.php` | Fires when a proposal is accepted via order conversion. |
@@ -330,7 +331,7 @@ guide; this is the complete index.
 | `wpss_wizard_pricing_after` | 1 | `src/Frontend/ServiceWizard.php` | Fires after the pricing tiers in the wizard's Pricing step. |
 | `wpss_wizard_save_service_meta` | 2 | `src/Frontend/ServiceWizard.php` | Fires after the wizard persists service meta. |
 
-## Filters (303)
+## Filters (305)
 
 | Hook | Args | Fired from | Description |
 |---|---|---|---|
@@ -465,7 +466,9 @@ guide; this is the complete index.
 | `wpss_no_services_message` | 1 | `templates/content-no-services.php` |  |
 | `wpss_notification_email_content` | 4 | `src/Services/NotificationService.php` | Filter email content before sending. |
 | `wpss_notification_retention_days` | 1 | `src/Services/NotificationService.php` | Days to keep a read notification. 0 disables the cleanup. |
-| `wpss_notification_types` | 1 | `src/Admin/Settings.php` *(+1 more)* | Filter the switchable notification types. |
+| `wpss_notification_type_registry` | 1 | `src/functions/notifications.php` | Filter the notification type registry (labels and icons in the bell). |
+| `wpss_notification_type_settings` | 1 | `src/functions/notifications.php` | Filter which email checkbox governs each notification type. |
+| `wpss_notification_types` | 1 | `src/Admin/Settings.php` | Filter the switchable notification types. |
 | `wpss_notifications_per_page` | 1 | `templates/partials/notifications-list.php` |  |
 | `wpss_notify_message_participants` | 3 | `src/Core/Plugin.php` | Filter whether a sent message notifies the other participants. |
 | `wpss_offline_method_slots` | 1 | `src/Integrations/Gateways/OfflineGateway.php` | Named offline methods. |

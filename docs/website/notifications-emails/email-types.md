@@ -111,6 +111,9 @@ bold is the label you will see.
 | **Dispute Escalated** | A dispute goes to the marketplace team (buyer, vendor and admin) |
 | **Dispute Cancelled** | The party who opened a dispute withdraws it |
 | **Tip Receipt** | A buyer's tip is paid (sent to the buyer) |
+| **Plan payment failed** **[PRO]** | A vendor's plan payment fails; the plan stays active while Stripe retries |
+| **Plan cancelled** **[PRO]** | A vendor's plan ends |
+| **Plan reactivated** **[PRO]** | A retried plan payment goes through |
 
 ### Emails that are always sent
 

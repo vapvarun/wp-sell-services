@@ -39,6 +39,7 @@ site.
 3. Access is granted while the subscription is `active` or `trialing`, and revoked otherwise.
 4. Switching plans cancels the previous subscription, so the vendor is not double-billed.
 5. When a vendor cancels a paid plan, it keeps working until the end of the period they paid for. Their Subscription page shows **Ending** and the end date, and the plan is not billed again. A free plan ends as soon as it is cancelled.
+6. When a plan payment fails, the plan stays active while Stripe retries the card, and the vendor's Subscription page shows **Past due** with a note to update the card. The vendor gets an email and a notification that link to their plan, and site admins get a notice. The plan ends only when Stripe cancels the subscription or marks it unpaid. The vendor is told when the plan ends and when a retried payment goes through. Each of these three emails has its own checkbox under **Settings > Emails**, on by default.
 
 Because the subscription is finalised from Stripe's own return and webhook, a
 plan is never marked active before money actually moves.
