@@ -3821,17 +3821,7 @@ a.wpss-back-link:focus {
    container query needed, and it reacts to the CONTAINER rather than the
    viewport - which is the whole problem here, since the viewport is 1280 while
    the grid only has 870. */
-.wpss-vendors-grid.wpss-columns-2 {
-	grid-template-columns: repeat(auto-fill, minmax(max(220px, calc((100% - 1 * var(--wpss-space-5, 24px)) / 2)), 1fr));
-}
-
-.wpss-vendors-grid.wpss-columns-3 {
-	grid-template-columns: repeat(auto-fill, minmax(max(220px, calc((100% - 2 * var(--wpss-space-5, 24px)) / 3)), 1fr));
-}
-
-.wpss-vendors-grid.wpss-columns-4 {
-	grid-template-columns: repeat(auto-fill, minmax(max(220px, calc((100% - 3 * var(--wpss-space-5, 24px)) / 4)), 1fr));
-}
+/* The columned rule itself is shared with the service and category grids: see .wpss-columns-N below. */
 
 .wpss-vendors-grid .wpss-vendor-card {
 	display: flex;
@@ -3841,6 +3831,7 @@ a.wpss-back-link:focus {
 	   dense block. */
 	gap: var(--wpss-space-4, 16px);
 	height: 100%;
+	box-sizing: border-box; /* the padding sits inside the row on content-box themes (TT5), not 42px over the next card */
 	padding: var(--wpss-space-5, 20px);
 	border: 1px solid var(--wpss-border, #e5e7eb);
 	border-radius: var(--wpss-radius-lg, 12px);
@@ -4055,19 +4046,13 @@ a.wpss-back-link:focus {
 }
 
 @media (max-width: 782px) {
-	.wpss-vendors-grid,
-	.wpss-vendors-grid.wpss-columns-2,
-	.wpss-vendors-grid.wpss-columns-3,
-	.wpss-vendors-grid.wpss-columns-4 {
+	.wpss-vendors-grid:not([class*="wpss-columns-"]) {
 		grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
 	}
 }
 
 @media (max-width: 480px) {
-	.wpss-vendors-grid,
-	.wpss-vendors-grid.wpss-columns-2,
-	.wpss-vendors-grid.wpss-columns-3,
-	.wpss-vendors-grid.wpss-columns-4 {
+	.wpss-vendors-grid:not([class*="wpss-columns-"]) {
 		grid-template-columns: minmax(0, 1fr);
 	}
 }
@@ -4118,7 +4103,8 @@ a.wpss-back-link:focus {
 .wpss-columns-5 { --wpss-cols: 5; }
 
 .wpss-services-grid[class*="wpss-columns-"],
-.wpss-categories-grid[class*="wpss-columns-"] {
+.wpss-categories-grid[class*="wpss-columns-"],
+.wpss-vendors-grid[class*="wpss-columns-"] {
 	grid-template-columns: repeat(auto-fill, minmax(max(min(var(--wpss-col-min, 220px), 100%), calc((100% - (var(--wpss-cols) - 1) * 1.5rem) / var(--wpss-cols))), 1fr));
 }
 
