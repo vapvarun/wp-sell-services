@@ -707,9 +707,10 @@ without persisting anything -- use it to explain a rate in your own UI.
 | GET, POST/PUT/PATCH, DELETE | `/subscription-plans/(?P<id>[\d]+)` |
 | GET | `/subscription-plans/my-subscription` |
 | POST, DELETE | `/subscription-plans/subscribe` |
+| POST | `/subscription-plans/keep` |
 | POST | `/subscription-plans/billing-portal` |
 
-A subscription in a response carries `next_plan_id`: the plan it becomes at `current_period_end`, or `0`. `POST /subscription-plans/subscribe` with a free plan while a Stripe-billed plan is live schedules that downgrade (Stripe `cancel_at_period_end`) and answers `200` with the subscription; it answers `502 wpss_downgrade_failed` if Stripe refuses, and nothing changes.
+A subscription in a response carries `next_plan_id`: the plan it becomes at `current_period_end`, or `0`. `POST /subscription-plans/subscribe` with a free plan while a Stripe-billed plan is live schedules that downgrade (Stripe `cancel_at_period_end`) and answers `200` with the subscription; it answers `502 wpss_downgrade_failed` if Stripe refuses, and nothing changes. `POST /subscription-plans/keep` takes back a cancel or a scheduled downgrade before the period ends: Stripe is told to keep billing (`cancel_at_period_end=false`), then `cancelled_at` and `next_plan_id` are cleared. It answers `400 wpss_keep_failed` when the plan is not ending and `502` if Stripe refuses, and nothing changes.
 
 ### Recurring services
 
