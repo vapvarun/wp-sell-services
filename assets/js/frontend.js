@@ -73,7 +73,11 @@
 							// Show empty state if no items remain.
 							if ( $( '.wpss-cart-item' ).length === 0 ) {
 								location.reload();
+								return;
 							}
+
+							// The summary's totals are the server's: re-render it rather than redo the sums here.
+							$( '.wpss-cart-summary' ).load( window.location.href + ' .wpss-cart-summary > *' );
 						} );
 					} else {
 						$item.removeClass( 'is-removing' );
@@ -538,11 +542,18 @@
 					});
 					hydrateIcons();
 					scrollToBottom();
+				},
+				error: function(xhr) {
+					// The conversation is gone or no longer this person's (order deleted, signed out): stop asking.
+					if (401 === xhr.status || 403 === xhr.status || 404 === xhr.status) {
+						clearInterval(pollTimer);
+						document.removeEventListener('visibilitychange', pollMessages);
+					}
 				}
 			});
 		}
 
-		setInterval(pollMessages, 10000);
+		var pollTimer = setInterval(pollMessages, 10000);
 		// Catch up the moment the buyer or seller comes back to the tab.
 		document.addEventListener('visibilitychange', pollMessages);
 	};

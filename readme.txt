@@ -364,6 +364,9 @@ Full tax support: rates by country and state, invoices, a tax report, exempt buy
 * Fix      - A buyer's offline payment receipts are in the personal data export, and erasing the buyer keeps the receipt for the accounts with the payment reference blanked and deletes the uploaded proof file.
 * Fix      - Deleting an order's data also removes its payment receipt records, not only their files.
 * Fix      - The success tick after posting a buyer request now shows.
+* Fix      - Removing a service from the cart updates the order summary total straight away.
+* Fix      - The terms line under Place order uses the plugin's small text size on every theme.
+* Fix      - An open order page stops checking for new messages once the order is deleted or no longer yours.
 * Security - The public checkout quote allows 10 new VAT number checks per 10 minutes per user or IP.
 * Dev      - New template vendor/profile-content.php holds the profile body; vendor/profile.php adds the theme header and footer around it.
 * Dev      - Every ability is one REST route dispatched one way; wpss/manage-favorites is replaced by wpss/list-favorites, wpss/add-favorite and wpss/remove-favorite.

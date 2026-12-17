@@ -2894,7 +2894,8 @@
         "date": "2026-12-18"
       },
       "expects": [
-        "Removing a service takes it out of the cart at once; with two or more services the checkout lists each one, and on a phone the order summary sits under the items"
+        "Removing a service takes it out of the cart at once; with two or more services the checkout lists each one, and on a phone the order summary sits under the items",
+        "Removing one service updates the Order summary count and total at once, without a reload [10619259609]"
       ]
     },
     {
@@ -2949,7 +2950,8 @@
       },
       "expects": [
         "A service whose vendor is away cannot be ordered and says why",
-        "The browser tab names the checkout, never a blog post [10584751929]"
+        "The browser tab names the checkout, never a blog post [10584751929]",
+        "The terms line under Place order is small muted text (13px) on Reign and on a block theme such as TT5 [10619259646]"
       ]
     },
     {
@@ -3008,7 +3010,8 @@
       },
       "expects": [
         "The invoice has a gap-free number with the prefix and the seller's tax number; a visitor cannot open it",
-        "Printed or saved as PDF in any colour scheme, every invoice label is dark on white [10618961899]"
+        "Printed or saved as PDF in any colour scheme, every invoice label is dark on white [10618961899]",
+        "If the order is deleted while the page is open, the chat stops asking for messages after one refusal [10619259690]"
       ],
       "agrees_with": [
         {
