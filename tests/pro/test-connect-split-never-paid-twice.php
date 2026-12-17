@@ -82,6 +82,27 @@ try {
 	}
 	$check( '(b) Pro off at completion: the credit is offset, the vendor nets 0 on the order', isset( $net ) && abs( $net ) < 0.001 && ! empty( $by['order_earning'] ), wp_json_encode( $rows ) );
 	$check( '  exactly one credit and one offset after a replay', 1 === ( $by['order_earning'] ?? 0 ) && 1 === ( $by['connect_transfer'] ?? 0 ), wp_json_encode( $by ) );
+
+	// Refund with Pro off: Stripe reclaimed the share (reverse_transfer), so the wallet, already at 0, is left alone.
+	$wf      = new \WPSellServices\Services\OrderWorkflowManager();
+	$results = new ReflectionProperty( \WPSellServices\Services\OrderWorkflowManager::class, 'refund_results' );
+	$reverse = new ReflectionMethod( \WPSellServices\Services\OrderWorkflowManager::class, 'reverse_order_earnings' );
+	$net_now = static fn() => (float) $wpdb->get_var( $wpdb->prepare( "SELECT COALESCE( SUM( CASE WHEN type IN ( " . wpss_get_ledger_debit_types_sql() . " ) THEN -amount ELSE amount END ), 0 ) FROM {$ledger} WHERE user_id = %d AND reference_id = %d", $vendor, $order_id ) ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery, WordPress.DB.PreparedSQL.InterpolatedNotPrepared
+	$saved   = $GLOBALS['wp_filter']['wpss_should_reverse_vendor_earnings'] ?? null;
+	remove_all_filters( 'wpss_should_reverse_vendor_earnings' );
+
+	$results->setValue( null, array( $order_id => array( 'success' => true, 'transfer_reversed' => true ) ) );
+	$reverse->invoke( $wf, $order_id, wpss_get_order( $order_id ) );
+	$check( '(refund) Pro off, Stripe reclaimed the share: no wallet debit, the vendor still nets 0', abs( $net_now() ) < 0.001, (string) $net_now() );
+
+	$results->setValue( null, array( $order_id => array( 'success' => true, 'transfer_reversed' => false ) ) );
+	$reverse->invoke( $wf, $order_id, wpss_get_order( $order_id ) );
+	$check( '(refund) the clawback failed: the share is recorded as a wallet debt', $net_now() < -0.001, (string) $net_now() );
+
+	$results->setValue( null, array() );
+	if ( null !== $saved ) {
+		$GLOBALS['wp_filter']['wpss_should_reverse_vendor_earnings'] = $saved;
+	}
 } finally {
 	$wpdb->query( 'ROLLBACK' ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery
 	update_option( $connect_option, $was_enabled );

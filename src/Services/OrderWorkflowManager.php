@@ -1378,7 +1378,16 @@ class OrderWorkflowManager {
 		 * @param bool         $should_reverse Whether to reverse the ledger.
 		 * @param ServiceOrder $order          The order being unwound.
 		 */
-		if ( ! apply_filters( 'wpss_should_reverse_vendor_earnings', true, $order ) ) {
+		// A Stripe Connect split is offset in the wallet by Free (CommissionService::offset_connect_split), so the
+		// order nets to zero there. When this refund's own result shows Stripe pulled the share back, reversing too
+		// would debit the vendor twice, Pro loaded or not (Basecamp 10615768108). An unobserved outcome still
+		// reverses: Pro's rule, a visible debt over a silently lost share.
+		$should_reverse = true === ( self::$refund_results[ $order_id ]['transfer_reversed'] ?? null )
+			&& (int) $wpdb->get_var( $wpdb->prepare( "SELECT COUNT(*) FROM {$wpdb->prefix}wpss_wallet_transactions WHERE reference_type = 'connect_transfer' AND reference_id = %d", $order_id ) ) > 0 // phpcs:ignore WordPress.DB.DirectDatabaseQuery
+			? false
+			: true;
+
+		if ( ! apply_filters( 'wpss_should_reverse_vendor_earnings', $should_reverse, $order ) ) {
 			wpss_log(
 				sprintf(
 					'Order %d: ledger reversal skipped — the vendor was settled outside the wallet by a payout rail.',
