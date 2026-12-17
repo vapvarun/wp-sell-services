@@ -1,6 +1,6 @@
 # Cloud Storage **[PRO]**
 
-Cloud storage moves order files off your WordPress server onto a dedicated provider, for better performance and faster downloads worldwide. Once a provider is active, every new delivery, requirement, message, dispute and payment-receipt file goes to your bucket.
+Cloud storage moves order files off your WordPress server onto a dedicated provider, so they stop filling your hosting disk and your web server stops sending them. Once a provider is active, every new delivery, requirement, message, dispute, contact, payment-receipt, buyer-request and digital-product file goes to your bucket.
 
 ---
 
@@ -21,7 +21,7 @@ Cloud storage solves all of these by moving files to a specialized service desig
 | Without Cloud | With Cloud Storage |
 |--------------|-------------------|
 | Files stored on your WordPress server | Files stored in a cloud bucket (S3, GCS, or DO Spaces) |
-| Downloads served by your web server | Downloads served by a global CDN |
+| Downloads served by your web server | Downloads served straight from your provider through a short-lived signed link |
 | Limited by your hosting storage plan | Virtually unlimited storage |
 | Bandwidth counts against hosting | Separate, affordable bandwidth |
 
@@ -33,15 +33,15 @@ The upload experience stays the same for vendors either way -- they upload throu
 
 ### Amazon S3
 
-The industry standard for cloud storage. Proven reliability (99.999999999% durability), global datacenter coverage, and integration with Amazon CloudFront CDN for fast worldwide downloads.
+The industry standard for cloud storage, with proven reliability (99.999999999% durability) and regions worldwide. Pick a region near most of your buyers.
 
 ### Google Cloud Storage
 
-Google's cloud storage with strong performance, multi-regional redundancy, and Google Cloud CDN integration. Particularly strong for marketplaces with significant Asia-Pacific traffic.
+Google's cloud storage, with multi-regional buckets for redundancy.
 
 ### DigitalOcean Spaces
 
-S3-compatible storage with simple, predictable pricing: $5/month for 250GB storage and 1TB transfer. Includes a built-in CDN. The easiest option for small to medium marketplaces.
+S3-compatible storage with simple, predictable pricing: $5/month for 250GB storage and 1TB transfer. The easiest option for small to medium marketplaces.
 
 ---
 
@@ -52,7 +52,7 @@ With a provider active, the flow is:
 1. A vendor uploads their delivery files through the order page (same as usual)
 2. The plugin uploads each file to your cloud storage bucket and removes the local copy
 3. If an upload fails, the local copy is kept and served instead, so a bucket outage never loses a delivery
-4. When the buyer downloads, a permission-checked link on the order hands out a short-lived signed URL from the provider
+4. When the buyer downloads, a permission-checked link on the order hands out a signed URL from the provider's own address, valid for 5 minutes. Files stay private in the bucket, so they are never served through a public CDN or custom domain.
 
 Each stored file records which provider, bucket and region holds it, so files keep downloading from where they were uploaded after you switch provider or bucket. Files uploaded before version 2.0.0 record the provider only; see [Changing Bucket or Region](cloud-setup.md#changing-bucket-or-region). Files over a quarter of PHP's memory limit stay on your server (see [Fallback Behavior](cloud-setup.md#fallback-behavior)).
 

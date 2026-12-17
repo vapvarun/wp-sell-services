@@ -143,7 +143,6 @@ files exist.
 |--------|-----------|-------------|-------------------|
 | Pricing | Pay per use | Pay per use | $5/month flat start |
 | Ease of setup | Moderate | Moderate | Simple |
-| CDN included | Extra (CloudFront) | Extra (Cloud CDN) | Included |
 | Best for | Large, global marketplaces | Asia-Pacific focus | Small to medium marketplaces |
 | S3-compatible | Yes (native) | No | Yes |
 
@@ -158,4 +157,7 @@ Double-check your credentials (access key, secret, bucket name, region). Make su
 Check that cloud storage is selected as the active provider in settings. Also verify your server can make outbound HTTPS connections (some hosting providers block them).
 
 **Slow downloads?**
-Enable the CDN option for your provider. S3 uses CloudFront, GCS uses Cloud CDN, and DigitalOcean Spaces includes a CDN by default.
+Files download straight from your provider's region through a private signed link; a CDN is not used, because it would make the files public. Choose a bucket region close to most of your buyers.
+
+**A download link stopped working?**
+Each signed link is valid for 5 minutes. Click the file on the order again for a fresh link.
