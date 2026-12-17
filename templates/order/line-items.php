@@ -51,6 +51,15 @@ $wpss_extras = ( new \WPSellServices\Database\Repositories\OrderRepository() )->
 				<td class="wpss-line-items__amount"><?php echo esc_html( wpss_format_price( (float) $wpss_item['total'], $wpss_currency ) ); ?></td>
 			</tr>
 		<?php endforeach; ?>
+		<?php // Before the tax: tax is charged on the discounted price, as on the invoice and in the emails. ?>
+		<?php if ( 0.0 !== $wpss_gap ) : ?>
+			<tr class="wpss-line-items__tax wpss-line-items__adjust">
+				<th scope="row" class="wpss-line-items__name">
+					<?php echo $wpss_gap < 0 ? esc_html__( 'Discount', 'wp-sell-services' ) : esc_html__( 'Price adjustment', 'wp-sell-services' ); ?>
+				</th>
+				<td class="wpss-line-items__amount"><?php echo esc_html( ( $wpss_gap < 0 ? '-' : '' ) . wpss_format_price( abs( $wpss_gap ), $wpss_currency ) ); ?></td>
+			</tr>
+		<?php endif; ?>
 		<?php foreach ( $wpss_tax_rows as $wpss_tax_row ) : ?>
 			<tr class="wpss-line-items__tax">
 				<th scope="row" class="wpss-line-items__name">
@@ -83,14 +92,6 @@ $wpss_extras = ( new \WPSellServices\Database\Repositories\OrderRepository() )->
 					?>
 				</th>
 				<td class="wpss-line-items__amount"></td>
-			</tr>
-		<?php endif; ?>
-		<?php if ( 0.0 !== $wpss_gap ) : ?>
-			<tr class="wpss-line-items__tax wpss-line-items__adjust">
-				<th scope="row" class="wpss-line-items__name">
-					<?php echo $wpss_gap < 0 ? esc_html__( 'Discount', 'wp-sell-services' ) : esc_html__( 'Price adjustment', 'wp-sell-services' ); ?>
-				</th>
-				<td class="wpss-line-items__amount"><?php echo esc_html( ( $wpss_gap < 0 ? '-' : '' ) . wpss_format_price( abs( $wpss_gap ), $wpss_currency ) ); ?></td>
 			</tr>
 		<?php endif; ?>
 	</tbody>

@@ -296,9 +296,9 @@ class RepairCommand extends WP_CLI_Command {
 						'balance_after'  => $balance + $delta,
 						'currency'       => (string) $order->currency,
 						'description'    => sprintf(
-							/* translators: 1: order ID, 2: amount */
-							__( 'Correction for order #%1$d: tax was counted twice when the order was recorded (%2$s)', 'wp-sell-services' ),
-							(int) $order->id,
+							/* translators: 1: order number, 2: amount */
+							__( 'Correction for order #%1$s: tax was counted twice when the order was recorded (%2$s)', 'wp-sell-services' ),
+							(string) ( $order->order_number ?? '' ) ?: (string) $order->id,
 							wpss_format_price( $delta, (string) $order->currency )
 						),
 						'reference_type' => 'order',

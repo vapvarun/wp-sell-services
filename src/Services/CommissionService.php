@@ -381,9 +381,9 @@ class CommissionService {
 				'balance_after'  => $balance - $amount,
 				'currency'       => (string) ( $order->currency ?? wpss_get_currency() ),
 				'description'    => sprintf(
-					/* translators: 1: order ID, 2: Stripe connected account ID */
-					__( 'Paid directly to your Stripe account for order #%1$d (%2$s)', 'wp-sell-services' ),
-					(int) $order->id,
+					/* translators: 1: order number, 2: Stripe connected account ID */
+					__( 'Paid directly to your Stripe account for order #%1$s (%2$s)', 'wp-sell-services' ),
+					(string) ( $order->order_number ?? '' ) ?: (string) $order->id,
 					$destination
 				),
 				'reference_type' => 'connect_transfer',
@@ -497,9 +497,9 @@ class CommissionService {
 				'balance_after'  => $current_balance + $commission['vendor_earnings'],
 				'currency'       => $currency,
 				'description'    => sprintf(
-					/* translators: 1: order ID, 2: order total, 3: commission rate */
-					__( 'Earning from order #%1$d (Total: %2$s, Commission: %3$s%%)', 'wp-sell-services' ),
-					$order_id,
+					/* translators: 1: order number, 2: amount the commission was taken from (before tax, after refunds), 3: commission rate */
+					__( 'Earning from order #%1$s (%3$s%% commission on %2$s)', 'wp-sell-services' ),
+					(string) ( wpss_get_order( $order_id )->order_number ?? '' ) ?: (string) $order_id,
 					wpss_format_price( $commission['order_total'], $currency ),
 					$commission['commission_rate']
 				),

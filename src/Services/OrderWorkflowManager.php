@@ -1475,9 +1475,9 @@ class OrderWorkflowManager {
 					'balance_after'  => $new_balance,
 					'currency'       => $currency,
 					'description'    => sprintf(
-						/* translators: 1: order ID, 2: amount refunded to the buyer in this event */
-						__( 'Earnings reversed for order #%1$d (%2$s refunded)', 'wp-sell-services' ),
-						$order_id,
+						/* translators: 1: order number, 2: amount refunded to the buyer in this event */
+						__( 'Earnings reversed for order #%1$s (%2$s refunded)', 'wp-sell-services' ),
+						(string) $order->order_number ?: (string) $order_id,
 						wpss_format_price( null === $refund_amount ? $remaining : (float) $refund_amount, (string) $currency )
 					),
 					'reference_type' => 1 === $event ? 'order' : "order_refund_{$event}",

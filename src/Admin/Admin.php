@@ -3131,7 +3131,12 @@ class Admin {
 							<div class="inside">
 								<form method="post" class="wpss-order-status-form" action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>"
 									data-wpss-confirm-completed="<?php echo esc_attr__( 'Mark this order as completed? The vendor is credited for it.', 'wp-sell-services' ); ?>"
-									data-wpss-confirm-cancelled="<?php echo esc_attr__( 'Cancel this order? The buyer is refunded through the gateway (or it is listed for a manual refund) and vendor earnings are taken back.', 'wp-sell-services' ); ?>">
+									<?php
+									// What cancelling gives back: nothing on an unpaid order, else the total less what was already refunded.
+									$wpss_cancel_currency = (string) ( $order->currency ?: wpss_get_currency() );
+									$wpss_cancel_left     = 'paid' !== ( $order->payment_status ?? '' ) ? 0.0 : wpss_amount_from_minor_units( max( 0, wpss_amount_to_minor_units( (float) $order->total, $wpss_cancel_currency ) - wpss_amount_to_minor_units( wpss_get_order_refunded_amount( $order ), $wpss_cancel_currency ) ), $wpss_cancel_currency );
+									?>
+									data-wpss-confirm-cancelled="<?php echo esc_attr( 'paid' !== ( $order->payment_status ?? '' ) ? __( 'Cancel this order? It was not paid, so there is nothing to refund.', 'wp-sell-services' ) : ( $wpss_cancel_left > 0 ? sprintf( /* translators: %s: amount refunded to the buyer */ __( 'Cancel this order? %s goes back to the buyer through the gateway (or is listed for a manual refund) and vendor earnings are taken back.', 'wp-sell-services' ), wpss_format_price( $wpss_cancel_left, $wpss_cancel_currency ) ) : __( 'Cancel this order? Nothing is left to refund to the buyer, and vendor earnings are taken back.', 'wp-sell-services' ) ) ); ?>">
 									<?php wp_nonce_field( 'wpss_update_order', 'wpss_order_nonce' ); ?>
 									<input type="hidden" name="action" value="wpss_update_order">
 									<input type="hidden" name="order_id" value="<?php echo esc_attr( $order_id ); ?>">

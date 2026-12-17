@@ -1289,7 +1289,7 @@ class MarketplaceSeeder {
 		// phpcs:disable WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- table name from $wpdb->prefix; placeholders are %d built from a count; ids passed to prepare().
 		$rows = $wpdb->get_results(
 			$wpdb->prepare(
-				"SELECT id, vendor_id, vendor_earnings, currency, completed_at FROM {$orders_table} WHERE id IN ( {$placeholders} ) ORDER BY completed_at ASC, id ASC",
+				"SELECT id, order_number, vendor_id, vendor_earnings, currency, completed_at FROM {$orders_table} WHERE id IN ( {$placeholders} ) ORDER BY completed_at ASC, id ASC",
 				...$order_ids
 			)
 		);
@@ -1336,8 +1336,8 @@ class MarketplaceSeeder {
 					'amount'         => $earnings,
 					'balance_after'  => $balances[ $vendor_id ],
 					'currency'       => $row->currency ? $row->currency : wpss_get_currency(),
-					/* translators: %d: order ID */
-					'description'    => sprintf( __( 'Earning from order #%d', 'wp-sell-services' ), (int) $row->id ),
+					/* translators: %s: order number */
+					'description'    => sprintf( __( 'Earning from order #%s', 'wp-sell-services' ), (string) $row->order_number ?: (string) $row->id ),
 					'reference_type' => 'order',
 					'reference_id'   => (int) $row->id,
 					'status'         => 'completed',

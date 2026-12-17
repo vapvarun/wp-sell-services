@@ -55,6 +55,8 @@ try {
 	$check( 'Retry: record() true, hook fired once', true === $res && 1 === $fired, var_export( $res, true ) . " {$fired}" );
 	$check( "  the credit is booked in the order's currency ({$other}), not the store's", $row && $other === $row->currency, $row ? $row->currency : 'none' );
 	$check( '  and its description shows that currency', $row && str_contains( $row->description, wpss_format_price( 50.0, $other ) ), $row ? $row->description : '' );
+	$number = (string) wpss_get_order( $order )->order_number;
+	$check( '  and names the order by its number, as every other surface does', '' !== $number && $row && str_contains( $row->description, '#' . $number ), $row ? $row->description : '' );
 
 	// 3. A retry for an order refunded in the meantime credits nothing.
 	$late = ( $f->order )( array( 'status' => 'refunded', 'total' => 50, 'subtotal' => 50, 'payment_status' => 'paid' ) );

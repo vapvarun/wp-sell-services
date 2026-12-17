@@ -31,6 +31,15 @@ class Settings {
 	private ?array $tabs = null;
 
 	/**
+	 * The store currency before this save, when the save changes it ('' otherwise).
+	 *
+	 * Set by the wpss_general sanitizer, which runs before wpss_decimal_places on the same form.
+	 *
+	 * @var string
+	 */
+	private static string $currency_changed_from = '';
+
+	/**
 	 * Tab groups for visual organization (lazy-initialized).
 	 *
 	 * @var array<string, array>|null
@@ -3741,6 +3750,11 @@ class Settings {
 							return get_option( $option, $args['default'] ?? 0 );
 						}
 						$value = ( $args['float'] ?? false ) ? (float) $value : (int) $value;
+						// The same form posts the old currency's places back; they follow the new currency (see above).
+						$old = self::$currency_changed_from;
+						if ( 'wpss_decimal_places' === $option && '' !== $old && $value === wpss_get_currency_decimals( $old ) ) {
+							$value = wpss_get_currency_decimals();
+						}
 						return max( $args['min'] ?? $value, min( $args['max'] ?? $value, $value ) );
 					},
 				)
@@ -4304,12 +4318,22 @@ class Settings {
 			$sanitized['platform_name'] = '' !== $platform_name ? $platform_name : get_bloginfo( 'name' );
 		}
 
+		self::$currency_changed_from = '';
 		if ( array_key_exists( 'currency', $input ) ) {
 			$currency = wpss_validate_store_currency( sanitize_text_field( (string) $input['currency'] ) );
 			if ( is_wp_error( $currency ) ) {
 				add_settings_error( 'wpss_general', $currency->get_error_code(), $currency->get_error_message() . ' ' . __( 'The previous currency was kept.', 'wp-sell-services' ) );
 			} else {
 				$sanitized['currency'] = $currency;
+				$old = wpss_get_currency();
+				if ( $currency !== $old ) {
+					self::$currency_changed_from = $old;
+					// Places equal to the old currency's own were never customised: let them follow the new one
+					// (USD 2 -> KWD 3). Covers the setup wizard, which saves the currency without this field.
+					if ( (int) get_option( 'wpss_decimal_places', -1 ) === wpss_get_currency_decimals( $old ) ) {
+						delete_option( 'wpss_decimal_places' );
+					}
+				}
 			}
 		}
 
