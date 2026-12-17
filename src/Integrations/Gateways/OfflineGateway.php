@@ -48,6 +48,13 @@ class OfflineGateway extends AbstractPaymentGateway {
 	public const GENERATED_MULTI_PREFIX = 'offline_multi_';
 
 	/**
+	 * Transaction id of an order paid by an approved payment proof: this prefix and the receipt id.
+	 *
+	 * @since 2.1.0
+	 */
+	public const RECEIPT_TRANSACTION_PREFIX = 'offline-receipt-';
+
+	/**
 	 * Whether a transaction ID was made up by the plugin rather than typed by the owner.
 	 *
 	 * The buyer only ever sees an ID someone entered; every reader asks here.
@@ -60,7 +67,7 @@ class OfflineGateway extends AbstractPaymentGateway {
 	public static function is_generated_transaction_id( string $transaction_id ): bool {
 		// Offline's own ids, and the references the EDD and FluentCart rails and the test gateway stamp
 		// when no gateway has issued anything: none of them is a payment reference a buyer can quote.
-		foreach ( array( self::GENERATED_TRANSACTION_PREFIX, self::GENERATED_MULTI_PREFIX, 'edd_', 'fluentcart_', 'test_' ) as $prefix ) {
+		foreach ( array( self::GENERATED_TRANSACTION_PREFIX, self::GENERATED_MULTI_PREFIX, self::RECEIPT_TRANSACTION_PREFIX, 'edd_', 'fluentcart_', 'test_' ) as $prefix ) {
 			if ( 0 === strpos( $transaction_id, $prefix ) ) {
 				return true;
 			}
@@ -69,6 +76,33 @@ class OfflineGateway extends AbstractPaymentGateway {
 		return false;
 	}
 
+	/**
+	 * The payment reference to show a buyer or an owner for an order, or '' when there is none worth quoting.
+	 *
+	 * An order paid by an approved payment proof shows the reference the buyer typed with it (the one on
+	 * their bank statement), not our internal receipt id (Basecamp 10617926774). The transaction id itself
+	 * stays internal: refund and chargeback lookups match on it, so it never takes a buyer-typed value.
+	 *
+	 * @since 2.1.0
+	 *
+	 * @param object $order Order.
+	 * @return string
+	 */
+	public static function payment_reference( object $order ): string {
+		$id = (string) ( $order->transaction_id ?? '' );
+
+		if ( str_starts_with( $id, self::RECEIPT_TRANSACTION_PREFIX ) ) {
+			$receipt_id = (int) substr( $id, strlen( self::RECEIPT_TRANSACTION_PREFIX ) );
+			foreach ( ( new \WPSellServices\Services\PaymentReceiptService() )->get_for_order( (int) $order->id ) as $receipt ) {
+				if ( (int) $receipt->id === $receipt_id ) {
+					return trim( (string) ( $receipt->note ?? '' ) );
+				}
+			}
+			return '';
+		}
+
+		return '' === $id || self::is_generated_transaction_id( $id ) ? '' : $id;
+	}
 
 	/**
 	 * Gateway ID.
@@ -1020,10 +1054,11 @@ class OfflineGateway extends AbstractPaymentGateway {
 							<th><?php esc_html_e( 'Method', 'wp-sell-services' ); ?></th>
 							<td><?php esc_html_e( 'Offline payment', 'wp-sell-services' ); ?></td>
 						</tr>
-						<?php if ( ! empty( $order->transaction_id ) && ! self::is_generated_transaction_id( (string) $order->transaction_id ) ) : ?>
+						<?php $wpss_reference = self::payment_reference( $order ); ?>
+						<?php if ( '' !== $wpss_reference ) : ?>
 							<tr>
 								<th><?php esc_html_e( 'Reference', 'wp-sell-services' ); ?></th>
-								<td><?php echo esc_html( (string) $order->transaction_id ); ?></td>
+								<td><?php echo esc_html( $wpss_reference ); ?></td>
 							</tr>
 						<?php endif; ?>
 						<?php if ( $paid_ts ) : ?>
