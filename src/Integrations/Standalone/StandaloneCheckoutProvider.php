@@ -1092,12 +1092,12 @@ class StandaloneCheckoutProvider implements CheckoutProviderInterface {
 					<?php else : ?>
 						<input type="hidden" name="package_id" value="<?php echo esc_attr( $package_id ); ?>">
 						<input type="hidden" name="quantity" value="<?php echo esc_attr( $quantity ); ?>">
-						<input type="hidden" name="tax_amount" value="<?php echo esc_attr( round( $tax_amount, 2 ) ); ?>">
+						<input type="hidden" name="tax_amount" value="<?php echo esc_attr( (string) wpss_amount_from_minor_units( wpss_amount_to_minor_units( (float) $tax_amount, $currency ), $currency ) ); ?>">
 						<?php if ( ! empty( $addon_lines ) ) : ?>
 							<?php foreach ( CheckoutIntentService::selection_metadata( $addon_lines ) as $sel_key => $sel_value ) : ?>
 								<input type="hidden" name="<?php echo esc_attr( $sel_key ); ?>" value="<?php echo esc_attr( $sel_value ); ?>">
 							<?php endforeach; ?>
-							<input type="hidden" name="addons_total" value="<?php echo esc_attr( round( $addons_total, 2 ) ); ?>">
+							<input type="hidden" name="addons_total" value="<?php echo esc_attr( (string) wpss_amount_from_minor_units( wpss_amount_to_minor_units( (float) $addons_total, $currency ), $currency ) ); ?>">
 						<?php endif; ?>
 					<?php endif; ?>
 					<input type="hidden" name="amount" value="<?php echo esc_attr( $total ); ?>">
@@ -1681,7 +1681,7 @@ class StandaloneCheckoutProvider implements CheckoutProviderInterface {
 				<form method="post" class="wpss-checkout-form" id="wpss-multi-checkout-form" data-wpss-checkout-notice="wpss-multi-checkout-notice">
 					<?php wp_nonce_field( 'wpss_checkout', 'wpss_checkout_nonce' ); ?>
 					<input type="hidden" name="is_multi_checkout" value="1">
-					<input type="hidden" name="amount" value="<?php echo esc_attr( round( $grand_total, 2 ) ); ?>">
+					<input type="hidden" name="amount" value="<?php echo esc_attr( (string) wpss_amount_from_minor_units( wpss_amount_to_minor_units( (float) $grand_total, $currency ), $currency ) ); ?>">
 					<input type="hidden" name="currency" value="<?php echo esc_attr( $currency ); ?>">
 
 					<?php foreach ( $enriched_items as $key => $ei ) : ?>

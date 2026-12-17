@@ -291,14 +291,14 @@ class EarningsController extends RestController {
 		// 25.200000000000003, which fails a >= check against 25.2.
 		return new WP_REST_Response(
 			array(
-				'total_earned'             => round( $summary['total_earned'], 2 ),
-				'total_withdrawn'          => round( $summary['withdrawn'], 2 ),
-				'pending_withdrawal'       => round( $summary['pending_withdrawal'], 2 ),
-				'available_balance'        => round( $summary['available_balance'], 2 ),
-				'in_clearance'             => round( $summary['in_clearance'], 2 ),
+				'total_earned'             => wpss_amount_from_minor_units( wpss_amount_to_minor_units( (float) $summary['total_earned'], $currency ), $currency ),
+				'total_withdrawn'          => wpss_amount_from_minor_units( wpss_amount_to_minor_units( (float) $summary['withdrawn'], $currency ), $currency ),
+				'pending_withdrawal'       => wpss_amount_from_minor_units( wpss_amount_to_minor_units( (float) $summary['pending_withdrawal'], $currency ), $currency ),
+				'available_balance'        => wpss_amount_from_minor_units( wpss_amount_to_minor_units( (float) $summary['available_balance'], $currency ), $currency ),
+				'in_clearance'             => wpss_amount_from_minor_units( wpss_amount_to_minor_units( (float) $summary['in_clearance'], $currency ), $currency ),
 				// 'negative' when the vendor owes the platform; clients show an explanation, not a bare minus figure.
 				// What the admin Vendors screen shows; available_balance also subtracts a withdrawal in progress.
-				'ledger_balance'           => round( $summary['ledger_balance'], 2 ),
+				'ledger_balance'           => wpss_amount_from_minor_units( wpss_amount_to_minor_units( (float) $summary['ledger_balance'], $currency ), $currency ),
 				'balance_state'            => \WPSellServices\Services\EarningsService::classify_balance( (float) $summary['available_balance'] ),
 				'total_earned_minor'       => wpss_amount_to_minor_units( (float) $summary['total_earned'], $currency ),
 				'total_withdrawn_minor'    => wpss_amount_to_minor_units( (float) $summary['withdrawn'], $currency ),

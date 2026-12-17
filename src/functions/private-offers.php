@@ -137,7 +137,8 @@ function wpss_send_private_offer( int $conversation_id, int $vendor_id, array $d
 		$raw = $data[ $key ] ?? ( $field['default'] ?? '' );
 
 		if ( 'number' === ( $field['type'] ?? '' ) ) {
-			$value = 'price' === $key ? round( (float) $raw, 2 ) : (int) $raw;
+			// A price is created here, so it is rounded once, to the store currency's own decimals.
+			$value = 'price' === $key ? wpss_amount_from_minor_units( wpss_amount_to_minor_units( (float) $raw ) ) : (int) $raw;
 			$ok    = is_numeric( $raw ) && $value >= ( $field['min'] ?? 0 ) && ( ! isset( $field['max'] ) || $value <= $field['max'] );
 		} else {
 			$value = 'textarea' === ( $field['type'] ?? '' ) ? sanitize_textarea_field( (string) $raw ) : sanitize_text_field( (string) $raw );

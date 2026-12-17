@@ -35,7 +35,7 @@ $wpss_paid_at   = $wpss_order->paid_at ? $wpss_order->paid_at->format( 'Y-m-d H:
 $wpss_lines_sum = array_sum( array_column( $wpss_items, 'total' ) ) + ( $wpss_tax_info['included'] ? 0 : $wpss_tax_info['amount'] );
 // In minor units, so a 3-decimal currency (KWD) is compared to its own last digit.
 $wpss_gap_minor = wpss_amount_to_minor_units( (float) $wpss_order->total, $wpss_currency ) - wpss_amount_to_minor_units( $wpss_lines_sum, $wpss_currency );
-$wpss_gap       = (float) $wpss_order->total - $wpss_lines_sum;
+$wpss_gap       = wpss_amount_from_minor_units( $wpss_gap_minor, $wpss_currency );
 $wpss_refunded  = wpss_get_order_refunded_amount( $wpss_order );
 
 $wpss_place = static function ( array $who, string $prefix ) use ( $wpss_countries ): array {

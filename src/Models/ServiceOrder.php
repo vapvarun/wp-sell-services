@@ -1123,8 +1123,10 @@ class ServiceOrder {
 		// addons_total with no (or partial) itemised add-ons - orders written
 		// before the add-on lines were stored. Show the rest as one line so the
 		// rows still add up to the total instead of dropping money.
-		$unlisted = round( $this->addons_total - array_sum( array_column( array_slice( $items, 1 ), 'total' ) ), 2 );
-		if ( $unlisted > 0 ) {
+		$currency   = (string) $this->currency;
+		$unlisted_m = wpss_amount_to_minor_units( (float) $this->addons_total, $currency ) - wpss_amount_to_minor_units( (float) array_sum( array_column( array_slice( $items, 1 ), 'total' ) ), $currency );
+		$unlisted   = wpss_amount_from_minor_units( $unlisted_m, $currency );
+		if ( $unlisted_m > 0 ) {
 			$items[] = array(
 				'name'        => __( 'Add-ons', 'wp-sell-services' ),
 				'description' => '',

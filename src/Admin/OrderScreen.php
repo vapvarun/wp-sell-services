@@ -191,11 +191,15 @@ class OrderScreen {
 			// sanitize_* that returns a float. Nonce is verified above.
 			// phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized
 			$amount     = isset( $_POST['refund_amount'] ) ? (float) wp_unslash( $_POST['refund_amount'] ) : 0.0;
-			$is_partial = $amount > 0 && $amount < $order_total;
+			// Partial when less than what is still refundable, compared in the order currency's minor units;
+			// otherwise the rest of the order (the engine refunds what is left for a null amount).
+			$currency   = (string) $order->currency;
+			$left_m     = wpss_amount_to_minor_units( $order_total, $currency ) - wpss_amount_to_minor_units( wpss_get_order_refunded_amount( $order ), $currency );
+			$is_partial = $amount > 0 && wpss_amount_to_minor_units( $amount, $currency ) < $left_m;
 
 			$refund = $this->order_service->refund(
 				$order_id,
-				$is_partial ? round( $amount, 2 ) : $order_total,
+				$is_partial ? $amount : null,
 				$is_partial ? 'partially_refunded' : 'refunded',
 				array( 'origin' => 'admin' )
 			);

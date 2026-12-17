@@ -1,0 +1,60 @@
+<?php
+/**
+ * Money is counted to the currency's own decimals on every surface, never a fixed two (money uniformity
+ * audit #9, 2.1.0).
+ *
+ * Run: wp eval-file tests/test-money-currency-decimals.php
+ *
+ * @package WPSellServices
+ */
+
+use WPSellServices\Services\EarningsService;
+
+require_once __DIR__ . '/exit-on-fail.php';
+require_once __DIR__ . '/fixtures.php';
+
+$fails = 0;
+$check = static function ( string $label, bool $ok, string $detail = '' ) use ( &$fails ) {
+	echo ( $ok ? 'PASS  ' : 'FAIL  ' ) . $label . ( $ok || '' === $detail ? '' : ' - ' . $detail ) . "\n";
+	$fails += $ok ? 0 : 1;
+};
+
+$f = wpss_test_fixtures();
+
+// 1. The order page and the invoice show the same "Price adjustment" row on a KWD order 0.004 above its lines.
+$order = ( $f->order )(
+	array(
+		'status'         => 'completed',
+		'payment_status' => 'paid',
+		'currency'       => 'KWD',
+		'subtotal'       => 12.345,
+		'total'          => 12.349,
+	)
+);
+$model = wpss_get_order( $order );
+ob_start();
+wpss_get_template_part( 'order/line-items', '', array( 'wpss_order' => $model ) );
+$page = (string) ob_get_clean();
+$check( 'KWD order 0.004 above its lines: the order page shows the Price adjustment row, as the invoice does', str_contains( $page, 'Price adjustment' ) && str_contains( $page, wpss_format_price( 0.004, 'KWD' ) ), wp_strip_all_tags( $page ) );
+
+// 2. A JPY order whose lines match its total shows no adjustment row.
+$jpy = wpss_get_order(
+	( $f->order )(
+		array(
+			'status'         => 'completed',
+			'payment_status' => 'paid',
+			'currency'       => 'JPY',
+			'subtotal'       => 5000,
+			'total'          => 5000,
+		)
+	)
+);
+ob_start();
+wpss_get_template_part( 'order/line-items', '', array( 'wpss_order' => $jpy ) );
+$check( 'JPY order whose lines match: no adjustment row', ! str_contains( (string) ob_get_clean(), 'Price adjustment' ) );
+
+// 3. A balance is negative only by a whole minor unit of the store currency.
+$check( 'a -0.004 float on a 2-decimal store is not a debt', 'zero' === EarningsService::classify_balance( -0.004 ) || 3 === wpss_get_currency_decimals() );
+$check( 'a -0.01 balance on a 2-decimal store is a debt', 'negative' === EarningsService::classify_balance( -0.01 ) || 2 !== wpss_get_currency_decimals() );
+
+echo $fails ? "\n{$fails} failed\n" : "\nAll passed\n";

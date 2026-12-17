@@ -32,7 +32,9 @@ $wpss_tax_rows = wpss_order_tax_rows( $wpss_order );
 // What the lines add up to, against what was charged. A coupon (Pro stores it as meta.discount) or a custom price
 // moves the Total away from the lines, and the page used to say nothing about it.
 $wpss_lines_sum = array_sum( array_column( $wpss_items, 'total' ) ) + ( $wpss_included ? 0 : $wpss_tax );
-$wpss_gap       = round( (float) $wpss_order->total - $wpss_lines_sum, 2 );
+// In minor units, as the invoice counts it, so a 3-decimal (KWD) or 0-decimal (JPY) order shows the same row there.
+$wpss_gap_minor = wpss_amount_to_minor_units( (float) $wpss_order->total, $wpss_currency ) - wpss_amount_to_minor_units( $wpss_lines_sum, $wpss_currency );
+$wpss_gap       = wpss_amount_from_minor_units( $wpss_gap_minor, $wpss_currency );
 // One query per order page; a tip or extension has none of its own, so it returns nothing there.
 $wpss_extras = ( new \WPSellServices\Database\Repositories\OrderRepository() )->get_paid_extras( (int) $wpss_order->id );
 ?>
@@ -87,7 +89,7 @@ $wpss_extras = ( new \WPSellServices\Database\Repositories\OrderRepository() )->
 				<td class="wpss-line-items__amount"></td>
 			</tr>
 		<?php endif; ?>
-		<?php if ( abs( $wpss_gap ) >= 0.01 && (float) $wpss_order->total > 0 ) : ?>
+		<?php if ( 0 !== $wpss_gap_minor && (float) $wpss_order->total > 0 ) : ?>
 			<tr class="wpss-line-items__tax wpss-line-items__adjust">
 				<th scope="row" class="wpss-line-items__name">
 					<?php echo $wpss_gap < 0 ? esc_html__( 'Discount', 'wp-sell-services' ) : esc_html__( 'Price adjustment', 'wp-sell-services' ); ?>

@@ -231,15 +231,15 @@ class EarningsService {
 	 * @return string One of 'positive', 'zero' or 'negative'.
 	 */
 	public static function classify_balance( float $available ): string {
-		// Sub-cent noise is not a debt. Rounding keeps a -0.004 float from
-		// rendering as "You owe $0.00".
-		$available = round( $available, 2 );
+		// Sub-unit noise is not a debt: counted in the store currency's minor units, so a -0.004 float
+		// never renders as "You owe $0.00" (and a three-decimal currency keeps its last digit).
+		$available_m = wpss_amount_to_minor_units( $available );
 
-		if ( $available < 0 ) {
+		if ( $available_m < 0 ) {
 			return 'negative';
 		}
 
-		return $available > 0 ? 'positive' : 'zero';
+		return $available_m > 0 ? 'positive' : 'zero';
 	}
 
 	/**
@@ -455,7 +455,7 @@ class EarningsService {
 
 		$balance = wpss_get_ledger_balance( $vendor_id, true );
 
-		if ( $balance >= 0 ) {
+		if ( wpss_amount_to_minor_units( $balance ) >= 0 ) {
 			$wpdb->query( 'ROLLBACK' );
 			return array(
 				'success' => false,
@@ -464,7 +464,8 @@ class EarningsService {
 			);
 		}
 
-		$amount    = round( abs( $balance ), 2 );
+		// In the store currency's minor units, so a three-decimal currency writes off its last digit too.
+		$amount    = wpss_amount_from_minor_units( abs( wpss_amount_to_minor_units( $balance ) ) );
 		$ref_type  = 'write_off_' . $vendor_id;
 		$txn_table = $wpdb->prefix . 'wpss_wallet_transactions';
 
