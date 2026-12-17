@@ -3467,6 +3467,17 @@ class Settings {
 			esc_html__( 'Reveal', 'wp-sell-services' )
 		);
 
+		// Tick and save to clear the saved secret; a blank field keeps it (Tax Standard section 13). Only for a
+		// field stored at option[field], the shape wpss_remove_ticked_secrets() clears.
+		if ( $has_secret && ! isset( $args['name'] ) ) {
+			printf(
+				'<label class="wpss-secret-field__remove"><input type="checkbox" name="wpss_remove_secret[%1$s][]" value="%2$s"> %3$s</label>',
+				esc_attr( $option_name ),
+				esc_attr( $field ),
+				esc_html__( 'Remove', 'wp-sell-services' )
+			);
+		}
+
 		echo '</div>';
 
 		if ( $unreadable ) {

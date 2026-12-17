@@ -1,7 +1,7 @@
 <?php
 /**
- * Gateway keys are checked with the processor when they change (owner, 2026-12-17): accepted keys are marked
- * verified, keys the processor refuses take the gateway out of checkout, and no answer changes nothing.
+ * Gateway keys are checked with the processor when they change (owner, 2026-12-17; Tax Standard section 13):
+ * only keys that pass are offered at checkout; refused or unconfirmed new keys are hidden until a save passes.
  *
  * Calls sanitize_settings() only, with HTTP stubbed: no saved setting changes and no call leaves the machine.
  *
@@ -41,11 +41,6 @@ add_filter(
 	10,
 	3
 );
-$rejected = static function ( object $gw, array $settings ): bool {
-	$m = new ReflectionMethod( $gw, 'keys_rejected' );
-	return $m->invoke( $gw, $settings );
-};
-
 $stripe = new StripeGateway();
 $saved  = (array) get_option( 'wpss_stripe_settings', array() );
 $keys   = array(
@@ -70,13 +65,14 @@ $check( 'Stripe: refused keys are flagged and take the gateway out of checkout',
 $prop->setValue( $live, array( 'verified_test' => '1', 'enabled' => '1' ) + $out );
 $check( '  the same keys once accepted keep it in checkout', $live->is_enabled() );
 
-// 3. No answer (timeout, 500): nothing is written, so the gateway stays offered.
+// 3. No answer (timeout, 500): new keys stay hidden until a save passes.
 $answer = 0;
 $out    = $stripe->sanitize_settings( $keys );
-$check( 'Stripe: no answer writes no flag', ! isset( $out['verified_test'] ) );
+$prop->setValue( $live, $out + array( 'enabled' => '1' ) );
+$check( 'Stripe: no answer marks new keys unchecked and keeps them from checkout', 'unchecked' === ( $out['verified_test'] ?? '' ) && ! $live->is_enabled() );
 $answer = 500;
 $out    = $stripe->sanitize_settings( $keys );
-$check( 'Stripe: a 500 writes no flag either', ! isset( $out['verified_test'] ) );
+$check( 'Stripe: a 500 is no answer too', 'unchecked' === ( $out['verified_test'] ?? '' ) );
 
 // 4. Keys unchanged since the last save: the saved flag is kept, no request is made.
 $answer = 200;
@@ -86,8 +82,9 @@ $out = $stripe->sanitize_settings( $keys );
 remove_filter( 'pre_option_wpss_stripe_settings', $pre );
 $check( 'Stripe: unchanged keys keep their flag without a new request', '0' === ( $out['verified_test'] ?? '' ) && array() === $urls );
 
-// 5. An install from before 2.1.0 has no flag: not rejected.
-$check( 'no flag (an older install) counts as fine', ! $rejected( $stripe, array( 'test_mode' => '1' ) ) );
+// 5. Keys saved before 2.1.0 have no flag and stay offered.
+$prop->setValue( $live, $keys + array( 'enabled' => '1' ) );
+$check( 'keys saved before 2.1.0 (no flag) stay offered', $live->is_enabled() );
 
 // 6. PayPal checks with an OAuth token request on the sandbox host.
 $urls = array();

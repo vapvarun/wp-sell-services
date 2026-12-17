@@ -363,7 +363,7 @@ These hooks fire in the WordPress admin area for order management, service meta,
 
 | Hook | Parameters | File |
 |------|-----------|------|
-| `wpss_admin_order_actions` | `object $order, string $status` | `src/Admin/Admin.php:3339` |
+| `wpss_admin_order_actions` | `object $order, string $status` | `src/Admin/Admin.php:3340` |
 | `wpss_gateway_cards` | `Settings $settings` | `src/Admin/Settings.php:2266` |
 
 ### Admin Filters
@@ -750,7 +750,7 @@ As of 1.2.1, currencies are driven by a single canonical registry (code → name
 | `wpss_currency_registry` | `array<string, array{name:string, symbol:string, decimals:int}> $registry` | `src/functions/money.php:1743` |
 | `wpss_currency_decimals` | `int $decimals, string $currency` | `src/functions/money.php:428` |
 | `wpss_zero_decimal_currencies` | `string[] $codes` | `src/functions/money.php:868` |
-| `wpss_settings_currencies` | `array $currencies` | `src/Admin/Settings.php:4915` |
+| `wpss_settings_currencies` | `array $currencies` | `src/Admin/Settings.php:4926` |
 | `wpss_decimal_places` | `int $places, string $currency` | `src/functions/money.php:186` |
 | `wpss_currency_position` | `string $position` | `src/functions/money.php:88` |
 | `wpss_price_separators` | `array{thousand:string, decimal:string} $separators` | `src/functions/money.php:143` |

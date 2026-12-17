@@ -2939,6 +2939,16 @@ h2.wpss-settings-subhead__title {
 	outline-offset: 2px;
 }
 
+/* "Remove" a saved secret: a 40px tap area round the box and its word. */
+.wpss-secret-field__remove {
+	min-height: 40px;
+	display: inline-flex;
+	align-items: center;
+	gap: 6px;
+	padding-inline: 4px;
+	cursor: pointer;
+}
+
 .wpss-secret-field__status {
 	display: flex;
 	align-items: center;

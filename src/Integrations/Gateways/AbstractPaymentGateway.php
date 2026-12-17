@@ -649,10 +649,10 @@ abstract class AbstractPaymentGateway implements PaymentGatewayInterface {
 	/**
 	 * Keep each mode's "keys verified" flag in the gateway's own option (owner, 2026-12-17).
 	 *
-	 * On save, a mode whose keys changed is checked once with the processor: accepted writes
-	 * verified_<mode> = '1', a definite refusal writes '0' (the gateway then leaves checkout, see
-	 * keys_rejected()), and no answer writes nothing, so a network blip never hides a working gateway.
-	 * Unchanged keys keep their flag; an install from before 2.1.0 has none and counts as verified.
+	 * On save, a mode whose keys changed is checked once with the processor (Save is the test): accepted
+	 * writes verified_<mode> = '1', a refusal '0', and no answer 'unchecked'. Only '1' is offered at checkout
+	 * (Tax Standard section 13: new keys stay hidden until they pass); saving again retries. Unchanged keys
+	 * keep their flag, and an install from before 2.1.0 has none and stays offered.
 	 *
 	 * @since 2.1.0
 	 *
@@ -674,16 +674,9 @@ abstract class AbstractPaymentGateway implements PaymentGatewayInterface {
 				$out[ $flag . '_at' ] = $saved[ $flag . '_at' ] ?? '';
 				continue;
 			}
-			$answer = $probe( $out, (string) $mode );
-			if ( null === $answer ) {
-				continue;
-			}
-			$out[ $flag ]         = $answer ? '1' : '0';
+			$answer               = $probe( $out, (string) $mode );
+			$out[ $flag ]         = null === $answer ? 'unchecked' : ( $answer ? '1' : '0' );
 			$out[ $flag . '_at' ] = gmdate( 'Y-m-d H:i:s' );
-			if ( ! $answer && function_exists( 'add_settings_error' ) ) {
-				/* translators: 1: gateway name, 2: test or live */
-				add_settings_error( 'wpss_gateways', 'wpss_keys_' . $this->get_id() . '_' . $mode, sprintf( __( '%1$s refused the %2$s keys. Buyers will not see it at checkout until the keys are corrected.', 'wp-sell-services' ), $this->get_name(), 'test' === $mode ? __( 'test', 'wp-sell-services' ) : __( 'live', 'wp-sell-services' ) ) );
-			}
 		}
 
 		return $out;
@@ -706,7 +699,8 @@ abstract class AbstractPaymentGateway implements PaymentGatewayInterface {
 	}
 
 	/**
-	 * Whether the processor refused the keys of the mode in use (an unchecked key counts as fine).
+	 * Whether the keys of the mode in use are kept from checkout: refused, or new and not yet confirmed. Keys
+	 * saved before 2.1.0 carry no flag and stay offered.
 	 *
 	 * @since 2.1.0
 	 *
@@ -714,7 +708,7 @@ abstract class AbstractPaymentGateway implements PaymentGatewayInterface {
 	 * @return bool
 	 */
 	protected function keys_rejected( array $settings ): bool {
-		return '0' === (string) ( $settings[ 'verified_' . ( $this->is_test_mode() ? 'test' : 'live' ) ] ?? '' );
+		return in_array( (string) ( $settings[ 'verified_' . ( $this->is_test_mode() ? 'test' : 'live' ) ] ?? '' ), array( '0', 'unchecked' ), true );
 	}
 
 	/**
@@ -737,7 +731,11 @@ abstract class AbstractPaymentGateway implements PaymentGatewayInterface {
 			echo '<p class="wpss-gateway-keys wpss-gateway-keys--ok">' . esc_html( sprintf( __( '%1$s accepted these keys on %2$s.', 'wp-sell-services' ), $this->get_name(), $when ) ) . '</p>';
 			return;
 		}
-		/* translators: 1: gateway name, 2: date and time */
-		echo '<p class="wpss-gateway-keys wpss-gateway-keys--refused notice notice-error inline">' . esc_html( sprintf( __( '%1$s refused these keys on %2$s, so buyers do not see it at checkout. Paste the keys again from your %1$s dashboard and save.', 'wp-sell-services' ), $this->get_name(), $when ) ) . '</p>';
+		$text = 'unchecked' === $flag
+			/* translators: 1: gateway name, 2: date and time */
+			? __( 'These keys could not be checked with %1$s on %2$s, so buyers do not see it at checkout yet. Save again to retry.', 'wp-sell-services' )
+			/* translators: 1: gateway name, 2: date and time */
+			: __( '%1$s refused these keys on %2$s, so buyers do not see it at checkout. Paste the keys again from your %1$s dashboard and save.', 'wp-sell-services' );
+		echo '<p class="wpss-gateway-keys wpss-gateway-keys--refused notice notice-error inline">' . esc_html( sprintf( $text, $this->get_name(), $when ) ) . '</p>';
 	}
 }
