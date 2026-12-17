@@ -485,6 +485,11 @@ function wpss_calculate_tax( float $base, int $vendor_id = 0, int $service_id = 
 		'components' => $quote['components'],
 		'country'    => $quote['country'],
 		'state'      => $quote['state'],
+		// Why no tax ('exempt', 'reverse_charge'), and the VAT number check (wpss_tax_decision()).
+		'exemption'      => $quote['exemption'],
+		'tax_number'     => $quote['tax_number'],
+		'vat_status'     => $quote['vat_status'],
+		'vat_checked_at' => $quote['vat_checked_at'],
 	);
 }
 
@@ -505,7 +510,8 @@ function wpss_calculate_tax( float $base, int $vendor_id = 0, int $service_id = 
  * @param float                $amount   Tax amount.
  * @param bool                 $included Whether the price already includes the tax.
  * @param string               $label    Tax label; empty uses the current setting.
- * @param array<string, mixed> $terms    tax_components (each with its tax), tax_country, tax_state.
+ * @param array<string, mixed> $terms    tax_components (each with its tax), tax_country, tax_state, and when
+ *                                       charged no tax tax_exemption, tax_number, vat_status, vat_checked_at.
  * @return array<string, mixed>
  */
 function wpss_order_tax_meta( float $rate, float $amount, bool $included, string $label = '', array $terms = array() ): array {
@@ -522,6 +528,12 @@ function wpss_order_tax_meta( float $rate, float $amount, bool $included, string
 	);
 	if ( $rate > 0 && ! empty( $terms['tax_components'] ) ) {
 		$meta['tax_components'] = array_values( (array) $terms['tax_components'] );
+	}
+	// Why it was charged no tax (exempt, EU reverse charge) with the buyer's number, and the VAT check.
+	foreach ( array( 'tax_exemption', 'tax_number', 'vat_status', 'vat_checked_at' ) as $key ) {
+		if ( '' !== (string) ( $terms[ $key ] ?? '' ) ) {
+			$meta[ $key ] = (string) $terms[ $key ];
+		}
 	}
 	$seller = array_filter( array_diff_key( wpss_business_details(), array_flip( array( 'version', 'logo_id' ) ) ) );
 	if ( $seller ) {
@@ -544,7 +556,7 @@ function wpss_order_tax_meta( float $rate, float $amount, bool $included, string
  * on one is taxed by the current settings, as it always was.
  *
  * @param object $order Order row (JSON meta string) or ServiceOrder (decoded meta array).
- * @return array{amount: float, rate: float, label: string, included: bool, components: array<int, array<string, mixed>>, country: string, state: string, treatment: string}
+ * @return array{amount: float, rate: float, label: string, included: bool, components: array<int, array<string, mixed>>, country: string, state: string, treatment: string, exemption: string, tax_number: string, vat_status: string, vat_checked_at: string}
  */
 function wpss_get_order_tax( object $order ): array {
 	$meta       = $order->meta ?? array();
@@ -574,6 +586,11 @@ function wpss_get_order_tax( object $order ): array {
 		'country'    => (string) ( $meta['tax_country'] ?? '' ),
 		'state'      => (string) ( $meta['tax_state'] ?? '' ),
 		'treatment'  => in_array( $meta['tax_treatment'] ?? '', array( 'taxed', 'untaxed' ), true ) ? (string) $meta['tax_treatment'] : '',
+		// '', 'exempt' or 'reverse_charge', with the number and the VAT check; wpss_tax_exemption_note() words it.
+		'exemption'      => (string) ( $meta['tax_exemption'] ?? '' ),
+		'tax_number'     => (string) ( $meta['tax_number'] ?? '' ),
+		'vat_status'     => (string) ( $meta['vat_status'] ?? '' ),
+		'vat_checked_at' => (string) ( $meta['vat_checked_at'] ?? '' ),
 	);
 }
 

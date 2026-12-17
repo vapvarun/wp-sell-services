@@ -711,8 +711,9 @@ class StandaloneCheckoutProvider implements CheckoutProviderInterface {
 					'type'   => 'addon',
 				);
 			}
-			if ( $tax_amount > 0 ) {
-				$summary_lines[] = self::tax_summary_line( $tax_label, $tax_rate, $tax_amount, ! empty( $tax_included ) );
+			$tax_row = self::tax_summary( array( $line ) )['line'];
+			if ( $tax_row ) {
+				$summary_lines[] = $tax_row;
 			}
 		}
 
@@ -822,6 +823,8 @@ class StandaloneCheckoutProvider implements CheckoutProviderInterface {
 			.wpss-co-summary-line--addon { font-size: var(--wpss-text-sm); color: var(--wpss-text-muted); }
 			.wpss-co-summary-subheading { margin-top: var(--wpss-space-2); font-size: var(--wpss-text-xs); font-weight: 600; letter-spacing: 0.04em; text-transform: uppercase; color: var(--wpss-text-muted); }
 			.wpss-co-summary-line--tax { font-size: var(--wpss-text-sm); color: var(--wpss-text-muted); }
+			/* Why no tax (exempt, reverse charge) or why a VAT number is taxed: under the label. */
+			.wpss-co-summary-line--tax .wpss-caption { display: block; margin-block-start: var(--wpss-space-1, 4px); }
 			.wpss-co-summary-total {
 				display: flex; justify-content: space-between; align-items: center;
 				padding: var(--wpss-space-4) 0 0;
@@ -1574,6 +1577,8 @@ class StandaloneCheckoutProvider implements CheckoutProviderInterface {
 				font-size: var(--wpss-text-base); color: var(--wpss-text-secondary);
 			}
 			.wpss-co-summary-line--tax { font-size: var(--wpss-text-sm); color: var(--wpss-text-muted); }
+			/* Why no tax (exempt, reverse charge) or why a VAT number is taxed: under the label. */
+			.wpss-co-summary-line--tax .wpss-caption { display: block; margin-block-start: var(--wpss-space-1, 4px); }
 			.wpss-co-summary-total {
 				display: flex; justify-content: space-between; align-items: center;
 				padding: var(--wpss-space-4) 0 0;
@@ -1812,6 +1817,7 @@ class StandaloneCheckoutProvider implements CheckoutProviderInterface {
 		$rates = array();
 		$label = '';
 		$incl  = false;
+		$why   = '';
 		foreach ( $lines as $line ) {
 			$tax   += (float) $line['tax'];
 			$total += (float) $line['total'];
@@ -1820,13 +1826,26 @@ class StandaloneCheckoutProvider implements CheckoutProviderInterface {
 				$incl    = ! empty( $line['tax_included'] );
 				$label   = (string) $line['tax_label'];
 			}
+			// One buyer, one decision: every line carries the same exemption and VAT check.
+			$why = '' !== $why ? $why : wpss_tax_exemption_note( (string) ( $line['tax_exemption'] ?? '' ), (string) ( $line['tax_number'] ?? '' ), (string) ( $line['vat_status'] ?? '' ) );
+		}
+
+		// One rate shows as "(20%)"; lines taxed at different rates show the label alone.
+		$row = $tax > 0 ? self::tax_summary_line( $label, 1 === count( array_unique( $rates ) ) ? $rates[0] : null, $tax, $incl ) : null;
+		if ( '' !== $why ) {
+			// Exempt or reverse-charged: a zero tax line that says why. A VAT number that is not valid: why it is taxed.
+			$row         = $row ?? array(
+				'label'  => __( 'Tax', 'wp-sell-services' ),
+				'amount' => 0.0,
+				'type'   => 'tax',
+			);
+			$row['note'] = $why;
 		}
 
 		return array(
 			'tax'   => $tax,
 			'total' => $total,
-			// One rate shows as "(20%)"; lines taxed at different rates show the label alone.
-			'line'  => $tax > 0 ? self::tax_summary_line( $label, 1 === count( array_unique( $rates ) ) ? $rates[0] : null, $tax, $incl ) : null,
+			'line'  => $row,
 		);
 	}
 

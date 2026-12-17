@@ -30,6 +30,9 @@ final class BillingDetailsSection {
 	/** Nonce field name every plugin's section posts. */
 	public const NONCE_FIELD = '_wbcom_billing_nonce';
 
+	/** The owner's "charge this customer no tax" flag, shared with the other plugins. */
+	public const TAX_EXEMPT_KEY = 'billing_tax_exempt';
+
 	/**
 	 * Hook the section into the profile screens.
 	 *
@@ -93,6 +96,13 @@ final class BillingDetailsSection {
 			}
 			echo '</td></tr>';
 		}
+		// The owner decides who pays no tax; a member editing their own profile never sees it.
+		if ( current_user_can( 'manage_options' ) ) {
+			echo '<tr><th>' . esc_html__( 'Tax', 'wp-sell-services' ) . '</th><td><label for="' . esc_attr( self::TAX_EXEMPT_KEY ) . '">';
+			printf( '<input type="checkbox" id="%1$s" name="%1$s" value="1"%2$s> ', esc_attr( self::TAX_EXEMPT_KEY ), checked( (bool) get_user_meta( $user->ID, self::TAX_EXEMPT_KEY, true ), true, false ) );
+			esc_html_e( 'Tax exempt: charge this customer no tax', 'wp-sell-services' );
+			echo '</label><p class="description">' . esc_html__( 'For a charity, a school or another buyer you do not charge tax. Their checkout and orders say "Tax exempt."', 'wp-sell-services' ) . '</p></td></tr>';
+		}
 		echo '</table>';
 	}
 
@@ -117,5 +127,13 @@ final class BillingDetailsSection {
 			$posted[ $key ] = isset( $_POST[ $key ] ) ? sanitize_text_field( wp_unslash( $_POST[ $key ] ) ) : '';
 		}
 		wpss_save_billing_address( $user_id, $posted, true );
+
+		if ( current_user_can( 'manage_options' ) ) {
+			if ( ! empty( $_POST[ self::TAX_EXEMPT_KEY ] ) ) {
+				update_user_meta( $user_id, self::TAX_EXEMPT_KEY, '1' );
+			} else {
+				delete_user_meta( $user_id, self::TAX_EXEMPT_KEY );
+			}
+		}
 	}
 }

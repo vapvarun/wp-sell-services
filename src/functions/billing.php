@@ -51,9 +51,14 @@ function wpss_get_billing_fields(): array {
 	// The tax follows the address (Wbcom Tax Standard section 4): once there are tax rules the country is asked,
 	// and the state where a rule names one, whatever the owner switched off. The state is required only for
 	// those countries (the checkout partial and checkout.js set it), so it is optional here.
+	// A seller in the EU reverse-charges a business buyer from another EU country, which needs the buyer's
+	// VAT number (optional), so the country and the tax number are asked then too.
 	$tax = wpss_tax_settings();
-	if ( ! empty( $tax['enabled'] ) && ! empty( $tax['rules'] ) ) {
-		$need = array( 'billing_country' => true ) + ( wpss_tax_state_rule_countries() ? array( 'billing_state' => true ) : array() );
+	$eu  = ! empty( $tax['enabled'] ) && in_array( wpss_seller_country(), wpss_eu_countries(), true );
+	if ( ! empty( $tax['enabled'] ) && ( ! empty( $tax['rules'] ) || $eu ) ) {
+		$need = array( 'billing_country' => true )
+			+ ( wpss_tax_state_rule_countries() ? array( 'billing_state' => true ) : array() )
+			+ ( $eu ? array( 'billing_gst' => true ) : array() );
 		$all  = $fields;
 		$fields = array();
 		foreach ( wpss_get_all_billing_field_definitions() as $key => $definition ) {

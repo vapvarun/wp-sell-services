@@ -353,6 +353,10 @@ class CheckoutIntentService {
 			'tax_components' => $tax['components'],
 			'tax_country'    => $tax['country'],
 			'tax_state'      => $tax['state'],
+			'tax_exemption'  => $tax['exemption'],
+			'tax_number'     => $tax['tax_number'],
+			'vat_status'     => $tax['vat_status'],
+			'vat_checked_at' => $tax['vat_checked_at'],
 		);
 	}
 
@@ -398,11 +402,16 @@ class CheckoutIntentService {
 			$line = self::price_line( $service_id, $amount, 0.0, $vendor_id, (int) ( $parent->customer_id ?? 0 ) );
 		} else {
 			$line = array(
-				'tax'          => 0.0,
-				'tax_rate'     => 0.0,
-				'total'        => $amount,
-				'tax_included' => false,
-				'tax_label'    => '',
+				'tax'            => 0.0,
+				'tax_rate'       => 0.0,
+				'total'          => $amount,
+				'tax_included'   => false,
+				'tax_label'      => '',
+				// An exempt or reverse-charged order's phases say why, as the order does.
+				'tax_exemption'  => 'untaxed' === $terms['treatment'] ? (string) ( $terms['exemption'] ?? '' ) : '',
+				'tax_number'     => 'untaxed' === $terms['treatment'] ? (string) ( $terms['tax_number'] ?? '' ) : '',
+				'vat_status'     => 'untaxed' === $terms['treatment'] ? (string) ( $terms['vat_status'] ?? '' ) : '',
+				'vat_checked_at' => 'untaxed' === $terms['treatment'] ? (string) ( $terms['vat_checked_at'] ?? '' ) : '',
 			);
 		}
 

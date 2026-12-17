@@ -290,6 +290,7 @@ guide; this is the complete index.
 | `wpss_stripe_refund_processed` | 2 | `src/Integrations/Stripe/StripeGateway.php` | Fires when a Stripe refund is processed. |
 | `wpss_stripe_webhook_received` | 3 | `src/Integrations/Stripe/StripeGateway.php` *(+1 more)* | Fires when a Stripe webhook event is received. |
 | `wpss_tax_components` | 2 | `src/functions/tax.php` | Filter the taxes one sale is charged (name, rate, compound). Runs only while tax is on. |
+| `wpss_tax_exemption` | 2 | `src/functions/tax.php` | Filter why a sale is charged no tax: `''`, `'exempt'` or `'reverse_charge'`. Return `'exempt'` for buyers the owner cannot mark one by one (a school's accounts). |
 | `wpss_tax_rate` | 2 | `src/functions/tax.php` | Filter the tax rate for one sale, with the buyer, vendor, item and billing context. Runs last, only while tax is on. |
 | `wpss_terawallet_recharged` | 2 | `src/Integrations/Wallets/TeraWalletProvider.php` **[PRO]** | Fires when TeraWallet recharge is complete. |
 | `wpss_tip_order_created` | 4 | `src/Services/TippingService.php` | Fires when a pending-payment tip order is created and awaits the buyer's gateway charge. |
@@ -333,7 +334,7 @@ guide; this is the complete index.
 | `wpss_wizard_pricing_after` | 1 | `src/Frontend/ServiceWizard.php` | Fires after the pricing tiers in the wizard's Pricing step. |
 | `wpss_wizard_save_service_meta` | 2 | `src/Frontend/ServiceWizard.php` | Fires after the wizard persists service meta. |
 
-## Filters (297)
+## Filters (299)
 
 | Hook | Args | Fired from | Description |
 |---|---|---|---|
@@ -609,6 +610,7 @@ guide; this is the complete index.
 | `wpss_use_fullwidth_template` | 1 | `src/Frontend/TemplateLoader.php` *(+1 more)* | Filter whether plugin pages use the full-width template. |
 | `wpss_use_theme_colors` | 1 | `src/functions/templates.php` | Filters whether marketplace colours follow the host theme. |
 | `wpss_user_can_feature_service` | 2 | `src/functions/services.php` | Filter who may mark a service as Featured. |
+| `wpss_vat_check_status` | 3 | `src/functions/tax.php` | Filter the VIES answer for an EU VAT number: `valid`, `invalid` or `not_verified` (prefix, digits). |
 | `wpss_validate_add_to_cart` | 4 | `src/API/CartController.php` | Validates whether a service can be added to the cart. |
 | `wpss_vendor_benefit_listings_copy` | 2 | `templates/partials/vendor-benefits.php` | Filter the service-count promise on the Become a Vendor page. |
 | `wpss_vendor_can_create_service` | 2 | `src/Frontend/ServiceWizard.php` *(+4 more)* |  |

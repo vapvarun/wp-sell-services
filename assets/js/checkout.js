@@ -351,6 +351,14 @@
 					totalRow.parentNode.insertBefore(taxRow, totalRow);
 				}
 				taxRow.children[0].textContent = q.tax_line.label;
+				if (q.tax_line.note) {
+					// Why no tax (exempt, EU reverse charge) or why a VAT number is still taxed.
+					var caption = document.createElement('span');
+					caption.className = 'wpss-caption';
+					caption.textContent = q.tax_line.note;
+					taxRow.children[0].appendChild(document.createTextNode(' '));
+					taxRow.children[0].appendChild(caption);
+				}
 				taxRow.children[1].textContent = q.tax_line.amount;
 			} else if (taxRow) {
 				taxRow.remove();
@@ -385,6 +393,11 @@
 				is_multi_checkout: form.id === 'wpss-multi-checkout-form' ? 1 : '',
 			}, window.wpssCheckoutSelection ? window.wpssCheckoutSelection() : {});
 			delete body.expected_total;
+			// The tax number decides an EU reverse charge; sent only when the form asks for it.
+			var gst = section.querySelector('[name="billing_gst"]');
+			if (gst) {
+				body.billing_gst = gst.value.trim();
+			}
 			var mine = ++seq;
 			fetch(config.quoteUrl, {
 				method: 'POST',
@@ -427,7 +440,7 @@
 		section.addEventListener('change', function(e) {
 			if (e.target.name === 'billing_country') {
 				requote(true);
-			} else if (e.target.name === 'billing_state') {
+			} else if (e.target.name === 'billing_state' || e.target.name === 'billing_gst') {
 				requote(false);
 			}
 		});

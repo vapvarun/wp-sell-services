@@ -343,6 +343,281 @@ function wpss_tax_rule_for( string $country, string $state = '' ): ?array {
 }
 
 /**
+ * The EU member states, by ISO code (Greece is GR here, EL in VAT numbers).
+ *
+ * @since 2.1.0
+ *
+ * @return string[]
+ */
+function wpss_eu_countries(): array {
+	return array( 'AT', 'BE', 'BG', 'HR', 'CY', 'CZ', 'DK', 'EE', 'FI', 'FR', 'DE', 'GR', 'HU', 'IE', 'IT', 'LV', 'LT', 'LU', 'MT', 'NL', 'PL', 'PT', 'RO', 'SK', 'SI', 'ES', 'SE' );
+}
+
+/**
+ * The EU VAT number patterns by VAT prefix (Greece is EL), as regular expression bodies for the number
+ * after its prefix, normalised by wpss_vat_number_normalise(). The same table as Learnomy and BuddyNext.
+ *
+ * @since 2.1.0
+ *
+ * @return array<string, string> Prefix => pattern.
+ */
+function wpss_vat_number_patterns(): array {
+	return array(
+		'AT' => 'U\d{8}',
+		'BE' => '[01]\d{9}',
+		'BG' => '\d{9,10}',
+		'HR' => '\d{11}',
+		'CY' => '\d{8}[A-Z]',
+		'CZ' => '\d{8,10}',
+		'DK' => '\d{8}',
+		'EE' => '\d{9}',
+		'FI' => '\d{8}',
+		'FR' => '[A-Z0-9]{2}\d{9}',
+		'DE' => '\d{9}',
+		'EL' => '\d{9}',
+		'HU' => '\d{8}',
+		'IE' => '(\d{7}[A-Z]{1,2}|\d[A-Z+*]\d{5}[A-Z])',
+		'IT' => '\d{11}',
+		'LV' => '\d{11}',
+		'LT' => '(\d{9}|\d{12})',
+		'LU' => '\d{8}',
+		'MT' => '\d{8}',
+		'NL' => '\d{9}B\d{2}',
+		'PL' => '\d{10}',
+		'PT' => '\d{9}',
+		'RO' => '\d{2,10}',
+		'SK' => '\d{10}',
+		'SI' => '\d{8}',
+		'ES' => '[A-Z0-9]\d{7}[A-Z0-9]',
+		'SE' => '\d{12}',
+	);
+}
+
+/**
+ * A VAT number as compared and sent to VIES: spaces, dots and dashes removed, upper case.
+ *
+ * @since 2.1.0
+ *
+ * @param string $number The number as typed.
+ * @return string
+ */
+function wpss_vat_number_normalise( string $number ): string {
+	return strtoupper( (string) preg_replace( '/[\s.\-]+/', '', $number ) );
+}
+
+/**
+ * The prefix a country's VAT numbers start with: its ISO code, except Greece (EL).
+ *
+ * @since 2.1.0
+ *
+ * @param string $country ISO 3166-1 alpha-2 code.
+ * @return string
+ */
+function wpss_vat_prefix( string $country ): string {
+	$country = strtoupper( trim( $country ) );
+	return 'GR' === $country ? 'EL' : $country;
+}
+
+/**
+ * Does the number look like a VAT number of the buyer's country (prefix, then pattern)? Offline only.
+ *
+ * @since 2.1.0
+ *
+ * @param string $number  The number as typed.
+ * @param string $country The buyer's billing country.
+ * @return bool
+ */
+function wpss_vat_number_format_ok( string $number, string $country ): bool {
+	$prefix   = wpss_vat_prefix( $country );
+	$patterns = wpss_vat_number_patterns();
+	$number   = wpss_vat_number_normalise( $number );
+	if ( ! isset( $patterns[ $prefix ] ) || 0 !== strpos( $number, $prefix ) ) {
+		return false;
+	}
+	return 1 === preg_match( '/^' . $patterns[ $prefix ] . '$/', substr( $number, strlen( $prefix ) ) );
+}
+
+/**
+ * Is this EU VAT number valid: the offline format, then VIES, the EU's register (Wbcom Tax Standard 11.6).
+ *
+ * `not_verified` means VIES did not answer (down, timed out, a member state busy): the sale goes through
+ * as a reverse charge, recorded as not verified, never blocked. Deny by default: any other "not valid"
+ * answer is invalid. Answers are cached a day per number, a failed call a minute.
+ *
+ * @since 2.1.0
+ *
+ * @param string $number  The number as typed.
+ * @param string $country The buyer's billing country (an EU country).
+ * @return array{status:string, checked_at:string} valid, invalid or not_verified; checked_at UTC 'Y-m-d H:i:s'.
+ */
+function wpss_vat_number_check( string $number, string $country ): array {
+	static $seen = array();
+
+	$now = gmdate( 'Y-m-d H:i:s' );
+	if ( ! wpss_vat_number_format_ok( $number, $country ) ) {
+		return array(
+			'status'     => 'invalid',
+			'checked_at' => $now,
+		);
+	}
+	$prefix = wpss_vat_prefix( $country );
+	$digits = substr( wpss_vat_number_normalise( $number ), strlen( $prefix ) );
+	$key    = 'wpss_vies_' . md5( $prefix . $digits );
+	if ( isset( $seen[ $key ] ) ) {
+		return $seen[ $key ];
+	}
+	$cached = get_transient( $key );
+	if ( is_array( $cached ) && isset( $cached['status'], $cached['checked_at'] ) ) {
+		$seen[ $key ] = $cached;
+		return $cached;
+	}
+
+	$status   = 'not_verified';
+	$response = wp_remote_post(
+		'https://ec.europa.eu/taxation_customs/vies/rest-api/check-vat-number',
+		array(
+			// VIES often takes 3-8 seconds.
+			'timeout' => 10,
+			'headers' => array(
+				'Content-Type' => 'application/json',
+				'Accept'       => 'application/json',
+			),
+			'body'    => (string) wp_json_encode(
+				array(
+					'countryCode' => $prefix,
+					'vatNumber'   => $digits,
+				)
+			),
+		)
+	);
+	if ( ! is_wp_error( $response ) && 200 === (int) wp_remote_retrieve_response_code( $response ) ) {
+		$body = json_decode( (string) wp_remote_retrieve_body( $response ), true );
+		if ( is_array( $body ) && true === ( $body['valid'] ?? null ) ) {
+			$status = 'valid';
+		} elseif ( is_array( $body ) && false === ( $body['valid'] ?? null ) ) {
+			$outage = array( 'MS_UNAVAILABLE', 'MS_MAX_CONCURRENT_REQ', 'GLOBAL_MAX_CONCURRENT_REQ', 'SERVICE_UNAVAILABLE', 'TIMEOUT' );
+			$status = in_array( strtoupper( (string) ( $body['userError'] ?? '' ) ), $outage, true ) ? 'not_verified' : 'invalid';
+		}
+	}
+
+	/**
+	 * Filter the VIES answer for a number: valid, invalid or not_verified. Any other value is invalid.
+	 *
+	 * @since 2.1.0
+	 *
+	 * @param string $status The answer.
+	 * @param string $prefix VAT prefix (EL for Greece).
+	 * @param string $digits The number without its prefix.
+	 */
+	$status = (string) apply_filters( 'wpss_vat_check_status', $status, $prefix, $digits );
+	$status = in_array( $status, array( 'valid', 'invalid', 'not_verified' ), true ) ? $status : 'invalid';
+
+	$result = array(
+		'status'     => $status,
+		'checked_at' => $now,
+	);
+	set_transient( $key, $result, 'not_verified' === $status ? MINUTE_IN_SECONDS : DAY_IN_SECONDS );
+	$seen[ $key ] = $result;
+
+	return $result;
+}
+
+/**
+ * What a sale says about the buyer's EU VAT number: why tax is charged, or that it could not be checked.
+ *
+ * @since 2.1.0
+ *
+ * @param string $status valid, invalid or not_verified, as recorded.
+ * @return string
+ */
+function wpss_vat_status_note( string $status ): string {
+	return match ( $status ) {
+		'invalid'      => __( 'The VAT number is not valid, so tax is charged.', 'wp-sell-services' ),
+		'not_verified' => __( 'The VAT number could not be verified (the EU VAT service did not answer).', 'wp-sell-services' ),
+		default        => '',
+	};
+}
+
+/**
+ * Why a sale is charged no tax, and what was checked to decide it.
+ *
+ * `exempt`: the owner marked the buyer tax-exempt (Users > Edit user). `reverse_charge`: an EU business
+ * sale across a border - the seller (wpss_seller_country()) and the buyer are in different EU countries and
+ * the buyer's VAT number is valid for theirs (wpss_vat_number_check()); a VIES outage still reverse-charges,
+ * recorded "not verified". A number that is not valid is taxed. A non-EU number is printed, never checked.
+ *
+ * @since 2.1.0
+ *
+ * @param array<string, mixed> $context The tax context (wpss_tax_context()).
+ * @return array{why:string, tax_number:string, vat_status:string, vat_checked_at:string}
+ */
+function wpss_tax_decision( array $context ): array {
+	$context = wpss_tax_context( $context );
+	$why     = '';
+	$vat     = array(
+		'status'     => '',
+		'checked_at' => '',
+	);
+	if ( $context['tax_exempt'] ) {
+		$why = 'exempt';
+	} elseif ( '' !== $context['billing_gst'] ) {
+		$seller = wpss_seller_country();
+		$buyer  = $context['billing_country'];
+		if ( '' !== $seller && '' !== $buyer && $seller !== $buyer && in_array( $seller, wpss_eu_countries(), true ) && in_array( $buyer, wpss_eu_countries(), true ) ) {
+			$vat = wpss_vat_number_check( $context['billing_gst'], $buyer );
+			$why = 'invalid' === $vat['status'] ? '' : 'reverse_charge';
+		}
+	}
+
+	/**
+	 * Filter why a sale is charged no tax. Runs while tax is on.
+	 *
+	 * For a buyer the owner cannot mark one by one (every member of a group, a school's accounts), return
+	 * 'exempt'. Anything other than 'exempt' or 'reverse_charge' means taxed.
+	 *
+	 * @since 2.1.0
+	 *
+	 * @param string $why     '', 'exempt' or 'reverse_charge'.
+	 * @param array  $context The tax context (wpss_tax_context()).
+	 */
+	$why = (string) apply_filters( 'wpss_tax_exemption', $why, $context );
+	$why = in_array( $why, array( 'exempt', 'reverse_charge' ), true ) ? $why : '';
+
+	return array(
+		'why'            => $why,
+		'tax_number'     => $context['billing_gst'],
+		'vat_status'     => $vat['status'],
+		'vat_checked_at' => $vat['checked_at'],
+	);
+}
+
+/**
+ * What a checkout, order or receipt says about a sale charged no tax ("Reverse charge: ..." or "Tax
+ * exempt.", with the buyer's tax number), or about an EU number that was not valid. '' otherwise.
+ *
+ * @since 2.1.0
+ *
+ * @param string $why        'exempt', 'reverse_charge' or '' as recorded.
+ * @param string $number     The buyer's tax number recorded with it.
+ * @param string $vat_status valid, invalid or not_verified as recorded.
+ * @return string
+ */
+function wpss_tax_exemption_note( string $why, string $number = '', string $vat_status = '' ): string {
+	if ( 'reverse_charge' === $why ) {
+		$note = __( 'Reverse charge: the customer accounts for the VAT.', 'wp-sell-services' );
+	} elseif ( 'exempt' === $why ) {
+		$note = __( 'Tax exempt.', 'wp-sell-services' );
+	} else {
+		return wpss_vat_status_note( 'invalid' === $vat_status ? 'invalid' : '' );
+	}
+	$number = trim( $number );
+	/* translators: 1: "Reverse charge: ..." or "Tax exempt.", 2: the customer's tax number */
+	$note = '' !== $number ? sprintf( __( '%1$s Customer tax number: %2$s', 'wp-sell-services' ), $note, $number ) : $note;
+
+	return 'reverse_charge' === $why && 'not_verified' === $vat_status ? $note . ' ' . wpss_vat_status_note( 'not_verified' ) : $note;
+}
+
+/**
  * The countries a tax rule names a state for, so checkout asks for (and requires) the state there.
  *
  * @since 2.1.0
@@ -393,7 +668,7 @@ function wpss_tax_quote_address( $address = null ): ?array {
  * @since 2.1.0
  *
  * @param array<string, mixed> $context Partial context.
- * @return array{user_id:int, vendor_id:int, item_type:string, item_id:int, amount:float, currency:string, billing_country:string, billing_state:string, billing_postcode:string, billing_company:string, billing_gst:string, mode:string}
+ * @return array{user_id:int, vendor_id:int, item_type:string, item_id:int, amount:float, currency:string, billing_country:string, billing_state:string, billing_postcode:string, billing_company:string, billing_gst:string, tax_exempt:bool, mode:string}
  */
 function wpss_tax_context( array $context = array() ): array {
 	$user_id = (int) ( $context['user_id'] ?? 0 );
@@ -421,6 +696,8 @@ function wpss_tax_context( array $context = array() ): array {
 		'billing_postcode' => trim( $billing['billing_postcode'] ),
 		'billing_company'  => trim( $billing['billing_company'] ),
 		'billing_gst'      => trim( $billing['billing_gst'] ),
+		// Set by the owner on Users > Edit user, never by the buyer, so only the saved flag counts.
+		'tax_exempt'       => isset( $context['tax_exempt'] ) ? (bool) $context['tax_exempt'] : ( $user_id > 0 && (bool) get_user_meta( $user_id, 'billing_tax_exempt', true ) ),
 		'mode'             => 'one_time',
 	);
 }
@@ -440,14 +717,31 @@ function wpss_tax_context( array $context = array() ): array {
  */
 function wpss_tax_resolve( array $context = array() ): array {
 	$settings = wpss_tax_settings();
+	$none     = array(
+		'rate'           => 0.0,
+		'label'          => $settings['label'],
+		'components'     => array(),
+		'exemption'      => '',
+		'tax_number'     => '',
+		'vat_status'     => '',
+		'vat_checked_at' => '',
+	);
 	if ( ! $settings['enabled'] ) {
-		return array(
-			'rate'       => 0.0,
-			'label'      => $settings['label'],
-			'components' => array(),
-		);
+		return $none;
 	}
-	$context    = wpss_tax_context( $context );
+	$context = wpss_tax_context( $context );
+	// A tax-exempt buyer or an EU reverse charge: no tax, and the sale records why.
+	$decision = wpss_tax_decision( $context );
+	$checked  = array(
+		'exemption'      => $decision['why'],
+		'tax_number'     => '' !== $decision['why'] ? $decision['tax_number'] : '',
+		'vat_status'     => $decision['vat_status'],
+		'vat_checked_at' => $decision['vat_checked_at'],
+	);
+	if ( '' !== $decision['why'] ) {
+		return $checked + $none;
+	}
+	$rule       = wpss_tax_rule_for( $context['billing_country'], $context['billing_state'] );
 	$rule       = wpss_tax_rule_for( $context['billing_country'], $context['billing_state'] );
 	$label      = $rule && '' !== $rule['label'] ? $rule['label'] : $settings['label'];
 	$components = $rule ? $rule['components'] : array(
@@ -519,7 +813,7 @@ function wpss_tax_resolve( array $context = array() ): array {
 		'rate'       => $rate,
 		'label'      => $label,
 		'components' => $components,
-	);
+	) + $checked;
 }
 
 /**
@@ -620,12 +914,18 @@ function wpss_tax_split_minor( int $minor, float $rate, bool $inclusive, int $st
  * @param float|null                            $rate       A rate already resolved for this order (a sub-order keeps its parent's), or null to resolve.
  * @param bool|null                             $inclusive  Whether $amount includes tax, or null for the setting.
  * @param array<int, array<string, mixed>>|null $components The taxes $rate adds up to, or null for one tax at $rate.
- * @return array{country:string, state:string, net:float, tax:float, gross:float, rate:float, inclusive:bool, label:string, components:array<int, array{name:string, rate:float, compound:bool, tax:float}>}
+ * @return array{country:string, state:string, net:float, tax:float, gross:float, rate:float, inclusive:bool, label:string, components:array<int, array{name:string, rate:float, compound:bool, tax:float}>, exemption:string, tax_number:string, vat_status:string, vat_checked_at:string}
  */
 function wpss_tax_quote( float $amount, string $currency = '', array $context = array(), ?float $rate = null, ?bool $inclusive = null, ?array $components = null ): array {
 	$currency = '' !== $currency ? strtoupper( $currency ) : wpss_get_currency();
 	$settings = wpss_tax_settings();
 	$label    = $settings['label'];
+	$checked  = array(
+		'exemption'      => '',
+		'tax_number'     => '',
+		'vat_status'     => '',
+		'vat_checked_at' => '',
+	);
 	if ( null === $rate ) {
 		$resolved   = wpss_tax_resolve(
 			array_merge(
@@ -639,6 +939,7 @@ function wpss_tax_quote( float $amount, string $currency = '', array $context = 
 		$rate       = $resolved['rate'];
 		$label      = $resolved['label'];
 		$components = $resolved['components'];
+		$checked    = array_intersect_key( $resolved, $checked );
 	}
 	$inclusive = $inclusive ?? ( $settings['enabled'] && $settings['inclusive'] );
 	// A rate given without its taxes, or taxes that do not add up to it, are charged as one tax.
@@ -681,5 +982,5 @@ function wpss_tax_quote( float $amount, string $currency = '', array $context = 
 		'inclusive'  => $inclusive && $rate > 0,
 		'label'      => $label,
 		'components' => $taxes,
-	);
+	) + $checked;
 }

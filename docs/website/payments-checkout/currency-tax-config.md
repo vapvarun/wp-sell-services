@@ -77,6 +77,12 @@ The buyer's billing address picks the rate when the order is placed, and the ord
 
 Once you have tax rules, checkout always asks for the buyer's country, even if you switched that field off, and asks for the state when one of your rules names a state for that country. Changing the country or state updates the tax and the total at once, and the buyer is charged the total they see. If a rate changes while a buyer is on the page, the payment is stopped and the new total is shown before anything is charged.
 
+### Tax-exempt buyers and the EU reverse charge
+
+- **Tax-exempt buyer:** on Users > Edit user, tick **Tax exempt** in Billing details for a charity, a school or another buyer you do not charge tax. Only an administrator sees and sets it. Their checkout shows Tax $0.00 with "Tax exempt.", and their orders record it.
+- **EU reverse charge:** when your business country (Business details) is in the EU, checkout asks for the buyer's VAT number (optional). A business buyer in a different EU country with a valid number pays no VAT; checkout and the order say "Reverse charge: the customer accounts for the VAT." with their number. The number is checked offline for the country's format, then against VIES, the EU's register (cached a day). A number that is not valid is taxed, and checkout says why. If VIES does not answer, the sale goes through as a reverse charge and the order records "not verified". Numbers from outside the EU are printed, never checked.
+- Milestones and extensions on an exempt or reverse-charged order stay untaxed.
+
 **Tips are not taxed** unless you turn on **Tax tips** in the same settings section. Many tax authorities treat a tip as a gift rather than a sale, so check with your accountant before enabling it.
 
 ### Tax and your commission

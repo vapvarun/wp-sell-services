@@ -262,9 +262,10 @@ class PaymentController extends RestController {
 			'billing_country' => $country,
 			'billing_state'   => strtoupper( (string) $request->get_param( 'billing_state' ) ),
 		);
-		// The rest of what decides tax stays as saved (company, tax number) until the buyer pays.
+		// The tax number decides an EU reverse charge, so the typed one is priced when the form has the field.
 		foreach ( array( 'billing_postcode', 'billing_company', 'billing_gst' ) as $key ) {
-			$address[ $key ] = get_current_user_id() ? (string) get_user_meta( get_current_user_id(), $key, true ) : '';
+			$typed           = $request->get_param( $key );
+			$address[ $key ] = null !== $typed ? sanitize_text_field( (string) $typed ) : ( get_current_user_id() ? (string) get_user_meta( get_current_user_id(), $key, true ) : '' );
 		}
 
 		$params = \WPSellServices\Checkout\CheckoutIntentService::request_from_post( wp_slash( $request->get_params() ) );
@@ -307,6 +308,7 @@ class PaymentController extends RestController {
 				'tax'             => $summary['tax'],
 				'tax_line'        => $summary['line'] ? array(
 					'label'  => (string) $summary['line']['label'],
+					'note'   => (string) ( $summary['line']['note'] ?? '' ),
 					'amount' => wp_strip_all_tags( wpss_format_price( (float) $summary['line']['amount'], $currency ) ),
 				) : null,
 				'button_labels'   => $labels,
