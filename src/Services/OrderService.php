@@ -438,6 +438,36 @@ class OrderService {
 	 * @param array<string, mixed> $ctx      Context, as refund().
 	 * @return array<string, mixed>
 	 */
+	/**
+	 * Write the order's refund-tax keys in place (JSON_SET; null removes a key), leaving the rest of its meta alone.
+	 *
+	 * @param int                  $order_id Order ID.
+	 * @param array<string, mixed> $keys     tax_refunded, tax_refunded_components.
+	 */
+	private static function write_refund_tax_meta( int $order_id, array $keys ): void {
+		global $wpdb;
+
+		$set    = array();
+		$remove = array();
+		$args   = array();
+		foreach ( $keys as $key => $value ) {
+			if ( null === $value ) {
+				$remove[] = "'$." . $key . "'";
+				continue;
+			}
+			// JSON_EXTRACT, not CAST(... AS JSON): MariaDB has no JSON cast.
+			$set[]  = "'$." . $key . "', JSON_EXTRACT( %s, '$' )";
+			$args[] = (string) wp_json_encode( $value );
+		}
+		$expr = "CASE WHEN meta IS NULL OR meta IN ('', '[]') THEN '{}' ELSE meta END";
+		$expr = $set ? 'JSON_SET( ' . $expr . ', ' . implode( ', ', $set ) . ' )' : $expr;
+		$expr = $remove ? 'JSON_REMOVE( ' . $expr . ', ' . implode( ', ', $remove ) . ' )' : $expr;
+		$args[] = $order_id;
+
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- keys are the fixed names above.
+		$wpdb->query( $wpdb->prepare( "UPDATE {$wpdb->prefix}wpss_orders SET meta = {$expr} WHERE id = %d", $args ) );
+	}
+
 	private function apply_refund( int $order_id, ?float $amount, string $status, array $ctx ): array {
 		global $wpdb;
 
@@ -566,14 +596,15 @@ class OrderService {
 			self::$gateway_results[ $order_id ] = $gateway;
 		}
 
-		// The refund's tax, tax by tax, recorded with the amount (wpss_refund_tax_share()).
-		$tax_share = wpss_refund_tax_share( $order, $delta, $delta >= $remaining );
-		$columns   = array( 'refunded_amount' => $cumulative );
-		if ( $tax_share['meta'] ) {
-			$columns['meta'] = (string) wp_json_encode( array_merge( $order->meta, $tax_share['meta'] ) );
-		}
 		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
-		$wpdb->update( $table, $columns, array( 'id' => $order_id ), isset( $columns['meta'] ) ? array( '%f', '%s' ) : array( '%f' ), array( '%d' ) );
+		$wpdb->update( $table, array( 'refunded_amount' => $cumulative ), array( 'id' => $order_id ), array( '%f' ), array( '%d' ) );
+
+		// The refund's tax, tax by tax (wpss_refund_tax_share()). Only these keys are written, in place: the
+		// gateway call above took time, and a copy of the whole meta read before it would undo other writers.
+		$tax_share = wpss_refund_tax_share( $order, $delta, $delta >= $remaining );
+		if ( $tax_share['meta'] ) {
+			self::write_refund_tax_meta( $order_id, $tax_share['meta'] );
+		}
 
 		self::$refund_deltas[ $order_id ] = $delta;
 
@@ -607,14 +638,15 @@ class OrderService {
 			// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
 			$wpdb->update(
 				$table,
-				array(
-					'refunded_amount' => $order->refunded_amount,
-					'meta'            => (string) wp_json_encode( $order->meta ),
-				),
+				array( 'refunded_amount' => $order->refunded_amount ),
 				array( 'id' => $order_id ),
-				array( '%f', '%s' ),
+				array( '%f' ),
 				array( '%d' )
 			);
+			if ( $tax_share['meta'] ) {
+				// Back to the refund tax the order had before this refund (none: the keys go).
+				self::write_refund_tax_meta( $order_id, array_intersect_key( $order->meta, $tax_share['meta'] ) + array_fill_keys( array_keys( $tax_share['meta'] ), null ) );
+			}
 
 			wpss_log(
 				sprintf( 'Order %d: refund to "%s" was refused; refunded_amount restored.', $order_id, $status ),
