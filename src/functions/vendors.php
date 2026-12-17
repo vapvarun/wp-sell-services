@@ -1355,7 +1355,7 @@ function wpss_send_email_verification( int $user_id ): bool {
 	return wp_mail(
 		$user->user_email,
 		/* translators: %s: site name. */
-		sprintf( __( 'Confirm your email on %s', 'wp-sell-services' ), wp_specialchars_decode( get_bloginfo( 'name' ), ENT_QUOTES ) ),
+		sprintf( __( 'Confirm your email on %s', 'wp-sell-services' ), wp_specialchars_decode( get_bloginfo( 'name' ), ENT_QUOTES ) ), // decode-ok: plain-text email subject.
 		/* translators: 1: link. */
 		sprintf( __( "Please confirm your email address to start selling:\n\n%s\n\nIf you did not sign up, ignore this message.", 'wp-sell-services' ), $url )
 	);

@@ -399,7 +399,7 @@ final class NotificationMessage {
 		$text = (string) preg_replace( '#<(?:p|div|li|tr|h[1-6]|blockquote|table)\b[^>]*>#i', "\n", $text );
 
 		$text = wp_strip_all_tags( $text );
-		$text = html_entity_decode( $text, ENT_QUOTES | ENT_HTML5, 'UTF-8' );
+		$text = html_entity_decode( $text, ENT_QUOTES | ENT_HTML5, 'UTF-8' ); // decode-ok: tags already stripped; plain-text channel output.
 		$text = str_replace( "\xc2\xa0", ' ', $text );
 
 		$text = (string) preg_replace( '#[ \t]+\n#', "\n", $text );

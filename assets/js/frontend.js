@@ -1136,7 +1136,7 @@
 				for (let i = 0; i < files.length; i++) {
 					const file = files[i];
 					const size = (file.size / 1024 / 1024).toFixed(2);
-					$list.append('<div class="wpss-file-item"><span>' + file.name + '</span><small>(' + size + ' MB)</small></div>');
+					$list.append($('<div class="wpss-file-item"></div>').append($('<span></span>').text(file.name), $('<small></small>').text('(' + size + ' MB)')));
 				}
 			}
 		});
