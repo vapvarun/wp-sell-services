@@ -86,13 +86,15 @@ class SEO {
 	}
 
 	/**
-	 * Search identity for the two routes that live on a host page: one service's checkout and a vendor profile.
+	 * Search identity for the routes that live on a host page: one service's checkout, a dashboard section and
+	 * a vendor profile.
 	 *
 	 * Both rewrite rules point at their host page (page_id + query var, StandaloneAdapter::register_rewrite_rules()
 	 * and Plugin's vendor rule), so the main query already is that page for themes, builders and SEO plugins.
 	 * What is left is what the page alone cannot say: a checkout is not a landing page, so it is noindex (core's
-	 * wp_robots, which Yoast merges; Rank Math replaces it, hence its one line), and a vendor gets its own
-	 * canonical and title, which Yoast and Rank Math print instead of core's (Basecamp 10584751929).
+	 * wp_robots, which Yoast merges; Rank Math replaces it, hence its one line); a dashboard section gets its own
+	 * title; a vendor gets its own canonical and title. Yoast and Rank Math print those instead of core's, so
+	 * each goes to their filters too (Basecamp 10584751929, 10618644975).
 	 *
 	 * @since 2.1.0
 	 *
@@ -110,9 +112,11 @@ class SEO {
 			return;
 		}
 
-		$url = static fn(): string => (string) $route['url'];
-		foreach ( array( 'get_canonical_url', 'wpseo_canonical', 'wpseo_opengraph_url', 'rank_math/frontend/canonical', 'rank_math/opengraph/url', 'aioseo_canonical_url' ) as $hook ) {
-			add_filter( $hook, $url, 30 );
+		if ( ! empty( $route['url'] ) ) {
+			$url = static fn(): string => (string) $route['url'];
+			foreach ( array( 'get_canonical_url', 'wpseo_canonical', 'wpseo_opengraph_url', 'rank_math/frontend/canonical', 'rank_math/opengraph/url', 'aioseo_canonical_url' ) as $hook ) {
+				add_filter( $hook, $url, 30 );
+			}
 		}
 
 		$title = (string) $route['title'] . ' ' . apply_filters( 'document_title_separator', '-' ) . ' ' . get_bloginfo( 'name', 'display' ); // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound -- core hook.
@@ -132,12 +136,18 @@ class SEO {
 	/**
 	 * Which host-page route this request is, if any.
 	 *
-	 * @return array{noindex?:bool,url?:string,title?:string}|null
+	 * @return array{noindex?:bool,url?:string,title?:string}|null A title with no url leaves the canonical alone.
 	 */
 	private function route_identity(): ?array {
 		$checkout = (int) wpss_get_page_id( 'checkout' );
 		if ( (int) get_query_var( 'wpss_service_id' ) > 0 && ( get_query_var( 'wpss_checkout' ) || ( $checkout && is_page( $checkout ) ) ) ) {
 			return array( 'noindex' => true );
+		}
+
+		// A dashboard section is named for the section on screen, not "Dashboard" (10618644975).
+		$section = ( new \WPSellServices\Frontend\UnifiedDashboard() )->current_section_title();
+		if ( '' !== $section ) {
+			return array( 'title' => $section );
 		}
 
 		$slug      = (string) get_query_var( 'wpss_vendor' );

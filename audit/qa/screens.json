@@ -1606,7 +1606,8 @@
       },
       "expects": [
         "The buyer can request cancellation with a reason; choosing Other makes the details required [10618432637]",
-        "The order page links the invoice by its number"
+        "The order page links the invoice by its number",
+        "Each dashboard tab is named for its section, with or without an SEO plugin [10618644975]"
       ],
       "agrees_with": [
         {

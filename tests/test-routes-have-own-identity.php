@@ -86,6 +86,24 @@ $check( '  and the vendor\'s title', str_starts_with( (string) apply_filters( 'w
 $rules = (array) get_option( 'rewrite_rules' );
 $check( '  and /provider/ and /{checkout}/{id}/ rules name their host page', str_contains( (string) ( $rules[ '^provider/([^/]+)/?$' ] ?? '' ), 'page_id=' . $directory . '&' ) && str_contains( (string) ( $rules[ '^' . \WPSellServices\Integrations\Standalone\StandaloneAdapter::get_checkout_slug() . '/([0-9]+)/?$' ] ?? '' ), 'page_id=' . $checkout . '&' ) );
 
+// 5b. A dashboard section is named for the section in core and in Yoast / Rank Math / AIOSEO, with no canonical
+// change (Basecamp 10618644975). In process, as a signed-in vendor on the Favorites section.
+$dash_page = (int) wpss_get_page_id( 'dashboard' );
+$member    = (int) ( get_user_by( 'login', 'wpss_vendor_maya' )->ID ?? $vendor_id );
+foreach ( array( 'wpseo_title', 'rank_math/frontend/title', 'aioseo_title', 'document_title_parts', 'wpseo_canonical' ) as $hook ) {
+	remove_all_filters( $hook, 30 ); // The vendor case above left its own.
+}
+wp_set_current_user( $member );
+$GLOBALS['wp_the_query'] = $GLOBALS['wp_query'] = new WP_Query( array( 'page_id' => $dash_page, 'wpss_section' => 'favorites' ) ); // phpcs:ignore WordPress.WP.GlobalVariablesOverride.Prohibited
+$GLOBALS['post']         = get_post( $dash_page ); // phpcs:ignore WordPress.WP.GlobalVariablesOverride.Prohibited
+( new SEO() )->align_route_identity();
+$parts = apply_filters( 'document_title_parts', array( 'title' => 'Dashboard' ) ); // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound
+$check( 'dashboard section: core title names the section', 'Favorites' === ( $parts['title'] ?? '' ), (string) ( $parts['title'] ?? '' ) );
+$check( '  and so do Yoast, Rank Math and AIOSEO', str_starts_with( (string) apply_filters( 'wpseo_title', 'Dashboard' ), 'Favorites' ) && str_starts_with( (string) apply_filters( 'rank_math/frontend/title', 'Dashboard' ), 'Favorites' ) && str_starts_with( (string) apply_filters( 'aioseo_title', 'Dashboard' ), 'Favorites' ), (string) apply_filters( 'wpseo_title', 'Dashboard' ) );
+$check( '  and the canonical is left to the page', 'http://x/dashboard/' === apply_filters( 'wpseo_canonical', 'http://x/dashboard/' ) );
+wp_set_current_user( 0 );
+unset( $GLOBALS['post'] );
+
 // 6. A host page that is also the front page keeps its routes: core sends ?page_id=<front page> to /
 // (wp-includes/canonical.php), which would drop the vendor or the dashboard section. In process, options untouched.
 $show = static fn() => 'page';
