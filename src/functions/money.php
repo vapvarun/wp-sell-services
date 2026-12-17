@@ -582,7 +582,11 @@ function wpss_get_order_tax( object $order ): array {
 		'rate'       => $rate,
 		'label'      => $label,
 		'included'   => ! empty( $meta['tax_included'] ),
-		'components' => $components,
+		'components' => array_map(
+			static fn( array $c, int $i ): array => $c + array( 'refunded' => (float) ( $meta['tax_refunded_components'][ $i ] ?? 0 ) ),
+			$components,
+			array_keys( $components )
+		),
 		'country'    => (string) ( $meta['tax_country'] ?? '' ),
 		'state'      => (string) ( $meta['tax_state'] ?? '' ),
 		'treatment'  => in_array( $meta['tax_treatment'] ?? '', array( 'taxed', 'untaxed' ), true ) ? (string) $meta['tax_treatment'] : '',
@@ -591,6 +595,80 @@ function wpss_get_order_tax( object $order ): array {
 		'tax_number'     => (string) ( $meta['tax_number'] ?? '' ),
 		'vat_status'     => (string) ( $meta['vat_status'] ?? '' ),
 		'vat_checked_at' => (string) ( $meta['vat_checked_at'] ?? '' ),
+		// Tax handed back by refunds so far (each component carries its own 'refunded' too).
+		'refunded'       => (float) ( $meta['tax_refunded'] ?? 0 ),
+	);
+}
+
+/**
+ * The tax a refund hands back, tax by tax, and the order's refunded tax after it.
+ *
+ * Each tax gives back the refund's share of what it collected, in the currency's smallest unit; the refund
+ * that takes the rest of the order gives back all each tax has left. So an order refunded in parts returns
+ * exactly the tax it collected, and the tax report can net refunds per tax.
+ *
+ * @since 2.1.0
+ *
+ * @param object $order The order before this refund (row or ServiceOrder).
+ * @param float  $delta Refunded now.
+ * @param bool   $rest  This refund takes the rest of the order.
+ * @return array{share: float, meta: array<string, mixed>} The tax in this refund, and the order meta keys to save
+ *                                                          (tax_refunded, tax_refunded_components; empty with no tax).
+ */
+function wpss_refund_tax_share( object $order, float $delta, bool $rest ): array {
+	$tax      = wpss_get_order_tax( $order );
+	$currency = (string) ( $order->currency ?? '' );
+	$total    = wpss_amount_to_minor_units( (float) ( $order->total ?? 0 ), $currency );
+	$now      = wpss_amount_to_minor_units( $delta, $currency );
+	if ( $tax['amount'] <= 0 || ! $tax['components'] || $total <= 0 || $now <= 0 ) {
+		return array(
+			'share' => 0.0,
+			'meta'  => array(),
+		);
+	}
+
+	$meta = $order->meta ?? array();
+	$meta = is_string( $meta ) ? (array) json_decode( $meta, true ) : (array) $meta;
+	$done = (array) ( $meta['tax_refunded_components'] ?? array() );
+	$left = array();
+	foreach ( $tax['components'] as $i => $component ) {
+		$left[ $i ] = max( 0, wpss_amount_to_minor_units( (float) ( $component['tax'] ?? 0 ), $currency ) - wpss_amount_to_minor_units( (float) ( $done[ $i ] ?? 0 ), $currency ) );
+	}
+	$all = array_sum( $left );
+	if ( $rest ) {
+		$share = $all;
+		$parts = $left;
+	} else {
+		// Integers, half up, on the currency's chargeable step (KWD: 10 fils), as wpss_percent_of_minor().
+		$step  = wpss_money_step_minor( $currency );
+		$units = intdiv( 2 * wpss_amount_to_minor_units( $tax['amount'], $currency ) * $now + $total * $step, 2 * $total * $step );
+		$units = min( intdiv( $all, $step ), $units );
+		$share = $units * $step;
+
+		// Share it over what each tax has left: whole steps first, the odd steps to the largest remainders.
+		$parts = array();
+		$rems  = array();
+		foreach ( $left as $i => $l ) {
+			$parts[ $i ] = $all > 0 ? intdiv( $units * $l, $all ) : 0;
+			$rems[ $i ]  = $all > 0 ? ( $units * $l ) % $all : 0;
+		}
+		arsort( $rems );
+		foreach ( array_slice( array_keys( $rems ), 0, $units - array_sum( $parts ) ) as $i ) {
+			++$parts[ $i ];
+		}
+		$parts = array_map( static fn( int $u ): int => $u * $step, $parts );
+	}
+	$after = array();
+	foreach ( $left as $i => $l ) {
+		$after[ $i ] = wpss_amount_from_minor_units( wpss_amount_to_minor_units( (float) ( $done[ $i ] ?? 0 ), $currency ) + $parts[ $i ], $currency );
+	}
+
+	return array(
+		'share' => wpss_amount_from_minor_units( $share, $currency ),
+		'meta'  => array(
+			'tax_refunded'            => wpss_amount_from_minor_units( wpss_amount_to_minor_units( (float) ( $meta['tax_refunded'] ?? 0 ), $currency ) + $share, $currency ),
+			'tax_refunded_components' => $after,
+		),
 	);
 }
 

@@ -566,8 +566,14 @@ class OrderService {
 			self::$gateway_results[ $order_id ] = $gateway;
 		}
 
+		// The refund's tax, tax by tax, recorded with the amount (wpss_refund_tax_share()).
+		$tax_share = wpss_refund_tax_share( $order, $delta, $delta >= $remaining );
+		$columns   = array( 'refunded_amount' => $cumulative );
+		if ( $tax_share['meta'] ) {
+			$columns['meta'] = (string) wp_json_encode( array_merge( $order->meta, $tax_share['meta'] ) );
+		}
 		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
-		$wpdb->update( $table, array( 'refunded_amount' => $cumulative ), array( 'id' => $order_id ), array( '%f' ), array( '%d' ) );
+		$wpdb->update( $table, $columns, array( 'id' => $order_id ), isset( $columns['meta'] ) ? array( '%f', '%s' ) : array( '%f' ), array( '%d' ) );
 
 		self::$refund_deltas[ $order_id ] = $delta;
 
@@ -601,9 +607,12 @@ class OrderService {
 			// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
 			$wpdb->update(
 				$table,
-				array( 'refunded_amount' => $order->refunded_amount ),
+				array(
+					'refunded_amount' => $order->refunded_amount,
+					'meta'            => (string) wp_json_encode( $order->meta ),
+				),
 				array( 'id' => $order_id ),
-				array( '%f' ),
+				array( '%f', '%s' ),
 				array( '%d' )
 			);
 
