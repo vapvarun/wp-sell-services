@@ -57,11 +57,11 @@
    --wpss-category-color on the card, so a theme can pick it up anywhere; here
    it tints the icon and gives a featured card an accent edge. Falls back to the
    design-system border when a term has no colour set. */
-.wpss-category-card { border-inline-start: 3px solid transparent; }
 .wpss-category-card .wpss-category-icon,
 .wpss-category-card .wpss-category-icon .wpss-icon,
 .wpss-category-card .wpss-category-icon .dashicons { color: var(--wpss-category-color, var(--wpss-primary-accent)); }
-.wpss-category-card--featured { border-inline-start-color: var(--wpss-category-color, var(--wpss-primary-accent)); }
+/* Only a featured card gets the accent edge; every other card keeps its own border on all four sides. */
+.wpss-category-card.wpss-category-card--featured { border-inline-start: 3px solid var(--wpss-category-color, var(--wpss-primary-accent)); }
 
 /* Seller-tier badges in dark mode.
    This file defines the tier palette but carried no dark block, so a badge kept
