@@ -114,6 +114,11 @@ class RateLimiter {
 			'requests' => 3,
 			'window'   => 600,
 		),
+		// Checkout quotes that send a new VAT number to VIES (POST /payments/quote is public), per user or IP.
+		'vat_check'            => array(
+			'requests' => 10,
+			'window'   => 600,
+		),
 		'default'              => array(
 			'requests' => 60,
 			'window'   => 60,

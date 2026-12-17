@@ -268,6 +268,12 @@ class PaymentController extends RestController {
 			$address[ $key ] = null !== $typed ? sanitize_text_field( (string) $typed ) : ( get_current_user_id() ? (string) get_user_meta( get_current_user_id(), $key, true ) : '' );
 		}
 
+		// The route is public and a new VAT number costs a call to VIES (up to 10 s), so those are limited per
+		// user or IP. Refused, not priced as unverified: an unverified number would be reverse-charged.
+		if ( '' !== $address['billing_gst'] && wpss_vat_number_needs_lookup( $address['billing_gst'], $country ) && \WPSellServices\Core\RateLimiter::check_and_track( 'vat_check', get_current_user_id() ?: null ) ) {
+			return new WP_Error( 'wpss_rate_limited', __( 'Too many VAT number checks. Please wait a few minutes and try again.', 'wp-sell-services' ), array( 'status' => 429 ) );
+		}
+
 		$params = \WPSellServices\Checkout\CheckoutIntentService::request_from_post( wp_slash( $request->get_params() ) );
 		$lines  = array();
 		wpss_tax_quote_address( $address );

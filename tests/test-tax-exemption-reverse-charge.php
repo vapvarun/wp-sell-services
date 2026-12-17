@@ -10,6 +10,7 @@
  * 4. An owner-marked exempt buyer pays no tax; a member cannot mark themselves.
  * 5. The order records why, with the number and the check; its milestones stay untaxed and say why.
  * 6. The checkout quote prices the typed number and shows the reason.
+ * 7. The public quote limits fresh VIES lookups per user or IP (10 per 10 minutes).
  *
  * Fails on 2.0.0: none of these functions exist and every buyer is taxed.
  *
@@ -205,6 +206,28 @@ try {
 	);
 	$res = rest_do_request( $req )->get_data();
 	$check( 'quote: typed VAT number reverse-charges, the line says why, nothing saved', 0.0 === (float) ( $res['tax'] ?? -1 ) && false !== strpos( (string) ( $res['tax_line']['note'] ?? '' ), 'Reverse charge' ) && '' === get_user_meta( $buyer, 'billing_gst', true ), wp_json_encode( $res ) );
+
+	// 7. The public quote cannot be used to make VIES calls without end: new numbers are limited per user.
+	$vies     = array( 'valid' => true );
+	$statuses = array();
+	$before   = $calls;
+	for ( $i = 10; $i < 22; $i++ ) {
+		$fresh( 'DE1000000' . $i );
+		$req = new WP_REST_Request( 'POST', '/wpss/v1/payments/quote' );
+		$req->set_body_params(
+			array(
+				'service_id'      => (int) $service->ID,
+				'billing_country' => 'DE',
+				'billing_gst'     => 'DE1000000' . $i,
+			)
+		);
+		$statuses[] = rest_do_request( $req )->get_status();
+	}
+	$check( 'quote: 10 new VAT numbers are checked, the 11th is refused (429) without a VIES call', 10 === count( array_filter( $statuses, static fn( $st ) => 200 === $st ) ) && 429 === end( $statuses ) && 10 === $calls - $before, wp_json_encode( $statuses ) . ' calls ' . ( $calls - $before ) );
+	\WPSellServices\Core\RateLimiter::clear( 'vat_check', $buyer );
+	for ( $i = 10; $i < 22; $i++ ) {
+		$fresh( 'DE1000000' . $i );
+	}
 } finally {
 	remove_filter( 'pre_http_request', $answer, 10 );
 	foreach ( array( 'DE123456789', 'DE111111111', 'DE222222222', 'DE333333333' ) as $number ) {

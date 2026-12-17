@@ -523,6 +523,23 @@ function wpss_vat_number_check( string $number, string $country ): array {
 }
 
 /**
+ * Would checking this number call VIES: it passes the format and has no answer cached yet?
+ *
+ * @since 2.1.0
+ *
+ * @param string $number  The number as typed.
+ * @param string $country The buyer's billing country.
+ * @return bool
+ */
+function wpss_vat_number_needs_lookup( string $number, string $country ): bool {
+	if ( ! in_array( strtoupper( $country ), wpss_eu_countries(), true ) || ! wpss_vat_number_format_ok( $number, $country ) ) {
+		return false;
+	}
+	$prefix = wpss_vat_prefix( $country );
+	return false === get_transient( 'wpss_vies_' . md5( $prefix . substr( wpss_vat_number_normalise( $number ), strlen( $prefix ) ) ) );
+}
+
+/**
  * What a sale says about the buyer's EU VAT number: why tax is charged, or that it could not be checked.
  *
  * @since 2.1.0
