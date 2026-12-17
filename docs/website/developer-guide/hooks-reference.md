@@ -10,9 +10,9 @@ Every hook fired by WP Sell Services and WP Sell Services Pro, taken from
 source rather than maintained by hand. `hooks-filters.md` is the readable
 guide; this is the complete index.
 
-**609 hooks** across **833** firing sites.
+**616 hooks** across **840** firing sites.
 
-## Actions (312)
+## Actions (313)
 
 | Hook | Args | Fired from | Description |
 |---|---|---|---|
@@ -151,8 +151,6 @@ guide; this is the complete index.
 | `wpss_milestone_revision_requested` | 5 | `src/Services/MilestoneService.php` | Fires when a buyer sends a milestone phase back for changes. |
 | `wpss_milestone_submitted` | 4 | `src/Services/MilestoneService.php` |  |
 | `wpss_modules_changed` | 1 | `src/functions/modules.php` | Fires after feature modules are switched on or off. |
-| `wpss_country_states` | 2 | `src/functions/billing.php` | Filter a country's states (code => name) for the tax rules and billing state pickers. |
-| `wpss_money_step_minor` | 2 | `src/functions/tax.php` | Filter the chargeable step of a currency in minor units (10 for three-decimal currencies). |
 | `wpss_mycred_balance_changed` | 3 | `src/Integrations/Wallets/MyCredProvider.php` **[PRO]** | Fires after MyCred balance changes for WPSS. |
 | `wpss_new_order_message` | 3 | `src/Services/ConversationService.php` | Fires for email notification on a new order chat message. |
 | `wpss_no_requests_content` | 0 | `templates/content-no-requests.php` | Hook: wpss_no_requests_content |
@@ -162,6 +160,7 @@ guide; this is the complete index.
 | `wpss_offline_order_created` | 2 | `src/Integrations/Gateways/OfflineGateway.php` | Fires when an order is put on the offline rail, new or existing. |
 | `wpss_offline_order_paid` | 3 | `src/Services/ManualPaymentService.php` | Fires when an order paid outside the site is marked paid. |
 | `wpss_order_auto_refunded` | 3 | `src/Services/OrderWorkflowManager.php` | Fires when an auto-refund is processed successfully. |
+| `wpss_order_billing_revised` | 4 | `src/Services/InvoiceService.php` | Fires when an owner revises the buyer's details on an issued invoice. |
 | `wpss_order_cancelled` | 2 | `src/Services/OrderWorkflowManager.php` | Fires when order is cancelled. |
 | `wpss_order_completed` | 2 | `src/Services/OrderWorkflowManager.php` | Fires when order is completed. |
 | `wpss_order_created` | 2 | `src/functions/orders.php` | Fires after a service order is created, on every e-commerce rail. |
@@ -289,9 +288,6 @@ guide; this is the complete index.
 | `wpss_standalone_order_complete` | 1 | `src/Integrations/Standalone/StandaloneOrderProvider.php` | Fires when a standalone order is completed. |
 | `wpss_stripe_refund_processed` | 2 | `src/Integrations/Stripe/StripeGateway.php` | Fires when a Stripe refund is processed. |
 | `wpss_stripe_webhook_received` | 3 | `src/Integrations/Stripe/StripeGateway.php` *(+1 more)* | Fires when a Stripe webhook event is received. |
-| `wpss_tax_components` | 2 | `src/functions/tax.php` | Filter the taxes one sale is charged (name, rate, compound). Runs only while tax is on. |
-| `wpss_tax_exemption` | 2 | `src/functions/tax.php` | Filter why a sale is charged no tax: `''`, `'exempt'` or `'reverse_charge'`. Return `'exempt'` for buyers the owner cannot mark one by one (a school's accounts). |
-| `wpss_tax_rate` | 2 | `src/functions/tax.php` | Filter the tax rate for one sale, with the buyer, vendor, item and billing context. Runs last, only while tax is on. |
 | `wpss_terawallet_recharged` | 2 | `src/Integrations/Wallets/TeraWalletProvider.php` **[PRO]** | Fires when TeraWallet recharge is complete. |
 | `wpss_tip_order_created` | 4 | `src/Services/TippingService.php` | Fires when a pending-payment tip order is created and awaits the buyer's gateway charge. |
 | `wpss_tip_sent` | 6 | `src/Services/TippingService.php` | Fires after a paid tip has been credited to the vendor's wallet. |
@@ -334,7 +330,7 @@ guide; this is the complete index.
 | `wpss_wizard_pricing_after` | 1 | `src/Frontend/ServiceWizard.php` | Fires after the pricing tiers in the wizard's Pricing step. |
 | `wpss_wizard_save_service_meta` | 2 | `src/Frontend/ServiceWizard.php` | Fires after the wizard persists service meta. |
 
-## Filters (299)
+## Filters (303)
 
 | Hook | Args | Fired from | Description |
 |---|---|---|---|
@@ -389,13 +385,14 @@ guide; this is the complete index.
 | `wpss_checkout_creates_accounts` | 1 | `src/functions/billing.php` | Filter whether checkout creates an account for a logged-out buyer. |
 | `wpss_checkout_gateways` | 2 | `src/functions/payments.php` | Filter the payment methods a new checkout offers. |
 | `wpss_checkout_slug` | 1 | `src/Integrations/Standalone/StandaloneAdapter.php` | Filter the checkout URL slug. |
-| `wpss_checkout_tax_rate` | 3 | `src/functions/tax.php` | Deprecated in 2.1.0: use `wpss_tax_rate`. Still applied, only while tax is on. |
+| `wpss_checkout_tax_rate` | 3 | `src/functions/tax.php` | Filter the taxes one sale is charged: name + rate pairs, each on the price, or with `compound` on the price plus the taxes before it. Runs only while tax is on, |
 | `wpss_cloud_upload_max_bytes` | 1 | `src/functions/order-files.php` | Filter the largest file uploaded to a storage bucket. |
 | `wpss_cloudflare_ip_ranges` | 1 | `src/functions/security.php` | Filters Cloudflare's address ranges. Update when Cloudflare publishes new ones. |
 | `wpss_commission_base_amount` | 3 | `src/Services/CommissionService.php` | Filters the base amount used for commission calculation. |
 | `wpss_commission_fee` | 4 | `src/Services/CommissionService.php` | Filters the platform fee AMOUNT for an order. |
 | `wpss_commission_rate` | 4 | `src/Services/CommissionService.php` *(+1 more)* | Filter the commission rate for a specific order. |
 | `wpss_countries` | 1 | `src/functions/billing.php` | Filter the billing country list. |
+| `wpss_country_states` | 2 | `src/functions/billing.php` | Filter a country's states for the state pickers. |
 | `wpss_currencies` | 1 | `src/functions/money.php` | Filter supported currencies. |
 | `wpss_currency` | 1 | `src/functions/money.php` | Filter the default currency. |
 | `wpss_currency_decimals` | 2 | `src/functions/money.php` | Filter the number of decimal places for a currency. |
@@ -463,6 +460,7 @@ guide; this is the complete index.
 | `wpss_messages_per_page` | 2 | `templates/dashboard/sections/messages.php` | Filter how many conversations one page of the messages list shows. |
 | `wpss_min_service_price` | 1 | `src/Frontend/ServiceWizard.php` *(+1 more)* |  |
 | `wpss_modules` | 1 | `src/functions/modules.php` | Register feature modules. |
+| `wpss_money_step_minor` | 2 | `src/functions/tax.php` | Filter the chargeable step of a currency, in minor units. |
 | `wpss_no_requests_message` | 1 | `templates/content-no-requests.php` | Template: No Requests Found |
 | `wpss_no_services_message` | 1 | `templates/content-no-services.php` |  |
 | `wpss_notification_email_content` | 4 | `src/Services/NotificationService.php` | Filter email content before sending. |
@@ -580,7 +578,7 @@ guide; this is the complete index.
 | `wpss_settings_currencies` | 1 | `src/Admin/Settings.php` | Filter the currencies available in the Settings currency dropdown. |
 | `wpss_settings_sections` | 1 | `src/functions/urls.php` | Filter the known admin settings sections. |
 | `wpss_settings_tabs` | 1 | `src/Admin/Settings.php` | Filter the settings tabs. |
-| `wpss_should_reverse_vendor_earnings` | 2 | `src/Services/OrderWorkflowManager.php` | Filters whether the vendor's wallet earnings should be reversed. |
+| `wpss_should_reverse_vendor_earnings` | 2 | `src/Services/OrderWorkflowManager.php` |  |
 | `wpss_show_mini_cart` | 1 | `src/Frontend/Frontend.php` | Filter whether the floating mini-cart renders on the current request. |
 | `wpss_show_powered_by` | 1 | `src/Frontend/UnifiedDashboard.php` | Filters whether the "Powered by WP Sell Services" footer credit is rendered on the frontend dashboard. |
 | `wpss_signup_closed_message` | 1 | `src/functions/urls.php` | Filter the message shown where sign-up is closed. |
@@ -597,6 +595,9 @@ guide; this is the complete index.
 | `wpss_stripe_payment_intent_args` | 3 | `src/Integrations/Stripe/StripeGateway.php` | Filter Stripe PaymentIntent parameters before creation. |
 | `wpss_stripe_refund_args` | 5 | `src/Integrations/Stripe/StripeGateway.php` | Filter the Stripe refund request arguments. |
 | `wpss_suppress_theme_title` | 1 | `src/Frontend/ShellHeader.php` | Filter whether the active theme's entry-title is suppressed on the current plugin-shell surface. |
+| `wpss_tax_components` | 2 | `src/functions/tax.php` | Filter the taxes one sale is charged: name + rate pairs, each on the price, or with `compound` on the price plus the taxes before it. Runs only while tax is on, |
+| `wpss_tax_exemption` | 2 | `src/functions/tax.php` | Filter why a sale is charged no tax. Runs while tax is on. |
+| `wpss_tax_rate` | 2 | `src/functions/tax.php` | Filter the tax rate for one sale. Runs last and only while tax is on, for rules the settings cannot express: a tax-exempt buyer, a rate per service or vendor, a |
 | `wpss_template_args` | 2 | `src/functions/templates.php` *(+1 more)* |  |
 | `wpss_terms_page_slugs` | 1 | `src/Core/Activator.php` | Filters the slugs searched when auto-mapping an existing terms page. |
 | `wpss_three_decimal_currencies` | 1 | `src/functions/money.php` | Filter the list of three-decimal currency codes. |
@@ -610,8 +611,8 @@ guide; this is the complete index.
 | `wpss_use_fullwidth_template` | 1 | `src/Frontend/TemplateLoader.php` *(+1 more)* | Filter whether plugin pages use the full-width template. |
 | `wpss_use_theme_colors` | 1 | `src/functions/templates.php` | Filters whether marketplace colours follow the host theme. |
 | `wpss_user_can_feature_service` | 2 | `src/functions/services.php` | Filter who may mark a service as Featured. |
-| `wpss_vat_check_status` | 3 | `src/functions/tax.php` | Filter the VIES answer for an EU VAT number: `valid`, `invalid` or `not_verified` (prefix, digits). |
 | `wpss_validate_add_to_cart` | 4 | `src/API/CartController.php` | Validates whether a service can be added to the cart. |
+| `wpss_vat_check_status` | 3 | `src/functions/tax.php` | Filter the VIES answer for a number: valid, invalid or not_verified. Any other value is invalid. |
 | `wpss_vendor_benefit_listings_copy` | 2 | `templates/partials/vendor-benefits.php` | Filter the service-count promise on the Become a Vendor page. |
 | `wpss_vendor_can_create_service` | 2 | `src/Frontend/ServiceWizard.php` *(+4 more)* |  |
 | `wpss_vendor_is_on_vacation` | 2 | `src/Models/VendorProfile.php` | Check if vendor is on vacation. |
