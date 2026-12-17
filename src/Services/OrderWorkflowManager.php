@@ -1097,7 +1097,9 @@ class OrderWorkflowManager {
 		// orders it covers, plus anything already parked for them.
 		$recorded = array_sum( array_map( static fn( ServiceOrder $o ): float => wpss_get_order_refunded_amount( $o ), $orders ) );
 		$parked   = $named ? 0.0 : PendingRefundService::outstanding( array_keys( $orders ) );
-		$delta    = ! empty( $context['cumulative'] ) ? round( $amount - $recorded - $parked, $decimals ) : round( $amount, $decimals );
+		// Added and subtracted in minor units, so the running total is exact.
+		$amount_m = wpss_amount_to_minor_units( $amount, $currency );
+		$delta    = wpss_amount_from_minor_units( ! empty( $context['cumulative'] ) ? $amount_m - wpss_amount_to_minor_units( $recorded, $currency ) - wpss_amount_to_minor_units( $parked, $currency ) : $amount_m, $currency );
 
 		if ( $delta <= 0 ) {
 			wpss_log( sprintf( '"%s" refund %s on %s is already recorded (%s of it); nothing to add.', $gateway, $refund_id, $transaction_id, (string) $recorded ), 'info' );
@@ -1131,7 +1133,7 @@ class OrderWorkflowManager {
 		$order = $first;
 		$seen  = '' !== $refund_id ? (array) wpss_get_order_provider()->get_item_meta( $oid, '_wpss_gateway_refund_ids' ) : array();
 		$total = (float) $order->total;
-		$new   = round( $recorded + $delta, $decimals );
+		$new   = wpss_amount_from_minor_units( wpss_amount_to_minor_units( $recorded, $currency ) + wpss_amount_to_minor_units( $delta, $currency ), $currency );
 
 		if ( ServiceOrder::STATUS_REFUNDED === $order->status || in_array( $refund_id, $seen, true ) ) {
 			wpss_log( sprintf( 'Order %d: "%s" refund %s already recorded (%s of %s refunded); skipped.', $oid, $gateway, $refund_id, (string) $recorded, (string) $total ), 'info' );
@@ -1500,8 +1502,8 @@ class OrderWorkflowManager {
 			// would erase real earnings from every report.
 			$commission_fields = $is_partial
 				? array(
-					'vendor_earnings' => round( $full_earnings - $vendor_earnings, $decimals ),
-					'platform_fee'    => round( (float) ( $order->platform_fee ?? 0 ) - $platform_fee, $decimals ),
+					'vendor_earnings' => wpss_amount_from_minor_units( wpss_amount_to_minor_units( $full_earnings, (string) $currency ) - wpss_amount_to_minor_units( $vendor_earnings, (string) $currency ), (string) $currency ),
+					'platform_fee'    => wpss_amount_from_minor_units( wpss_amount_to_minor_units( (float) ( $order->platform_fee ?? 0 ), (string) $currency ) - wpss_amount_to_minor_units( $platform_fee, (string) $currency ), (string) $currency ),
 				)
 				: array(
 					'vendor_earnings' => null,

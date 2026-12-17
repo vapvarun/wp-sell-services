@@ -15,8 +15,9 @@
  *   MR2  round(), floor(), ceil() or intdiv() in a money file: a gateway, integration, money,
  *        tax, order, earnings or commission file (see scan()), or any file that uses the money
  *        helpers. A new amount is rounded once, where it is created, to its currency's own decimals:
- *        round( $x, wpss_get_currency_decimals( $c ) ) (or a $dec / $decimals holding it) is not
- *        flagged; round( $x, 2 ), round( $x ), floor() and ceil() on money are.
+ *        round( $x, wpss_get_currency_decimals( $c ) ) (or a $dec / $decimals holding it) is
+ *        allowed only in a function listed in CREATION_SITES below; round( $x, 2 ), round( $x ),
+ *        floor() and ceil() on money are always flagged.
  *
  *   MR3  In a money file, a comparison (<, >, <=, >=, ==, !=, ===, !==) of two amounts, where a
  *        side names money (amount, price, total, refund, paid, tax, discount, subtotal,
@@ -35,6 +36,40 @@
  * Usage:  php bin/check-money-rounding.php [plugin-dir]
  * Exit:   0 clean, 1 findings, 2 usage error.
  */
+
+/*
+ * Where round( $x, <currency decimals> ) is allowed: the places an amount is created, and nowhere else (BN QA's
+ * condition for the WPSS deviation, 2026-12-17). Keyed by function, so line moves do not churn it. Adding one is a
+ * review point: a sum or a difference of amounts that already exist is added in minor units instead.
+ */
+const CREATION_SITES = array(
+	// An amount created: a price times a quantity, a percentage share, a commission split, tax met at checkout.
+	'CheckoutIntentService::price_service_line',
+	'CheckoutIntentService::price_sub_order',
+	'wpss_price_addons',
+	'wpss_sanitize_package_express',   // An express price typed by a vendor.
+	'wpss_order_tax_meta',
+	'wpss_get_reorder_plan',           // A reorder's price, worked out from the old order's unit price.
+	'CommissionService::net_locked_breakdown', // The split scaled by the share kept.
+	'TippingService::credit_tip_on_payment_complete', // The owner's tip rate applied to the tip.
+	'OrderWorkflowManager::reverse_order_earnings',   // The fee share a partial refund reverses.
+	'RepairCommand::stripe_tax',       // An amount arriving from Stripe.
+	'RepairCommand::repair_order',     // A double-taxed order re-split at its locked rate.
+	'SubscriptionManager::enforce_plan_override_fee', // Pro: the plan's rate applied on the fee seam.
+	'EDDOrderProvider::get_package_price', // Pro: a package price read for EDD.
+	'WCOrderProvider::get_sellable_items', // Pro: amounts arriving from WooCommerce.
+	'WCOrderProvider::handle_order_refunded',
+	'WCOrderProvider::handle_order_processed',
+	// A report or wire figure made once from the database: a SQL SUM of products, cut to the currency at the edge.
+	'OrderRepository::get_revenue',
+	'wpss_rest_money',
+	'TippingController::get_vendor_tips_total',
+	'VendorAnalyticsController::vendor_overview',
+	'VendorAnalyticsController::vendor_revenue',
+	// Demo data, created by the seeder.
+	'MarketplaceSeeder::seed_wallet_ledger',
+	'MarketplaceSeeder::seed_withdrawals',
+);
 
 const ALLOWED = array(
 	'wpss_amount_to_minor_units',   // A major-unit amount to integer minor units: the one conversion.
@@ -189,6 +224,14 @@ function scan( string $src, string $rel ): array {
 		if ( in_array( $where, ALLOWED, true ) ) {
 			continue;
 		}
+		if ( 'MR2 creation' === $rule ) {
+			// A round to the currency's decimals is allowed only where an amount is created: listed, so a reviewer sees
+			// the list grow in the diff and can refuse one that rounds a sum.
+			if ( in_array( '' !== $where ? $where : $rel, CREATION_SITES, true ) ) {
+				continue;
+			}
+			$rule = 'MR2 round( currency decimals ) outside CREATION_SITES';
+		}
 		$line = $t[2];
 		if ( isset( $marked[ $line ] ) || isset( $marked[ $line - 1 ] ) ) {
 			continue;
@@ -244,7 +287,7 @@ function rule_for( array $tokens, int $i, bool $money_file ): string {
 	if ( $money_file && in_array( $name, array( 'round', 'floor', 'ceil', 'intdiv' ), true ) ) {
 		// round() to the currency's own decimals is the one rounding an amount gets where it is created (a price
 		// times a quantity, a share): the same value as the minor-unit round trip. A fixed count is the bug.
-		return 'round' === $name && 1 === preg_match( '/wpss_get_currency_decimals|\$\w*dec(imals)?\b/', argument_text( $tokens, $next, 2 ) ) ? '' : 'MR2';
+		return 'round' === $name && 1 === preg_match( '/wpss_get_currency_decimals|\$\w*dec(imals)?\b/', argument_text( $tokens, $next, 2 ) ) ? 'MR2 creation' : 'MR2';
 	}
 	return '';
 }

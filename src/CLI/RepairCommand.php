@@ -282,9 +282,10 @@ class RepairCommand extends WP_CLI_Command {
 		}
 
 		if ( $commission && $credited && ! $connect ) {
-			$delta = round( (float) $commission['vendor_earnings'] - (float) $credited->amount, $decimals );
+			$delta_m = wpss_amount_to_minor_units( (float) $commission['vendor_earnings'], (string) $order->currency ) - wpss_amount_to_minor_units( (float) $credited->amount, (string) $order->currency );
+			$delta   = wpss_amount_from_minor_units( $delta_m, (string) $order->currency );
 
-			if ( abs( $delta ) > 0 ) {
+			if ( 0 !== $delta_m ) {
 				$balance = (float) wpss_get_ledger_balance( (int) $order->vendor_id, true );
 
 				wpss_insert_ledger_row(
