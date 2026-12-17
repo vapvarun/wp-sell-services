@@ -54,12 +54,18 @@ $id   = $repo->create(
 		'name'       => 'QA-FLAT-SUB',
 		'rule_type'  => 'volume',
 		'priority'   => -1000,
-		'is_active'  => 1,
+		// Stored switched off, so a real checkout on this shared site never meets it; this request alone
+		// reads it as active (query filter below).
+		'is_active'  => 0,
 		'conditions' => array( 'min_earnings' => 0.01 ),
 		'rate_type'  => 'flat',
 		'rate'       => 15,
 	)
 );
+
+$see_it = static fn( string $sql ): string => false !== strpos( $sql, 'wpss_pro_commission_rules' ) ? str_replace( 'WHERE is_active = 1', 'WHERE ( is_active = 1 OR id = ' . (int) $id . ' )', $sql ) : $sql;
+add_filter( 'query', $see_it );
+wp_cache_set_last_changed( CommissionRuleRepository::CACHE_GROUP );
 
 try {
 	$check( 'the flat rule was created', $id > 0 );
@@ -81,7 +87,9 @@ try {
 		echo "SKIP  no published service by this vendor for the manual-order case\n";
 	}
 } finally {
+	remove_filter( 'query', $see_it );
 	$repo->delete( $id );
+	wp_cache_set_last_changed( CommissionRuleRepository::CACHE_GROUP );
 }
 
 echo $fails ? "{$fails} FAILED\n" : "All passed\n";

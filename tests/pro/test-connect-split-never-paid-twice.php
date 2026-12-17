@@ -7,8 +7,11 @@
  *     early, so connect_transfer_id stayed empty and completion credited the wallet in full.
  * (b) Pro off (or failing) at completion: only Pro's listener wrote the offsetting debit.
  * The PaymentIntent now decides (a), and Free writes the offset itself, so (b) holds with Pro off.
+ * (c) A tip on a split order: tips, extensions and milestones credit the wallet themselves and only fire
+ *     wpss_commission_recorded, so Free's offset listens there (ponytail review of 3d0dc05f).
  *
- * Runs in a rolled-back transaction; Stripe is faked with pre_http_request.
+ * The services under test open their own transactions, which commit any outer one, so this test deletes
+ * the rows it made by hand in finally. Stripe is faked with pre_http_request.
  *
  * Run: wp eval-file tests/pro/test-connect-split-never-paid-twice.php
  *
@@ -54,10 +57,11 @@ add_filter( 'pre_http_request', $fake, 10, 3 );
 $connect_option = 'wpss_pro_stripe_connect_enabled'; // ConnectPaymentProcessor::CONNECT_ENABLED_OPTION (private).
 $was_enabled    = get_option( $connect_option );
 
-$wpdb->query( 'START TRANSACTION' ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery
+$made = array();
 try {
 	$wpdb->insert( $orders, array( 'order_number' => 'QA-CS-' . wp_generate_password( 6, false ), 'customer_id' => 1, 'vendor_id' => $vendor, 'service_id' => 0, 'status' => 'completed', 'subtotal' => 100, 'total' => 100, 'currency' => wpss_get_currency(), 'payment_method' => 'stripe', 'payment_status' => 'paid', 'transaction_id' => $pi, 'created_at' => current_time( 'mysql', true ), 'updated_at' => current_time( 'mysql', true ) ) ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery
 	$order_id = (int) $wpdb->insert_id;
+	$made[]   = $order_id;
 
 	// Door (a): the owner switched Connect off after the buyer paid a split charge.
 	update_option( $connect_option, false );
@@ -65,14 +69,12 @@ try {
 	$dest = (string) $wpdb->get_var( $wpdb->prepare( "SELECT connect_transfer_id FROM {$orders} WHERE id = %d", $order_id ) ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery, WordPress.DB.PreparedSQL.InterpolatedNotPrepared
 	$check( '(a) Connect off: the split the intent records is still noted on the order', 'acct_QA_SPLIT' === $dest, "'{$dest}'" );
 
-	// Door (b): Pro's listeners are gone when the order completes.
-	$saved = $GLOBALS['wp_filter']['wpss_commission_recorded'] ?? null;
+	// Door (b): Pro's listeners are gone when the order completes; Free's own offset listener stays.
+	$saved_recorded = $GLOBALS['wp_filter']['wpss_commission_recorded'] ?? null;
 	remove_all_actions( 'wpss_commission_recorded' );
+	add_action( 'wpss_commission_recorded', array( CommissionService::class, 'offset_connect_split' ), 5, 3 );
 	( new CommissionService() )->record( $order_id );
 	( new CommissionService() )->record( $order_id ); // A replay.
-	if ( null !== $saved ) {
-		$GLOBALS['wp_filter']['wpss_commission_recorded'] = $saved;
-	}
 
 	$rows = $wpdb->get_results( $wpdb->prepare( "SELECT type, amount FROM {$ledger} WHERE reference_id = %d AND reference_type IN ( 'order', 'connect_transfer' )", $order_id ) ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery, WordPress.DB.PreparedSQL.InterpolatedNotPrepared
 	$by   = array();
@@ -103,8 +105,24 @@ try {
 	if ( null !== $saved ) {
 		$GLOBALS['wp_filter']['wpss_should_reverse_vendor_earnings'] = $saved;
 	}
+
+	// (c) A tip Stripe split to the vendor: TippingService credits it and fires wpss_commission_recorded.
+	$wpdb->insert( $orders, array( 'order_number' => 'QA-CS-TIP-' . wp_generate_password( 6, false ), 'customer_id' => 1, 'vendor_id' => $vendor, 'service_id' => 0, 'platform' => 'tip', 'status' => 'completed', 'subtotal' => 10, 'total' => 10, 'currency' => wpss_get_currency(), 'payment_method' => 'stripe', 'payment_status' => 'paid', 'transaction_id' => $pi, 'connect_transfer_id' => 'acct_QA_SPLIT', 'created_at' => current_time( 'mysql', true ), 'updated_at' => current_time( 'mysql', true ) ) ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery
+	$tip_id = (int) $wpdb->insert_id;
+	$made[] = $tip_id;
+	wpss_insert_ledger_row( array( 'user_id' => $vendor, 'type' => \WPSellServices\Services\TippingService::TYPE_TIP, 'amount' => 9.0, 'reference_type' => 'order', 'reference_id' => $tip_id ) );
+	do_action( 'wpss_commission_recorded', $tip_id, array( 'vendor_earnings' => 9.0 ), $vendor );
+	$tip_net = (float) $wpdb->get_var( $wpdb->prepare( "SELECT COALESCE( SUM( CASE WHEN type IN ( " . wpss_get_ledger_debit_types_sql() . " ) THEN -amount ELSE amount END ), 0 ) FROM {$ledger} WHERE user_id = %d AND reference_id = %d AND reference_type IN ( 'order', 'connect_transfer' )", $vendor, $tip_id ) ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery, WordPress.DB.PreparedSQL.InterpolatedNotPrepared
+	$check( '(c) a split tip is offset too: the vendor nets 0 on it', abs( $tip_net ) < 0.001, (string) $tip_net );
 } finally {
-	$wpdb->query( 'ROLLBACK' ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery
+	if ( null !== ( $GLOBALS['wp_filter']['wpss_commission_recorded'] ?? null ) && isset( $saved_recorded ) ) {
+		$GLOBALS['wp_filter']['wpss_commission_recorded'] = $saved_recorded;
+	}
+	foreach ( $made as $id ) {
+		$wpdb->query( $wpdb->prepare( "DELETE FROM {$ledger} WHERE user_id = %d AND reference_id = %d AND ( reference_type IN ( 'order', 'tip', 'connect_transfer' ) OR reference_type LIKE 'order\\_refund\\_%%' )", $vendor, $id ) ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery, WordPress.DB.PreparedSQL.InterpolatedNotPrepared
+		$wpdb->delete( $orders, array( 'id' => $id ) ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery
+	}
+	( new \WPSellServices\Database\Repositories\VendorProfileRepository() )->sync_ledger_totals( $vendor );
 	update_option( $connect_option, $was_enabled );
 	remove_filter( 'pre_http_request', $fake, 10 );
 }

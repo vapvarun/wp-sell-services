@@ -257,12 +257,15 @@ class CommissionService {
 		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.InterpolatedNotPrepared
 		$existing = $wpdb->get_var(
 			$wpdb->prepare(
-				"SELECT id FROM {$transactions_table} WHERE reference_id = %d AND reference_type = 'order' AND type = 'order_earning'",
+				"SELECT amount FROM {$transactions_table} WHERE reference_id = %d AND reference_type = 'order' AND type = 'order_earning'",
 				$order_id
 			)
 		);
 
-		if ( $existing ) {
+		if ( null !== $existing ) {
+			// Already credited: make sure a split order is offset too, so an offset whose write failed heals here.
+			self::offset_connect_split( $order_id, array( 'vendor_earnings' => (float) $existing ), (int) $order->vendor_id );
+
 			return true;
 		}
 
@@ -307,14 +310,12 @@ class CommissionService {
 			return false;
 		}
 
-		self::offset_connect_split( $order, $commission );
-
 		/**
 		 * Fires when commission is recorded for an order.
 		 *
 		 * Extension point for payout rails that settle the vendor outside this
-		 * wallet. Stripe Connect's offset is written above by Free itself, so it
-		 * holds whether or not Pro is loaded.
+		 * wallet. Stripe Connect's offset listens here in Free itself
+		 * (offset_connect_split()), so it holds whether or not Pro is loaded.
 		 *
 		 * @param int   $order_id   Order ID.
 		 * @param array $commission Commission breakdown.
@@ -335,23 +336,27 @@ class CommissionService {
 	 * the share twice (Basecamp 10615768108). The ledger's unique (reference_type, reference_id, type) index
 	 * makes a replay a no-op and matches the rows Pro wrote before 2.1.0.
 	 *
+	 * Listens on wpss_commission_recorded (Plugin.php), which every credit path fires: the service order, a
+	 * tip, an extension and a milestone phase. Stripe splits those too, so offsetting only the service order
+	 * paid a split tip twice.
+	 *
 	 * @since 2.1.0
 	 *
-	 * @param object $order      Order row.
-	 * @param array  $commission Commission breakdown.
+	 * @param int   $order_id   Order (or sub-order) ID.
+	 * @param array $commission Commission breakdown; vendor_earnings is what was credited.
+	 * @param int   $vendor_id  Vendor credited.
 	 * @return void
 	 */
-	private static function offset_connect_split( object $order, array $commission ): void {
+	public static function offset_connect_split( int $order_id, array $commission, int $vendor_id ): void {
 		global $wpdb;
 
-		$destination = wpss_order_connect_destination( (int) $order->id );
+		$destination = wpss_order_connect_destination( $order_id );
 		$amount      = (float) ( $commission['vendor_earnings'] ?? 0 );
+		$order       = '' !== $destination && $amount > 0 ? wpss_get_order( $order_id ) : null;
 
-		if ( '' === $destination || $amount <= 0 ) {
+		if ( ! $order || $vendor_id <= 0 ) {
 			return;
 		}
-
-		$vendor_id = (int) $order->vendor_id;
 
 		$wpdb->query( 'START TRANSACTION' ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery
 

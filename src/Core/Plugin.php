@@ -3041,6 +3041,9 @@ final class Plugin {
 			4
 		);
 
+		// A credit Stripe Connect already paid to the vendor's Stripe account is offset, on every credit path.
+		add_action( 'wpss_commission_recorded', array( \WPSellServices\Services\CommissionService::class, 'offset_connect_split' ), 5, 3 );
+
 		// A vendor credit whose ledger write failed is retried (CommissionService::record(), Basecamp 10551463043).
 		add_action(
 			'wpss_retry_commission',

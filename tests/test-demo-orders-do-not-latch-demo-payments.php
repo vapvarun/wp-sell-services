@@ -8,7 +8,8 @@
  * transaction id (demo_txn_ from our sample data, demo- from the Demo Installer) and no longer
  * count; any order a real gateway took still does.
  *
- * Runs inside a transaction that is rolled back; every order and service it makes is undone.
+ * The two real functions are asked about this test's own rows only (a query filter adds an id list), so
+ * no existing order is touched or hidden; the rows it makes are deleted by id afterwards.
  *
  * Run: wp eval-file tests/test-demo-orders-do-not-latch-demo-payments.php
  *
@@ -26,7 +27,8 @@ $check = static function ( string $label, bool $ok, string $detail = '' ) use ( 
 };
 
 $orders = $wpdb->prefix . 'wpss_orders';
-$order  = static function ( string $method, ?string $txn ) use ( $wpdb, $orders ): void {
+$mine   = array();
+$order  = static function ( string $method, ?string $txn ) use ( $wpdb, $orders, &$mine ): void {
 	$wpdb->insert( // phpcs:ignore WordPress.DB.DirectDatabaseQuery
 		$orders,
 		array(
@@ -42,31 +44,42 @@ $order  = static function ( string $method, ?string $txn ) use ( $wpdb, $orders 
 			'created_at'     => current_time( 'mysql', true ),
 		)
 	);
+	$mine[] = (int) $wpdb->insert_id;
 };
+$asked = array();
+$scope = static function ( string $sql ) use ( $orders, &$asked ): string {
+	if ( $asked && 0 === strpos( ltrim( $sql ), "SELECT 1 FROM {$orders}" ) ) {
+		$sql = preg_replace( '/LIMIT 1\s*$/', 'AND id IN ( ' . implode( ',', array_map( 'intval', $asked ) ) . ' ) LIMIT 1', $sql );
+	}
+	return $sql;
+};
+add_filter( 'query', $scope );
 
-$wpdb->query( 'START TRANSACTION' ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery
 try {
-	// Only this test's rows are visible to the question: hide every existing order inside the transaction.
-	$wpdb->query( "DELETE FROM {$orders}" ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery
 	$order( 'standalone', 'demo_txn_' . wp_generate_password( 12, false ) ); // Our sample data before 2.0.0.
 	$order( 'manual', 'demo-123' );                                          // Demo Installer.
 	$order( 'test', 'demo_txn_' . wp_generate_password( 12, false ) );       // Our sample data since 2.0.0.
+	$asked = $mine;
 	$check( 'sample orders (standalone, installer manual, test) do not make the store live', ! wpss_store_has_real_order() );
 	$check( '  and are found as the sample rows 2.0.0 counted, which the upgrade repairs', wpss_has_legacy_demo_orders() );
 
 	$order( 'stripe', 'pi_' . wp_generate_password( 12, false ) );
+	$asked = $mine;
 	$check( 'a payment a real gateway took counts', wpss_store_has_real_order() );
 
-	$wpdb->query( "DELETE FROM {$orders}" ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery
 	$order( 'offline', 'offline_manual_1' );
+	$asked = array( end( $mine ) );
 	$check( 'a real offline payment counts', wpss_store_has_real_order() );
 	$check( '  and is not taken for a sample row', ! wpss_has_legacy_demo_orders() );
 
-	$wpdb->query( "DELETE FROM {$orders}" ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery
 	$order( 'offline', null );
+	$asked = array( end( $mine ) );
 	$check( 'a real order with no transaction id yet counts (as on 2.0.0)', wpss_store_has_real_order() );
 } finally {
-	$wpdb->query( 'ROLLBACK' ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery
+	remove_filter( 'query', $scope );
+	foreach ( $mine as $id ) {
+		$wpdb->delete( $orders, array( 'id' => $id ) ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery
+	}
 }
 
 echo $fails ? "{$fails} FAILED\n" : "All passed\n";
