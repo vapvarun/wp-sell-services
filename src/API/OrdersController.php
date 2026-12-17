@@ -464,6 +464,33 @@ class OrdersController extends RestController {
 			)
 		);
 
+		// The tax report (owner only: it lists buyers' tax numbers). Same numbers as Sell Services > Tax report.
+		register_rest_route(
+			$this->namespace,
+			'/' . $this->rest_base . '/tax-report',
+			array(
+				array(
+					'methods'             => WP_REST_Server::READABLE,
+					'callback'            => array( $this, 'get_tax_report' ),
+					'permission_callback' => 'wpss_rest_require_admin',
+					'args'                => array(
+						'first' => array(
+							'description' => __( 'First day of the period, Y-m-d, in the site timezone.', 'wp-sell-services' ),
+							'type'        => 'string',
+							'format'      => 'date',
+							'required'    => true,
+						),
+						'last'  => array(
+							'description' => __( 'Last day of the period, Y-m-d, included.', 'wp-sell-services' ),
+							'type'        => 'string',
+							'format'      => 'date',
+							'required'    => true,
+						),
+					),
+				),
+			)
+		);
+
 		// The owner corrects the buyer's details on an issued invoice; amounts never change.
 		register_rest_route(
 			$this->namespace,
@@ -506,6 +533,70 @@ class OrdersController extends RestController {
 						),
 					),
 				),
+			)
+		);
+	}
+
+	/**
+	 * GET /orders/tax-report: the tax charged in a period, per currency, place and tax (TaxReportService).
+	 *
+	 * @since 2.1.0
+	 *
+	 * @param WP_REST_Request $request Request object.
+	 * @return WP_REST_Response|WP_Error
+	 */
+	public function get_tax_report( WP_REST_Request $request ) {
+		$bounds = \WPSellServices\Services\TaxReportService::period( (string) $request->get_param( 'first' ), (string) $request->get_param( 'last' ) );
+		if ( is_wp_error( $bounds ) ) {
+			return $bounds;
+		}
+		$report = array();
+		foreach ( \WPSellServices\Services\TaxReportService::report( $bounds[0], $bounds[1] ) as $currency => $data ) {
+			$amount = static fn( int $minor ): float => wpss_amount_from_minor_units( $minor, (string) $currency );
+			$report[] = array(
+				'currency' => $currency,
+				'totals'   => array(
+					'sales'        => $data['totals']['sales'],
+					'refunds'      => $data['totals']['refunds'],
+					'net'          => $amount( $data['totals']['net'] ),
+					'tax'          => $amount( $data['totals']['tax'] ),
+					'refunded_tax' => $amount( $data['totals']['refunded_tax'] ),
+				),
+				'taxes'    => array_values(
+					array_map(
+						static fn( array $r ): array => array(
+							'country'      => $r['country'],
+							'state'        => $r['state'],
+							'name'         => $r['name'],
+							'rate'         => $r['rate'],
+							'sales'        => $r['count'],
+							'taxable'      => $amount( $r['taxable'] ),
+							'tax'          => $amount( $r['tax'] ),
+							'refunded_tax' => $amount( $r['refunded'] ),
+							'tax_due'      => $amount( $r['tax'] - $r['refunded'] ),
+						),
+						$data['rows']
+					)
+				),
+				'untaxed'  => array_values(
+					array_map(
+						static fn( string $why, array $b ): array => array(
+							'treatment' => $why,
+							'sales'     => $b['count'],
+							'net'       => $amount( $b['net'] ),
+						),
+						array_keys( $data['untaxed'] ),
+						$data['untaxed']
+					)
+				),
+			);
+		}
+
+		return rest_ensure_response(
+			array(
+				'first'      => (string) $request->get_param( 'first' ),
+				'last'       => (string) $request->get_param( 'last' ),
+				'currencies' => $report,
 			)
 		);
 	}

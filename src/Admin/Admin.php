@@ -24,6 +24,7 @@ use WPSellServices\Admin\Pages\ReviewModerationPage;
 use WPSellServices\Admin\Pages\WithdrawalsPage;
 use WPSellServices\Admin\Pages\NotificationsPage;
 use WPSellServices\Admin\Pages\AuditLogPage;
+use WPSellServices\Admin\Pages\TaxReportPage;
 use WPSellServices\Admin\Pages\SetupWizardPage;
 use WPSellServices\Admin\Pages\UpgradePage;
 use WPSellServices\Admin\Tables\OrdersListTable;
@@ -420,6 +421,7 @@ class Admin {
 		$this->withdrawals_page->init();
 		$this->notifications_page->init();
 		$this->audit_log_page->init();
+		( new TaxReportPage() )->init();
 		$this->reports_page->init();
 		// review_moderation_page and notifications_page were each init()ed a
 		// second time here. Harmless — WordPress keys callbacks by identity, so
@@ -2368,7 +2370,7 @@ class Admin {
 		// phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_fopen -- Streaming CSV to the response body.
 		$out = fopen( 'php://output', 'w' );
 
-		wpss_fputcsv( $out, array( 'order_id', 'order_number', 'status', 'payment_status', 'payment_method', 'buyer_id', 'buyer_email', 'vendor_id', 'vendor_name', 'service_id', 'subtotal', 'total', 'platform_fee', 'vendor_earnings', 'refunded_amount', 'currency', 'platform', 'created_at', 'completed_at' ) );
+		wpss_fputcsv( $out, array( 'order_id', 'order_number', 'status', 'payment_status', 'payment_method', 'buyer_id', 'buyer_email', 'vendor_id', 'vendor_name', 'service_id', 'subtotal', 'total', 'tax', 'tax_refunded', 'tax_country', 'tax_state', 'invoice_number', 'platform_fee', 'vendor_earnings', 'refunded_amount', 'currency', 'platform', 'created_at', 'completed_at' ) );
 
 		$batch_size = 500;
 		$last_id    = 0;
@@ -2398,6 +2400,7 @@ class Admin {
 				$last_id = (int) $row->id;
 				// The row's own currency precision, so a three-decimal or zero-decimal store exports what was charged.
 				$dec = wpss_get_currency_decimals( (string) $row->currency );
+				$tax = wpss_get_order_tax( $row );
 				wpss_fputcsv(
 					$out,
 					array(
@@ -2413,6 +2416,11 @@ class Admin {
 						(int) $row->service_id,
 						number_format( (float) $row->subtotal, $dec, '.', '' ),
 						number_format( (float) $row->total, $dec, '.', '' ),
+						number_format( (float) $tax['amount'], $dec, '.', '' ),
+						number_format( (float) ( json_decode( (string) $row->meta, true )['tax_refunded'] ?? 0 ), $dec, '.', '' ),
+						(string) $tax['country'],
+						(string) $tax['state'],
+						\WPSellServices\Services\InvoiceService::number( $row ),
 						number_format( (float) $row->platform_fee, $dec, '.', '' ),
 						number_format( (float) $row->vendor_earnings, $dec, '.', '' ),
 						number_format( (float) $row->refunded_amount, $dec, '.', '' ),

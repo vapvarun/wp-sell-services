@@ -129,6 +129,19 @@ $buyer_mail = (string) get_userdata( $f->buyer )->user_email;
 $receipt    = array_values( array_filter( $mails, static fn( $m ) => in_array( $buyer_mail, (array) $m['to'], true ) && false !== strpos( (string) $m['message'], 'confirmed' ) ) );
 $check( 'no requirements: paid straight into work, the buyer gets the receipt with the invoice row', 'in_progress' === wpss_get_order( $starts )->status && $receipt && false !== strpos( (string) $receipt[0]['message'], InvoiceService::number( wpss_get_order( $starts ) ) ), wp_json_encode( array_map( static fn( $m ) => $m['subject'], $mails ) ) );
 
+// 2d. An order moved straight into work while its service has questions (a manual order made "In progress"):
+// the receipt says it is confirmed, never "submit your requirements" on an order already being worked on.
+$manual = ( $f->order )( array( 'status' => 'in_progress', 'payment_status' => 'paid', 'total' => 30 ) );
+add_filter( 'wpss_order_needs_requirements', $brief = static fn( $needs, $o ) => (int) $o->id === $manual ? true : $needs, 10, 2 );
+$mails = array();
+add_filter( 'pre_wp_mail', $catch, 10, 2 );
+( new \WPSellServices\Services\EmailService() )->send_new_order( \WPSellServices\Models\ServiceOrder::find( $manual ) );
+\WPSellServices\Services\EmailService::release_held_mail();
+remove_filter( 'pre_wp_mail', $catch, 10 );
+remove_filter( 'wpss_order_needs_requirements', $brief, 10 );
+$to_buyer = implode( ' ', array_map( static fn( $m ) => (string) $m['message'], array_filter( $mails, static fn( $m ) => in_array( $buyer_mail, (array) $m['to'], true ) ) ) );
+$check( 'an order already in progress: the receipt says confirmed, with no requirements step', '' !== $to_buyer && false !== strpos( $to_buyer, 'confirmed' ) && false === strpos( $to_buyer, 'submit your requirements' ) && false === strpos( $to_buyer, 'Submit requirements' ), wp_json_encode( array_map( static fn( $m ) => $m['subject'], $mails ) ) );
+
 // 3. The print page.
 $page = static function ( int $order_id ): string {
 	ob_start();

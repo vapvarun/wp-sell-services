@@ -4150,3 +4150,10 @@ a.wpss-stat-card__value:focus {
 		width: 100%;
 	}
 }
+
+/* Tax report: a wide table scrolls inside its wrapper on a phone instead of squeezing its amounts. */
+.wpss-tax-report-page .wpss-table-wrap { margin-block-end: var(--wpss-space-6, 24px); }
+.wpss-tax-report-page .wpss-table-wrap table { min-inline-size: 640px; border: 0; }
+@media (max-width: 782px) {
+	.wpss-tax-report-page .wpss-list-card__filters form { display: flex; flex-wrap: wrap; align-items: center; gap: var(--wpss-space-2, 8px); }
+}

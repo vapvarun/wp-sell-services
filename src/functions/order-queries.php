@@ -237,7 +237,7 @@ function wpss_get_order_aggregates(): object {
  * @since 1.8.0
  *
  * @param array<string, mixed> $args from, to, vendor_id, group_by, limit.
- * @return array<int, object{key:string,orders:int,gross:float,refunded:float,revenue:float,commission:float,vendor_earnings:float}>
+ * @return array<int, object{key:string,orders:int,gross:float,refunded:float,revenue:float,commission:float,vendor_earnings:float,tax:float}> tax: the tax inside revenue, after refunds.
  */
 function wpss_get_revenue( array $args = array() ): array {
 	return ( new \WPSellServices\Database\Repositories\OrderRepository() )->get_revenue( $args );

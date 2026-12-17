@@ -2811,7 +2811,7 @@ class AjaxHandlers {
 		$output = fopen( 'php://output', 'w' );
 
 		if ( 'orders' === $type ) {
-			wpss_fputcsv( $output, array( 'Order ID', 'Service', 'Customer', 'Status', 'Total', 'Created' ) );
+			wpss_fputcsv( $output, array( 'Order ID', 'Service', 'Customer', 'Status', 'Total', 'Tax', 'Created' ) );
 
 			$orders_table = $wpdb->prefix . 'wpss_orders';
 
@@ -2836,6 +2836,7 @@ class AjaxHandlers {
 						self::sanitize_csv_cell( wpss_get_member_display_name( (int) $order->customer_id, 'N/A' ) ),
 						$order->status,
 						$order->total,
+						wpss_get_order_tax( $order )['amount'],
 						$order->created_at,
 					)
 				);

@@ -60,7 +60,7 @@ $wpss_buyer_name   = trim( ( $wpss_buyer['billing_first_name'] ?? '' ) . ' ' . (
 	<meta name="robots" content="noindex, nofollow">
 	<?php /* translators: %s: invoice number */ ?>
 	<title><?php echo esc_html( sprintf( __( 'Invoice %s', 'wp-sell-services' ), InvoiceService::label( $wpss_order ) ) ); ?></title>
-	<link rel="stylesheet" href="<?php echo esc_url( WPSS_PLUGIN_URL . 'assets/css/invoice.css?ver=' . WPSS_VERSION ); ?>">
+	<link rel="stylesheet" href="<?php echo esc_url( WPSS_PLUGIN_URL . 'assets/css/invoice.min.css?ver=' . WPSS_VERSION ); ?>">
 </head>
 <body>
 <main class="wpss-invoice">
@@ -192,6 +192,6 @@ $wpss_buyer_name   = trim( ( $wpss_buyer['billing_first_name'] ?? '' ) . ' ' . (
 
 	<p class="wpss-invoice__print"><button type="button" data-wpss-invoice-print><?php esc_html_e( 'Print / save as PDF', 'wp-sell-services' ); ?></button></p>
 </main>
-<script src="<?php echo esc_url( WPSS_PLUGIN_URL . 'assets/js/invoice.js?ver=' . WPSS_VERSION ); ?>"></script>
+<script src="<?php echo esc_url( WPSS_PLUGIN_URL . 'assets/js/invoice.min.js?ver=' . WPSS_VERSION ); ?>"></script>
 </body>
 </html>

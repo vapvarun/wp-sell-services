@@ -612,9 +612,17 @@ class OrderService {
 		// The refund's tax, tax by tax (wpss_refund_tax_share()). Only these keys are written, in place: the
 		// gateway call above took time, and a copy of the whole meta read before it would undo other writers.
 		$tax_share = wpss_refund_tax_share( $order, $delta, $delta >= $remaining );
-		if ( $tax_share['meta'] ) {
-			self::write_meta_keys( $order_id, $tax_share['meta'] );
-		}
+		// Each refund is kept with its date, so the tax report puts it in the period it happened in, not the sale's
+		// (a refund next quarter must not rewrite a period already filed). Under the per-order refund lock.
+		$events   = is_array( $order->meta['refund_events'] ?? null ) ? $order->meta['refund_events'] : array();
+		$events[] = array(
+			'at'     => gmdate( 'Y-m-d H:i:s' ),
+			'amount' => $delta,
+			'tax'    => $tax_share['share'],
+			'parts'  => $tax_share['parts'],
+			'ref'    => (string) ( $gateway['refund_id'] ?? $ctx['refund_id'] ?? '' ),
+		);
+		self::write_meta_keys( $order_id, $tax_share['meta'] + array( 'refund_events' => $events ) );
 
 		self::$refund_deltas[ $order_id ] = $delta;
 
@@ -653,10 +661,9 @@ class OrderService {
 				array( '%f' ),
 				array( '%d' )
 			);
-			if ( $tax_share['meta'] ) {
-				// Back to the refund tax the order had before this refund (none: the keys go).
-				self::write_meta_keys( $order_id, array_intersect_key( $order->meta, $tax_share['meta'] ) + array_fill_keys( array_keys( $tax_share['meta'] ), null ) );
-			}
+			// Back to the refund tax and refund list the order had before this refund (none: the keys go).
+			$written = $tax_share['meta'] + array( 'refund_events' => true );
+			self::write_meta_keys( $order_id, array_intersect_key( $order->meta, $written ) + array_fill_keys( array_keys( $written ), null ) );
 
 			wpss_log(
 				sprintf( 'Order %d: refund to "%s" was refused; refunded_amount restored.', $order_id, $status ),

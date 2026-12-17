@@ -1094,7 +1094,7 @@ class OrderRepository extends AbstractRepository {
 	 *     @type string $group_by  '' (one row), 'day', 'vendor', 'service' or 'currency'.
 	 *     @type int    $limit     Rows to return when grouped, largest revenue first. 0 = all.
 	 * }
-	 * @return array<int, object{key:string,orders:int,gross:float,refunded:float,revenue:float,commission:float,vendor_earnings:float}>
+	 * @return array<int, object{key:string,orders:int,gross:float,refunded:float,revenue:float,commission:float,vendor_earnings:float,tax:float}>
 	 */
 	public function get_revenue( array $args = array() ): array {
 		$args = wp_parse_args(
@@ -1118,6 +1118,9 @@ class OrderRepository extends AbstractRepository {
 		// the refund off twice (a $22.50 share with $10 of $29.50 refunded
 		// read $9.83 instead of $14.87).
 		$share = "CASE WHEN {$credited} THEN 1 WHEN total > 0 THEN ( total - {$refund} ) / total ELSE 0 END";
+		// The tax inside revenue: what each order froze (meta.tax_amount) less the tax its refunds gave back.
+		$tax_key = static fn( string $key ): string => "COALESCE( CAST( JSON_UNQUOTE( JSON_EXTRACT( meta, '$.{$key}' ) ) AS DECIMAL( 20, 6 ) ), 0 )";
+		$tax     = $tax_key( 'tax_amount' ) . ' - ' . $tax_key( 'tax_refunded' );
 
 		$where  = array(
 			"status NOT IN ( 'pending_payment', 'pending', 'cancelled', 'rejected' )",
@@ -1175,7 +1178,8 @@ class OrderRepository extends AbstractRepository {
 				COALESCE( SUM( {$refund} ), 0 ) AS refunded,
 				COALESCE( SUM( total - {$refund} ), 0 ) AS revenue,
 				COALESCE( SUM( COALESCE( platform_fee, 0 ) * {$share} ), 0 ) AS commission,
-				COALESCE( SUM( COALESCE( vendor_earnings, 0 ) * {$share} ), 0 ) AS vendor_earnings
+				COALESCE( SUM( COALESCE( vendor_earnings, 0 ) * {$share} ), 0 ) AS vendor_earnings,
+				COALESCE( SUM( {$tax} ), 0 ) AS tax
 			FROM {$this->table}
 			WHERE " . implode( ' AND ', $where );
 
@@ -1203,6 +1207,7 @@ class OrderRepository extends AbstractRepository {
 					'revenue'         => round( (float) $row->revenue, $decimals ),
 					'commission'      => round( (float) $row->commission, $decimals ),
 					'vendor_earnings' => round( (float) $row->vendor_earnings, $decimals ),
+					'tax'             => round( (float) $row->tax, $decimals ),
 				);
 			},
 			(array) $rows

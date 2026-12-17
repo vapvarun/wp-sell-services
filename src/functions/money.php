@@ -703,6 +703,7 @@ function wpss_refund_tax_share( object $order, float $delta, bool $rest ): array
 	if ( $tax['amount'] <= 0 || ! $tax['components'] || $total <= 0 || $now <= 0 ) {
 		return array(
 			'share' => 0.0,
+			'parts' => array(),
 			'meta'  => array(),
 		);
 	}
@@ -745,6 +746,8 @@ function wpss_refund_tax_share( object $order, float $delta, bool $rest ): array
 
 	return array(
 		'share' => wpss_amount_from_minor_units( $share, $currency ),
+		// This refund's part of each tax, in the order's component order (the tax report's per-tax refunds).
+		'parts' => array_map( static fn( int $u ): float => wpss_amount_from_minor_units( $u, $currency ), $parts ),
 		'meta'  => array(
 			'tax_refunded'            => wpss_amount_from_minor_units( wpss_amount_to_minor_units( (float) ( $meta['tax_refunded'] ?? 0 ), $currency ) + $share, $currency ),
 			'tax_refunded_components' => $after,
