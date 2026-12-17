@@ -307,16 +307,14 @@ class CommissionService {
 			return false;
 		}
 
+		self::offset_connect_split( $order, $commission );
+
 		/**
 		 * Fires when commission is recorded for an order.
 		 *
-		 * Extension point for payout rails that settle the vendor OUTSIDE this
-		 * wallet — Pro's Stripe Connect hooks this to write an offsetting debit,
-		 * because with a split payment the vendor was already paid directly at
-		 * charge time and the credit above would pay them a second time.
-		 *
-		 * Free has no such rail: it pays vendors manually (wallet credit →
-		 * withdrawal request → admin marks paid), so nothing offsets here.
+		 * Extension point for payout rails that settle the vendor outside this
+		 * wallet. Stripe Connect's offset is written above by Free itself, so it
+		 * holds whether or not Pro is loaded.
 		 *
 		 * @param int   $order_id   Order ID.
 		 * @param array $commission Commission breakdown.
@@ -325,6 +323,68 @@ class CommissionService {
 		do_action( 'wpss_commission_recorded', $order_id, $commission, $order->vendor_id );
 
 		return true;
+	}
+
+	/**
+	 * Offset the wallet credit of an order Stripe already split to the vendor.
+	 *
+	 * With a Stripe Connect split the vendor's share reached their Stripe account at charge time, recorded in
+	 * the order's connect_transfer_id (written by Pro from the PaymentIntent itself). The credit above would pay
+	 * them a second time, so a matching connect_transfer debit nets the order to zero. Free writes it, not Pro:
+	 * the column outlives Pro, and with Pro off or failing the credit stood alone and the vendor could withdraw
+	 * the share twice (Basecamp 10615768108). The ledger's unique (reference_type, reference_id, type) index
+	 * makes a replay a no-op and matches the rows Pro wrote before 2.1.0.
+	 *
+	 * @since 2.1.0
+	 *
+	 * @param object $order      Order row.
+	 * @param array  $commission Commission breakdown.
+	 * @return void
+	 */
+	private static function offset_connect_split( object $order, array $commission ): void {
+		global $wpdb;
+
+		// The raw row: the ServiceOrder model does not carry this column, which Pro's schema adds. SELECT * reads it
+		// when it exists and simply leaves it out on a site that never ran Pro.
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
+		$row         = $wpdb->get_row( $wpdb->prepare( "SELECT * FROM {$wpdb->prefix}wpss_orders WHERE id = %d", (int) $order->id ) );
+		$destination = (string) ( $row->connect_transfer_id ?? '' );
+		$amount      = (float) ( $commission['vendor_earnings'] ?? 0 );
+
+		if ( '' === $destination || $amount <= 0 ) {
+			return;
+		}
+
+		$vendor_id = (int) $order->vendor_id;
+
+		$wpdb->query( 'START TRANSACTION' ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery
+
+		$balance  = (float) wpss_get_ledger_balance( $vendor_id, true );
+		$inserted = wpss_insert_ledger_row(
+			array(
+				'user_id'        => $vendor_id,
+				'type'           => 'connect_transfer',
+				'amount'         => $amount,
+				'balance_after'  => $balance - $amount,
+				'currency'       => (string) ( $order->currency ?? wpss_get_currency() ),
+				'description'    => sprintf(
+					/* translators: 1: order ID, 2: Stripe connected account ID */
+					__( 'Paid directly to your Stripe account for order #%1$d (%2$s)', 'wp-sell-services' ),
+					(int) $order->id,
+					$destination
+				),
+				'reference_type' => 'connect_transfer',
+				'reference_id'   => (int) $order->id,
+			)
+		);
+
+		if ( ! $inserted ) {
+			$wpdb->query( 'ROLLBACK' ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery
+			wpss_log( sprintf( 'Connect: failed to offset order %d; vendor %d may be credited twice.', (int) $order->id, $vendor_id ), 'error' );
+			return;
+		}
+
+		$wpdb->query( 'COMMIT' ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery
 	}
 
 	/**
