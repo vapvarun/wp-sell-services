@@ -85,8 +85,9 @@ class PendingRefundService {
 				$record,
 				array(
 					'events'    => array_merge( (array) $record['events'], array( $key ) ),
-					'amount'    => (float) $record['amount'] + $amount,
-					'remaining' => (float) $record['remaining'] + $amount,
+					// Added in minor units, so the running totals never carry float noise (0.1 + 0.2).
+					'amount'    => wpss_amount_from_minor_units( wpss_amount_to_minor_units( (float) $record['amount'], (string) $record['currency'] ) + wpss_amount_to_minor_units( $amount, (string) $record['currency'] ), (string) $record['currency'] ),
+					'remaining' => wpss_amount_from_minor_units( wpss_amount_to_minor_units( (float) $record['remaining'], (string) $record['currency'] ) + wpss_amount_to_minor_units( $amount, (string) $record['currency'] ), (string) $record['currency'] ),
 				)
 			);
 
@@ -219,19 +220,22 @@ class PendingRefundService {
 		}
 
 		try {
-			$decimals  = wpss_get_currency_decimals( (string) ( $order->currency ?? '' ) );
-			$room      = round( (float) $order->total - wpss_get_order_refunded_amount( $order ), $decimals );
-			$requested = null === $amount || $amount <= 0 ? (float) $record['remaining'] : $amount;
-			$apply     = round( min( $requested, (float) $record['remaining'], $room ), $decimals );
+			// In minor units: what the order can still take, what is parked, and what was asked for.
+			$currency    = (string) ( $order->currency ?? '' );
+			$room_m      = wpss_amount_to_minor_units( (float) $order->total, $currency ) - wpss_amount_to_minor_units( wpss_get_order_refunded_amount( $order ), $currency );
+			$remaining_m = wpss_amount_to_minor_units( (float) $record['remaining'], $currency );
+			$requested_m = null === $amount || $amount <= 0 ? $remaining_m : wpss_amount_to_minor_units( $amount, $currency );
+			$apply_m     = min( $requested_m, $remaining_m, $room_m );
+			$apply       = wpss_amount_from_minor_units( $apply_m, $currency );
 
-			if ( $apply <= 0 ) {
+			if ( $apply_m <= 0 ) {
 				return $fail( __( 'This order has nothing left to refund.', 'wp-sell-services' ) );
 			}
 
 			$result = $service->refund(
 				$order_id,
 				$apply,
-				$apply >= $room ? ServiceOrder::STATUS_REFUNDED : ServiceOrder::STATUS_PARTIALLY_REFUNDED,
+				$apply_m >= $room_m ? ServiceOrder::STATUS_REFUNDED : ServiceOrder::STATUS_PARTIALLY_REFUNDED,
 				array(
 					'settled_at_rail' => true,
 					'origin'          => (string) $record['gateway'],
@@ -242,7 +246,7 @@ class PendingRefundService {
 				return $fail( $result['message'] );
 			}
 
-			$record['remaining'] = round( (float) $record['remaining'] - $apply, $decimals );
+			$record['remaining'] = wpss_amount_from_minor_units( $remaining_m - $apply_m, $currency );
 			self::store( $record );
 
 			/**

@@ -191,7 +191,7 @@ function wpss_tax_own_rates(): bool {
  *
  * @since 2.1.0
  *
- * @return array{enabled:bool, rate:float, label:string, inclusive:bool, tips:bool, rules:array<int, array{country:string, state:string, label:string, rate:float, components:array<int, array{name:string, rate:float, compound:bool}>}>}
+ * @return array{enabled:bool, rate:float, label:string, inclusive:bool, tips:bool, prefix:string, rules:array<int, array{country:string, state:string, label:string, rate:float, components:array<int, array{name:string, rate:float, compound:bool}>}>}
  */
 function wpss_tax_settings(): array {
 	$tax   = get_option( 'wpss_tax', array() );
@@ -208,6 +208,7 @@ function wpss_tax_settings(): array {
 		'inclusive' => $rules['inclusive'],
 		// Whether tips carry tax is WPSS's own choice, whichever rates apply.
 		'tips'      => ! empty( $tax['tax_tips'] ),
+		'prefix'    => isset( $tax['invoice_prefix'] ) ? (string) $tax['invoice_prefix'] : 'INV-',
 		'rules'     => array_map(
 			static function ( array $rule ): array {
 				// A rule with no taxes listed is one tax at 0%, named by the rule.

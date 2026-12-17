@@ -198,10 +198,7 @@ class InvoiceService {
 	 * @return string
 	 */
 	public static function format( int $seq ): string {
-		$tax    = get_option( 'wpss_tax', array() );
-		$prefix = is_array( $tax ) && isset( $tax['invoice_prefix'] ) ? (string) $tax['invoice_prefix'] : 'INV-';
-
-		return $prefix . str_pad( (string) max( 1, $seq ), 6, '0', STR_PAD_LEFT );
+		return wpss_tax_settings()['prefix'] . str_pad( (string) max( 1, $seq ), 6, '0', STR_PAD_LEFT );
 	}
 
 	/**

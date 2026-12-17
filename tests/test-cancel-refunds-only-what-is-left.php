@@ -69,4 +69,17 @@ $e   = $order( array( 'status' => 'completed', 'payment_status' => 'refunded' ) 
 $res = ( new \WPSellServices\Services\OrderService() )->refund( $e, null, \WPSellServices\Models\ServiceOrder::STATUS_REFUNDED );
 $check( 'refund engine refuses an order whose payment is already refunded in full (NULL amount)', is_array( $res ) && false === $res['ok'] && 'refused' === $res['outcome'], wp_json_encode( $res ) );
 
+// 6. Parked rail refunds add up in minor units: 0.10 then 0.20 parks exactly 0.30, not 0.30000000000000004.
+$g = $order( array( 'status' => 'completed' ) );
+\WPSellServices\Services\PendingRefundService::record( array( $g ), 'stripe', 'pi_qa_' . $g, 0.10, 'USD', 'qa_a_' . $g );
+\WPSellServices\Services\PendingRefundService::record( array( $g ), 'stripe', 'pi_qa_' . $g, 0.20, 'USD', 'qa_b_' . $g );
+$parked = \WPSellServices\Services\PendingRefundService::get( $g );
+$check( 'parked refunds of 0.10 and 0.20 add to exactly 0.30', null !== $parked && 0.3 === (float) $parked['remaining'], var_export( $parked['remaining'] ?? null, true ) );
+
+// The fixtures remove the orders; their meta rows (pending refunds) go here.
+global $wpdb;
+foreach ( array( $a, $b, $c, $d, $e, $g ) as $id ) {
+	$wpdb->delete( $wpdb->prefix . 'wpss_order_meta', array( 'order_id' => $id ) ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery
+}
+
 echo $fails ? "\n{$fails} failed\n" : "\nAll passed\n";
