@@ -2746,7 +2746,7 @@ class Settings {
 
 		$total = isset( $rule['rate'] ) ? (string) round( (float) $rule['rate'], 4 ) . '%' : '';
 		echo '<td data-label="' . esc_attr__( 'Total', 'wp-sell-services' ) . '" class="wpss-tax-rules__total" data-wpss-tax-total>' . esc_html( $total ) . '</td>';
-		echo '<td><button type="button" class="button-link button-link-delete wpss-tax-rules__remove" data-wpss-tax-remove-row aria-label="' . esc_attr__( 'Remove this rate', 'wp-sell-services' ) . '"><span class="dashicons dashicons-trash" aria-hidden="true"></span></button></td>';
+		echo '<td><button type="button" class="button-link button-link-delete wpss-tax-rules__remove" data-wpss-tax-remove-row aria-label="' . esc_attr__( 'Remove this rate', 'wp-sell-services' ) . '">' . \WPSellServices\Services\Icon::render( 'trash-2' ) . '</button></td>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Icon::render() escapes.
 		echo '</tr>';
 	}
 
@@ -2766,7 +2766,7 @@ class Settings {
 		printf( '<input type="text" name="%s" value="%s" class="wpss-tax-part__name" placeholder="%s" aria-label="%s">', esc_attr( $base . '[name]' ), esc_attr( (string) ( $tax['name'] ?? '' ) ), esc_attr__( 'Same as the tax label', 'wp-sell-services' ), esc_attr__( 'Tax name', 'wp-sell-services' ) );
 		printf( '<input type="number" name="%s" value="%s" min="0" max="100" step="0.0001" class="small-text" aria-label="%s" data-wpss-tax-part-rate> %%', esc_attr( $base . '[rate]' ), esc_attr( isset( $tax['rate'] ) ? (string) $tax['rate'] : '' ), esc_attr__( 'Rate (%)', 'wp-sell-services' ) );
 		printf( '<label class="wpss-tax-part__compound"%s><input type="checkbox" name="%s" value="1"%s data-wpss-tax-part-compound> %s</label>', $first ? ' hidden' : '', esc_attr( $base . '[compound]' ), checked( ! empty( $tax['compound'] ), true, false ), esc_html__( 'on top', 'wp-sell-services' ) );
-		printf( '<button type="button" class="button-link button-link-delete" data-wpss-tax-remove-part aria-label="%s"%s><span class="dashicons dashicons-no-alt" aria-hidden="true"></span></button>', esc_attr__( 'Remove this tax', 'wp-sell-services' ), $first ? ' hidden' : '' );
+		printf( '<button type="button" class="button-link button-link-delete" data-wpss-tax-remove-part aria-label="%s"%s>%s</button>', esc_attr__( 'Remove this tax', 'wp-sell-services' ), $first ? ' hidden' : '', \WPSellServices\Services\Icon::render( 'x' ) ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Icon::render() escapes.
 		echo '</div>';
 	}
 

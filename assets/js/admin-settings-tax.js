@@ -25,6 +25,8 @@
 		const html = tpl.innerHTML.replace( /__ROW__/g, row ).replace( /__PART__/g, part );
 		const box = document.createElement( 'tbody' );
 		box.innerHTML = html.trim();
+		// The caller inserts the row right away; draw its icons once it is in the page.
+		queueMicrotask( () => document.dispatchEvent( new CustomEvent( 'wpss:icons:refresh' ) ) );
 		return box.firstElementChild;
 	};
 

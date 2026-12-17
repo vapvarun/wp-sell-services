@@ -24,6 +24,11 @@ $wpss_buyer     = InvoiceService::buyer( $wpss_order );
 $wpss_tax_info  = wpss_get_order_tax( $wpss_order );
 $wpss_tax_rows  = wpss_order_tax_rows( $wpss_order );
 $wpss_items     = $wpss_order->get_items();
+// The first line is the service bought, with its package beneath: "Logo design", "Basic".
+if ( $wpss_items ) {
+	$wpss_items[0]['description'] = trim( $wpss_items[0]['name'] . ( '' !== $wpss_items[0]['description'] ? ', ' . $wpss_items[0]['description'] : '' ) );
+	$wpss_items[0]['name']        = wpss_get_order_title( $wpss_order );
+}
 $wpss_revised   = InvoiceService::revised_at( $wpss_order );
 $wpss_countries = wpss_get_countries();
 $wpss_paid_at   = $wpss_order->paid_at ? $wpss_order->paid_at->format( 'Y-m-d H:i:s' ) : '';
@@ -37,7 +42,9 @@ $wpss_place = static function ( array $who, string $prefix ) use ( $wpss_countri
 	$country = (string) ( $who[ $prefix . 'country' ] ?? '' );
 	$state   = (string) ( $who[ $prefix . 'state' ] ?? '' );
 	$states  = '' !== $country ? wpss_get_country_states( $country ) : array();
-	$city    = trim( implode( ' ', array_filter( array( $who[ $prefix . 'city' ] ?? '', $states[ $state ] ?? $state, $who[ $prefix . 'postcode' ] ?? '' ) ) ) );
+	// "Vancouver, British Columbia V5K 0A1": the city, then the state and postcode.
+	$region  = trim( implode( ' ', array_filter( array( $states[ $state ] ?? $state, $who[ $prefix . 'postcode' ] ?? '' ) ) ) );
+	$city    = implode( ', ', array_filter( array( $who[ $prefix . 'city' ] ?? '', $region ) ) );
 
 	return array_values( array_filter( array( $who[ $prefix . 'address_1' ] ?? '', $who[ $prefix . 'address_2' ] ?? '', $city, $wpss_countries[ $country ] ?? $country ) ) );
 };
@@ -53,37 +60,7 @@ $wpss_buyer_name   = trim( ( $wpss_buyer['billing_first_name'] ?? '' ) . ' ' . (
 	<meta name="robots" content="noindex, nofollow">
 	<?php /* translators: %s: invoice number */ ?>
 	<title><?php echo esc_html( sprintf( __( 'Invoice %s', 'wp-sell-services' ), InvoiceService::label( $wpss_order ) ) ); ?></title>
-	<style>
-		.wpss-invoice { --wpss-inv-ink: #1d2327; --wpss-inv-muted: #50575e; --wpss-inv-line: #dcdcde; --wpss-inv-bg: #fff; --wpss-inv-accent: #f6f7f7; }
-		@media (prefers-color-scheme: dark) { .wpss-invoice { --wpss-inv-ink: #f0f0f1; --wpss-inv-muted: #c3c4c7; --wpss-inv-line: #3c434a; --wpss-inv-bg: #1d2327; --wpss-inv-accent: #2c3338; } }
-		body { margin: 0; background: var(--wpss-inv-bg, #fff); }
-		.wpss-invoice { box-sizing: border-box; max-inline-size: 820px; margin: 0 auto; padding: 40px 32px; color: var(--wpss-inv-ink); background: var(--wpss-inv-bg); font: 15px/1.5 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Noto Sans", sans-serif; }
-		.wpss-invoice h1 { margin: 0; font-size: 28px; }
-		.wpss-invoice__head { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 16px; margin-block-end: 32px; }
-		.wpss-invoice__meta { margin: 0; display: grid; grid-template-columns: auto auto; gap: 2px 16px; text-align: end; }
-		.wpss-invoice__meta dt { color: var(--wpss-inv-muted); }
-		.wpss-invoice__meta dd { margin: 0; }
-		.wpss-invoice__revised { display: inline-block; margin-block-start: 6px; padding: 2px 8px; border: 1px solid var(--wpss-inv-line); border-radius: 4px; font-size: 13px; }
-		.wpss-invoice__parties { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; margin-block-end: 32px; }
-		.wpss-invoice__parties h2 { margin: 0 0 6px; font-size: 13px; text-transform: uppercase; letter-spacing: .04em; color: var(--wpss-inv-muted); }
-		.wpss-invoice__parties p { margin: 0; }
-		.wpss-invoice table { inline-size: 100%; border-collapse: collapse; }
-		.wpss-invoice th, .wpss-invoice td { padding: 10px 8px; border-block-end: 1px solid var(--wpss-inv-line); text-align: start; vertical-align: top; }
-		.wpss-invoice thead th { background: var(--wpss-inv-accent); font-size: 13px; }
-		.wpss-invoice .wpss-invoice__num { text-align: end; white-space: nowrap; }
-		.wpss-invoice__detail { display: block; color: var(--wpss-inv-muted); font-size: 13px; font-weight: normal; }
-		.wpss-invoice tfoot th, .wpss-invoice tfoot td { font-weight: 600; }
-		.wpss-invoice__note { margin-block-start: 24px; color: var(--wpss-inv-muted); font-size: 13px; }
-		.wpss-invoice__print { margin: 32px 0 0; text-align: center; }
-		.wpss-invoice__print button { min-block-size: 44px; padding: 8px 24px; font: inherit; cursor: pointer; }
-		@media (max-width: 480px) {
-			.wpss-invoice { padding: 24px 16px; font-size: 14px; }
-			.wpss-invoice__parties { grid-template-columns: 1fr; }
-			.wpss-invoice__meta { text-align: start; }
-			.wpss-invoice th, .wpss-invoice td { padding: 8px 4px; }
-		}
-		@media print { .wpss-invoice__print { display: none; } .wpss-invoice { padding: 0; --wpss-inv-ink: #000; --wpss-inv-bg: #fff; --wpss-inv-accent: #f6f7f7; } }
-	</style>
+	<link rel="stylesheet" href="<?php echo esc_url( WPSS_PLUGIN_URL . 'assets/css/invoice.css?ver=' . WPSS_VERSION ); ?>">
 </head>
 <body>
 <main class="wpss-invoice">
@@ -213,7 +190,8 @@ $wpss_buyer_name   = trim( ( $wpss_buyer['billing_first_name'] ?? '' ) . ' ' . (
 		<p class="wpss-invoice__note"><?php esc_html_e( 'Prices include tax.', 'wp-sell-services' ); ?></p>
 	<?php endif; ?>
 
-	<p class="wpss-invoice__print"><button type="button" onclick="window.print()"><?php esc_html_e( 'Print / save as PDF', 'wp-sell-services' ); ?></button></p>
+	<p class="wpss-invoice__print"><button type="button" data-wpss-invoice-print><?php esc_html_e( 'Print / save as PDF', 'wp-sell-services' ); ?></button></p>
 </main>
+<script src="<?php echo esc_url( WPSS_PLUGIN_URL . 'assets/js/invoice.js?ver=' . WPSS_VERSION ); ?>"></script>
 </body>
 </html>

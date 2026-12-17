@@ -110,6 +110,10 @@ do_action( 'wpss_email_content_before', 'new_order', $order, $recipient );
 		<?php esc_html_e( 'Your download is ready. Download it from this order or from Downloads in your dashboard, any time. You always get the latest version.', 'wp-sell-services' ); ?>
 	<?php elseif ( ! empty( $is_digital ) ) : ?>
 		<?php esc_html_e( 'The buyer has their download, so there is nothing to deliver.', 'wp-sell-services' ); ?>
+	<?php elseif ( ! wpss_order_needs_requirements( $order ) && ! empty( $is_customer ) ) : ?>
+		<?php esc_html_e( 'Your order is confirmed and the vendor can start right away. You will hear from them on the order page.', 'wp-sell-services' ); ?>
+	<?php elseif ( ! wpss_order_needs_requirements( $order ) ) : ?>
+		<?php esc_html_e( 'This service has no requirements to collect, so you can start work now.', 'wp-sell-services' ); ?>
 	<?php elseif ( ! empty( $is_customer ) ) : ?>
 		<?php esc_html_e( 'Please submit your requirements so the vendor can start working on your order. Click the button below to get started.', 'wp-sell-services' ); ?>
 	<?php else : ?>
@@ -130,7 +134,7 @@ do_action( 'wpss_email_content_before', 'new_order', $order, $recipient );
 	if ( ! empty( $is_customer ) && ! empty( $is_digital ) ) {
 		$default_url  = wpss_get_order_url( $order->id );
 		$default_text = __( 'Download', 'wp-sell-services' );
-	} elseif ( ! empty( $is_customer ) ) {
+	} elseif ( ! empty( $is_customer ) && wpss_order_needs_requirements( $order ) ) {
 		$default_url  = wpss_get_order_requirements_url( $order->id );
 		$default_text = __( 'Submit requirements', 'wp-sell-services' );
 	} else {

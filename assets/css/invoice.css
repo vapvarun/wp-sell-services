@@ -1,0 +1,34 @@
+/**
+ * The printable invoice (templates/order/invoice.php): its own page, outside the theme.
+ *
+ * @since 2.1.0
+ */
+:root { --wpss-inv-ink: #1d2327; --wpss-inv-muted: #50575e; --wpss-inv-line: #dcdcde; --wpss-inv-bg: #fff; --wpss-inv-accent: #f6f7f7; }
+@media (prefers-color-scheme: dark) { :root { --wpss-inv-ink: #f0f0f1; --wpss-inv-muted: #c3c4c7; --wpss-inv-line: #3c434a; --wpss-inv-bg: #1d2327; --wpss-inv-accent: #2c3338; } }
+body { margin: 0; background: var(--wpss-inv-bg, #fff); }
+.wpss-invoice { box-sizing: border-box; max-inline-size: 820px; margin: 0 auto; padding: 40px 32px; color: var(--wpss-inv-ink); background: var(--wpss-inv-bg); font: 15px/1.5 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Noto Sans", sans-serif; }
+.wpss-invoice h1 { margin: 0; font-size: 28px; }
+.wpss-invoice__head { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 16px; margin-block-end: 32px; }
+.wpss-invoice__meta { margin: 0; display: grid; grid-template-columns: auto auto; gap: 2px 16px; text-align: end; }
+.wpss-invoice__meta dt { color: var(--wpss-inv-muted); }
+.wpss-invoice__meta dd { margin: 0; }
+.wpss-invoice__revised { display: inline-block; margin-block-start: 6px; padding: 2px 8px; border: 1px solid var(--wpss-inv-line); border-radius: 4px; font-size: 13px; }
+.wpss-invoice__parties { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; margin-block-end: 32px; }
+.wpss-invoice__parties h2 { margin: 0 0 6px; font-size: 13px; text-transform: uppercase; letter-spacing: .04em; color: var(--wpss-inv-muted); }
+.wpss-invoice__parties p { margin: 0; }
+.wpss-invoice table { inline-size: 100%; border-collapse: collapse; }
+.wpss-invoice th, .wpss-invoice td { padding: 10px 8px; border-block-end: 1px solid var(--wpss-inv-line); text-align: start; vertical-align: top; }
+.wpss-invoice thead th { background: var(--wpss-inv-accent); font-size: 13px; }
+.wpss-invoice .wpss-invoice__num { text-align: end; white-space: nowrap; }
+.wpss-invoice__detail { display: block; color: var(--wpss-inv-muted); font-size: 13px; font-weight: normal; }
+.wpss-invoice tfoot th, .wpss-invoice tfoot td { font-weight: 600; }
+.wpss-invoice__note { margin-block-start: 24px; color: var(--wpss-inv-muted); font-size: 13px; }
+.wpss-invoice__print { margin: 32px 0 0; text-align: center; }
+.wpss-invoice__print button { min-block-size: 44px; padding: 8px 24px; font: inherit; cursor: pointer; }
+@media (max-width: 480px) {
+	.wpss-invoice { padding: 24px 16px; font-size: 14px; }
+	.wpss-invoice__parties { grid-template-columns: 1fr; }
+	.wpss-invoice__meta { text-align: start; }
+	.wpss-invoice th, .wpss-invoice td { padding: 8px 4px; }
+}
+@media print { .wpss-invoice__print { display: none; } .wpss-invoice { padding: 0; } :root { --wpss-inv-ink: #000; --wpss-inv-bg: #fff; --wpss-inv-accent: #f6f7f7; } }

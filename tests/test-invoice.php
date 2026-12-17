@@ -113,6 +113,22 @@ remove_action( 'wpss_order_status_changed', $spy, 1 );
 $check( 'mark_as_paid: the number exists when the paid emails are sent', null !== $at_email && '' !== $at_email && $at_email === InvoiceService::number( wpss_get_order( $pending ) ), (string) $at_email );
 $check( '  and the buyer\'s billing is frozen on the order', '' !== ( InvoiceService::buyer( wpss_get_order( $pending ) )['billing_email'] ?? '' ) );
 
+// 2c. A service with no requirements is paid straight into work: the buyer still gets the receipt with the invoice.
+$starts = ( $f->order )( array( 'status' => 'pending_payment', 'payment_status' => 'pending', 'total' => 30 ) );
+add_filter( 'wpss_order_needs_requirements', $no_brief = static fn( $needs, $o ) => (int) $o->id === $starts ? false : $needs, 10, 2 );
+$mails = array();
+add_filter( 'pre_wp_mail', $catch = static function ( $short, $atts ) use ( &$mails ) {
+	$mails[] = $atts;
+	return true;
+}, 10, 2 );
+wpss_get_order_provider()->mark_as_paid( $starts, 'txn_inv_' . $starts, 'offline' );
+\WPSellServices\Services\EmailService::release_held_mail();
+remove_filter( 'pre_wp_mail', $catch, 10 );
+remove_filter( 'wpss_order_needs_requirements', $no_brief, 10 );
+$buyer_mail = (string) get_userdata( $f->buyer )->user_email;
+$receipt    = array_values( array_filter( $mails, static fn( $m ) => in_array( $buyer_mail, (array) $m['to'], true ) && false !== strpos( (string) $m['message'], 'confirmed' ) ) );
+$check( 'no requirements: paid straight into work, the buyer gets the receipt with the invoice row', 'in_progress' === wpss_get_order( $starts )->status && $receipt && false !== strpos( (string) $receipt[0]['message'], InvoiceService::number( wpss_get_order( $starts ) ) ), wp_json_encode( array_map( static fn( $m ) => $m['subject'], $mails ) ) );
+
 // 3. The print page.
 $page = static function ( int $order_id ): string {
 	ob_start();
@@ -121,7 +137,7 @@ $page = static function ( int $order_id ): string {
 };
 $html = $page( $paid );
 $check( 'invoice: number, seller and its tax number', false !== strpos( $html, 'TST-000042' ) && false !== strpos( $html, 'Test Seller Ltd' ) && false !== strpos( $html, 'Tax number: GB999999973' ), $html );
-$check( 'invoice: the frozen buyer, company, place and tax number', false !== strpos( $html, 'Maple Co' ) && false !== strpos( $html, 'Ana Lee' ) && false !== strpos( $html, 'Victoria British Columbia' ) && false !== strpos( $html, 'Tax number: 123456789RT0001' ), $html );
+$check( 'invoice: the frozen buyer, company, place and tax number', false !== strpos( $html, 'Maple Co' ) && false !== strpos( $html, 'Ana Lee' ) && false !== strpos( $html, 'Victoria, British Columbia' ) && false !== strpos( $html, 'Tax number: 123456789RT0001' ), $html );
 $check( 'invoice: one row per tax and the total', false !== strpos( $html, 'GST (5%) $2.45' ) && false !== strpos( $html, 'PST (7%) $3.43' ) && false !== strpos( $html, 'Total $54.88' ), $html );
 
 // 4. Access: buyer, vendor and admin see it; a stranger does not.

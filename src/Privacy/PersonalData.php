@@ -518,10 +518,12 @@ class PersonalData {
 			return $json;
 		}
 
-		$lines = array();
+		$lines  = array();
+		$labels = wp_list_pluck( wpss_get_all_billing_field_definitions(), 'label' );
 
 		foreach ( $decoded as $key => $value ) {
-			$lines[] = $key . ': ' . ( is_scalar( $value ) ? (string) $value : (string) wp_json_encode( $value ) );
+			// A billing copy reads with the words the checkout used ("First name"), not its keys.
+			$lines[] = ( $labels[ $key ] ?? $key ) . ': ' . ( is_scalar( $value ) ? (string) $value : (string) wp_json_encode( $value ) );
 		}
 
 		return implode( "\n", $lines );

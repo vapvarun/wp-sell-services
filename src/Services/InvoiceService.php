@@ -329,8 +329,12 @@ class InvoiceService {
 		}
 
 		$order = $order_id ? wpss_get_order( $order_id ) : null;
-		if ( ! $order || ! wpss_user_can_view_order( $order ) || ! self::has_invoice( $order ) ) {
+		if ( ! $order || ! wpss_user_can_view_order( $order ) ) {
 			wp_die( esc_html__( 'This invoice is not available to you.', 'wp-sell-services' ), esc_html__( 'Invoice', 'wp-sell-services' ), array( 'response' => 403 ) );
+		}
+		if ( ! self::has_invoice( $order ) ) {
+			// Only someone who may see the order learns it has no invoice (unpaid, a test sale, a shop's order).
+			wp_die( esc_html__( 'This order has no invoice.', 'wp-sell-services' ), esc_html__( 'Invoice', 'wp-sell-services' ), array( 'response' => 404 ) );
 		}
 
 		if ( ! defined( 'DONOTCACHEPAGE' ) ) {

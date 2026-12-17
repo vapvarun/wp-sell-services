@@ -284,8 +284,9 @@ class EmailService {
 				break;
 
 			case ServiceOrder::STATUS_IN_PROGRESS:
-				// A paid digital product is handed over at once: a receipt and a new sale, not "started working".
-				if ( in_array( $old_status, array( ServiceOrder::STATUS_PENDING_PAYMENT, '' ), true ) && wpss_order_delivers_instantly( $order ) ) {
+				// Paid straight into work (a digital product, or a service with no requirements to collect): this is
+				// the new sale, so the buyer gets the receipt with its taxes and invoice and the vendor the new order.
+				if ( in_array( $old_status, array( ServiceOrder::STATUS_PENDING_PAYMENT, '' ), true ) ) {
 					$this->send_new_order( $order );
 					break;
 				}
