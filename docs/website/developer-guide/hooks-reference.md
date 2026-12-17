@@ -10,9 +10,9 @@ Every hook fired by WP Sell Services and WP Sell Services Pro, taken from
 source rather than maintained by hand. `hooks-filters.md` is the readable
 guide; this is the complete index.
 
-**619 hooks** across **843** firing sites.
+**620 hooks** across **844** firing sites.
 
-## Actions (314)
+## Actions (315)
 
 | Hook | Args | Fired from | Description |
 |---|---|---|---|
@@ -211,6 +211,7 @@ guide; this is the complete index.
 | `wpss_pro_connect_transfer_reversed` | 3 | `src/StripeConnect/ConnectWebhookHandler.php` **[PRO]** | Fires when a Connect transfer reversal is confirmed by Stripe. |
 | `wpss_pro_loaded` | 1 | `wp-sell-services-pro.php` **[PRO]** | Fires after WP Sell Services Pro is fully loaded. |
 | `wpss_pro_payout_batch_created` | 5 | `src/PayPalPayouts/PayoutsBatchService.php` **[PRO]** | Fires after a payout batch is accepted by PayPal. |
+| `wpss_pro_vendor_plan_cancel_failed` | 3 | `src/Account/ProAccountDeletion.php` **[PRO]** | Fires when a deleted vendor's plan could not be cancelled at Stripe. |
 | `wpss_pro_vendor_subscription_status_changed` | 3 | `src/VendorSubscriptions/VendorSubscriptionService.php` **[PRO]** | Fires when a vendor's plan subscription changes status. |
 | `wpss_product_file_added` | 2 | `src/functions/downloads.php` | Fires after a digital product gets a new version of its file. |
 | `wpss_profile_form_fields` | 1 | `templates/dashboard/sections/profile.php` | Fires in the profile form before the submit button. |

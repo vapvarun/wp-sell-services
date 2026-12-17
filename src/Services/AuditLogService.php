@@ -105,6 +105,7 @@ class AuditLogService {
 			'order.repair'                   => __( 'Order repaired', 'wp-sell-services' ),
 			'order.refund_unrecorded'        => __( 'Refund not recorded', 'wp-sell-services' ),
 			'order.pending_refund_assigned'  => __( 'Pending refund assigned', 'wp-sell-services' ),
+			'subscription.cancel_failed'     => __( 'Plan not cancelled at Stripe', 'wp-sell-services' ),
 		);
 	}
 
