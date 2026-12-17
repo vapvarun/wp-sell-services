@@ -57,4 +57,22 @@ $check( 'JPY order whose lines match: no adjustment row', ! str_contains( (strin
 $check( 'a -0.004 float on a 2-decimal store is not a debt', 'zero' === EarningsService::classify_balance( -0.004 ) || 3 === wpss_get_currency_decimals() );
 $check( 'a -0.01 balance on a 2-decimal store is a debt', 'negative' === EarningsService::classify_balance( -0.01 ) || 2 !== wpss_get_currency_decimals() );
 
+// 4. The vendor's average commission rate is taken over the base the fee was taken on, not over revenue with tax.
+( $f->order )(
+	array(
+		'status'          => 'completed',
+		'payment_status'  => 'paid',
+		'paid_at'         => current_time( 'mysql', true ),
+		'currency'        => wpss_get_currency(),
+		'subtotal'        => 100.00,
+		'total'           => 105.00,
+		'commission_rate' => 20,
+		'platform_fee'    => 20.00,
+		'vendor_earnings' => 80.00,
+		'meta'            => wp_json_encode( array( 'tax_amount' => 5.00 ) ),
+	)
+);
+$rate = ( new \WPSellServices\Services\CommissionService() )->get_vendor_summary( $f->vendor )['avg_commission_rate'];
+$check( 'a 20% order with 5.00 tax reports a 20% average commission rate, not 19.05%', 20.0 === (float) $rate, (string) $rate );
+
 echo $fails ? "\n{$fails} failed\n" : "\nAll passed\n";

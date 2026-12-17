@@ -568,7 +568,9 @@ class CommissionService {
 			'total_revenue'       => (float) ( $revenue->revenue ?? 0 ),
 			'total_commission'    => (float) ( $revenue->commission ?? 0 ),
 			'net_earnings'        => (float) ( $revenue->vendor_earnings ?? 0 ),
-			'avg_commission_rate' => ! empty( $revenue->revenue ) ? round( $revenue->commission / $revenue->revenue * 100, 2 ) : 0.0,
+			// Commission over the base it was taken on (fee + earnings, pre-tax): revenue includes tax, so dividing
+			// by it understated the rate (19.05% on a 20% order with 5% tax). A rate, not money: two decimals.
+			'avg_commission_rate' => ( (float) ( $revenue->commission ?? 0 ) + (float) ( $revenue->vendor_earnings ?? 0 ) ) > 0 ? round( $revenue->commission / ( $revenue->commission + $revenue->vendor_earnings ) * 100, 2 ) : 0.0, // not-money: a percentage.
 		);
 	}
 
