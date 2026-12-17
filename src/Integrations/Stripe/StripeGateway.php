@@ -51,6 +51,14 @@ class StripeGateway extends AbstractPaymentGateway {
 	private const HEALTH_OPTION = 'wpss_stripe_webhook_health';
 
 	/**
+	 * PaymentIntents already read or received in this request, by id: the paid event's listeners read the
+	 * intent the confirm or webhook just had, not Stripe a second time while the buyer waits.
+	 *
+	 * @var array<string, array<string, mixed>>
+	 */
+	private static array $intents = array();
+
+	/**
 	 * Gateway settings.
 	 *
 	 * @var array
@@ -446,6 +454,10 @@ class StripeGateway extends AbstractPaymentGateway {
 	public function get_payment_intent( string $payment_intent_id ): array {
 		if ( '' === $payment_intent_id ) {
 			return array();
+		}
+
+		if ( isset( self::$intents[ $payment_intent_id ] ) ) {
+			return self::$intents[ $payment_intent_id ];
 		}
 
 		$intent = $this->api_request( "payment_intents/{$payment_intent_id}", array(), 'GET' );
@@ -1464,6 +1476,7 @@ class StripeGateway extends AbstractPaymentGateway {
 	 * @return array
 	 */
 	private function handle_payment_succeeded( array $payment_intent ): array {
+		self::$intents[ (string) ( $payment_intent['id'] ?? '' ) ] = $payment_intent; // The signed event is Stripe's own copy.
 		$metadata = $payment_intent['metadata'] ?? array();
 
 		// Not ours unless it carries this site's mark or already paid one of
@@ -1988,6 +2001,10 @@ class StripeGateway extends AbstractPaymentGateway {
 		$status_code = (int) wp_remote_retrieve_response_code( $response );
 
 		if ( is_array( $body ) && ! empty( $body ) ) {
+			if ( 'GET' === $method && 'payment_intent' === ( $body['object'] ?? '' ) && isset( $body['id'] ) ) {
+				self::$intents[ (string) $body['id'] ] = $body;
+			}
+
 			// Stripe returned a JSON response — if it contains an error key the
 			// callers already handle it, so return as-is regardless of status code.
 			return $body;
