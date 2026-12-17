@@ -501,7 +501,7 @@ class EarningsService {
 
 		$wpdb->query( 'COMMIT' );
 
-		wpss_log( sprintf( 'Admin %d wrote off %.2f of vendor %d negative balance: %s', $admin_id, $amount, $vendor_id, $reason ), 'info' );
+		wpss_log( sprintf( 'Admin %d wrote off %s of vendor %d negative balance: %s', $admin_id, (string) $amount, $vendor_id, $reason ), 'info' );
 
 		/**
 		 * Fires after an admin writes off a vendor's negative balance.
@@ -603,7 +603,7 @@ class EarningsService {
 		$ledger_balance = wpss_get_ledger_balance( (int) $withdrawal->vendor_id, true )
 			- max( 0.0, (float) apply_filters( 'wpss_vendor_reserved_payouts', 0.0, (int) $withdrawal->vendor_id ) );
 
-		if ( $ledger_balance < (float) $withdrawal->amount ) {
+		if ( wpss_amount_to_minor_units( $ledger_balance ) < wpss_amount_to_minor_units( (float) $withdrawal->amount ) ) {
 			$wpdb->query( 'ROLLBACK' );
 			return array(
 				'success' => false,
@@ -930,7 +930,7 @@ class EarningsService {
 			$amount = (float) $summary['available_balance'];
 
 			// The owner's threshold, read under the lock: the balance may have dropped since the run listed this vendor.
-			if ( $amount < self::get_auto_withdrawal_threshold() ) {
+			if ( wpss_amount_to_minor_units( $amount ) < wpss_amount_to_minor_units( self::get_auto_withdrawal_threshold() ) ) {
 				$wpdb->query( 'ROLLBACK' );
 				return array(
 					'success' => false,
@@ -941,7 +941,8 @@ class EarningsService {
 		}
 
 		$min_withdrawal = self::get_min_withdrawal_amount();
-		if ( $amount < $min_withdrawal ) {
+		// In minor units: the balance is a float difference (0.30 less 0.10 is 0.19999999999999998).
+		if ( wpss_amount_to_minor_units( $amount ) < wpss_amount_to_minor_units( $min_withdrawal ) ) {
 			$wpdb->query( 'ROLLBACK' );
 			return array(
 				'success' => false,
@@ -955,7 +956,7 @@ class EarningsService {
 		}
 
 		// Check available balance.
-		if ( $amount > $summary['available_balance'] ) {
+		if ( wpss_amount_to_minor_units( $amount ) > wpss_amount_to_minor_units( (float) $summary['available_balance'] ) ) {
 			$wpdb->query( 'ROLLBACK' );
 			return array(
 				'success' => false,
@@ -1744,7 +1745,7 @@ class EarningsService {
 		foreach ( $vendors as $vendor_id ) {
 			$summary = $this->get_summary( (int) $vendor_id );
 
-			if ( $summary['available_balance'] >= $threshold ) {
+			if ( wpss_amount_to_minor_units( (float) $summary['available_balance'] ) >= wpss_amount_to_minor_units( (float) $threshold ) ) {
 				// Check if vendor has payout method configured.
 				$profile        = self::get_payout_profile( (int) $vendor_id );
 				$payout_method  = $profile['method'];

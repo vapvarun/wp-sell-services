@@ -177,7 +177,7 @@ class AuditLogPage {
 		$rows        = $result['rows'];
 		$total       = (int) $result['total'];
 		$per_page    = (int) $result['per_page'];
-		$total_pages = $per_page > 0 ? (int) ceil( $total / $per_page ) : 0;
+		$total_pages = $per_page > 0 ? (int) ceil( $total / $per_page ) : 0; // not-money: a page count
 		$forced      = $this->count_forced();
 		?>
 		<div class="wrap wpss-listing-page wpss-audit-log-page">

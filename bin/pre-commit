@@ -262,6 +262,12 @@ if [ -n "$STAGED_PHP_FILES" ] && ! php bin/check-skeleton.php; then
     exit 1
 fi
 
+# Money rule: an amount is rounded once, to its currency's decimals, compared in minor units, shown by the formatter.
+if [ -n "$STAGED_PHP_FILES" ] && ! php bin/check-money-rounding.php .; then
+    echo "✗ BLOCKED: money rounded to a fixed precision or compared as floats. The rule is in the header of bin/check-money-rounding.php."
+    exit 1
+fi
+
 echo ""
 echo "✓ All pre-commit checks passed!"
 exit 0

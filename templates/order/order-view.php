@@ -779,7 +779,7 @@ do_action( 'wpss_before_order_view', $order );
 					</div>
 					<?php
 				elseif ( $refunded_amount > 0 ) :
-					$is_full_refund = $refunded_amount >= (float) $order->total;
+					$is_full_refund = wpss_amount_to_minor_units( $refunded_amount, (string) $order->currency ) >= wpss_amount_to_minor_units( (float) $order->total, (string) $order->currency );
 					?>
 					<div class="wpss-order-detail-item wpss-order-detail-item--refunded">
 						<span class="wpss-order-detail-item__label">
@@ -922,7 +922,7 @@ do_action( 'wpss_before_order_view', $order );
 							<?php if ( $vendor_count > 0 ) : ?>
 								<div class="wpss-party-info__rating">
 									<i data-lucide="star" class="wpss-icon wpss-star-icon" aria-hidden="true"></i>
-									<?php echo esc_html( number_format_i18n( $vendor_rating, 1 ) ); ?>
+									<?php echo esc_html( number_format_i18n( $vendor_rating, 1 ) ); // not-money: a star rating ?>
 									<span class="wpss-party-info__rating-count">(<?php echo esc_html( $vendor_count ); ?> <?php esc_html_e( 'reviews', 'wp-sell-services' ); ?>)</span>
 								</div>
 							<?php endif; ?>
@@ -1036,10 +1036,10 @@ do_action( 'wpss_before_order_view', $order );
 			$cancellation_deadline_ts = $requested_ts + ( 48 * HOUR_IN_SECONDS );
 			$seconds_left             = $cancellation_deadline_ts - time();
 			if ( $seconds_left > 0 ) {
-				$hours_left   = floor( $seconds_left / HOUR_IN_SECONDS );
-				$minutes_left = floor( ( $seconds_left % HOUR_IN_SECONDS ) / MINUTE_IN_SECONDS );
+				$hours_left   = floor( $seconds_left / HOUR_IN_SECONDS ); // not-money: a time count
+				$minutes_left = floor( ( $seconds_left % HOUR_IN_SECONDS ) / MINUTE_IN_SECONDS ); // not-money: a time count
 				if ( $hours_left >= 24 ) {
-					$days_left            = floor( $hours_left / 24 );
+					$days_left            = floor( $hours_left / 24 ); // not-money: a time count
 					$leftover_hours       = $hours_left % 24;
 					$time_remaining_label = sprintf(
 						/* translators: 1: days, 2: hours */

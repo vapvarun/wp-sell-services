@@ -1210,7 +1210,7 @@ function wpss_get_reorder_plan( \WPSellServices\Models\ServiceOrder $order, int 
 	// Quantity is not stored on the order; it is whole multiples of the package price.
 	$unit     = (float) ( $snapshot['price'] ?? 0 );
 	$ratio    = $unit > 0 ? (float) $order->subtotal / $unit : 1.0;
-	$quantity = ( $ratio >= 1 && abs( $ratio - round( $ratio ) ) < 0.001 ) ? (int) round( $ratio ) : 1;
+	$quantity = ( $ratio >= 1 && abs( $ratio - round( $ratio ) ) < 0.001 ) ? (int) round( $ratio ) : 1; // not-money: a quantity
 
 	// A store rail sells one delivery per line: asking for more priced a quantity its cart then
 	// dropped to 1 (combo walk, 1.9.0). The standalone cart keeps the quantity.

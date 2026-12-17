@@ -99,7 +99,7 @@ function wpss_star_rating( float $rating, string $label = '' ): string {
 
 	if ( '' === $label ) {
 		/* translators: %s: rating out of five, e.g. 4.5 */
-		$label = sprintf( __( '%s out of 5', 'wp-sell-services' ), number_format_i18n( $rating, 1 ) );
+		$label = sprintf( __( '%s out of 5', 'wp-sell-services' ), number_format_i18n( $rating, 1 ) ); // not-money: a star rating
 	}
 
 	$html = '<span class="wpss-stars">';

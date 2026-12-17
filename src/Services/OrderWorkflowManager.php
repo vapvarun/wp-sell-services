@@ -536,7 +536,7 @@ class OrderWorkflowManager {
 		);
 
 		foreach ( $pending_orders as $order ) {
-			$days_since_order = (int) floor( ( time() - strtotime( $order->created_at ) ) / DAY_IN_SECONDS );
+			$days_since_order = (int) floor( ( time() - strtotime( $order->created_at ) ) / DAY_IN_SECONDS ); // not-money: a time count
 			$reminder_key     = 'wpss_requirements_reminder_' . $order->id;
 			$reminders_sent   = (int) get_option( $reminder_key, 0 );
 
@@ -1138,7 +1138,7 @@ class OrderWorkflowManager {
 			return;
 		}
 
-		$status = wpss_amounts_match( $new, $total, $currency ) || $new > $total
+		$status = wpss_amount_to_minor_units( $new, $currency ) >= wpss_amount_to_minor_units( $total, $currency )
 			? ServiceOrder::STATUS_REFUNDED
 			: ServiceOrder::STATUS_PARTIALLY_REFUNDED;
 
@@ -1344,7 +1344,7 @@ class OrderWorkflowManager {
 		$full_earnings = (float) $order->vendor_earnings;
 		$previous      = null === $refund_amount ? 0.0 : max( 0.0, (float) ( $order->refunded_amount ?? 0 ) - (float) $refund_amount );
 		$remaining     = $order_total - $previous;
-		$is_partial    = null !== $refund_amount && $refund_amount < $remaining;
+		$is_partial    = null !== $refund_amount && wpss_amount_to_minor_units( $refund_amount, (string) $currency ) < wpss_amount_to_minor_units( $remaining, (string) $currency );
 
 		$vendor_earnings = $is_partial
 			? wpss_get_refund_vendor_share( $order, (float) $refund_amount, $previous )

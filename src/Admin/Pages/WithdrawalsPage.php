@@ -281,7 +281,7 @@ class WithdrawalsPage {
 		return array(
 			'withdrawals' => $withdrawals,
 			'total'       => $total,
-			'pages'       => (int) ceil( $total / $args['per_page'] ),
+			'pages'       => (int) ceil( $total / $args['per_page'] ), // not-money: a page count
 		);
 	}
 

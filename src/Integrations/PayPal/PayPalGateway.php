@@ -265,7 +265,7 @@ class PayPalGateway extends AbstractPaymentGateway {
 		$decimals = in_array( $currency, array( 'HUF', 'JPY', 'TWD' ), true ) ? 0 : wpss_get_currency_decimals( $currency );
 
 		// Rounding a HUF 1234.50 total to 1235 would charge a figure the order does not hold.
-		if ( 0 === $decimals && ! wpss_amounts_match( round( $amount ), $amount, $currency ) ) {
+		if ( 0 === $decimals && ! wpss_amounts_match( round( $amount ), $amount, $currency ) ) { // not-money: checks a 0-decimal amount is whole, changes nothing
 			return null;
 		}
 

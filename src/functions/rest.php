@@ -356,7 +356,7 @@ function wpss_rest_service_rating( int $service_id ): array {
 	$rating = ( new \WPSellServices\Database\Repositories\ReviewRepository() )->rating_stats( 'service_id', $service_id );
 
 	return array(
-		'average' => round( $rating['average'], 2 ),
+		'average' => round( $rating['average'], 2 ), // not-money: a star rating
 		'count'   => $rating['count'],
 	);
 }

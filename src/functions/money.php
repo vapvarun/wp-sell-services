@@ -361,7 +361,7 @@ function wpss_catalog_price_html( float $amount, string $context = '', string $c
 	// class stays for styling, which IS plugin-specific.
 	$html = sprintf(
 		'<span class="wpss-price wbcom-price" data-wbcom-amount="%s">%s</span>',
-		esc_attr( sprintf( '%.4F', $amount ) ),
+		esc_attr( sprintf( '%.4F', $amount ) ), // not-money: the shared data-wbcom-amount attribute; four decimals hold every currency exactly
 		wpss_format_price( $amount, $currency )
 	);
 
@@ -1787,13 +1787,13 @@ function wpss_check_order_limits( float $total, string $context = '' ): ?\WP_Err
 
 	$error = null;
 
-	if ( $min > 0 && $total < $min ) {
+	if ( $min > 0 && wpss_amount_to_minor_units( $total ) < wpss_amount_to_minor_units( $min ) ) {
 		$error = new \WP_Error(
 			'wpss_below_minimum',
 			/* translators: %s: formatted minimum order amount */
 			sprintf( __( 'The minimum order amount is %s.', 'wp-sell-services' ), wpss_format_price( $min ) )
 		);
-	} elseif ( $max > 0 && $total > $max ) {
+	} elseif ( $max > 0 && wpss_amount_to_minor_units( $total ) > wpss_amount_to_minor_units( $max ) ) {
 		$error = new \WP_Error(
 			'wpss_above_maximum',
 			/* translators: %s: formatted maximum order amount */

@@ -755,7 +755,7 @@ class Settings {
 				'description' => sprintf(
 					/* translators: 1: commission rate, 2: example order total, 3: platform share, 4: vendor share */
 					__( 'Platform commission deducted from each order. At %1$s%%, a %2$s order means you keep %3$s and the vendor gets %4$s.', 'wp-sell-services' ),
-					number_format_i18n( $commission_rate, floor( $commission_rate ) === $commission_rate ? 0 : 1 ),
+					number_format_i18n( $commission_rate, floor( $commission_rate ) === $commission_rate ? 0 : 1 ), // not-money: a percentage
 					wpss_format_price( 100 ),
 					wpss_format_price( $commission_rate ),
 					wpss_format_price( 100 - $commission_rate )
@@ -2744,7 +2744,7 @@ class Settings {
 		}
 		echo '</div><button type="button" class="button-link" data-wpss-tax-add-part>' . esc_html__( 'Add another tax', 'wp-sell-services' ) . '</button></td>';
 
-		$total = isset( $rule['rate'] ) ? (string) round( (float) $rule['rate'], 4 ) . '%' : '';
+		$total = isset( $rule['rate'] ) ? (string) round( (float) $rule['rate'], 4 ) . '%' : ''; // not-money: a percentage
 		echo '<td data-label="' . esc_attr__( 'Total', 'wp-sell-services' ) . '" class="wpss-tax-rules__total" data-wpss-tax-total>' . esc_html( $total ) . '</td>';
 		echo '<td><button type="button" class="button-link button-link-delete wpss-tax-rules__remove" data-wpss-tax-remove-row aria-label="' . esc_attr__( 'Remove this rate', 'wp-sell-services' ) . '">' . \WPSellServices\Services\Icon::render( 'trash-2' ) . '</button></td>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Icon::render() escapes.
 		echo '</tr>';
@@ -3587,7 +3587,7 @@ class Settings {
 			// only; valid values keep the intended stepping.
 			if ( is_numeric( $step ) && (float) $step > 0 ) {
 				$offset = ( $numeric_value - $min ) / (float) $step;
-				if ( abs( $offset - round( $offset ) ) > 0.00001 ) {
+				if ( abs( $offset - round( $offset ) ) > 0.00001 ) { // not-money: a settings offset
 					$step = 'any';
 				}
 			}
@@ -3620,11 +3620,11 @@ class Settings {
 	 * @return string Attribute-ready value.
 	 */
 	private static function format_number_attr( float $bound ): string {
-		if ( abs( $bound - round( $bound ) ) < 0.00001 ) {
-			return (string) (int) round( $bound );
+		if ( abs( $bound - round( $bound ) ) < 0.00001 ) { // not-money: a settings field bound
+			return (string) (int) round( $bound ); // not-money: a settings field bound
 		}
 
-		return rtrim( rtrim( number_format( $bound, 4, '.', '' ), '0' ), '.' );
+		return rtrim( rtrim( number_format( $bound, 4, '.', '' ), '0' ), '.' ); // not-money: a settings field bound
 	}
 
 	/**

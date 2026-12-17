@@ -1958,7 +1958,7 @@ class OrdersController extends RestController {
 		$response = new WP_REST_Response( array_slice( $events, $pagination['offset'], $pagination['per_page'] ) );
 
 		$response->header( 'X-WP-Total', (string) $total );
-		$response->header( 'X-WP-TotalPages', (string) (int) ceil( $total / $pagination['per_page'] ) );
+		$response->header( 'X-WP-TotalPages', (string) (int) ceil( $total / $pagination['per_page'] ) ); // not-money: a page count
 
 		return $response;
 	}

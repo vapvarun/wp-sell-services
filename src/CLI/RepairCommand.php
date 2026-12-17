@@ -124,7 +124,7 @@ class RepairCommand extends WP_CLI_Command {
 					continue;
 				}
 
-				$double_taxed = wpss_amounts_match( (float) $order->subtotal, $charged, $currency ) && (float) $order->total > $charged;
+				$double_taxed = wpss_amounts_match( (float) $order->subtotal, $charged, $currency ) && wpss_amount_to_minor_units( (float) $order->total, $currency ) > wpss_amount_to_minor_units( $charged, $currency );
 
 				if ( ! $double_taxed ) {
 					if ( ! wpss_amounts_match( (float) $order->total, $charged, $currency ) ) {

@@ -424,7 +424,7 @@ class VendorsPage {
 		return array(
 			'vendors' => $vendors,
 			'total'   => $total,
-			'pages'   => ceil( $total / $args['per_page'] ),
+			'pages'   => ceil( $total / $args['per_page'] ), // not-money: a page count
 		);
 	}
 
@@ -486,7 +486,7 @@ class VendorsPage {
 			'pending'        => (int) ( $stats->pending_vendors ?? 0 ),
 			'suspended'      => (int) ( $stats->suspended_vendors ?? 0 ),
 			'migrated'       => $migrated,
-			'avg_rating'     => round( (float) ( $stats->avg_rating ?? 0 ), 2 ),
+			'avg_rating'     => round( (float) ( $stats->avg_rating ?? 0 ), 2 ), // not-money: a star rating
 			'total_earnings' => $total_earned,
 		);
 	}
@@ -1095,7 +1095,7 @@ class VendorsPage {
 			<td class="column-rating" data-colname="<?php esc_attr_e( 'Rating', 'wp-sell-services' ); ?>">
 				<?php if ( $reviews > 0 ) : ?>
 					<span class="wpss-rating-stars">
-						<?php echo esc_html( number_format_i18n( $rating, 1 ) ); ?> <i data-lucide="star" class="wpss-icon wpss-star filled" aria-hidden="true"></i>
+						<?php echo esc_html( number_format_i18n( $rating, 1 ) ); // not-money: a star rating ?> <i data-lucide="star" class="wpss-icon wpss-star filled" aria-hidden="true"></i>
 					</span>
 					<span class="wpss-rating-count">
 						(<?php echo esc_html( number_format_i18n( $reviews ) ); ?>)
@@ -1244,7 +1244,7 @@ class VendorsPage {
 				<div class="wpss-stat-card">
 					<span class="wpss-stat-card__value">
 						<?php if ( $reviews > 0 ) : ?>
-							<?php echo esc_html( number_format_i18n( $rating, 1 ) ); ?> <i data-lucide="star" class="wpss-icon wpss-star filled" aria-hidden="true"></i>
+							<?php echo esc_html( number_format_i18n( $rating, 1 ) ); // not-money: a star rating ?> <i data-lucide="star" class="wpss-icon wpss-star filled" aria-hidden="true"></i>
 						<?php else : ?>
 							-
 						<?php endif; ?>
@@ -1663,7 +1663,7 @@ class VendorsPage {
 			<div class="wpss-info-grid">
 				<div class="wpss-info-item">
 					<span class="wpss-info-label"><?php esc_html_e( 'On-time delivery rate', 'wp-sell-services' ); ?></span>
-					<span class="wpss-info-value"><?php echo esc_html( number_format_i18n( (float) ( $profile->on_time_delivery_rate ?? 0 ), 1 ) ); ?>%</span>
+					<span class="wpss-info-value"><?php echo esc_html( number_format_i18n( (float) ( $profile->on_time_delivery_rate ?? 0 ), 1 ) ); // not-money: a percentage ?>%</span>
 				</div>
 				<div class="wpss-info-item">
 					<span class="wpss-info-label"><?php esc_html_e( 'Completed orders', 'wp-sell-services' ); ?></span>
@@ -1705,7 +1705,7 @@ class VendorsPage {
 				$vendor_id
 			)
 		);
-		$total_pages = ceil( $total / $per_page );
+		$total_pages = ceil( $total / $per_page ); // not-money: a page count
 
 		if ( empty( $services ) ) {
 			echo '<p>' . esc_html__( 'No services found.', 'wp-sell-services' ) . '</p>';
@@ -1845,7 +1845,7 @@ class VendorsPage {
 			)
 		);
 
-		$total_pages = ceil( $total / $per_page );
+		$total_pages = ceil( $total / $per_page ); // not-money: a page count
 
 		// Get available statuses for filter.
 		$statuses = array( '' => __( 'All statuses', 'wp-sell-services' ) )
@@ -1969,7 +1969,7 @@ class VendorsPage {
 			)
 		);
 
-		$withdrawal_pages = ceil( $total_withdrawals / $per_page );
+		$withdrawal_pages = ceil( $total_withdrawals / $per_page ); // not-money: a page count
 		?>
 		<div class="wpss-tab-section">
 			<h3><?php esc_html_e( 'Earnings summary', 'wp-sell-services' ); ?></h3>
@@ -2013,15 +2013,15 @@ class VendorsPage {
 					printf(
 						/* translators: %s: global commission rate */
 						esc_html__( 'Global platform commission: %s%%. Customize the rate for this vendor below.', 'wp-sell-services' ),
-						esc_html( number_format_i18n( $global_rate, 1 ) )
+						esc_html( number_format_i18n( $global_rate, 1 ) ) // not-money: a percentage
 					);
 					?>
 				</p>
 				<div class="form-row">
 					<input type="number" id="wpss-commission-rate-detail"
 							aria-label="<?php esc_attr_e( 'Commission rate for this vendor (%)', 'wp-sell-services' ); ?>"
-							value="<?php echo esc_attr( $effective_rate['is_custom'] ? number_format( $effective_rate['rate'], 2, '.', '' ) : '' ); ?>"
-							placeholder="<?php echo esc_attr( number_format( $global_rate, 1 ) ); ?>"
+							value="<?php echo esc_attr( $effective_rate['is_custom'] ? number_format( $effective_rate['rate'], 2, '.', '' ) : '' ); // not-money: a percentage ?>"
+							placeholder="<?php echo esc_attr( number_format( $global_rate, 1 ) ); // not-money: a percentage ?>"
 							min="0" max="100" step="0.01">
 					<span>%</span>
 					<button type="button" class="button button-primary" id="wpss-save-commission-detail">
@@ -2040,7 +2040,7 @@ class VendorsPage {
 							printf(
 								/* translators: %s: custom commission rate */
 								esc_html__( 'Using custom rate: %s%%', 'wp-sell-services' ),
-								esc_html( number_format_i18n( $effective_rate['rate'], 2 ) )
+								esc_html( number_format_i18n( $effective_rate['rate'], 2 ) ) // not-money: a percentage
 							);
 							?>
 						</span>
@@ -2158,7 +2158,7 @@ class VendorsPage {
 		}
 
 		// A page past the end (stale tab, hand-typed number) shows the last page, not an empty table.
-		$wallet_pages = max( 1, (int) ceil( $matching / $limit ) );
+		$wallet_pages = max( 1, (int) ceil( $matching / $limit ) ); // not-money: a page count
 		$wallet_page  = min( $wallet_page, $wallet_pages );
 
 		// Most recent transactions (read-only audit view).
@@ -2293,7 +2293,7 @@ class VendorsPage {
 			)
 		);
 
-		$total_pages = ceil( $total / $per_page );
+		$total_pages = ceil( $total / $per_page ); // not-money: a page count
 
 		$dist_counts = ( new \WPSellServices\Database\Repositories\ReviewRepository() )->rating_breakdown( 'vendor_id', (int) $vendor_id );
 		?>
@@ -2503,15 +2503,15 @@ class VendorsPage {
 					printf(
 						/* translators: %s: global commission rate */
 						esc_html__( 'Global platform commission: %s%%. Set a custom rate for this vendor.', 'wp-sell-services' ),
-						esc_html( number_format_i18n( $global_rate, 1 ) )
+						esc_html( number_format_i18n( $global_rate, 1 ) ) // not-money: a percentage
 					);
 					?>
 				</p>
 				<div class="form-row" style="display: flex; align-items: center; gap: 10px; margin-top: 15px;">
 					<input type="number" id="wpss-commission-rate-detail"
 							aria-label="<?php esc_attr_e( 'Commission rate for this vendor (%)', 'wp-sell-services' ); ?>"
-							value="<?php echo esc_attr( $effective_rate['is_custom'] ? number_format( $effective_rate['rate'], 2, '.', '' ) : '' ); ?>"
-							placeholder="<?php echo esc_attr( number_format( $global_rate, 1 ) ); ?>"
+							value="<?php echo esc_attr( $effective_rate['is_custom'] ? number_format( $effective_rate['rate'], 2, '.', '' ) : '' ); // not-money: a percentage ?>"
+							placeholder="<?php echo esc_attr( number_format( $global_rate, 1 ) ); // not-money: a percentage ?>"
 							min="0" max="100" step="0.01"
 							style="width: 100px;">
 					<span>%</span>
@@ -2531,7 +2531,7 @@ class VendorsPage {
 							printf(
 								/* translators: %s: custom commission rate */
 								esc_html__( 'Using custom rate: %s%%', 'wp-sell-services' ),
-								esc_html( number_format_i18n( $effective_rate['rate'], 2 ) )
+								esc_html( number_format_i18n( $effective_rate['rate'], 2 ) ) // not-money: a percentage
 							);
 							?>
 						</span>

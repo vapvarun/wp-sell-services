@@ -1117,7 +1117,7 @@ function wpss_seller_level_note( int $vendor_id, string $tier, bool $with_next =
 		$missing  = array();
 		foreach ( (array) ( $progress['progress'] ?? array() ) as $key => $row ) {
 			if ( empty( $row['met'] ) && isset( $labels[ $key ] ) ) {
-				$required  = 'rating' === $key ? number_format_i18n( (float) $row['required'], 1 ) : (string) $row['required'];
+				$required  = 'rating' === $key ? number_format_i18n( (float) $row['required'], 1 ) : (string) $row['required']; // not-money: a star rating
 				$missing[] = $required . ( str_starts_with( $labels[ $key ], '%' ) ? '' : ' ' ) . $labels[ $key ];
 			}
 		}

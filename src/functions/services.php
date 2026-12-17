@@ -500,12 +500,12 @@ function wpss_validate_service_publishable( array $service ): array {
 			$cheapest  = null;
 
 			foreach ( $packages as $package ) {
-				if ( null === $cheapest || (float) ( $package['price'] ?? 0 ) < (float) ( $cheapest['price'] ?? 0 ) ) {
+				if ( null === $cheapest || wpss_amount_to_minor_units( (float) ( $package['price'] ?? 0 ) ) < wpss_amount_to_minor_units( (float) ( $cheapest['price'] ?? 0 ) ) ) {
 					$cheapest = $package;
 				}
 			}
 
-			if ( (float) ( $cheapest['price'] ?? 0 ) < $min_price ) {
+			if ( wpss_amount_to_minor_units( (float) ( $cheapest['price'] ?? 0 ) ) < wpss_amount_to_minor_units( (float) $min_price ) ) {
 				$errors[] = sprintf(
 					/* translators: %s: formatted minimum price (e.g. $5.00). */
 					__( 'Basic package price must be at least %s.', 'wp-sell-services' ),
@@ -963,7 +963,7 @@ function wpss_get_service_rating( int $service_id ): array {
 	$count = (int) get_post_meta( $service_id, '_wpss_rating_count', true );
 
 	return array(
-		'average' => $count > 0 ? round( (float) get_post_meta( $service_id, '_wpss_rating_average', true ), 1 ) : 0.0,
+		'average' => $count > 0 ? round( (float) get_post_meta( $service_id, '_wpss_rating_average', true ), 1 ) : 0.0, // not-money: a star rating
 		'count'   => $count,
 	);
 }
@@ -983,7 +983,7 @@ function wpss_recount_service_rating( int $service_id ): array {
 	$stats = ( new \WPSellServices\Database\Repositories\ReviewRepository() )->rating_stats( 'service_id', $service_id );
 	$count = $stats['count'];
 
-	update_post_meta( $service_id, '_wpss_rating_average', $count > 0 ? round( $stats['average'], 2 ) : 0 );
+	update_post_meta( $service_id, '_wpss_rating_average', $count > 0 ? round( $stats['average'], 2 ) : 0 ); // not-money: a star rating
 	update_post_meta( $service_id, '_wpss_rating_count', $count );
 	update_post_meta( $service_id, '_wpss_review_count', $count );
 

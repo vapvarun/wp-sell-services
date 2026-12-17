@@ -63,7 +63,7 @@ class TaxReportPage {
 		$last = isset( $_GET['last'] ) ? sanitize_text_field( wp_unslash( $_GET['last'] ) ) : '';
 		if ( '' === $first || '' === $last ) {
 			$now   = new \DateTimeImmutable( 'now', wpss_display_timezone() );
-			$month = (int) ( floor( ( (int) $now->format( 'n' ) - 1 ) / 3 ) * 3 + 1 );
+			$month = (int) ( floor( ( (int) $now->format( 'n' ) - 1 ) / 3 ) * 3 + 1 ); // not-money: a quarter's first month
 			$start = $now->setDate( (int) $now->format( 'Y' ), $month, 1 );
 			$first = $start->format( 'Y-m-d' );
 			$last  = $start->modify( '+3 months -1 day' )->format( 'Y-m-d' );

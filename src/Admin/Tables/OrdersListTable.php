@@ -817,7 +817,7 @@ class OrdersListTable extends \WP_List_Table {
 			[
 				'total_items' => (int) $total_items,
 				'per_page'    => $per_page,
-				'total_pages' => ceil( (int) $total_items / $per_page ),
+				'total_pages' => ceil( (int) $total_items / $per_page ), // not-money: a page count
 			]
 		);
 

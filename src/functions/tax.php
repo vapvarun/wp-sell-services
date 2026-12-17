@@ -274,7 +274,7 @@ function wpss_tax_components_rate( array $components ): float {
 		$total += ! empty( $component['compound'] ) ? $rate * ( 1 + $total ) : $rate;
 	}
 
-	return max( 0.0, min( 100.0, round( $total * 100, 4 ) ) );
+	return max( 0.0, min( 100.0, round( $total * 100, 4 ) ) ); // not-money: a tax rate
 }
 
 /**

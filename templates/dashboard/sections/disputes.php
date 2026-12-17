@@ -334,7 +334,7 @@ if ( ! isset( $status_groups[ $disputes_group ] ) ) {
 }
 $disputes_status = 'all' === $disputes_group ? '' : $disputes_group;
 $disputes_total  = '' === $disputes_status ? array_sum( $status_counts ) : (int) ( $status_counts[ $disputes_status ] ?? 0 );
-$disputes_pages  = max( 1, (int) ceil( $disputes_total / $disputes_per ) );
+$disputes_pages  = max( 1, (int) ceil( $disputes_total / $disputes_per ) ); // not-money: a page count
 $disputes        = $dispute_service->get_by_user(
 	$user_id,
 	array(

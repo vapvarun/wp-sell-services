@@ -157,7 +157,7 @@ $orders          = $order_repo->get_by_vendor(
 	)
 );
 $total_in_period = $order_repo->count_by_vendor( $user_id, $filter_args );
-$total_pages     = max( 1, (int) ceil( $total_in_period / $per_page ) );
+$total_pages     = max( 1, (int) ceil( $total_in_period / $per_page ) ); // not-money: a page count
 $sales_filtered  = 'all' !== $sales_period || 'all' !== $sales_group || '' !== $sales_search;
 
 // Lifetime earnings, shown beside the period picker; the chips carry the counts.
