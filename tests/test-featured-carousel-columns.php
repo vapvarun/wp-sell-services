@@ -36,7 +36,8 @@ foreach ( array( 'blocks.css', 'blocks.min.css', 'blocks-rtl.css', 'blocks-rtl.m
 // Featured draws the shared service card, so the seller name wraps by the card's own rule.
 foreach ( array( 'frontend.css', 'frontend.min.css', 'frontend-rtl.css', 'frontend-rtl.min.css' ) as $file ) {
 	$css = preg_replace( '/\s+/', '', (string) file_get_contents( WPSS_PLUGIN_DIR . 'assets/css/' . $file ) );
-	$check( "{$file}: a long seller name wraps inside the card", false !== strpos( $css, '.wpss-service-card__vendor-name{min-width:0;overflow-wrap:anywhere' ) );
+	$rule = preg_match( '/\.wpss-service-card__vendor-name\{([^}]*)\}/', $css, $m ) ? $m[1] : ''; // The minifier sorts properties.
+	$check( "{$file}: a long seller name wraps inside the card", false !== strpos( $rule, 'min-width:0' ) && false !== strpos( $rule, 'overflow-wrap:anywhere' ) );
 }
 
 foreach ( array( 'blocks-frontend.js', 'blocks-frontend.min.js' ) as $file ) {
