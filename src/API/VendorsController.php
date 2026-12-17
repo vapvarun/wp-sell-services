@@ -839,7 +839,6 @@ class VendorsController extends RestController {
 				"SELECT
 					COUNT(*) as total_orders,
 					SUM(CASE WHEN status = 'completed' THEN 1 ELSE 0 END) as completed_orders,
-					SUM(CASE WHEN status = 'in_progress' THEN 1 ELSE 0 END) as active_orders,
 					SUM(CASE WHEN status = 'cancelled' THEN 1 ELSE 0 END) as cancelled_orders
 				FROM {$orders_table}
 				WHERE vendor_id = %d AND {$is_order}",
@@ -881,7 +880,8 @@ class VendorsController extends RestController {
 				'services_count'    => $vendor_services,
 				'total_orders'      => $total_orders,
 				'completed_orders'  => $completed_orders,
-				'active_orders'     => (int) $order_stats->active_orders,
+				// The Active group the dashboards use, not in_progress alone (Basecamp 10615695376).
+				'active_orders'     => ( new \WPSellServices\Database\Repositories\OrderRepository() )->get_vendor_stats( $vendor_id )['active_orders'],
 				'cancelled_orders'  => (int) $order_stats->cancelled_orders,
 				'completion_rate'   => $completion_rate,
 				'on_time_rate'      => $on_time_rate,

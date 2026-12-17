@@ -1206,49 +1206,36 @@ class API {
 			'is_vendor' => (bool) $is_vendor,
 		];
 
-		// Customer stats (orders placed).
-		$customer_orders = $wpdb->get_row(
-			$wpdb->prepare(
-				"SELECT
-					COUNT(*) as total,
-					SUM(CASE WHEN status = 'completed' THEN 1 ELSE 0 END) as completed,
-					SUM(CASE WHEN status IN ('pending', 'accepted', 'in_progress', 'delivered') THEN 1 ELSE 0 END) as active
-				FROM {$orders_table}
-				WHERE customer_id = %d AND " . wpss_order_rows_sql(),
-				$user_id
-			)
-		);
+		// Counts come from the repository the web dashboards use, so "active" is the one status group
+		// wpss_get_order_status_groups() defines. Own lists here counted a pending_approval order as
+		// not active (Basecamp 10615695376).
+		$repository      = new \WPSellServices\Database\Repositories\OrderRepository();
+		$customer_orders = $repository->get_customer_stats( (int) $user_id );
 
 		$data['as_customer'] = [
-			'total_orders'     => (int) $customer_orders->total,
-			'active_orders'    => (int) $customer_orders->active,
-			'completed_orders' => (int) $customer_orders->completed,
+			'total_orders'     => (int) $customer_orders['total_orders'],
+			'active_orders'    => (int) $customer_orders['active_orders'],
+			'completed_orders' => (int) $customer_orders['completed_orders'],
 		];
 
 		// Vendor stats.
 		if ( $is_vendor ) {
-			$vendor_orders = $wpdb->get_row(
-				$wpdb->prepare(
-					"SELECT
-						COUNT(*) as total,
-						SUM(CASE WHEN status = 'completed' THEN 1 ELSE 0 END) as completed,
-						SUM(CASE WHEN status = 'pending' THEN 1 ELSE 0 END) as pending,
-						SUM(CASE WHEN status = 'in_progress' THEN 1 ELSE 0 END) as in_progress
-					FROM {$orders_table}
-					WHERE vendor_id = %d AND " . wpss_order_rows_sql(),
-					$user_id
-				)
-			);
+			$vendor_orders = $repository->get_vendor_stats( (int) $user_id );
+
+			// "Pending" is the Awaiting payment group (pending_payment and legacy pending), for the count and the list.
+			$awaiting     = wpss_resolve_order_status_group( 'awaiting' );
+			$awaiting_sql = implode( ', ', array_fill( 0, count( $awaiting ), '%s' ) );
+			$is_order     = wpss_order_rows_sql();
 
 			$services_count = wpss_count_vendor_services( (int) $user_id, 'any' );
 			$wpss_vp        = wpss_get_vendor( (int) $user_id );
 
 			$data['as_vendor'] = [
 				'services_count'   => $services_count,
-				'total_orders'     => (int) $vendor_orders->total,
-				'pending_orders'   => (int) $vendor_orders->pending,
-				'active_orders'    => (int) $vendor_orders->in_progress,
-				'completed_orders' => (int) $vendor_orders->completed,
+				'total_orders'     => (int) $vendor_orders['total_orders'],
+				'pending_orders'   => (int) $wpdb->get_var( $wpdb->prepare( "SELECT COUNT(*) FROM {$orders_table} WHERE vendor_id = %d AND status IN ( {$awaiting_sql} ) AND {$is_order}", $user_id, ...$awaiting ) ), // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.DirectDatabaseQuery
+				'active_orders'    => (int) $vendor_orders['active_orders'],
+				'completed_orders' => (int) $vendor_orders['completed_orders'],
 				// The ledger total: the same figure as the web Sales tile and Earnings page.
 				'total_earnings'   => wpss_get_ledger_total_earned( (int) $user_id ),
 				'rating'           => $wpss_vp ? (float) $wpss_vp->rating : 0.0,
@@ -1260,10 +1247,11 @@ class API {
 				$wpdb->prepare(
 					"SELECT id, order_number, service_id, total, currency, created_at
 					FROM {$orders_table}
-					WHERE vendor_id = %d AND status = 'pending'
+					WHERE vendor_id = %d AND status IN ( {$awaiting_sql} ) AND {$is_order}
 					ORDER BY created_at DESC
 					LIMIT 5",
-					$user_id
+					$user_id,
+					...$awaiting
 				)
 			);
 
