@@ -1125,16 +1125,8 @@ class SingleServiceView {
 	 * @return int Queue count.
 	 */
 	private function get_queue_count( int $vendor_id ): int {
-		global $wpdb;
-
-		$table = $wpdb->prefix . 'wpss_orders';
-
-		return (int) $wpdb->get_var(
-			$wpdb->prepare(
-				"SELECT COUNT(*) FROM {$table}
-				WHERE vendor_id = %d AND status IN ('pending', 'in_progress') AND " . wpss_order_rows_sql(),
-				$vendor_id
-			)
-		);
+		// The vendor's Active orders, the count their dashboard shows. The old own list counted unpaid
+		// 'pending' orders and missed revisions, late and requirements work (Basecamp 10615695376).
+		return ( new \WPSellServices\Database\Repositories\OrderRepository() )->get_vendor_stats( $vendor_id )['active_orders'];
 	}
 }
