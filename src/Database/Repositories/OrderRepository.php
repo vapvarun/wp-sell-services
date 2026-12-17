@@ -576,8 +576,8 @@ class OrderRepository extends AbstractRepository {
 		 *
 		 * Sub-order platforms are counted differently from the row they
 		 * represent:
-		 * * Tips never count towards service stats - they live in
-		 * get_vendor_tip_stats() so analytics can surface them separately.
+		 * * Tips never count towards service stats - the one tips total is
+		 * TippingService::get_vendor_tips_total().
 		 * * Extensions are NOT separate orders (they top up an existing
 		 * service order) but the extra money the vendor earned IS real
 		 * revenue, so they are excluded from the counts but summed into
@@ -657,39 +657,6 @@ class OrderRepository extends AbstractRepository {
 			// orders and ran 159.00 above the ledger on the demo seller.
 			'total_earnings'       => wpss_get_ledger_total_earned( $vendor_id ),
 			'avg_completion_hours' => (float) ( $stats['avg_completion_hours'] ?? 0 ),
-		);
-	}
-
-	/**
-	 * Get a vendor's tip-only statistics.
-	 *
-	 * Separate from {@see self::get_vendor_stats()} so analytics surfaces
-	 * can report tip revenue as its own metric without conflating it with
-	 * service-order revenue. Values are based on completed tip sub-orders
-	 * (platform='tip' AND status='completed').
-	 *
-	 * @param int $vendor_id Vendor user ID.
-	 * @return array<string, mixed> Keys: tips_received, tips_total_gross, tips_total_net.
-	 */
-	public function get_vendor_tip_stats( int $vendor_id ): array {
-		$row = $this->wpdb->get_row(
-			$this->wpdb->prepare(
-				"SELECT
-					COUNT(*) as tips_received,
-					COALESCE(SUM(total), 0) as tips_total_gross,
-					COALESCE(SUM(COALESCE(vendor_earnings, total)), 0) as tips_total_net
-				FROM {$this->table}
-				WHERE vendor_id = %d AND platform = %s AND status = 'completed'",
-				$vendor_id,
-				\WPSellServices\Services\TippingService::ORDER_TYPE
-			),
-			ARRAY_A
-		);
-
-		return $row ?: array(
-			'tips_received'    => 0,
-			'tips_total_gross' => 0,
-			'tips_total_net'   => 0,
 		);
 	}
 
