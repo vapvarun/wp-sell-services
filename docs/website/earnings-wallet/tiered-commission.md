@@ -23,6 +23,11 @@ seller-level rule a level, and a volume rule a lifetime-sales threshold above ze
 A rule without one is refused when you save it, instead of being saved and never
 applying.
 
+A category rule also covers that category's child categories: a rule on Design
+applies to a service filed under Design > Logo Design. To give a child category
+its own rate, add a rule for it with a lower priority number, so it is checked
+first.
+
 A rule with a flat amount is charged once, on the service order. Tips, extensions
 and milestones on that order pay the percentage rate instead, so a fixed fee is
 never taken again on every extra payment, or from a tip smaller than the fee. A
