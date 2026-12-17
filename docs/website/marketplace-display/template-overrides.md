@@ -3,7 +3,7 @@
 Change how service cards, vendor profiles, dashboards, and order screens look --
 through your theme, without touching plugin files.
 
-The plugin ships **113 templates**: 73 frontend templates plus 40 email
+The plugin ships **115 templates**: 74 frontend templates plus 41 email
 templates. Any of them can be overridden, and most of them also expose hooks so
 you can add markup without overriding at all.
 
@@ -105,6 +105,7 @@ Subfolders are preserved: `templates/order/order-view.php` becomes
 | `order/payment.php` | Payment method, status and transaction ID in the order summary |
 | `order/download.php` | A digital product's file and Download button, for its buyer |
 | `order/cancellation.php` | Cancellation reason and details in the order summary |
+| `order/invoice.php` | The printable invoice of a paid order (`?wpss_invoice=<order id>`): seller, buyer, one row per tax, refunds |
 
 ### Dashboard
 
@@ -145,7 +146,7 @@ overriding.
 
 ### Emails
 
-40 templates under `emails/`. They override the same way, but see
+41 templates under `emails/`. They override the same way, but see
 [Email Customization](../developer-guide/email-customization.md) first -- most
 changes are better made through the email filters than by copying a template.
 
