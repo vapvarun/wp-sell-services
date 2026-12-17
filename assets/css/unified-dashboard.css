@@ -1955,9 +1955,7 @@ select.wpss-input option,
 	.wpss-dashboard__nav-bar-title {
 		flex: 1;
 		min-width: 0;
-		overflow: hidden;
-		text-overflow: ellipsis;
-		white-space: nowrap;
+		overflow-wrap: anywhere; /* Wraps to a second line rather than cut the section name (10618792483). */
 		font-weight: 600;
 		color: var(--wpss-gray-900);
 	}

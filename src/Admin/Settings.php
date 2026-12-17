@@ -1067,7 +1067,12 @@ class Settings {
 			array( $this, 'render_tax_rules_field' ),
 			'wpss_tax',
 			'wpss_tax_section',
-			array( 'rules' => $tax_now['rules'] )
+			// Full row width: a narrow settings column cut state names and stacked each tax (10618778464).
+			array(
+				'rules'   => $tax_now['rules'],
+				'enabled' => $tax_now['enabled'],
+				'class'   => 'wpss-field--wide',
+			)
 		);
 
 		// Seller details: printed on invoices; the country decides the EU reverse charge.
@@ -2705,6 +2710,9 @@ class Settings {
 		echo '</template>';
 		echo '<p><button type="button" class="button" data-wpss-tax-add-row>' . esc_html__( 'Add a rate', 'wp-sell-services' ) . '</button></p>';
 		echo '<p class="description">' . esc_html__( 'Pick the country, then a state for a state rate or leave it on "All of the country". The buyer\'s billing address picks the row: a state row first, then the country row, then the site rate. Tick "on top" for a tax charged on the price plus the taxes before it (Quebec QST).', 'wp-sell-services' ) . '</p>';
+		if ( empty( $args['enabled'] ) ) {
+			echo '<p class="description"><strong>' . esc_html__( 'Tax is off, so these rates are not charged until you tick Enable tax above.', 'wp-sell-services' ) . '</strong></p>';
+		}
 		echo '</div>';
 	}
 

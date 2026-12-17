@@ -290,6 +290,8 @@ Full tax support: rates by country and state, invoices, a tax report, exempt buy
 * Improve  - The profile State field is a list wherever the country's states are known.
 * Fix      - With an SEO plugin active, a service checkout and a vendor profile no longer show a blog post's title and schema; both now open as their own page.
 * Fix      - With or without an SEO plugin, each dashboard tab is named for its section (My orders, Favorites), and a Post a request page keeps its own title.
+* Fix      - The tax rates table uses the full width: state names show in full, each tax sits on one line, and it says when tax is off.
+* Fix      - On a phone, a long dashboard page title wraps instead of being cut (Earnings & payouts).
 * Fix      - Cancelling with the reason "Other" asks for the details, so the other side and the admin know why.
 * Fix      - A dispute a vendor opens by declining a cancellation shows the buyer's reason and details.
 * Fix      - The [wpss_vendor_profile] shortcode no longer prints a second page when a page builder or a block template renders it.
