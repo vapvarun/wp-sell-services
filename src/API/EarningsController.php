@@ -415,7 +415,7 @@ class EarningsController extends RestController {
 			$where .= $wpdb->prepare( ' AND created_at <= %s', (string) $request->get_param( 'to' ) );
 		}
 
-		// phpcs:disable WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- $txn_table from $wpdb->prefix; $where built from $wpdb->prepare fragments only; LIMIT/OFFSET prepared below.
+		// phpcs:disable WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- $txn_table from $wpdb->prefix; $where built from $wpdb->prepare fragments only; LIMIT/OFFSET prepared below. gate-ok: prepared fragments only.
 		$total = (int) $wpdb->get_var( "SELECT COUNT(*) FROM {$txn_table} WHERE {$where}" );
 
 		$rows = $wpdb->get_results(
@@ -611,7 +611,7 @@ class EarningsController extends RestController {
 			$where .= $wpdb->prepare( ' AND status = %s', sanitize_text_field( $status ) );
 		}
 
-		// phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared
+		// phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- gate-ok: $where is built from prepare() fragments above.
 		$total = (int) $wpdb->get_var( "SELECT COUNT(*) FROM {$wd_table} WHERE {$where}" );
 
 		// phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared

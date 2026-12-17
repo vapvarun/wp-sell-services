@@ -852,7 +852,7 @@ function wpss_signup_closed_message(): string {
 	$message = sprintf(
 		/* translators: %s: site name. */
 		__( 'New accounts are not open on %s. To get an account, please contact the site owner.', 'wp-sell-services' ),
-		wp_specialchars_decode( get_bloginfo( 'name' ), ENT_QUOTES )
+		wp_specialchars_decode( get_bloginfo( 'name' ), ENT_QUOTES ) // decode-ok: plain text, escaped by every caller (see @return).
 	);
 
 	/**

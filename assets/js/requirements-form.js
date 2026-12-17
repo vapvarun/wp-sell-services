@@ -38,6 +38,8 @@
 			initFileUpload($(this));
 		});
 
+		initProgress($form[0]);
+
 		// Form submission handler.
 		$form.on('submit', function(e) {
 			e.preventDefault();
@@ -87,6 +89,57 @@
 				$submitBtn.prop('disabled', false);
 			}
 		});
+	}
+
+	/**
+	 * Live "X of Y required answered" progress bar.
+	 *
+	 * @param {HTMLFormElement} form The form element.
+	 */
+	function initProgress(form) {
+		var totalRequired = parseInt(form.dataset.requiredCount || '0', 10);
+		if (totalRequired === 0) { return; }
+		var progressWrap = form.querySelector('[data-wpss-req-progress]');
+		var progressLabel = form.querySelector('[data-wpss-req-progress-label]');
+		var progressFill = form.querySelector('[data-wpss-req-progress-fill]');
+		var progressBar = form.querySelector('.wpss-requirements-form__progress-bar');
+		if (!progressWrap || !progressLabel || !progressFill) { return; }
+
+		function isFilled(field) {
+			if (field.type === 'checkbox' || field.type === 'radio') {
+				return form.querySelectorAll('input[name="' + field.name + '"]:checked').length > 0;
+			}
+			if (field.type === 'file') {
+				return field.files && field.files.length > 0;
+			}
+			return (field.value || '').trim() !== '';
+		}
+
+		function update() {
+			var requiredFields = form.querySelectorAll('[required]');
+			var filled = 0;
+			var seenNames = {};
+			requiredFields.forEach(function(field) {
+				if (field.type === 'checkbox' || field.type === 'radio') {
+					if (seenNames[field.name]) { return; }
+					seenNames[field.name] = true;
+				}
+				if (isFilled(field)) { filled += 1; }
+			});
+
+			var capped = Math.min(filled, totalRequired);
+			var pct = Math.round((capped / totalRequired) * 100);
+			progressFill.style.width = pct + '%';
+			progressLabel.textContent = (wpss_ajax.i18n.progress_label || '%1$d of %2$d required answered')
+				.replace('%1$d', String(capped))
+				.replace('%2$d', String(totalRequired));
+			progressBar.setAttribute('aria-valuenow', String(capped));
+			progressWrap.classList.toggle('wpss-requirements-form__progress--complete', capped >= totalRequired);
+		}
+
+		form.addEventListener('input', update);
+		form.addEventListener('change', update);
+		update();
 	}
 
 	/**

@@ -644,6 +644,7 @@ class SchemaMarkup {
 		 * cosmetic, for URLs that read more nicely in view-source.
 		 */
 		printf(
+			// gate-ok: JSON-LD structured data, not executable script; core prints no API for it.
 			'<script type="application/ld+json">%s</script>' . "\n",
 			wp_json_encode( $schema, JSON_UNESCAPED_UNICODE | JSON_HEX_TAG | JSON_HEX_AMP )
 		);

@@ -246,14 +246,14 @@ class BlocksManager {
 		foreach ( wpss_group_category_terms( $terms ) as $group ) {
 			$categories[] = [
 				'value' => $group['term']->term_id,
-				'label' => wp_specialchars_decode( $group['term']->name, ENT_QUOTES ),
+				'label' => wp_specialchars_decode( $group['term']->name, ENT_QUOTES ), // decode-ok: block editor option label, React renders it as text.
 			];
 
 			foreach ( $group['children'] as $child ) {
 				$categories[] = [
 					'value' => $child->term_id,
 					/* translators: %s: subcategory name, indented under its parent. */
-					'label' => sprintf( __( '— %s', 'wp-sell-services' ), wp_specialchars_decode( $child->name, ENT_QUOTES ) ),
+					'label' => sprintf( __( '— %s', 'wp-sell-services' ), wp_specialchars_decode( $child->name, ENT_QUOTES ) ), // decode-ok: block editor option label, React renders it as text.
 				];
 			}
 		}

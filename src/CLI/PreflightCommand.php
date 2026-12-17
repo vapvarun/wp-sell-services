@@ -172,7 +172,7 @@ class PreflightCommand {
 
 		foreach ( $schema->get_tables() as $short => $full_name ) {
 			if ( in_array( $full_name, $existing, true ) ) {
-				$cols = $wpdb->get_results( "DESCRIBE `{$full_name}`" ); // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared
+				$cols = $wpdb->get_results( "DESCRIBE `{$full_name}`" ); // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- gate-ok: our own table name from SchemaManager, CLI.
 				$this->record( 'DB', 'wpss_' . $short, 'pass', count( $cols ) . ' columns' );
 			} else {
 				$this->record( 'DB', 'wpss_' . $short, 'fail', 'Table missing' );

@@ -47,7 +47,7 @@ function wpss_is_rest_request(): bool {
  * @return string Decoded text.
  */
 function wpss_rest_text( $value ): string {
-	return html_entity_decode( (string) $value, ENT_QUOTES | ENT_HTML5, 'UTF-8' );
+	return html_entity_decode( (string) $value, ENT_QUOTES | ENT_HTML5, 'UTF-8' ); // decode-ok: JSON payload; clients render it as text (plugin JS checked, 2.1.0).
 }
 
 /**

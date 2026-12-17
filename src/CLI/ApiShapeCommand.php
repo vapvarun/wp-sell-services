@@ -240,16 +240,16 @@ class ApiShapeCommand {
 
 			// phpcs:disable WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.InterpolatedNotPrepared
 			$ids = array(
-				'order_id'        => (int) $wpdb->get_var( "SELECT id FROM {$prefix}wpss_orders ORDER BY id DESC LIMIT 1" ),
-				'conversation_id' => (int) $wpdb->get_var( "SELECT id FROM {$prefix}wpss_conversations ORDER BY message_count DESC LIMIT 1" ),
-				'dispute_id'      => (int) $wpdb->get_var( "SELECT id FROM {$prefix}wpss_disputes ORDER BY id DESC LIMIT 1" ),
-				'review_id'       => (int) $wpdb->get_var( "SELECT id FROM {$prefix}wpss_reviews ORDER BY id DESC LIMIT 1" ),
-				'proposal_id'     => (int) $wpdb->get_var( "SELECT id FROM {$prefix}wpss_proposals ORDER BY id DESC LIMIT 1" ),
+				'order_id'        => (int) $wpdb->get_var( "SELECT id FROM {$prefix}wpss_orders ORDER BY id DESC LIMIT 1" ), // gate-ok: $wpdb->prefix only, CLI.
+				'conversation_id' => (int) $wpdb->get_var( "SELECT id FROM {$prefix}wpss_conversations ORDER BY message_count DESC LIMIT 1" ), // gate-ok: $wpdb->prefix only, CLI.
+				'dispute_id'      => (int) $wpdb->get_var( "SELECT id FROM {$prefix}wpss_disputes ORDER BY id DESC LIMIT 1" ), // gate-ok: $wpdb->prefix only, CLI.
+				'review_id'       => (int) $wpdb->get_var( "SELECT id FROM {$prefix}wpss_reviews ORDER BY id DESC LIMIT 1" ), // gate-ok: $wpdb->prefix only, CLI.
+				'proposal_id'     => (int) $wpdb->get_var( "SELECT id FROM {$prefix}wpss_proposals ORDER BY id DESC LIMIT 1" ), // gate-ok: $wpdb->prefix only, CLI.
 				'service_id'      => (int) $wpdb->get_var( "SELECT ID FROM {$wpdb->posts} WHERE post_type = 'wpss_service' AND post_status = 'publish' LIMIT 1" ),
 				'request_id'      => (int) $wpdb->get_var( "SELECT ID FROM {$wpdb->posts} WHERE post_type = 'wpss_request' LIMIT 1" ),
 				'vendor_id'       => get_current_user_id(),
 				'user_id'         => get_current_user_id(),
-				'portfolio_id'    => (int) $wpdb->get_var( "SELECT id FROM {$prefix}wpss_portfolio_items ORDER BY id DESC LIMIT 1" ),
+				'portfolio_id'    => (int) $wpdb->get_var( "SELECT id FROM {$prefix}wpss_portfolio_items ORDER BY id DESC LIMIT 1" ), // gate-ok: $wpdb->prefix only, CLI.
 				'media_id'        => (int) $wpdb->get_var( "SELECT ID FROM {$wpdb->posts} WHERE post_type = 'attachment' LIMIT 1" ),
 			);
 			// phpcs:enable

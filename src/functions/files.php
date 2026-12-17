@@ -545,7 +545,7 @@ function wpss_format_attachment_name( string $name, int $max = 80 ): string {
 function wpss_csv_cell( $value ): string {
 	// Names are stored HTML-encoded ("Diego Smith &amp; Sons"); a spreadsheet wants the plain
 	// text. Decoded before the formula guard so an encoded "=" cannot slip past it.
-	$value = html_entity_decode( (string) $value, ENT_QUOTES, 'UTF-8' );
+	$value = html_entity_decode( (string) $value, ENT_QUOTES, 'UTF-8' ); // decode-ok: CSV cell, never HTML; the formula guard below runs on the decoded text.
 
 	if ( '' === $value || is_numeric( $value ) ) {
 		return $value;

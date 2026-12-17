@@ -1,0 +1,1 @@
+@media print{body *{visibility:hidden}#wpss-payment-receipt,#wpss-payment-receipt *{visibility:visible}#wpss-payment-receipt{left:0;position:absolute;top:0;width:100%}.wpss-receipt-print{display:none!important}}

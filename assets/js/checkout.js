@@ -468,6 +468,11 @@
 		}
 
 		document.querySelectorAll('form[data-wpss-checkout-notice]').forEach(initForm);
+
+		// Off-site payment return still confirming: refresh until the webhook settles it.
+		if (document.querySelector('[data-wpss-return-poll]')) {
+			setTimeout(function() { window.location.reload(); }, 5000);
+		}
 	}
 
 	if (document.readyState === 'loading') {

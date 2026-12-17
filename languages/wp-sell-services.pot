@@ -2,14 +2,14 @@
 # This file is distributed under the GPL v2 or later.
 msgid ""
 msgstr ""
-"Project-Id-Version: WP Sell Services 2.0.0\n"
+"Project-Id-Version: WP Sell Services 2.1.0\n"
 "Report-Msgid-Bugs-To: https://wbcomdesigns.com/support/\n"
 "Last-Translator: Wbcom Designs <admin@wbcomdesigns.com>\n"
 "Language-Team: Wbcom Designs <admin@wbcomdesigns.com>\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2026-12-17T22:07:14+00:00\n"
+"POT-Creation-Date: 2026-12-17T22:57:24+00:00\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "X-Generator: WP-CLI 2.12.0\n"
 "X-Domain: wp-sell-services\n"
@@ -797,8 +797,8 @@ msgstr ""
 
 #: src/Admin/Admin.php:1388
 #: src/Admin/Metaboxes/ServiceMetabox.php:1600
-#: src/Frontend/ServiceWizard.php:617
-#: src/Frontend/ServiceWizard.php:1551
+#: src/Frontend/ServiceWizard.php:616
+#: src/Frontend/ServiceWizard.php:1550
 #: templates/partials/service-packages.php:57
 msgid "Standard"
 msgstr ""
@@ -818,7 +818,7 @@ msgstr ""
 #: src/Frontend/AjaxHandlers.php:2370
 #: src/Frontend/AjaxHandlers.php:2400
 #: src/Frontend/AjaxHandlers.php:2507
-#: src/Frontend/ServiceWizard.php:2091
+#: src/Frontend/ServiceWizard.php:2090
 #: src/Integrations/PayPal/PayPalGateway.php:935
 msgid "Invalid request."
 msgstr ""
@@ -893,21 +893,21 @@ msgstr ""
 #: src/Admin/Pages/WithdrawalsPage.php:169
 #: src/Frontend/Frontend.php:262
 #: src/Frontend/Frontend.php:266
-#: src/Frontend/ServiceWizard.php:1696
-#: src/Frontend/Shortcodes.php:1340
+#: src/Frontend/ServiceWizard.php:1695
 #: src/Frontend/UnifiedDashboard.php:240
 #: src/Integrations/PayPal/PayPalGateway.php:691
-#: src/Integrations/Standalone/StandaloneCheckoutProvider.php:1902
+#: src/Integrations/Standalone/StandaloneCheckoutProvider.php:1505
 #: src/Integrations/Stripe/StripeGateway.php:1057
-#: templates/dashboard/sections/create-request.php:245
-#: templates/dashboard/sections/edit-request.php:303
+#: templates/dashboard/sections/create-request.php:46
+#: templates/dashboard/sections/edit-request.php:100
+#: templates/order/order-view.php:70
 #: templates/order/requirements-form.php:41
 msgid "An error occurred. Please try again."
 msgstr ""
 
 #: src/Admin/Admin.php:1758
 #: src/Frontend/SingleServiceView.php:144
-#: templates/dashboard/sections/messages.php:198
+#: templates/dashboard/sections/messages.php:171
 #: templates/partials/dispute-thread.php:70
 msgid "Sending…"
 msgstr ""
@@ -1033,7 +1033,7 @@ msgid "Service tags"
 msgstr ""
 
 #: src/Admin/Admin.php:1874
-#: src/Frontend/ServiceWizard.php:559
+#: src/Frontend/ServiceWizard.php:558
 #: src/Taxonomies/ServiceTagTaxonomy.php:72
 #: templates/dashboard/sections/portfolio.php:195
 msgid "Tags"
@@ -1226,7 +1226,7 @@ msgstr ""
 #: src/Admin/Tables/OrdersListTable.php:51
 #: src/Blocks/BlocksManager.php:150
 #: src/Frontend/Shortcodes.php:824
-#: src/Integrations/Gateways/OfflineGateway.php:1046
+#: src/Integrations/Gateways/OfflineGateway.php:1031
 #: src/Privacy/PersonalData.php:389
 #: src/Privacy/PersonalData.php:403
 #: src/Privacy/PersonalData.php:415
@@ -1258,7 +1258,7 @@ msgstr ""
 #: src/Services/NotificationService.php:379
 #: src/Services/NotificationService.php:554
 #: src/Services/NotificationService.php:1275
-#: templates/cart/cart.php:444
+#: templates/cart/cart.php:118
 #: templates/emails/cancellation-requested.php:88
 #: templates/emails/delivery-ready.php:70
 #: templates/emails/dispute-opened.php:93
@@ -1287,7 +1287,7 @@ msgstr ""
 #: src/Admin/Tables/OrdersListTable.php:55
 #: src/Frontend/SingleServiceView.php:137
 #: src/Privacy/PersonalData.php:665
-#: templates/cart/cart.php:612
+#: templates/cart/cart.php:286
 #: templates/checkout/summary.php:72
 #: templates/emails/new-order.php:102
 #: templates/emails/order-completed.php:93
@@ -1338,7 +1338,7 @@ msgstr ""
 #: templates/dashboard/sections/disputes.php:412
 #: templates/dashboard/sections/earnings.php:531
 #: templates/dashboard/sections/earnings.php:541
-#: templates/dashboard/sections/edit-request.php:165
+#: templates/dashboard/sections/edit-request.php:179
 #: templates/emails/cancellation-requested.php:96
 #: templates/emails/dispute-escalated.php:59
 #: templates/emails/dispute-opened.php:132
@@ -1511,7 +1511,7 @@ msgstr ""
 #: src/Frontend/Shortcodes.php:906
 #: src/Frontend/Shortcodes.php:919
 #: src/Integrations/PayPal/PayPalGateway.php:1569
-#: src/Integrations/Standalone/StandaloneCheckoutProvider.php:490
+#: src/Integrations/Standalone/StandaloneCheckoutProvider.php:491
 #: src/Integrations/Stripe/StripeGateway.php:2129
 #: src/Services/DisputeService.php:254
 #: src/Services/ExtensionOrderService.php:171
@@ -1525,7 +1525,7 @@ msgstr ""
 #: src/Services/ReviewService.php:629
 #: src/Services/TippingService.php:247
 #: templates/order/order-requirements.php:36
-#: templates/order/order-view.php:63
+#: templates/order/order-view.php:81
 msgid "Order not found."
 msgstr ""
 
@@ -1539,7 +1539,7 @@ msgstr ""
 #. translators: %s: order number.
 #: src/Admin/Admin.php:2745
 #: templates/dashboard/sections/downloads.php:59
-#: templates/dashboard/sections/messages.php:397
+#: templates/dashboard/sections/messages.php:328
 #: templates/emails/cancellation-requested.php:82
 #: templates/emails/delivery-ready.php:64
 #: templates/emails/dispute-opened.php:87
@@ -1551,13 +1551,13 @@ msgstr ""
 #: templates/emails/requirements-submitted.php:64
 #: templates/emails/revision-requested.php:71
 #: templates/order/order-requirements.php:101
-#: templates/order/order-view.php:145
+#: templates/order/order-view.php:163
 #, php-format
 msgid "Order #%s"
 msgstr ""
 
 #: src/Admin/Admin.php:2751
-#: templates/order/order-view.php:130
+#: templates/order/order-view.php:148
 msgid "Back to orders"
 msgstr ""
 
@@ -1590,14 +1590,14 @@ msgid "Dispute history on this order (%s)"
 msgstr ""
 
 #: src/Admin/Admin.php:2847
-#: templates/order/order-view.php:450
-#: templates/order/order-view.php:2088
-#: templates/order/order-view.php:2136
+#: templates/order/order-view.php:468
+#: templates/order/order-view.php:2012
+#: templates/order/order-view.php:2060
 msgid "Open dispute"
 msgstr ""
 
 #: src/Admin/Admin.php:2847
-#: templates/order/order-view.php:461
+#: templates/order/order-view.php:479
 msgid "View dispute"
 msgstr ""
 
@@ -1607,14 +1607,14 @@ msgstr ""
 
 #: src/Admin/Admin.php:2873
 #: src/Admin/Pages/ManualOrderPage.php:168
-#: src/Integrations/Standalone/StandaloneCheckoutProvider.php:1119
+#: src/Integrations/Standalone/StandaloneCheckoutProvider.php:851
 #: templates/order/order-requirements.php:116
 msgid "Order details"
 msgstr ""
 
 #: src/Admin/Admin.php:2885
 #: templates/emails/new-order.php:70
-#: templates/order/order-view.php:854
+#: templates/order/order-view.php:872
 msgid "Project"
 msgstr ""
 
@@ -1635,7 +1635,7 @@ msgstr ""
 
 #: src/Admin/Admin.php:2907
 #: src/API/OrdersController.php:2832
-#: templates/order/order-view.php:700
+#: templates/order/order-view.php:718
 msgid "Due date"
 msgstr ""
 
@@ -1652,7 +1652,7 @@ msgid "Payment not received. Nothing is credited to the vendor until it is confi
 msgstr ""
 
 #: src/Admin/Admin.php:2973
-#: templates/order/order-view.php:727
+#: templates/order/order-view.php:745
 msgid "Contract total"
 msgstr ""
 
@@ -1720,8 +1720,8 @@ msgstr ""
 
 #: src/Admin/Admin.php:3091
 #: templates/dashboard/sections/messages.php:113
-#: templates/dashboard/sections/messages.php:309
-#: templates/order/conversation.php:159
+#: templates/dashboard/sections/messages.php:240
+#: templates/order/conversation.php:166
 msgid "No messages yet"
 msgstr ""
 
@@ -1795,7 +1795,7 @@ msgstr ""
 #: src/Services/BuyerRequestService.php:1543
 #: src/Services/EarningsService.php:1579
 #: templates/emails/order-cancelled.php:67
-#: templates/order/order-view.php:1353
+#: templates/order/order-view.php:1372
 #: templates/order/timeline.php:94
 msgid "Cancelled"
 msgstr ""
@@ -2089,7 +2089,7 @@ msgstr ""
 #: templates/dashboard/sections/disputes.php:375
 #: templates/dashboard/sections/disputes.php:411
 #: templates/order/extension-view.php:176
-#: templates/order/order-view.php:1647
+#: templates/order/order-view.php:1571
 #: templates/partials/report-modal.php:37
 msgid "Reason"
 msgstr ""
@@ -2109,7 +2109,7 @@ msgstr ""
 #. translators: %s: vendor or user display name
 #. translators: %s: seller name
 #: src/Admin/Admin.php:3722
-#: templates/cart/cart.php:495
+#: templates/cart/cart.php:169
 #: templates/dashboard/partials/order-row.php:129
 #, php-format
 msgid "by %s"
@@ -2147,8 +2147,8 @@ msgstr ""
 #: templates/emails/order-completed.php:87
 #: templates/emails/order-in-progress.php:94
 #: templates/emails/requirements-submitted.php:74
-#: templates/order/conversation.php:128
-#: templates/order/order-view.php:913
+#: templates/order/conversation.php:135
+#: templates/order/order-view.php:931
 msgid "Buyer"
 msgstr ""
 
@@ -2176,10 +2176,10 @@ msgstr ""
 #: templates/emails/requirements-reminder.php:77
 #: templates/emails/withdrawal-auto.php:39
 #: templates/emails/withdrawal-requested.php:39
-#: templates/order/conversation.php:128
+#: templates/order/conversation.php:135
 #: templates/order/extension-view.php:153
 #: templates/order/milestone-view.php:173
-#: templates/order/order-view.php:913
+#: templates/order/order-view.php:931
 msgid "Vendor"
 msgstr ""
 
@@ -2306,7 +2306,7 @@ msgid "Tax number"
 msgstr ""
 
 #: src/Admin/BillingDetailsSection.php:89
-#: src/Integrations/Standalone/StandaloneCheckoutProvider.php:1903
+#: src/Integrations/Standalone/StandaloneCheckoutProvider.php:1506
 #: templates/partials/billing-fields.php:134
 msgid "Select one"
 msgstr ""
@@ -2321,8 +2321,8 @@ msgstr ""
 #: src/Admin/Settings.php:4585
 #: src/functions/money.php:626
 #: src/functions/tax.php:206
-#: src/Integrations/Standalone/StandaloneCheckoutProvider.php:1840
-#: templates/cart/cart.php:593
+#: src/Integrations/Standalone/StandaloneCheckoutProvider.php:1443
+#: templates/cart/cart.php:267
 msgid "Tax"
 msgstr ""
 
@@ -2335,7 +2335,7 @@ msgid "For a charity, a school or another buyer you do not charge tax. Their che
 msgstr ""
 
 #: src/Admin/Metaboxes/BuyerRequestMetabox.php:46
-#: templates/dashboard/sections/edit-request.php:97
+#: templates/dashboard/sections/edit-request.php:111
 #: templates/single-request.php:443
 msgid "Request details"
 msgstr ""
@@ -2351,7 +2351,7 @@ msgstr ""
 
 #: src/Admin/Metaboxes/BuyerRequestMetabox.php:64
 #: src/Services/RequirementsService.php:615
-#: templates/partials/request-attachments.php:30
+#: templates/partials/request-attachments.php:32
 #: templates/single-request.php:233
 msgid "Attachments"
 msgstr ""
@@ -2381,8 +2381,8 @@ msgid "Expires on"
 msgstr ""
 
 #: src/Admin/Metaboxes/BuyerRequestMetabox.php:147
-#: templates/dashboard/sections/create-request.php:161
-#: templates/dashboard/sections/edit-request.php:222
+#: templates/dashboard/sections/create-request.php:176
+#: templates/dashboard/sections/edit-request.php:236
 msgid "Required skills"
 msgstr ""
 
@@ -2398,13 +2398,13 @@ msgstr ""
 #: src/Admin/Metaboxes/BuyerRequestMetabox.php:177
 #: src/Admin/Metaboxes/ServiceMetabox.php:357
 #: src/Admin/Metaboxes/ServiceMetabox.php:648
-#: src/Admin/Metaboxes/ServiceMetabox.php:1850
+#: src/Admin/Metaboxes/ServiceMetabox.php:1854
 #: src/Admin/Pages/ServiceModerationPage.php:459
 #: src/Admin/Pages/ServiceModerationPage.php:480
 #: src/Admin/Pages/ServiceModerationPage.php:583
 #: src/Admin/Pages/VendorsPage.php:1720
-#: src/Frontend/ServiceWizard.php:706
-#: src/Frontend/ServiceWizard.php:1175
+#: src/Frontend/ServiceWizard.php:705
+#: src/Frontend/ServiceWizard.php:1174
 #: src/Frontend/SingleServiceView.php:149
 #: src/functions/private-offers.php:44
 #: templates/partials/offer-card.php:35
@@ -2415,7 +2415,7 @@ msgstr ""
 #: src/Admin/Metaboxes/BuyerRequestMetabox.php:178
 #: src/Admin/Metaboxes/ServiceMetabox.php:380
 #: src/Frontend/SingleServiceView.php:150
-#: src/Frontend/SingleServiceView.php:894
+#: src/Frontend/SingleServiceView.php:885
 #: src/Models/Message.php:144
 #: templates/order/timeline.php:183
 #: templates/partials/offer-card.php:39
@@ -2426,13 +2426,13 @@ msgstr ""
 #. translators: %d: number of days
 #. translators: %d: number of days.
 #: src/Admin/Metaboxes/BuyerRequestMetabox.php:208
-#: src/Frontend/ServiceWizard.php:784
+#: src/Frontend/ServiceWizard.php:783
 #: src/Integrations/Standalone/StandaloneProductProvider.php:232
 #: src/Models/ExtensionRequest.php:215
 #: src/Services/VendorService.php:944
 #: templates/content-request-card.php:251
-#: templates/order/order-view.php:1640
-#: templates/order/order-view.php:1686
+#: templates/order/order-view.php:1564
+#: templates/order/order-view.php:1610
 #: templates/partials/offer-card.php:41
 #: templates/partials/service-packages.php:170
 #: templates/single-request.php:389
@@ -2472,7 +2472,7 @@ msgstr ""
 #: templates/dashboard/sections/reviews.php:128
 #: templates/dashboard/sections/sales.php:308
 #: templates/dashboard/sections/services.php:333
-#: templates/partials/notifications-list.php:258
+#: templates/partials/notifications-list.php:260
 msgid "Next"
 msgstr ""
 
@@ -2493,7 +2493,7 @@ msgstr ""
 #: templates/dashboard/sections/reviews.php:113
 #: templates/dashboard/sections/sales.php:293
 #: templates/dashboard/sections/services.php:318
-#: templates/partials/notifications-list.php:233
+#: templates/partials/notifications-list.php:235
 msgid "Previous"
 msgstr ""
 
@@ -2515,17 +2515,17 @@ msgstr ""
 #: src/Admin/Metaboxes/ServiceMetabox.php:325
 #: src/Admin/Metaboxes/ServiceMetabox.php:464
 #: src/Admin/Metaboxes/ServiceMetabox.php:603
-#: src/Admin/Metaboxes/ServiceMetabox.php:1752
-#: src/Admin/Metaboxes/ServiceMetabox.php:1806
-#: src/Admin/Metaboxes/ServiceMetabox.php:1907
-#: src/Admin/Metaboxes/ServiceMetabox.php:1949
+#: src/Admin/Metaboxes/ServiceMetabox.php:1755
+#: src/Admin/Metaboxes/ServiceMetabox.php:1810
+#: src/Admin/Metaboxes/ServiceMetabox.php:1911
+#: src/Admin/Metaboxes/ServiceMetabox.php:1953
 #: src/Services/GalleryService.php:430
 msgid "Drag to reorder"
 msgstr ""
 
 #: src/Admin/Metaboxes/ServiceMetabox.php:333
 #: src/Admin/Metaboxes/ServiceMetabox.php:606
-#: src/Admin/Metaboxes/ServiceMetabox.php:1809
+#: src/Admin/Metaboxes/ServiceMetabox.php:1813
 msgid "Expand/Collapse"
 msgstr ""
 
@@ -2533,11 +2533,11 @@ msgstr ""
 #: src/Admin/Metaboxes/ServiceMetabox.php:485
 #: src/Admin/Metaboxes/ServiceMetabox.php:518
 #: src/Admin/Metaboxes/ServiceMetabox.php:609
-#: src/Admin/Metaboxes/ServiceMetabox.php:1655
-#: src/Admin/Metaboxes/ServiceMetabox.php:1756
-#: src/Admin/Metaboxes/ServiceMetabox.php:1812
-#: src/Admin/Metaboxes/ServiceMetabox.php:1925
-#: src/Admin/Metaboxes/ServiceMetabox.php:1952
+#: src/Admin/Metaboxes/ServiceMetabox.php:1656
+#: src/Admin/Metaboxes/ServiceMetabox.php:1759
+#: src/Admin/Metaboxes/ServiceMetabox.php:1816
+#: src/Admin/Metaboxes/ServiceMetabox.php:1929
+#: src/Admin/Metaboxes/ServiceMetabox.php:1956
 #: src/Admin/Pages/VendorsPage.php:2470
 #: src/Admin/Settings.php:2699
 #: src/Admin/Settings.php:3561
@@ -2545,8 +2545,8 @@ msgstr ""
 #: src/Services/GalleryService.php:433
 #: templates/dashboard/sections/profile.php:68
 #: templates/dashboard/sections/profile.php:99
-#: templates/partials/request-attachments.php:45
-#: templates/partials/request-attachments.php:90
+#: templates/partials/request-attachments.php:40
+#: templates/partials/request-attachments.php:50
 msgid "Remove"
 msgstr ""
 
@@ -2565,20 +2565,20 @@ msgstr ""
 
 #: src/Admin/Metaboxes/ServiceMetabox.php:370
 #: src/Admin/Metaboxes/ServiceMetabox.php:625
-#: src/Admin/Metaboxes/ServiceMetabox.php:1827
+#: src/Admin/Metaboxes/ServiceMetabox.php:1831
 #: src/Admin/Pages/VendorsPage.php:2218
-#: src/Frontend/ServiceWizard.php:531
-#: src/Frontend/ServiceWizard.php:1201
+#: src/Frontend/ServiceWizard.php:530
+#: src/Frontend/ServiceWizard.php:1200
 #: src/Frontend/UnifiedDashboard.php:215
 #: src/Integrations/Gateways/OfflineGateway.php:468
 #: src/Privacy/PersonalData.php:378
 #: src/Privacy/PersonalData.php:850
-#: templates/dashboard/sections/create-request.php:62
-#: templates/dashboard/sections/edit-request.php:117
+#: templates/dashboard/sections/create-request.php:77
+#: templates/dashboard/sections/edit-request.php:131
 #: templates/dashboard/sections/portfolio.php:176
 #: templates/order/invoice.php:128
 #: templates/order/milestone-view.php:196
-#: templates/order/order-view.php:2125
+#: templates/order/order-view.php:2049
 msgid "Description"
 msgstr ""
 
@@ -2587,7 +2587,7 @@ msgid "Package description"
 msgstr ""
 
 #: src/Admin/Metaboxes/ServiceMetabox.php:373
-#: src/Frontend/ServiceWizard.php:699
+#: src/Frontend/ServiceWizard.php:698
 msgid "Describe what's included in this package..."
 msgstr ""
 
@@ -2598,15 +2598,15 @@ msgstr ""
 #: src/Admin/Metaboxes/ServiceMetabox.php:386
 #: src/Admin/Metaboxes/ServiceMetabox.php:427
 #: src/Admin/Metaboxes/ServiceMetabox.php:683
-#: src/Admin/Metaboxes/ServiceMetabox.php:1883
-#: src/Frontend/ServiceWizard.php:1409
+#: src/Admin/Metaboxes/ServiceMetabox.php:1887
+#: src/Frontend/ServiceWizard.php:1408
 #: templates/single-request.php:626
 #: templates/single-request.php:643
 msgid "days"
 msgstr ""
 
 #: src/Admin/Metaboxes/ServiceMetabox.php:392
-#: src/Frontend/ServiceWizard.php:742
+#: src/Frontend/ServiceWizard.php:741
 #: src/Frontend/SingleServiceView.php:151
 #: src/functions/payments.php:203
 #: src/functions/payments.php:204
@@ -2633,7 +2633,7 @@ msgid "Express price"
 msgstr ""
 
 #: src/Admin/Metaboxes/ServiceMetabox.php:412
-#: src/Frontend/ServiceWizard.php:763
+#: src/Frontend/ServiceWizard.php:762
 msgid "Express delivery price"
 msgstr ""
 
@@ -2642,7 +2642,7 @@ msgid "Optional. Blank means not offered."
 msgstr ""
 
 #: src/Admin/Metaboxes/ServiceMetabox.php:421
-#: src/Frontend/SingleServiceView.php:898
+#: src/Frontend/SingleServiceView.php:889
 #: src/functions/packages.php:551
 #: src/functions/packages.php:552
 msgid "Express delivery"
@@ -2673,45 +2673,45 @@ msgid "Enter one feature per line"
 msgstr ""
 
 #: src/Admin/Metaboxes/ServiceMetabox.php:470
-#: src/Admin/Metaboxes/ServiceMetabox.php:1911
+#: src/Admin/Metaboxes/ServiceMetabox.php:1915
 msgid "Requirement question"
 msgstr ""
 
 #: src/Admin/Metaboxes/ServiceMetabox.php:471
-#: src/Admin/Metaboxes/ServiceMetabox.php:1912
+#: src/Admin/Metaboxes/ServiceMetabox.php:1916
 msgid "Enter your question..."
 msgstr ""
 
 #: src/Admin/Metaboxes/ServiceMetabox.php:475
-#: src/Admin/Metaboxes/ServiceMetabox.php:1916
+#: src/Admin/Metaboxes/ServiceMetabox.php:1920
 msgid "Requirement field type"
 msgstr ""
 
 #: src/Admin/Metaboxes/ServiceMetabox.php:483
 #: src/Admin/Metaboxes/ServiceMetabox.php:690
-#: src/Admin/Metaboxes/ServiceMetabox.php:1889
-#: src/Admin/Metaboxes/ServiceMetabox.php:1923
-#: src/Frontend/ServiceWizard.php:1055
+#: src/Admin/Metaboxes/ServiceMetabox.php:1893
+#: src/Admin/Metaboxes/ServiceMetabox.php:1927
+#: src/Frontend/ServiceWizard.php:1054
 msgid "Required"
 msgstr ""
 
 #: src/Admin/Metaboxes/ServiceMetabox.php:485
-#: src/Admin/Metaboxes/ServiceMetabox.php:1925
+#: src/Admin/Metaboxes/ServiceMetabox.php:1929
 msgid "Remove requirement"
 msgstr ""
 
 #: src/Admin/Metaboxes/ServiceMetabox.php:492
-#: src/Admin/Metaboxes/ServiceMetabox.php:1931
+#: src/Admin/Metaboxes/ServiceMetabox.php:1935
 msgid "Requirement choices"
 msgstr ""
 
 #: src/Admin/Metaboxes/ServiceMetabox.php:493
-#: src/Admin/Metaboxes/ServiceMetabox.php:1932
+#: src/Admin/Metaboxes/ServiceMetabox.php:1936
 msgid "Enter choices separated by comma (e.g., Option 1, Option 2, Option 3)"
 msgstr ""
 
 #: src/Admin/Metaboxes/ServiceMetabox.php:526
-#: src/Admin/Metaboxes/ServiceMetabox.php:1663
+#: src/Admin/Metaboxes/ServiceMetabox.php:1664
 msgid "Add images"
 msgstr ""
 
@@ -2729,7 +2729,7 @@ msgstr ""
 #: src/Admin/Pages/VendorsPage.php:1252
 #: src/Privacy/PersonalData.php:484
 #: src/Privacy/PersonalData.php:776
-#: templates/order/order-view.php:1989
+#: templates/order/order-view.php:1913
 #: assets/js/blocks.js:103
 msgid "Rating"
 msgstr ""
@@ -2751,17 +2751,17 @@ msgid "Views"
 msgstr ""
 
 #: src/Admin/Metaboxes/ServiceMetabox.php:599
-#: src/Admin/Metaboxes/ServiceMetabox.php:1807
+#: src/Admin/Metaboxes/ServiceMetabox.php:1811
 msgid "New add-on"
 msgstr ""
 
 #: src/Admin/Metaboxes/ServiceMetabox.php:617
-#: src/Admin/Metaboxes/ServiceMetabox.php:1820
+#: src/Admin/Metaboxes/ServiceMetabox.php:1824
 #: src/Admin/Pages/VendorsPage.php:2421
 #: src/Integrations/Gateways/OfflineGateway.php:462
 #: src/Privacy/PersonalData.php:463
-#: templates/dashboard/sections/create-request.php:45
-#: templates/dashboard/sections/edit-request.php:101
+#: templates/dashboard/sections/create-request.php:60
+#: templates/dashboard/sections/edit-request.php:115
 #: templates/dashboard/sections/portfolio.php:171
 #: assets/js/blocks.js:102
 #: assets/js/blocks.js:376
@@ -2770,48 +2770,48 @@ msgid "Title"
 msgstr ""
 
 #: src/Admin/Metaboxes/ServiceMetabox.php:620
-#: src/Admin/Metaboxes/ServiceMetabox.php:1822
+#: src/Admin/Metaboxes/ServiceMetabox.php:1826
 msgid "e.g., Extra Fast Delivery"
 msgstr ""
 
 #: src/Admin/Metaboxes/ServiceMetabox.php:627
-#: src/Admin/Metaboxes/ServiceMetabox.php:1829
+#: src/Admin/Metaboxes/ServiceMetabox.php:1833
 msgid "Brief description of this add-on..."
 msgstr ""
 
 #: src/Admin/Metaboxes/ServiceMetabox.php:632
-#: src/Admin/Metaboxes/ServiceMetabox.php:1834
+#: src/Admin/Metaboxes/ServiceMetabox.php:1838
 msgid "Field type"
 msgstr ""
 
 #: src/Admin/Metaboxes/ServiceMetabox.php:640
-#: src/Admin/Metaboxes/ServiceMetabox.php:1842
+#: src/Admin/Metaboxes/ServiceMetabox.php:1846
 msgid "Price type"
 msgstr ""
 
 #: src/Admin/Metaboxes/ServiceMetabox.php:659
-#: src/Admin/Metaboxes/ServiceMetabox.php:1860
+#: src/Admin/Metaboxes/ServiceMetabox.php:1864
 msgid "Min quantity"
 msgstr ""
 
 #: src/Admin/Metaboxes/ServiceMetabox.php:664
-#: src/Admin/Metaboxes/ServiceMetabox.php:1865
+#: src/Admin/Metaboxes/ServiceMetabox.php:1869
 msgid "Max quantity"
 msgstr ""
 
 #: src/Admin/Metaboxes/ServiceMetabox.php:671
-#: src/Admin/Metaboxes/ServiceMetabox.php:1872
-#: src/Frontend/ServiceWizard.php:1068
+#: src/Admin/Metaboxes/ServiceMetabox.php:1876
+#: src/Frontend/ServiceWizard.php:1067
 msgid "Options"
 msgstr ""
 
 #: src/Admin/Metaboxes/ServiceMetabox.php:674
-#: src/Admin/Metaboxes/ServiceMetabox.php:1874
+#: src/Admin/Metaboxes/ServiceMetabox.php:1878
 msgid "Option 1, Option 2, Option 3 (comma separated)"
 msgstr ""
 
 #: src/Admin/Metaboxes/ServiceMetabox.php:679
-#: src/Admin/Metaboxes/ServiceMetabox.php:1879
+#: src/Admin/Metaboxes/ServiceMetabox.php:1883
 msgid "Extra delivery days"
 msgstr ""
 
@@ -2841,7 +2841,7 @@ msgstr ""
 #: src/Admin/Metaboxes/ServiceMetabox.php:1214
 #: src/Admin/Pages/ManualOrderPage.php:250
 #: src/Frontend/ServiceWizard.php:89
-#: src/Frontend/ServiceWizard.php:589
+#: src/Frontend/ServiceWizard.php:588
 msgid "Pricing"
 msgstr ""
 
@@ -2851,16 +2851,16 @@ msgstr ""
 
 #: src/Admin/Metaboxes/ServiceMetabox.php:1224
 #: src/Models/ServiceOrder.php:1148
-#: templates/cart/cart.php:530
+#: templates/cart/cart.php:204
 #: templates/checkout/summary.php:46
 msgid "Add-ons"
 msgstr ""
 
 #: src/Admin/Metaboxes/ServiceMetabox.php:1229
 #: src/Frontend/ServiceWizard.php:102
-#: src/Frontend/ServiceWizard.php:1006
-#: src/Frontend/SingleServiceView.php:377
-#: src/Integrations/Standalone/StandaloneCheckoutProvider.php:1343
+#: src/Frontend/ServiceWizard.php:1005
+#: src/Frontend/SingleServiceView.php:368
+#: src/Integrations/Standalone/StandaloneCheckoutProvider.php:1075
 msgid "Requirements"
 msgstr ""
 
@@ -2918,7 +2918,7 @@ msgstr ""
 #: src/Taxonomies/ServiceCategoryTaxonomy.php:274
 #: templates/content-service-card.php:148
 #: templates/dashboard/sections/portfolio.php:125
-#: templates/partials/vendor-portfolio.php:356
+#: templates/partials/vendor-portfolio.php:97
 msgid "Featured"
 msgstr ""
 
@@ -2969,73 +2969,73 @@ msgstr ""
 msgid "Add package"
 msgstr ""
 
-#: src/Admin/Metaboxes/ServiceMetabox.php:1644
+#: src/Admin/Metaboxes/ServiceMetabox.php:1645
 #: src/Frontend/ServiceWizard.php:93
-#: src/Frontend/ServiceWizard.php:852
+#: src/Frontend/ServiceWizard.php:851
 msgid "Gallery"
 msgstr ""
 
-#: src/Admin/Metaboxes/ServiceMetabox.php:1646
+#: src/Admin/Metaboxes/ServiceMetabox.php:1647
 msgid "Add images to showcase your service. Drag to reorder."
 msgstr ""
 
-#: src/Admin/Metaboxes/ServiceMetabox.php:1681
+#: src/Admin/Metaboxes/ServiceMetabox.php:1682
 msgid "Service add-ons"
 msgstr ""
 
-#: src/Admin/Metaboxes/ServiceMetabox.php:1685
+#: src/Admin/Metaboxes/ServiceMetabox.php:1686
 msgid "Add extra services buyers can purchase with this service."
 msgstr ""
 
-#: src/Admin/Metaboxes/ServiceMetabox.php:1695
+#: src/Admin/Metaboxes/ServiceMetabox.php:1696
 msgid "Add add-on"
 msgstr ""
 
-#: src/Admin/Metaboxes/ServiceMetabox.php:1713
+#: src/Admin/Metaboxes/ServiceMetabox.php:1715
 msgid "Buyer requirements"
 msgstr ""
 
-#: src/Admin/Metaboxes/ServiceMetabox.php:1715
+#: src/Admin/Metaboxes/ServiceMetabox.php:1717
 msgid "Questions to ask buyers when they place an order."
 msgstr ""
 
-#: src/Admin/Metaboxes/ServiceMetabox.php:1725
-#: src/Frontend/ServiceWizard.php:1083
+#: src/Admin/Metaboxes/ServiceMetabox.php:1727
+#: src/Frontend/ServiceWizard.php:1082
 msgid "Add requirement"
 msgstr ""
 
-#: src/Admin/Metaboxes/ServiceMetabox.php:1744
-#: src/Frontend/ServiceWizard.php:1230
+#: src/Admin/Metaboxes/ServiceMetabox.php:1747
+#: src/Frontend/ServiceWizard.php:1229
 #: templates/partials/service-faqs.php:40
 msgid "Frequently asked questions"
 msgstr ""
 
-#: src/Admin/Metaboxes/ServiceMetabox.php:1746
+#: src/Admin/Metaboxes/ServiceMetabox.php:1749
 msgid "Add frequently asked questions about your service."
 msgstr ""
 
-#: src/Admin/Metaboxes/ServiceMetabox.php:1753
-#: src/Admin/Metaboxes/ServiceMetabox.php:1950
+#: src/Admin/Metaboxes/ServiceMetabox.php:1756
+#: src/Admin/Metaboxes/ServiceMetabox.php:1954
 msgid "FAQ question"
 msgstr ""
 
-#: src/Admin/Metaboxes/ServiceMetabox.php:1755
-#: src/Admin/Metaboxes/ServiceMetabox.php:1951
+#: src/Admin/Metaboxes/ServiceMetabox.php:1758
+#: src/Admin/Metaboxes/ServiceMetabox.php:1955
 msgid "Enter question..."
 msgstr ""
 
-#: src/Admin/Metaboxes/ServiceMetabox.php:1760
-#: src/Admin/Metaboxes/ServiceMetabox.php:1956
+#: src/Admin/Metaboxes/ServiceMetabox.php:1763
+#: src/Admin/Metaboxes/ServiceMetabox.php:1960
 msgid "FAQ answer"
 msgstr ""
 
-#: src/Admin/Metaboxes/ServiceMetabox.php:1761
-#: src/Admin/Metaboxes/ServiceMetabox.php:1957
+#: src/Admin/Metaboxes/ServiceMetabox.php:1764
+#: src/Admin/Metaboxes/ServiceMetabox.php:1961
 msgid "Enter answer..."
 msgstr ""
 
-#: src/Admin/Metaboxes/ServiceMetabox.php:1769
-#: src/Frontend/ServiceWizard.php:1266
+#: src/Admin/Metaboxes/ServiceMetabox.php:1772
+#: src/Frontend/ServiceWizard.php:1265
 msgid "Add FAQ"
 msgstr ""
 
@@ -3054,11 +3054,11 @@ msgstr ""
 #: src/Admin/OrderScreen.php:140
 #: src/Admin/Pages/ServiceModerationPage.php:271
 #: src/Frontend/Frontend.php:285
-#: src/Frontend/Shortcodes.php:1325
 #: src/Frontend/UnifiedDashboard.php:222
 #: src/Integrations/PayPal/PayPalGateway.php:690
-#: src/Integrations/Standalone/StandaloneCheckoutProvider.php:1900
+#: src/Integrations/Standalone/StandaloneCheckoutProvider.php:1503
 #: src/Integrations/Stripe/StripeGateway.php:1056
+#: templates/order/order-view.php:68
 msgid "Processing..."
 msgstr ""
 
@@ -3287,7 +3287,7 @@ msgstr ""
 #: src/Admin/Pages/WithdrawalsPage.php:455
 #: src/Admin/Tables/DisputesListTable.php:330
 #: src/Admin/Tables/OrdersListTable.php:638
-#: templates/partials/notifications-list.php:152
+#: templates/partials/notifications-list.php:154
 msgid "Filter"
 msgstr ""
 
@@ -3386,7 +3386,7 @@ msgstr ""
 #: src/Admin/Pages/VendorsPage.php:1263
 #: src/Blocks/BlocksManager.php:136
 #: src/Blocks/SellerCard.php:201
-#: src/Frontend/SingleServiceView.php:221
+#: src/Frontend/SingleServiceView.php:212
 #: src/Frontend/Tour.php:426
 #: src/functions/urls.php:470
 #: src/SEO/RankMathIntegration.php:190
@@ -3463,12 +3463,12 @@ msgid "No addons available for this service."
 msgstr ""
 
 #: src/Admin/Pages/ManualOrderPage.php:120
-#: src/Frontend/SingleServiceView.php:946
+#: src/Frontend/SingleServiceView.php:937
 msgid "Choose one"
 msgstr ""
 
 #: src/Admin/Pages/ManualOrderPage.php:121
-#: src/Frontend/SingleServiceView.php:946
+#: src/Frontend/SingleServiceView.php:937
 msgid "None"
 msgstr ""
 
@@ -3567,7 +3567,7 @@ msgstr ""
 
 #: src/Admin/Pages/ManualOrderPage.php:283
 #: src/API/OrdersController.php:2802
-#: src/Integrations/Standalone/StandaloneCheckoutProvider.php:697
+#: src/Integrations/Standalone/StandaloneCheckoutProvider.php:698
 #: templates/emails/cancellation-requested.php:92
 msgid "Order total"
 msgstr ""
@@ -3586,7 +3586,7 @@ msgstr ""
 #: src/Admin/Pages/ManualOrderPage.php:303
 #: templates/order/extension-view.php:169
 #: templates/order/milestone-view.php:189
-#: templates/order/order-view.php:821
+#: templates/order/order-view.php:839
 #: templates/order/tip-view.php:141
 msgid "Platform fee"
 msgstr ""
@@ -3645,7 +3645,7 @@ msgstr ""
 #: src/functions/order-status.php:77
 #: src/functions/order-status.php:339
 #: templates/order/invoice.php:172
-#: templates/order/order-view.php:788
+#: templates/order/order-view.php:806
 #: templates/order/timeline.php:90
 msgid "Refunded"
 msgstr ""
@@ -3715,9 +3715,9 @@ msgstr ""
 #: templates/emails/new-order.php:143
 #: templates/myaccount/service-orders.php:154
 #: templates/order/order-requirements.php:74
-#: templates/order/order-view.php:336
-#: templates/order/order-view.php:977
-#: templates/order/requirements-form.php:350
+#: templates/order/order-view.php:354
+#: templates/order/order-view.php:995
+#: templates/order/requirements-form.php:352
 msgid "Submit requirements"
 msgstr ""
 
@@ -3769,7 +3769,7 @@ msgstr ""
 #. translators: %s: tax label, e.g. VAT.
 #: src/Admin/Pages/ManualOrderPage.php:915
 #: src/functions/money.php:629
-#: templates/cart/cart.php:602
+#: templates/cart/cart.php:276
 #, php-format
 msgid "%s (included)"
 msgstr ""
@@ -4042,8 +4042,8 @@ msgstr ""
 #: src/Blocks/BlocksManager.php:137
 #: src/Blocks/BlocksManager.php:153
 #: src/Blocks/ServiceSearch.php:123
-#: src/functions/templates.php:1160
-#: src/functions/templates.php:1161
+#: src/functions/templates.php:1195
+#: src/functions/templates.php:1196
 #: templates/dashboard/partials/order-filters.php:100
 #: assets/js/blocks.js:205
 msgid "Search"
@@ -4065,7 +4065,7 @@ msgstr ""
 #: src/Admin/Pages/ReviewModerationPage.php:358
 #: src/Admin/Pages/VendorsPage.php:883
 #: src/functions/moderation.php:157
-#: src/Integrations/Standalone/StandaloneCheckoutProvider.php:1343
+#: src/Integrations/Standalone/StandaloneCheckoutProvider.php:1075
 #: src/Privacy/PersonalData.php:485
 #: src/Privacy/PersonalData.php:780
 msgid "Review"
@@ -4271,9 +4271,9 @@ msgstr ""
 #: src/Blocks/BlocksManager.php:148
 #: src/Frontend/BuyerRequestArchiveView.php:409
 #: src/Frontend/ServiceArchiveView.php:370
-#: src/Frontend/ServiceWizard.php:501
-#: templates/dashboard/sections/create-request.php:77
-#: templates/dashboard/sections/edit-request.php:130
+#: src/Frontend/ServiceWizard.php:500
+#: templates/dashboard/sections/create-request.php:92
+#: templates/dashboard/sections/edit-request.php:144
 #: assets/js/blocks.js:89
 #: assets/js/blocks.js:597
 msgid "Category"
@@ -4374,6 +4374,7 @@ msgstr ""
 
 #: src/Admin/Pages/SetupWizardPage.php:161
 #: src/Admin/Pages/SetupWizardPage.php:575
+#: src/functions/templates.php:1053
 msgid "Done"
 msgstr ""
 
@@ -4661,7 +4662,7 @@ msgid "The tax your marketplace charged in a period, by place and tax, for your 
 msgstr ""
 
 #: src/Admin/Pages/TaxReportPage.php:157
-#: src/Frontend/SingleServiceView.php:515
+#: src/Frontend/SingleServiceView.php:506
 #: templates/emails/vendor-contact.php:73
 #: templates/order/extension-view.php:153
 #: templates/order/invoice.php:88
@@ -4676,7 +4677,7 @@ msgid "to"
 msgstr ""
 
 #: src/Admin/Pages/TaxReportPage.php:161
-#: templates/partials/notifications-list.php:137
+#: templates/partials/notifications-list.php:139
 msgid "Show"
 msgstr ""
 
@@ -4785,7 +4786,7 @@ msgstr ""
 #: src/Admin/Pages/UpgradePage.php:114
 #: src/Admin/Pages/UpgradePage.php:119
 #: src/Admin/Pages/UpgradePage.php:124
-#: src/Frontend/ServiceWizard.php:749
+#: src/Frontend/ServiceWizard.php:748
 #: templates/partials/service-packages.php:188
 msgid "Unlimited"
 msgstr ""
@@ -5352,7 +5353,7 @@ msgstr ""
 
 #: src/Admin/Pages/VendorsPage.php:1278
 #: src/Frontend/MenuVisibility.php:85
-#: src/Frontend/SingleServiceView.php:712
+#: src/Frontend/SingleServiceView.php:703
 #: src/Frontend/UnifiedDashboard.php:659
 #: src/Frontend/UnifiedDashboard.php:1041
 msgid "Portfolio"
@@ -5668,15 +5669,15 @@ msgstr ""
 #: templates/emails/withdrawal-completed.php:54
 #: templates/emails/withdrawal-rejected.php:54
 #: templates/order/invoice.php:130
-#: templates/order/order-view.php:1476
-#: templates/order/order-view.php:1632
+#: templates/order/order-view.php:1495
+#: templates/order/order-view.php:1556
 #: templates/single-request.php:675
 msgid "Amount"
 msgstr ""
 
 #: src/Admin/Pages/VendorsPage.php:2066
 #: src/Admin/Settings.php:2394
-#: src/Integrations/Gateways/OfflineGateway.php:1054
+#: src/Integrations/Gateways/OfflineGateway.php:1039
 #: src/Privacy/PersonalData.php:427
 #: templates/dashboard/sections/earnings.php:530
 #: templates/dashboard/sections/earnings.php:540
@@ -5713,12 +5714,12 @@ msgstr ""
 #: src/Frontend/UnifiedDashboard.php:214
 #: src/Privacy/PersonalData.php:462
 #: src/Privacy/PersonalData.php:842
-#: templates/partials/notifications-list.php:144
+#: templates/partials/notifications-list.php:146
 msgid "Type"
 msgstr ""
 
 #: src/Admin/Pages/VendorsPage.php:2203
-#: templates/partials/notifications-list.php:146
+#: templates/partials/notifications-list.php:148
 msgid "All types"
 msgstr ""
 
@@ -6015,7 +6016,7 @@ msgid "Try a different status or payout method, or clear the filter to see every
 msgstr ""
 
 #: src/Admin/Pages/WithdrawalsPage.php:487
-#: templates/partials/notifications-list.php:154
+#: templates/partials/notifications-list.php:156
 msgid "Clear filter"
 msgstr ""
 
@@ -6155,8 +6156,8 @@ msgstr ""
 
 #: src/Admin/RequestListScreen.php:63
 #: templates/content-request-card.php:243
-#: templates/dashboard/sections/create-request.php:149
-#: templates/dashboard/sections/edit-request.php:211
+#: templates/dashboard/sections/create-request.php:164
+#: templates/dashboard/sections/edit-request.php:225
 #: templates/single-request.php:455
 msgid "Open until"
 msgstr ""
@@ -6255,7 +6256,7 @@ msgstr ""
 #: src/Admin/Settings.php:2006
 #: src/Frontend/SingleServiceView.php:134
 #: src/Integrations/Standalone/StandaloneAdapter.php:350
-#: src/Integrations/Standalone/StandaloneCheckoutProvider.php:260
+#: src/Integrations/Standalone/StandaloneCheckoutProvider.php:261
 msgid "Checkout"
 msgstr ""
 
@@ -6323,13 +6324,13 @@ msgstr ""
 #: templates/dashboard/sections/portfolio.php:223
 #: templates/order/milestone-view.php:324
 #: templates/order/milestone-view.php:353
-#: templates/order/order-view.php:1490
-#: templates/order/order-view.php:1852
-#: templates/order/order-view.php:1959
-#: templates/order/order-view.php:2030
-#: templates/order/order-view.php:2071
-#: templates/order/order-view.php:2133
-#: templates/order/order-view.php:2376
+#: templates/order/order-view.php:1509
+#: templates/order/order-view.php:1776
+#: templates/order/order-view.php:1883
+#: templates/order/order-view.php:1954
+#: templates/order/order-view.php:1995
+#: templates/order/order-view.php:2057
+#: templates/order/order-view.php:2183
 #: templates/partials/report-modal.php:57
 #: templates/single-request.php:689
 msgid "Cancel"
@@ -6644,7 +6645,7 @@ msgid "Your VAT, GST or sales tax registration number, printed on invoices."
 msgstr ""
 
 #: src/Admin/Settings.php:1091
-#: src/Frontend/PublicSignup.php:572
+#: src/Frontend/PublicSignup.php:576
 #: src/functions/billing.php:160
 #: src/Services/NotificationService.php:1992
 #: templates/emails/vendor-contact.php:77
@@ -7140,7 +7141,7 @@ msgid "%s settings"
 msgstr ""
 
 #: src/Admin/Settings.php:2386
-#: src/Integrations/Gateways/OfflineGateway.php:1267
+#: src/Integrations/Gateways/OfflineGateway.php:1253
 #: src/Integrations/Stripe/StripeGateway.php:1841
 msgid "Payment methods"
 msgstr ""
@@ -8071,7 +8072,7 @@ msgstr ""
 #. translators: %s: order number link.
 #. translators: %s: order number
 #: src/Admin/Tables/DisputesListTable.php:140
-#: src/Integrations/Standalone/StandaloneCheckoutProvider.php:569
+#: src/Integrations/Standalone/StandaloneCheckoutProvider.php:570
 #: src/Services/ConversationService.php:87
 #, php-format
 msgid "Order %s"
@@ -8134,20 +8135,20 @@ msgstr ""
 #: src/Admin/Tables/DisputesListTable.php:405
 #: src/Frontend/Frontend.php:337
 #: src/Frontend/SingleServiceView.php:148
-#: src/Frontend/SingleServiceView.php:868
-#: src/Frontend/SingleServiceView.php:1034
+#: src/Frontend/SingleServiceView.php:859
+#: src/Frontend/SingleServiceView.php:1025
 #: templates/dashboard/sections/portfolio.php:163
 #: templates/dashboard/sections/requests.php:168
 #: templates/order/milestone-view.php:311
 #: templates/order/milestone-view.php:340
-#: templates/order/order-view.php:1458
-#: templates/order/order-view.php:1806
-#: templates/order/order-view.php:1896
-#: templates/order/order-view.php:1978
-#: templates/order/order-view.php:2048
-#: templates/order/order-view.php:2089
-#: templates/order/order-view.php:2151
-#: templates/order/order-view.php:2350
+#: templates/order/order-view.php:1477
+#: templates/order/order-view.php:1730
+#: templates/order/order-view.php:1820
+#: templates/order/order-view.php:1902
+#: templates/order/order-view.php:1972
+#: templates/order/order-view.php:2013
+#: templates/order/order-view.php:2075
+#: templates/order/order-view.php:2157
 #: templates/partials/portfolio-dialog.php:33
 #: templates/partials/report-modal.php:24
 #: templates/single-request.php:552
@@ -8903,8 +8904,8 @@ msgstr ""
 #: src/Frontend/ServiceWizard.php:252
 #: src/functions/services.php:654
 #: src/Integrations/Gateways/AbstractPaymentGateway.php:354
-#: src/Integrations/Standalone/StandaloneCheckoutProvider.php:453
-#: src/Integrations/Standalone/StandaloneCheckoutProvider.php:539
+#: src/Integrations/Standalone/StandaloneCheckoutProvider.php:454
+#: src/Integrations/Standalone/StandaloneCheckoutProvider.php:540
 #: src/Services/ModerationService.php:187
 #: src/Services/ModerationService.php:252
 #: src/Services/RequirementsService.php:179
@@ -9041,7 +9042,7 @@ msgstr ""
 #: src/API/OrdersController.php:537
 #: src/API/ReviewsController.php:154
 #: src/API/ReviewsController.php:1028
-#: src/Integrations/Gateways/OfflineGateway.php:1238
+#: src/Integrations/Gateways/OfflineGateway.php:1224
 #: templates/emails/dispute-escalated.php:55
 msgid "Order ID."
 msgstr ""
@@ -9223,6 +9224,7 @@ msgstr ""
 #: src/API/OrdersController.php:1422
 #: src/API/OrdersController.php:1454
 #: src/Services/OrderService.php:1450
+#: templates/order/order-view.php:69
 msgid "Failed to cancel order."
 msgstr ""
 
@@ -9355,7 +9357,7 @@ msgstr ""
 #: src/Privacy/PersonalData.php:651
 #: templates/dashboard/partials/order-filters.php:31
 #: templates/order/order-requirements.php:120
-#: templates/order/order-view.php:666
+#: templates/order/order-view.php:684
 msgid "Order number"
 msgstr ""
 
@@ -9439,7 +9441,7 @@ msgid "Existing order ID to pay for (from proposal)."
 msgstr ""
 
 #: src/API/PaymentController.php:259
-#: src/Services/InvoiceService.php:283
+#: src/Services/InvoiceService.php:288
 msgid "Choose a country from the list."
 msgstr ""
 
@@ -9450,8 +9452,8 @@ msgstr ""
 #: src/API/PaymentController.php:300
 #: src/Checkout/CheckoutIntentService.php:159
 #: src/Integrations/Gateways/AbstractPaymentGateway.php:309
-#: src/Integrations/Standalone/StandaloneCheckoutProvider.php:440
-#: templates/cart/cart.php:377
+#: src/Integrations/Standalone/StandaloneCheckoutProvider.php:441
+#: templates/cart/cart.php:51
 msgid "Your cart is empty."
 msgstr ""
 
@@ -9850,7 +9852,7 @@ msgid "How the buyer chooses it."
 msgstr ""
 
 #: src/API/ServicesController.php:1352
-#: src/Frontend/ServiceWizard.php:1151
+#: src/Frontend/ServiceWizard.php:1150
 msgid "How it is priced."
 msgstr ""
 
@@ -9881,7 +9883,7 @@ msgstr ""
 
 #: src/API/ServicesController.php:1542
 #: src/Frontend/ServiceWizard.php:240
-#: src/Frontend/ServiceWizard.php:1809
+#: src/Frontend/ServiceWizard.php:1808
 #: src/functions/services.php:713
 msgid "You have reached the maximum number of services allowed. Please remove an existing service before creating a new one."
 msgstr ""
@@ -9892,14 +9894,14 @@ msgstr ""
 
 #: src/API/ServicesController.php:1584
 #: src/Frontend/ServiceWizard.php:256
-#: src/Frontend/ServiceWizard.php:1831
-#: src/Frontend/ServiceWizard.php:2003
+#: src/Frontend/ServiceWizard.php:1830
+#: src/Frontend/ServiceWizard.php:2002
 #: templates/dashboard/sections/create.php:50
 msgid "You do not have permission to edit this service."
 msgstr ""
 
 #: src/API/ServicesController.php:1784
-#: src/Frontend/ServiceWizard.php:2066
+#: src/Frontend/ServiceWizard.php:2065
 msgid "Service submitted for review. You will be notified once it is approved."
 msgstr ""
 
@@ -9947,7 +9949,7 @@ msgstr ""
 
 #: src/API/ServicesController.php:1881
 #: src/Core/AbilitiesRegistrar.php:741
-#: src/Frontend/ServiceWizard.php:482
+#: src/Frontend/ServiceWizard.php:481
 msgid "Service title."
 msgstr ""
 
@@ -10281,8 +10283,8 @@ msgid "Display a search form to find services."
 msgstr ""
 
 #: src/Checkout/CheckoutIntentService.php:55
-#: src/Frontend/ServiceWizard.php:1766
-#: src/Frontend/ServiceWizard.php:1909
+#: src/Frontend/ServiceWizard.php:1765
+#: src/Frontend/ServiceWizard.php:1908
 #: src/Integrations/Gateways/OfflineGateway.php:675
 #: src/Integrations/Gateways/TestGateway.php:260
 #: src/Integrations/PayPal/PayPalGateway.php:885
@@ -10882,8 +10884,8 @@ msgstr ""
 
 #: src/Core/AbilitiesRegistrar.php:688
 #: src/Frontend/Shortcodes.php:876
-#: src/Integrations/Standalone/StandaloneCheckoutProvider.php:443
-#: templates/cart/cart.php:380
+#: src/Integrations/Standalone/StandaloneCheckoutProvider.php:444
+#: templates/cart/cart.php:54
 #: templates/dashboard/sections/favorites.php:58
 #: templates/dashboard/sections/orders.php:199
 #: templates/myaccount/service-orders.php:63
@@ -10946,8 +10948,8 @@ msgstr ""
 
 #: src/Core/AbilitiesRegistrar.php:789
 #: src/Frontend/SingleServiceView.php:145
-#: src/Frontend/SingleServiceView.php:1112
-#: templates/order/conversation.php:302
+#: src/Frontend/SingleServiceView.php:1103
+#: templates/order/conversation.php:309
 msgid "Send message"
 msgstr ""
 
@@ -11009,8 +11011,8 @@ msgid "Detailed description of what you need."
 msgstr ""
 
 #: src/Core/AbilitiesRegistrar.php:834
-#: templates/dashboard/sections/create-request.php:132
-#: templates/dashboard/sections/edit-request.php:194
+#: templates/dashboard/sections/create-request.php:147
+#: templates/dashboard/sections/edit-request.php:208
 msgid "Maximum budget"
 msgstr ""
 
@@ -11267,8 +11269,8 @@ msgstr ""
 #: src/Frontend/AjaxHandlers.php:794
 #: src/Frontend/AjaxHandlers.php:850
 #: src/Frontend/Frontend.php:294
-#: templates/dashboard/sections/messages.php:229
-#: templates/order/conversation.php:530
+#: templates/dashboard/sections/messages.php:171
+#: templates/order/conversation.php:125
 msgid "Failed to send message."
 msgstr ""
 
@@ -11480,8 +11482,8 @@ msgstr ""
 
 #: src/Frontend/AjaxHandlers.php:1956
 #: templates/dashboard/sections/messages.php:97
-#: templates/dashboard/sections/messages.php:407
-#: templates/dashboard/sections/messages.php:498
+#: templates/dashboard/sections/messages.php:338
+#: templates/dashboard/sections/messages.php:429
 msgid "Direct message"
 msgstr ""
 
@@ -11741,8 +11743,7 @@ msgid "Each phase needs a title and an amount greater than zero."
 msgstr ""
 
 #: src/Frontend/Frontend.php:275
-#: templates/dashboard/sections/messages.php:186
-#: templates/dashboard/sections/messages.php:233
+#: templates/dashboard/sections/messages.php:187
 #: templates/partials/dispute-thread.php:87
 msgid "Send"
 msgstr ""
@@ -11913,8 +11914,8 @@ msgstr ""
 #: src/Frontend/Frontend.php:324
 #: templates/order/extension-view.php:205
 #: templates/order/milestone-view.php:240
-#: templates/order/order-view.php:1420
-#: templates/order/order-view.php:1667
+#: templates/order/order-view.php:1439
+#: templates/order/order-view.php:1591
 #: templates/partials/offer-card.php:57
 #: templates/single-request.php:421
 msgid "Decline"
@@ -11965,7 +11966,7 @@ msgid "Next image"
 msgstr ""
 
 #: src/Frontend/Frontend.php:341
-#: src/Frontend/ServiceWizard.php:1692
+#: src/Frontend/ServiceWizard.php:1691
 msgid "Saving…"
 msgstr ""
 
@@ -11975,7 +11976,7 @@ msgid "Save failed"
 msgstr ""
 
 #: src/Frontend/Frontend.php:345
-#: src/Frontend/PublicSignup.php:551
+#: src/Frontend/PublicSignup.php:555
 #: src/Frontend/ServiceWizard.php:426
 msgid "Please fix the following:"
 msgstr ""
@@ -12064,7 +12065,7 @@ msgstr ""
 #: src/Frontend/UnifiedDashboard.php:674
 #: src/Frontend/UnifiedDashboard.php:1049
 #: src/Integrations/Standalone/StandaloneAccountProvider.php:203
-#: templates/partials/notifications-list.php:112
+#: templates/partials/notifications-list.php:114
 msgid "Notifications"
 msgstr ""
 
@@ -12162,59 +12163,59 @@ msgstr ""
 msgid "Could not generate a unique username. Try a different email."
 msgstr ""
 
-#: src/Frontend/PublicSignup.php:557
+#: src/Frontend/PublicSignup.php:550
+msgid "Creating your account…"
+msgstr ""
+
+#: src/Frontend/PublicSignup.php:551
+msgid "Could not create your account. Try again."
+msgstr ""
+
+#: src/Frontend/PublicSignup.php:552
+msgid "Network error. Please try again."
+msgstr ""
+
+#: src/Frontend/PublicSignup.php:561
 msgid "Your name"
 msgstr ""
 
-#: src/Frontend/PublicSignup.php:587
+#: src/Frontend/PublicSignup.php:591
 #: src/Frontend/Shortcodes.php:1013
 msgid "Password"
 msgstr ""
 
-#: src/Frontend/PublicSignup.php:599
+#: src/Frontend/PublicSignup.php:603
 msgid "At least 8 characters."
 msgstr ""
 
-#: src/Frontend/PublicSignup.php:611
+#: src/Frontend/PublicSignup.php:615
 msgid "Create vendor account"
 msgstr ""
 
-#: src/Frontend/PublicSignup.php:613
+#: src/Frontend/PublicSignup.php:617
 #: src/Frontend/UnifiedDashboard.php:742
 #: src/functions/urls.php:521
-#: templates/cart/cart.php:368
+#: templates/cart/cart.php:42
 msgid "Create account"
 msgstr ""
 
-#: src/Frontend/PublicSignup.php:619
+#: src/Frontend/PublicSignup.php:623
 msgid "Already have an account?"
 msgstr ""
 
-#: src/Frontend/PublicSignup.php:620
-#: src/Frontend/ServiceWizard.php:2490
+#: src/Frontend/PublicSignup.php:624
+#: src/Frontend/ServiceWizard.php:2489
 #: src/Frontend/Shortcodes.php:1024
 #: src/Frontend/Shortcodes.php:1056
 #: src/Frontend/Shortcodes.php:1173
 #: src/Frontend/UnifiedDashboard.php:760
 #: src/functions/urls.php:535
-#: src/Integrations/Standalone/StandaloneCheckoutProvider.php:499
-#: src/Integrations/Standalone/StandaloneCheckoutProvider.php:1036
-#: src/Integrations/Standalone/StandaloneCheckoutProvider.php:1666
-#: src/Integrations/Standalone/StandaloneCheckoutProvider.php:1904
-#: templates/cart/cart.php:366
+#: src/Integrations/Standalone/StandaloneCheckoutProvider.php:500
+#: src/Integrations/Standalone/StandaloneCheckoutProvider.php:768
+#: src/Integrations/Standalone/StandaloneCheckoutProvider.php:1269
+#: src/Integrations/Standalone/StandaloneCheckoutProvider.php:1507
+#: templates/cart/cart.php:40
 msgid "Sign in"
-msgstr ""
-
-#: src/Frontend/PublicSignup.php:648
-msgid "Creating your account…"
-msgstr ""
-
-#: src/Frontend/PublicSignup.php:659
-msgid "Could not create your account. Try again."
-msgstr ""
-
-#: src/Frontend/PublicSignup.php:674
-msgid "Network error. Please try again."
 msgstr ""
 
 #. translators: %s: platform name
@@ -12278,7 +12279,7 @@ msgid "& Up"
 msgstr ""
 
 #: src/Frontend/ServiceArchiveView.php:445
-#: src/Frontend/ServiceWizard.php:722
+#: src/Frontend/ServiceWizard.php:721
 #: src/functions/payments.php:193
 #: src/functions/payments.php:194
 #: templates/partials/service-packages.php:164
@@ -12331,22 +12332,22 @@ msgid "All services"
 msgstr ""
 
 #: src/Frontend/ServiceWizard.php:85
-#: src/Frontend/ServiceWizard.php:457
+#: src/Frontend/ServiceWizard.php:456
 msgid "Basic info"
 msgstr ""
 
 #: src/Frontend/ServiceWizard.php:98
-#: src/Frontend/ServiceWizard.php:958
+#: src/Frontend/ServiceWizard.php:957
 msgid "Your file"
 msgstr ""
 
 #: src/Frontend/ServiceWizard.php:106
-#: src/Frontend/ServiceWizard.php:1112
+#: src/Frontend/ServiceWizard.php:1111
 msgid "Extras & FAQs"
 msgstr ""
 
 #: src/Frontend/ServiceWizard.php:110
-#: src/Frontend/ServiceWizard.php:1292
+#: src/Frontend/ServiceWizard.php:1291
 msgid "Review & publish"
 msgstr ""
 
@@ -12355,7 +12356,7 @@ msgid "Save draft"
 msgstr ""
 
 #: src/Frontend/ServiceWizard.php:366
-#: templates/dashboard/sections/edit-request.php:276
+#: templates/dashboard/sections/edit-request.php:95
 msgid "Updating..."
 msgstr ""
 
@@ -12365,7 +12366,7 @@ msgid "Update service"
 msgstr ""
 
 #: src/Frontend/ServiceWizard.php:368
-#: src/Frontend/ServiceWizard.php:1694
+#: src/Frontend/ServiceWizard.php:1693
 msgid "Publishing..."
 msgstr ""
 
@@ -12373,580 +12374,580 @@ msgstr ""
 msgid "Publish service"
 msgstr ""
 
-#: src/Frontend/ServiceWizard.php:458
+#: src/Frontend/ServiceWizard.php:457
 msgid "Start by giving your service a catchy title and detailed description."
 msgstr ""
 
-#: src/Frontend/ServiceWizard.php:470
+#: src/Frontend/ServiceWizard.php:469
 msgid "How do buyers pay you?"
 msgstr ""
 
-#: src/Frontend/ServiceWizard.php:490
+#: src/Frontend/ServiceWizard.php:489
 msgid "I will..."
 msgstr ""
 
-#: src/Frontend/ServiceWizard.php:494
+#: src/Frontend/ServiceWizard.php:493
 msgid "characters"
 msgstr ""
 
-#: src/Frontend/ServiceWizard.php:509
+#: src/Frontend/ServiceWizard.php:508
 msgid "Select a category"
 msgstr ""
 
-#: src/Frontend/ServiceWizard.php:519
+#: src/Frontend/ServiceWizard.php:518
 msgid "Subcategory"
 msgstr ""
 
-#: src/Frontend/ServiceWizard.php:522
+#: src/Frontend/ServiceWizard.php:521
 msgid "Select a subcategory"
 msgstr ""
 
-#: src/Frontend/ServiceWizard.php:540
+#: src/Frontend/ServiceWizard.php:539
 msgid "Describe your service in detail. What makes you unique? What's included?"
 msgstr ""
 
 #. translators: %d: minimum number of characters.
-#: src/Frontend/ServiceWizard.php:547
+#: src/Frontend/ServiceWizard.php:546
 #, php-format
 msgid "Minimum %d characters. Be detailed and specific."
 msgstr ""
 
-#: src/Frontend/ServiceWizard.php:565
+#: src/Frontend/ServiceWizard.php:564
 msgid "e.g., web design, responsive, WordPress"
 msgstr ""
 
 #. translators: %d: maximum number of tags.
-#: src/Frontend/ServiceWizard.php:570
+#: src/Frontend/ServiceWizard.php:569
 #, php-format
 msgid "Separate tags with commas. Max %d tags."
 msgstr ""
 
-#: src/Frontend/ServiceWizard.php:590
+#: src/Frontend/ServiceWizard.php:589
 msgid "Set your starting price. You can offer Standard and Premium tiers for buyers who need more, but they are optional."
 msgstr ""
 
-#: src/Frontend/ServiceWizard.php:606
-#: src/Frontend/ServiceWizard.php:1540
+#: src/Frontend/ServiceWizard.php:605
+#: src/Frontend/ServiceWizard.php:1539
 msgid "Basic"
 msgstr ""
 
-#: src/Frontend/ServiceWizard.php:627
-#: src/Frontend/ServiceWizard.php:1562
+#: src/Frontend/ServiceWizard.php:626
+#: src/Frontend/ServiceWizard.php:1561
 msgid "Premium"
 msgstr ""
 
-#: src/Frontend/ServiceWizard.php:644
+#: src/Frontend/ServiceWizard.php:643
 msgid "Add Standard tier"
 msgstr ""
 
-#: src/Frontend/ServiceWizard.php:651
+#: src/Frontend/ServiceWizard.php:650
 msgid "Add Premium tier"
 msgstr ""
 
 #. translators: %s: tier name (Standard or Premium)
-#: src/Frontend/ServiceWizard.php:671
+#: src/Frontend/ServiceWizard.php:670
 #, php-format
 msgid "Remove %s tier"
 msgstr ""
 
-#: src/Frontend/ServiceWizard.php:680
+#: src/Frontend/ServiceWizard.php:679
 msgid "Tier title"
 msgstr ""
 
-#: src/Frontend/ServiceWizard.php:688
+#: src/Frontend/ServiceWizard.php:687
 msgid "Short label buyers see on the package card (e.g. \"Logo + 3 revisions\")."
 msgstr ""
 
-#: src/Frontend/ServiceWizard.php:693
+#: src/Frontend/ServiceWizard.php:692
 msgid "Tier description"
 msgstr ""
 
-#: src/Frontend/ServiceWizard.php:700
+#: src/Frontend/ServiceWizard.php:699
 msgid "Optional. Shown under the tier on the service page."
 msgstr ""
 
-#: src/Frontend/ServiceWizard.php:726
-#: src/Frontend/ServiceWizard.php:779
+#: src/Frontend/ServiceWizard.php:725
+#: src/Frontend/ServiceWizard.php:778
 msgid "Select"
 msgstr ""
 
-#: src/Frontend/ServiceWizard.php:727
+#: src/Frontend/ServiceWizard.php:726
 msgid "1 day"
 msgstr ""
 
-#: src/Frontend/ServiceWizard.php:728
+#: src/Frontend/ServiceWizard.php:727
 msgid "2 days"
 msgstr ""
 
-#: src/Frontend/ServiceWizard.php:729
+#: src/Frontend/ServiceWizard.php:728
 msgid "3 days"
 msgstr ""
 
-#: src/Frontend/ServiceWizard.php:730
+#: src/Frontend/ServiceWizard.php:729
 msgid "5 days"
 msgstr ""
 
-#: src/Frontend/ServiceWizard.php:731
+#: src/Frontend/ServiceWizard.php:730
 msgid "7 days"
 msgstr ""
 
-#: src/Frontend/ServiceWizard.php:732
+#: src/Frontend/ServiceWizard.php:731
 msgid "14 days"
 msgstr ""
 
-#: src/Frontend/ServiceWizard.php:733
+#: src/Frontend/ServiceWizard.php:732
 msgid "21 days"
 msgstr ""
 
-#: src/Frontend/ServiceWizard.php:734
+#: src/Frontend/ServiceWizard.php:733
 msgid "30 days"
 msgstr ""
 
-#: src/Frontend/ServiceWizard.php:744
+#: src/Frontend/ServiceWizard.php:743
 #: src/Models/ServicePackage.php:200
 msgid "No revisions"
 msgstr ""
 
-#: src/Frontend/ServiceWizard.php:773
+#: src/Frontend/ServiceWizard.php:772
 msgid "Optional. Leave blank to not offer Express."
 msgstr ""
 
-#: src/Frontend/ServiceWizard.php:777
+#: src/Frontend/ServiceWizard.php:776
 msgid "Express delivery time"
 msgstr ""
 
-#: src/Frontend/ServiceWizard.php:789
+#: src/Frontend/ServiceWizard.php:788
 msgid "Replaces the delivery time above; must be shorter."
 msgstr ""
 
-#: src/Frontend/ServiceWizard.php:804
+#: src/Frontend/ServiceWizard.php:803
 msgid "What's included"
 msgstr ""
 
-#: src/Frontend/ServiceWizard.php:805
+#: src/Frontend/ServiceWizard.php:804
 msgid "List the deliverables for this tier. One bullet per line."
 msgstr ""
 
-#: src/Frontend/ServiceWizard.php:812
+#: src/Frontend/ServiceWizard.php:811
 msgid "e.g. 3 logo concepts"
 msgstr ""
 
-#: src/Frontend/ServiceWizard.php:813
+#: src/Frontend/ServiceWizard.php:812
 msgid "Remove this deliverable"
 msgstr ""
 
-#: src/Frontend/ServiceWizard.php:820
+#: src/Frontend/ServiceWizard.php:819
 msgid "Add a deliverable"
 msgstr ""
 
-#: src/Frontend/ServiceWizard.php:853
+#: src/Frontend/ServiceWizard.php:852
 msgid "Add images and videos to showcase your work. High-quality visuals increase conversions."
 msgstr ""
 
-#: src/Frontend/ServiceWizard.php:862
+#: src/Frontend/ServiceWizard.php:861
 msgid "Main image"
 msgstr ""
 
-#: src/Frontend/ServiceWizard.php:876
+#: src/Frontend/ServiceWizard.php:875
 msgid "Remove the main image"
 msgstr ""
 
-#: src/Frontend/ServiceWizard.php:884
+#: src/Frontend/ServiceWizard.php:883
 msgid "Click to upload main image"
 msgstr ""
 
-#: src/Frontend/ServiceWizard.php:885
+#: src/Frontend/ServiceWizard.php:884
 msgid "Recommended: 800x600px"
 msgstr ""
 
-#: src/Frontend/ServiceWizard.php:900
+#: src/Frontend/ServiceWizard.php:899
 msgid "Add more media (optional)"
 msgstr ""
 
-#: src/Frontend/ServiceWizard.php:905
+#: src/Frontend/ServiceWizard.php:904
 msgid "Additional images"
 msgstr ""
 
-#: src/Frontend/ServiceWizard.php:910
+#: src/Frontend/ServiceWizard.php:909
 msgid "Remove this image"
 msgstr ""
 
-#: src/Frontend/ServiceWizard.php:925
+#: src/Frontend/ServiceWizard.php:924
 msgid "Add a gallery image"
 msgstr ""
 
-#: src/Frontend/ServiceWizard.php:927
+#: src/Frontend/ServiceWizard.php:926
 #: src/Services/GalleryService.php:395
 msgid "Add image"
 msgstr ""
 
-#: src/Frontend/ServiceWizard.php:931
+#: src/Frontend/ServiceWizard.php:930
 msgid "Unlimited additional images"
 msgstr ""
 
-#: src/Frontend/ServiceWizard.php:931
+#: src/Frontend/ServiceWizard.php:930
 msgid "Up to"
 msgstr ""
 
-#: src/Frontend/ServiceWizard.php:931
+#: src/Frontend/ServiceWizard.php:930
 msgid "additional images"
 msgstr ""
 
-#: src/Frontend/ServiceWizard.php:936
+#: src/Frontend/ServiceWizard.php:935
 msgid "Showcase video"
 msgstr ""
 
-#: src/Frontend/ServiceWizard.php:937
+#: src/Frontend/ServiceWizard.php:936
 msgid "YouTube or Vimeo URL."
 msgstr ""
 
-#: src/Frontend/ServiceWizard.php:942
+#: src/Frontend/ServiceWizard.php:941
 msgid "https://www.youtube.com/watch?v=..."
 msgstr ""
 
-#: src/Frontend/ServiceWizard.php:959
+#: src/Frontend/ServiceWizard.php:958
 msgid "Buyers download this file the moment they pay. Upload a new version any time: buyers always get the latest."
 msgstr ""
 
-#: src/Frontend/ServiceWizard.php:971
+#: src/Frontend/ServiceWizard.php:970
 msgid "version"
 msgstr ""
 
 #. translators: %s: maximum file size, e.g. 10 MB.
-#: src/Frontend/ServiceWizard.php:987
+#: src/Frontend/ServiceWizard.php:986
 #, php-format
 msgid "One file, up to %s. To sell several files, put them in one ZIP."
 msgstr ""
 
-#: src/Frontend/ServiceWizard.php:1007
+#: src/Frontend/ServiceWizard.php:1006
 msgid "Define what information you need from buyers before starting work."
 msgstr ""
 
-#: src/Frontend/ServiceWizard.php:1017
+#: src/Frontend/ServiceWizard.php:1016
 msgid "Remove this requirement"
 msgstr ""
 
-#: src/Frontend/ServiceWizard.php:1023
-#: src/Frontend/ServiceWizard.php:1244
+#: src/Frontend/ServiceWizard.php:1022
+#: src/Frontend/ServiceWizard.php:1243
 msgid "Question"
 msgstr ""
 
-#: src/Frontend/ServiceWizard.php:1028
+#: src/Frontend/ServiceWizard.php:1027
 msgid "What do you need from the buyer?"
 msgstr ""
 
-#: src/Frontend/ServiceWizard.php:1032
+#: src/Frontend/ServiceWizard.php:1031
 msgid "Answer type"
 msgstr ""
 
-#: src/Frontend/ServiceWizard.php:1073
+#: src/Frontend/ServiceWizard.php:1072
 msgid "Option 1, Option 2, Option 3"
 msgstr ""
 
-#: src/Frontend/ServiceWizard.php:1074
+#: src/Frontend/ServiceWizard.php:1073
 msgid "Separate options with commas"
 msgstr ""
 
-#: src/Frontend/ServiceWizard.php:1087
+#: src/Frontend/ServiceWizard.php:1086
 msgid "Requirement limit reached."
 msgstr ""
 
-#: src/Frontend/ServiceWizard.php:1090
-#: src/Frontend/ServiceWizard.php:1222
-#: src/Frontend/ServiceWizard.php:1273
+#: src/Frontend/ServiceWizard.php:1089
+#: src/Frontend/ServiceWizard.php:1221
+#: src/Frontend/ServiceWizard.php:1272
 msgid "Upgrade to Pro for unlimited"
 msgstr ""
 
-#: src/Frontend/ServiceWizard.php:1096
+#: src/Frontend/ServiceWizard.php:1095
 msgid "Tip:"
 msgstr ""
 
-#: src/Frontend/ServiceWizard.php:1097
+#: src/Frontend/ServiceWizard.php:1096
 msgid "Ask clear, specific questions to avoid delays. Requirements help you deliver exactly what the buyer needs."
 msgstr ""
 
-#: src/Frontend/ServiceWizard.php:1113
+#: src/Frontend/ServiceWizard.php:1112
 msgid "Offer add-ons and answer common questions."
 msgstr ""
 
-#: src/Frontend/ServiceWizard.php:1120
+#: src/Frontend/ServiceWizard.php:1119
 msgid "Service extras"
 msgstr ""
 
-#: src/Frontend/ServiceWizard.php:1121
+#: src/Frontend/ServiceWizard.php:1120
 msgid "Offer additional services buyers can add to their order."
 msgstr ""
 
-#: src/Frontend/ServiceWizard.php:1127
+#: src/Frontend/ServiceWizard.php:1126
 msgid "New extra"
 msgstr ""
 
-#: src/Frontend/ServiceWizard.php:1128
+#: src/Frontend/ServiceWizard.php:1127
 msgid "Remove this extra"
 msgstr ""
 
-#: src/Frontend/ServiceWizard.php:1134
+#: src/Frontend/ServiceWizard.php:1133
 msgid "Extra title"
 msgstr ""
 
-#: src/Frontend/ServiceWizard.php:1139
+#: src/Frontend/ServiceWizard.php:1138
 msgid "e.g., Express Delivery"
 msgstr ""
 
-#: src/Frontend/ServiceWizard.php:1143
+#: src/Frontend/ServiceWizard.php:1142
 msgid "How buyers choose it"
 msgstr ""
 
-#: src/Frontend/ServiceWizard.php:1160
+#: src/Frontend/ServiceWizard.php:1159
 msgid "Options (comma separated)"
 msgstr ""
 
-#: src/Frontend/ServiceWizard.php:1161
+#: src/Frontend/ServiceWizard.php:1160
 msgid "e.g., Small, Medium, Large"
 msgstr ""
 
-#: src/Frontend/ServiceWizard.php:1165
+#: src/Frontend/ServiceWizard.php:1164
 msgid "Minimum quantity"
 msgstr ""
 
-#: src/Frontend/ServiceWizard.php:1169
+#: src/Frontend/ServiceWizard.php:1168
 msgid "Maximum quantity"
 msgstr ""
 
-#: src/Frontend/ServiceWizard.php:1187
-#: templates/order/order-view.php:1636
-#: templates/order/order-view.php:2366
+#: src/Frontend/ServiceWizard.php:1186
+#: templates/order/order-view.php:1560
+#: templates/order/order-view.php:2173
 msgid "Extra days"
 msgstr ""
 
-#: src/Frontend/ServiceWizard.php:1198
+#: src/Frontend/ServiceWizard.php:1197
 msgid "Required: every order includes it"
 msgstr ""
 
-#: src/Frontend/ServiceWizard.php:1206
+#: src/Frontend/ServiceWizard.php:1205
 msgid "Describe what's included in this extra"
 msgstr ""
 
-#: src/Frontend/ServiceWizard.php:1215
+#: src/Frontend/ServiceWizard.php:1214
 msgid "Add extra"
 msgstr ""
 
-#: src/Frontend/ServiceWizard.php:1219
+#: src/Frontend/ServiceWizard.php:1218
 msgid "Extras limit reached."
 msgstr ""
 
-#: src/Frontend/ServiceWizard.php:1231
+#: src/Frontend/ServiceWizard.php:1230
 msgid "Answer common questions to help buyers make decisions."
 msgstr ""
 
-#: src/Frontend/ServiceWizard.php:1238
+#: src/Frontend/ServiceWizard.php:1237
 msgid "Remove this FAQ"
 msgstr ""
 
-#: src/Frontend/ServiceWizard.php:1249
+#: src/Frontend/ServiceWizard.php:1248
 msgid "What question do buyers often ask?"
 msgstr ""
 
-#: src/Frontend/ServiceWizard.php:1252
+#: src/Frontend/ServiceWizard.php:1251
 msgid "Answer"
 msgstr ""
 
-#: src/Frontend/ServiceWizard.php:1257
+#: src/Frontend/ServiceWizard.php:1256
 msgid "Provide a helpful answer..."
 msgstr ""
 
-#: src/Frontend/ServiceWizard.php:1270
+#: src/Frontend/ServiceWizard.php:1269
 msgid "FAQ limit reached."
 msgstr ""
 
-#: src/Frontend/ServiceWizard.php:1293
+#: src/Frontend/ServiceWizard.php:1292
 msgid "Review your service details before publishing."
 msgstr ""
 
-#: src/Frontend/ServiceWizard.php:1301
+#: src/Frontend/ServiceWizard.php:1300
 msgid "Service preview"
 msgstr ""
 
-#: src/Frontend/ServiceWizard.php:1314
+#: src/Frontend/ServiceWizard.php:1313
 msgid "Untitled service"
 msgstr ""
 
-#: src/Frontend/ServiceWizard.php:1316
+#: src/Frontend/ServiceWizard.php:1315
 #: templates/content-service-card.php:299
 msgid "Starting at"
 msgstr ""
 
-#: src/Frontend/ServiceWizard.php:1325
+#: src/Frontend/ServiceWizard.php:1324
 msgid "Completion checklist"
 msgstr ""
 
 #. translators: %d: minimum number of characters.
-#: src/Frontend/ServiceWizard.php:1361
+#: src/Frontend/ServiceWizard.php:1360
 #, php-format
 msgid "Service title (%d+ characters)"
 msgstr ""
 
-#: src/Frontend/ServiceWizard.php:1369
+#: src/Frontend/ServiceWizard.php:1368
 msgid "Category selected"
 msgstr ""
 
 #. translators: %d: minimum number of characters.
-#: src/Frontend/ServiceWizard.php:1377
+#: src/Frontend/ServiceWizard.php:1376
 #, php-format
 msgid "Description (%d+ characters)"
 msgstr ""
 
-#: src/Frontend/ServiceWizard.php:1385
+#: src/Frontend/ServiceWizard.php:1384
 msgid "Basic package pricing complete"
 msgstr ""
 
-#: src/Frontend/ServiceWizard.php:1390
+#: src/Frontend/ServiceWizard.php:1389
 msgid "Main image uploaded"
 msgstr ""
 
-#: src/Frontend/ServiceWizard.php:1395
+#: src/Frontend/ServiceWizard.php:1394
 msgid "File for buyers uploaded"
 msgstr ""
 
-#: src/Frontend/ServiceWizard.php:1402
+#: src/Frontend/ServiceWizard.php:1401
 msgid "Pricing summary"
 msgstr ""
 
-#: src/Frontend/ServiceWizard.php:1408
+#: src/Frontend/ServiceWizard.php:1407
 #: templates/content-service-card.php:258
 #: templates/partials/service-packages.php:157
 msgid "Instant download"
 msgstr ""
 
-#: src/Frontend/ServiceWizard.php:1409
+#: src/Frontend/ServiceWizard.php:1408
 msgid "day"
 msgstr ""
 
-#: src/Frontend/ServiceWizard.php:1418
+#: src/Frontend/ServiceWizard.php:1417
 msgid "Please fix these issues before publishing:"
 msgstr ""
 
-#: src/Frontend/ServiceWizard.php:1693
+#: src/Frontend/ServiceWizard.php:1692
 msgid "Draft saved!"
 msgstr ""
 
-#: src/Frontend/ServiceWizard.php:1695
+#: src/Frontend/ServiceWizard.php:1694
 msgid "Service published!"
 msgstr ""
 
-#: src/Frontend/ServiceWizard.php:1697
+#: src/Frontend/ServiceWizard.php:1696
 msgid "You have unsaved changes. Are you sure you want to leave?"
 msgstr ""
 
-#: src/Frontend/ServiceWizard.php:1698
+#: src/Frontend/ServiceWizard.php:1697
 msgid "Are you sure you want to remove this item?"
 msgstr ""
 
-#: src/Frontend/ServiceWizard.php:1699
+#: src/Frontend/ServiceWizard.php:1698
 #: src/functions/services.php:442
 msgid "Please enter a service title."
 msgstr ""
 
-#: src/Frontend/ServiceWizard.php:1700
+#: src/Frontend/ServiceWizard.php:1699
 msgid "Please enter at least 10 characters for the service title."
 msgstr ""
 
-#: src/Frontend/ServiceWizard.php:1701
+#: src/Frontend/ServiceWizard.php:1700
 #: src/functions/services.php:453
 msgid "Please select a category."
 msgstr ""
 
 #. translators: %d: minimum number of characters.
-#: src/Frontend/ServiceWizard.php:1704
+#: src/Frontend/ServiceWizard.php:1703
 #, php-format
 msgid "Please add a description (minimum %d characters)"
 msgstr ""
 
-#: src/Frontend/ServiceWizard.php:1707
+#: src/Frontend/ServiceWizard.php:1706
 msgid "Please set a price for the Basic package"
 msgstr ""
 
-#: src/Frontend/ServiceWizard.php:1708
+#: src/Frontend/ServiceWizard.php:1707
 msgid "Please set a delivery time for the Basic package"
 msgstr ""
 
 #. translators: %d: the requirement's position in the list, starting at 1.
-#: src/Frontend/ServiceWizard.php:1710
+#: src/Frontend/ServiceWizard.php:1709
 #, php-format
 msgid "Requirement %d needs a question, or remove it."
 msgstr ""
 
 #. translators: %s: formatted minimum price (e.g. $5.00).
-#: src/Frontend/ServiceWizard.php:1713
+#: src/Frontend/ServiceWizard.php:1712
 #: src/functions/services.php:511
 #, php-format
 msgid "Basic package price must be at least %s."
 msgstr ""
 
-#: src/Frontend/ServiceWizard.php:1716
+#: src/Frontend/ServiceWizard.php:1715
 #: src/functions/services.php:590
 msgid "Please upload a main image."
 msgstr ""
 
 #. translators: %s: package tier name (e.g. Basic).
-#: src/Frontend/ServiceWizard.php:1718
+#: src/Frontend/ServiceWizard.php:1717
 #, php-format
 msgid "Package name is required for the %s package."
 msgstr ""
 
 #. translators: %s: package tier name (e.g. Standard).
-#: src/Frontend/ServiceWizard.php:1720
+#: src/Frontend/ServiceWizard.php:1719
 #, php-format
 msgid "Set a price and delivery time for the %s package."
 msgstr ""
 
 #. translators: %d: maximum number of tags.
-#: src/Frontend/ServiceWizard.php:1723
+#: src/Frontend/ServiceWizard.php:1722
 #, php-format
 msgid "You can add a maximum of %d tags."
 msgstr ""
 
-#: src/Frontend/ServiceWizard.php:1726
+#: src/Frontend/ServiceWizard.php:1725
 msgid "You have reached the maximum number of gallery images. Upgrade to Pro for unlimited images."
 msgstr ""
 
 #. translators: %d: the extra's position in the list, starting at 1.
-#: src/Frontend/ServiceWizard.php:1728
+#: src/Frontend/ServiceWizard.php:1727
 #, php-format
 msgid "Extra %d needs a name, or clear its price to remove it."
 msgstr ""
 
 #. translators: %s: the extra's name.
-#: src/Frontend/ServiceWizard.php:1730
+#: src/Frontend/ServiceWizard.php:1729
 #, php-format
 msgid "Enter a price above zero for \"%s\", or remove it. An extra with no price is offered to buyers as a free add-on."
 msgstr ""
 
-#: src/Frontend/ServiceWizard.php:1731
+#: src/Frontend/ServiceWizard.php:1730
 msgid "That image is already in your gallery."
 msgstr ""
 
-#: src/Frontend/ServiceWizard.php:1732
+#: src/Frontend/ServiceWizard.php:1731
 msgid "You have reached the maximum number of extras. Upgrade to Pro for unlimited extras."
 msgstr ""
 
-#: src/Frontend/ServiceWizard.php:1733
+#: src/Frontend/ServiceWizard.php:1732
 msgid "You have reached the maximum number of FAQs. Upgrade to Pro for unlimited FAQs."
 msgstr ""
 
-#: src/Frontend/ServiceWizard.php:1734
+#: src/Frontend/ServiceWizard.php:1733
 msgid "You have reached the maximum number of requirements. Upgrade to Pro for unlimited requirements."
 msgstr ""
 
-#: src/Frontend/ServiceWizard.php:1735
+#: src/Frontend/ServiceWizard.php:1734
 msgid "Select main image"
 msgstr ""
 
-#: src/Frontend/ServiceWizard.php:1736
+#: src/Frontend/ServiceWizard.php:1735
 msgid "Add gallery image"
 msgstr ""
 
-#: src/Frontend/ServiceWizard.php:1737
+#: src/Frontend/ServiceWizard.php:1736
 #: src/Frontend/UnifiedDashboard.php:238
 #: templates/dashboard/sections/portfolio.php:140
 #: templates/dashboard/sections/requests.php:193
@@ -12954,108 +12955,108 @@ msgstr ""
 msgid "Delete"
 msgstr ""
 
-#: src/Frontend/ServiceWizard.php:1738
+#: src/Frontend/ServiceWizard.php:1737
 msgid "Upload the file buyers download."
 msgstr ""
 
-#: src/Frontend/ServiceWizard.php:1739
+#: src/Frontend/ServiceWizard.php:1738
 msgid "Choose a file"
 msgstr ""
 
-#: src/Frontend/ServiceWizard.php:1740
+#: src/Frontend/ServiceWizard.php:1739
 msgid "Upload a new version"
 msgstr ""
 
-#: src/Frontend/ServiceWizard.php:1741
-#: templates/partials/request-attachments.php:74
+#: src/Frontend/ServiceWizard.php:1740
+#: templates/partials/request-attachments.php:39
 msgid "Uploading..."
 msgstr ""
 
-#: src/Frontend/ServiceWizard.php:1742
+#: src/Frontend/ServiceWizard.php:1741
 msgid "The file could not be uploaded. Please try again."
 msgstr ""
 
-#: src/Frontend/ServiceWizard.php:1774
-#: src/Frontend/ServiceWizard.php:1917
+#: src/Frontend/ServiceWizard.php:1773
+#: src/Frontend/ServiceWizard.php:1916
 msgid "You must be an approved vendor to create services."
 msgstr ""
 
-#: src/Frontend/ServiceWizard.php:1787
-#: src/Frontend/ServiceWizard.php:1930
+#: src/Frontend/ServiceWizard.php:1786
+#: src/Frontend/ServiceWizard.php:1929
 msgid "Your vendor account is suspended. You cannot create services."
 msgstr ""
 
-#: src/Frontend/ServiceWizard.php:1789
-#: src/Frontend/ServiceWizard.php:1932
+#: src/Frontend/ServiceWizard.php:1788
+#: src/Frontend/ServiceWizard.php:1931
 msgid "Your vendor account is pending approval. You cannot create services yet."
 msgstr ""
 
-#: src/Frontend/ServiceWizard.php:1791
-#: src/Frontend/ServiceWizard.php:1934
-#: src/Frontend/ServiceWizard.php:2532
+#: src/Frontend/ServiceWizard.php:1790
+#: src/Frontend/ServiceWizard.php:1933
+#: src/Frontend/ServiceWizard.php:2531
 msgid "You are not authorized to create services."
 msgstr ""
 
-#: src/Frontend/ServiceWizard.php:1821
-#: src/Frontend/ServiceWizard.php:1962
+#: src/Frontend/ServiceWizard.php:1820
+#: src/Frontend/ServiceWizard.php:1961
 msgid "Invalid data."
 msgstr ""
 
-#: src/Frontend/ServiceWizard.php:1841
+#: src/Frontend/ServiceWizard.php:1840
 msgid "This service is live. Use Update Service to save your changes."
 msgstr ""
 
-#: src/Frontend/ServiceWizard.php:1894
+#: src/Frontend/ServiceWizard.php:1893
 msgid "Draft saved successfully."
 msgstr ""
 
-#: src/Frontend/ServiceWizard.php:1947
+#: src/Frontend/ServiceWizard.php:1946
 msgid "Your service is already being published. Please wait."
 msgstr ""
 
-#: src/Frontend/ServiceWizard.php:1972
+#: src/Frontend/ServiceWizard.php:1971
 msgid "Please complete all required fields."
 msgstr ""
 
-#: src/Frontend/ServiceWizard.php:2055
+#: src/Frontend/ServiceWizard.php:2054
 msgid "The service was saved as a draft but could not be published. Check it and try again."
 msgstr ""
 
-#: src/Frontend/ServiceWizard.php:2069
+#: src/Frontend/ServiceWizard.php:2068
 msgid "Service published successfully!"
 msgstr ""
 
-#: src/Frontend/ServiceWizard.php:2097
+#: src/Frontend/ServiceWizard.php:2096
 msgid "Only sellers can upload service images."
 msgstr ""
 
-#: src/Frontend/ServiceWizard.php:2108
+#: src/Frontend/ServiceWizard.php:2107
 msgid "Only image files (JPG, PNG, GIF, WebP) are allowed."
 msgstr ""
 
-#: src/Frontend/ServiceWizard.php:2117
+#: src/Frontend/ServiceWizard.php:2116
 msgid "Invalid file type. Please upload a valid image."
 msgstr ""
 
 #. translators: %s: maximum file size, e.g. 10 MB
-#: src/Frontend/ServiceWizard.php:2150
+#: src/Frontend/ServiceWizard.php:2149
 #, php-format
 msgid "Image file size exceeds the %s limit."
 msgstr ""
 
-#: src/Frontend/ServiceWizard.php:2256
+#: src/Frontend/ServiceWizard.php:2255
 msgid "The video must be a YouTube or Vimeo link."
 msgstr ""
 
-#: src/Frontend/ServiceWizard.php:2489
+#: src/Frontend/ServiceWizard.php:2488
 msgid "Please sign in to create a service."
 msgstr ""
 
-#: src/Frontend/ServiceWizard.php:2499
+#: src/Frontend/ServiceWizard.php:2498
 msgid "You need to be a registered vendor to create services."
 msgstr ""
 
-#: src/Frontend/ServiceWizard.php:2506
+#: src/Frontend/ServiceWizard.php:2505
 #: src/Frontend/Shortcodes.php:1259
 #: src/Frontend/UnifiedDashboard.php:1180
 #: src/functions/urls.php:494
@@ -13063,22 +13064,22 @@ msgstr ""
 msgid "Become a vendor"
 msgstr ""
 
-#: src/Frontend/ServiceWizard.php:2521
+#: src/Frontend/ServiceWizard.php:2520
 msgid "Your vendor account is suspended. You cannot create services at this time."
 msgstr ""
 
-#: src/Frontend/ServiceWizard.php:2527
+#: src/Frontend/ServiceWizard.php:2526
 msgid "Your vendor account is pending approval. You will be able to create services once approved."
 msgstr ""
 
-#: src/Frontend/ServiceWizard.php:2546
+#: src/Frontend/ServiceWizard.php:2545
 #: templates/dashboard/sections/earnings.php:393
 #: templates/dashboard/sections/earnings.php:419
 msgid "Manage your services"
 msgstr ""
 
 #. translators: %d: maximum number of services allowed
-#: src/Frontend/ServiceWizard.php:2552
+#: src/Frontend/ServiceWizard.php:2551
 #, php-format
 msgid "You have reached the maximum limit of %d services. Please remove an existing service before creating a new one."
 msgstr ""
@@ -13254,78 +13255,76 @@ msgstr ""
 msgid "You are signed in already, so this is one click."
 msgstr ""
 
-#: src/Frontend/Shortcodes.php:1302
-#: src/Frontend/Shortcodes.php:1337
-#: src/Frontend/Shortcodes.php:1342
+#: src/Frontend/Shortcodes.php:1304
+#: src/Frontend/SingleServiceView.php:158
+#: src/Frontend/UnifiedDashboard.php:239
+#: templates/dashboard/sections/create-request.php:45
+#: templates/dashboard/sections/edit-request.php:99
+msgid "An error occurred."
+msgstr ""
+
+#: src/Frontend/Shortcodes.php:1305
 msgid "Register as vendor"
 msgstr ""
 
 #: src/Frontend/Shortcodes.php:1335
-#: src/Frontend/SingleServiceView.php:158
-#: src/Frontend/UnifiedDashboard.php:239
-#: templates/dashboard/sections/create-request.php:238
-#: templates/dashboard/sections/edit-request.php:296
-msgid "An error occurred."
-msgstr ""
-
-#: src/Frontend/Shortcodes.php:1372
 msgid "Sell on this marketplace"
 msgstr ""
 
-#: src/Frontend/Shortcodes.php:1374
+#: src/Frontend/Shortcodes.php:1337
 msgid "Turn what you are good at into income"
 msgstr ""
 
-#: src/Frontend/Shortcodes.php:1376
+#: src/Frontend/Shortcodes.php:1339
 msgid "List a service, set your own prices and delivery times, and get paid once the work is approved. You choose what you take on."
 msgstr ""
 
-#: src/Frontend/Shortcodes.php:1407
+#: src/Frontend/Shortcodes.php:1370
 msgid "Create your vendor profile"
 msgstr ""
 
-#: src/Frontend/Shortcodes.php:1408
+#: src/Frontend/Shortcodes.php:1371
 msgid "Say who you are and what you do. It is what buyers read before they order."
 msgstr ""
 
-#: src/Frontend/Shortcodes.php:1411
+#: src/Frontend/Shortcodes.php:1374
 msgid "Publish your first service"
 msgstr ""
 
-#: src/Frontend/Shortcodes.php:1412
+#: src/Frontend/Shortcodes.php:1375
 msgid "Describe the work, set your packages and delivery time, and ask for anything you need from the buyer up front."
 msgstr ""
 
-#: src/Frontend/Shortcodes.php:1415
+#: src/Frontend/Shortcodes.php:1378
 msgid "Deliver and get paid"
 msgstr ""
 
-#: src/Frontend/Shortcodes.php:1416
+#: src/Frontend/Shortcodes.php:1379
 msgid "Talk to the buyer on the order, deliver your work, and withdraw your earnings once it is approved."
 msgstr ""
 
-#: src/Frontend/Shortcodes.php:1434
+#: src/Frontend/Shortcodes.php:1397
 msgid "How it works"
 msgstr ""
 
 #. translators: %s: cart page link
-#: src/Frontend/Shortcodes.php:1682
+#: src/Frontend/Shortcodes.php:1476
 #, php-format
 msgid "Your cart is handled by the store. <a href=\"%s\">Go to cart</a>."
 msgstr ""
 
-#: src/Frontend/Shortcodes.php:1726
-#: templates/cart/cart.php:355
+#: src/Frontend/Shortcodes.php:1520
+#: templates/cart/cart.php:29
 msgid "Your cart"
 msgstr ""
 
 #. translators: %s: checkout page link
-#: src/Frontend/Shortcodes.php:1779
+#: src/Frontend/Shortcodes.php:1573
 #, php-format
 msgid "Checkout is handled by the store. <a href=\"%s\">Go to checkout</a>."
 msgstr ""
 
-#: src/Frontend/Shortcodes.php:1789
+#: src/Frontend/Shortcodes.php:1583
 msgid "Checkout is not available. Please configure an e-commerce platform in settings."
 msgstr ""
 
@@ -13364,7 +13363,7 @@ msgid "Copied!"
 msgstr ""
 
 #: src/Frontend/SingleServiceView.php:153
-#: src/Frontend/SingleServiceView.php:1002
+#: src/Frontend/SingleServiceView.php:993
 msgid "Continue to checkout"
 msgstr ""
 
@@ -13381,7 +13380,7 @@ msgid "%1$s (%2$s%%):"
 msgstr ""
 
 #. translators: %d: number of this service's completed orders
-#: src/Frontend/SingleServiceView.php:300
+#: src/Frontend/SingleServiceView.php:291
 #, php-format
 msgid "%d completed"
 msgid_plural "%d completed"
@@ -13389,111 +13388,111 @@ msgstr[0] ""
 msgstr[1] ""
 
 #. translators: %d: number of orders in queue
-#: src/Frontend/SingleServiceView.php:318
+#: src/Frontend/SingleServiceView.php:309
 #, php-format
 msgid "%d order in queue"
 msgid_plural "%d orders in queue"
 msgstr[0] ""
 msgstr[1] ""
 
-#: src/Frontend/SingleServiceView.php:351
+#: src/Frontend/SingleServiceView.php:342
 msgid "About this service"
 msgstr ""
 
-#: src/Frontend/SingleServiceView.php:351
+#: src/Frontend/SingleServiceView.php:342
 msgid "About this product"
 msgstr ""
 
-#: src/Frontend/SingleServiceView.php:379
+#: src/Frontend/SingleServiceView.php:370
 msgid "To get started, the vendor needs:"
 msgstr ""
 
-#: src/Frontend/SingleServiceView.php:421
-#: src/Integrations/Standalone/StandaloneCheckoutProvider.php:1251
+#: src/Frontend/SingleServiceView.php:412
+#: src/Integrations/Standalone/StandaloneCheckoutProvider.php:983
 msgid "About the vendor"
 msgstr ""
 
-#: src/Frontend/SingleServiceView.php:453
+#: src/Frontend/SingleServiceView.php:444
 msgid "Overall vendor rating across all their services"
 msgstr ""
 
-#: src/Frontend/SingleServiceView.php:457
+#: src/Frontend/SingleServiceView.php:448
 msgid "vendor rating"
 msgstr ""
 
 #. translators: %d: number of completed orders
-#: src/Frontend/SingleServiceView.php:466
+#: src/Frontend/SingleServiceView.php:457
 #, php-format
 msgid "%d order completed"
 msgid_plural "%d orders completed"
 msgstr[0] ""
 msgstr[1] ""
 
-#: src/Frontend/SingleServiceView.php:481
+#: src/Frontend/SingleServiceView.php:472
 #: templates/partials/service-packages.php:465
 msgid "Contact me"
 msgstr ""
 
 #. translators: %s: vendor display name
-#: src/Frontend/SingleServiceView.php:498
+#: src/Frontend/SingleServiceView.php:489
 #, php-format
 msgid "Intro video from %s"
 msgstr ""
 
-#: src/Frontend/SingleServiceView.php:521
-#: src/Integrations/Standalone/StandaloneCheckoutProvider.php:1276
+#: src/Frontend/SingleServiceView.php:512
+#: src/Integrations/Standalone/StandaloneCheckoutProvider.php:1008
 #: templates/partials/vendor-card.php:143
 msgid "Member since"
 msgstr ""
 
-#: src/Frontend/SingleServiceView.php:530
+#: src/Frontend/SingleServiceView.php:521
 msgid "Avg. response time"
 msgstr ""
 
-#: src/Frontend/SingleServiceView.php:542
+#: src/Frontend/SingleServiceView.php:533
 #: templates/partials/vendor-card.php:162
 msgid "Last delivery"
 msgstr ""
 
-#: src/Frontend/SingleServiceView.php:550
+#: src/Frontend/SingleServiceView.php:541
 msgid "Languages"
 msgstr ""
 
-#: src/Frontend/SingleServiceView.php:566
+#: src/Frontend/SingleServiceView.php:557
 msgid "Skills"
 msgstr ""
 
-#: src/Frontend/SingleServiceView.php:627
+#: src/Frontend/SingleServiceView.php:618
 #: src/functions/vendors.php:1040
 msgid "This vendor is currently on vacation."
 msgstr ""
 
-#: src/Frontend/SingleServiceView.php:784
+#: src/Frontend/SingleServiceView.php:775
 msgid "Related services"
 msgstr ""
 
-#: src/Frontend/SingleServiceView.php:867
+#: src/Frontend/SingleServiceView.php:858
 msgid "Order options"
 msgstr ""
 
 #. translators: %d: number of days
-#: src/Frontend/SingleServiceView.php:887
+#: src/Frontend/SingleServiceView.php:878
 #, php-format
 msgid "Delivered in %d day"
 msgid_plural "Delivered in %d days"
 msgstr[0] ""
 msgstr[1] ""
 
-#: src/Frontend/SingleServiceView.php:908
+#: src/Frontend/SingleServiceView.php:899
 msgid "Add extras"
 msgstr ""
 
-#: src/Frontend/SingleServiceView.php:924
+#: src/Frontend/SingleServiceView.php:915
 msgid "(required)"
 msgstr ""
 
 #. translators: %d: extra delivery days
-#: src/Frontend/SingleServiceView.php:937
+#: src/Frontend/SingleServiceView.php:928
 #, php-format
 msgid "(+%d day)"
 msgid_plural "(+%d days)"
@@ -13501,65 +13500,65 @@ msgstr[0] ""
 msgstr[1] ""
 
 #. translators: %s: add-on name
-#: src/Frontend/SingleServiceView.php:943
+#: src/Frontend/SingleServiceView.php:934
 #, php-format
 msgid "How many: %s"
 msgstr ""
 
-#: src/Frontend/SingleServiceView.php:952
+#: src/Frontend/SingleServiceView.php:943
 msgid "Tell the vendor what you need"
 msgstr ""
 
-#: src/Frontend/SingleServiceView.php:963
+#: src/Frontend/SingleServiceView.php:954
 msgid "Quantity"
 msgstr ""
 
-#: src/Frontend/SingleServiceView.php:984
+#: src/Frontend/SingleServiceView.php:975
 msgid "Package:"
 msgstr ""
 
-#: src/Frontend/SingleServiceView.php:988
+#: src/Frontend/SingleServiceView.php:979
 msgid "Delivery:"
 msgstr ""
 
-#: src/Frontend/SingleServiceView.php:996
+#: src/Frontend/SingleServiceView.php:987
 msgid "Total:"
 msgstr ""
 
-#: src/Frontend/SingleServiceView.php:1033
+#: src/Frontend/SingleServiceView.php:1024
 msgid "Contact vendor"
 msgstr ""
 
 #. translators: %s: response time
-#: src/Frontend/SingleServiceView.php:1052
+#: src/Frontend/SingleServiceView.php:1043
 #, php-format
 msgid "Usually responds in %s"
 msgstr ""
 
 #. translators: 1: login URL, 2: register URL
-#: src/Frontend/SingleServiceView.php:1068
+#: src/Frontend/SingleServiceView.php:1059
 #, php-format
 msgid "Please <a href=\"%1$s\">sign in</a> or <a href=\"%2$s\">register</a> to contact this vendor."
 msgstr ""
 
-#: src/Frontend/SingleServiceView.php:1083
+#: src/Frontend/SingleServiceView.php:1074
 msgid "Your message"
 msgstr ""
 
-#: src/Frontend/SingleServiceView.php:1087
+#: src/Frontend/SingleServiceView.php:1078
 msgid "Tell the vendor what you need..."
 msgstr ""
 
-#: src/Frontend/SingleServiceView.php:1090
+#: src/Frontend/SingleServiceView.php:1081
 msgid "Be specific about your requirements for better assistance."
 msgstr ""
 
-#: src/Frontend/SingleServiceView.php:1095
+#: src/Frontend/SingleServiceView.php:1086
 msgid "Attach files (optional)"
 msgstr ""
 
 #. translators: %s: allowed file extensions, e.g. .jpg,.pdf
-#: src/Frontend/SingleServiceView.php:1105
+#: src/Frontend/SingleServiceView.php:1096
 #, php-format
 msgid "Max 5 files. Allowed: %s"
 msgstr ""
@@ -13744,7 +13743,7 @@ msgid "Are you sure you want to delete this portfolio item?"
 msgstr ""
 
 #: src/Frontend/UnifiedDashboard.php:241
-#: templates/dashboard/sections/edit-request.php:167
+#: templates/dashboard/sections/edit-request.php:181
 msgid "Published"
 msgstr ""
 
@@ -13754,7 +13753,7 @@ msgid "Resume"
 msgstr ""
 
 #: src/Frontend/UnifiedDashboard.php:244
-#: templates/dashboard/sections/edit-request.php:168
+#: templates/dashboard/sections/edit-request.php:182
 msgid "Draft"
 msgstr ""
 
@@ -13909,7 +13908,7 @@ msgid "Start selling your services"
 msgstr ""
 
 #: src/Frontend/UnifiedDashboard.php:960
-#: templates/dashboard/sections/create-request.php:179
+#: templates/dashboard/sections/create-request.php:194
 msgid "Post request"
 msgstr ""
 
@@ -15151,8 +15150,8 @@ msgstr ""
 #: src/Privacy/PersonalData.php:390
 #: src/Privacy/PersonalData.php:464
 #: src/Privacy/PersonalData.php:728
-#: templates/dashboard/sections/messages.php:174
-#: templates/order/conversation.php:292
+#: templates/dashboard/sections/messages.php:175
+#: templates/order/conversation.php:299
 #: templates/order/tip-view.php:148
 msgid "Message"
 msgstr ""
@@ -15242,7 +15241,7 @@ msgstr ""
 
 #. translators: 1: tax label, e.g. VAT. 2: tax rate in percent.
 #: src/functions/money.php:634
-#: templates/cart/cart.php:598
+#: templates/cart/cart.php:272
 #, php-format
 msgid "%1$s (%2$s%%, included)"
 msgstr ""
@@ -16094,7 +16093,7 @@ msgstr ""
 
 #: src/functions/notifications.php:664
 #: src/Services/NotificationService.php:1231
-#: templates/order/order-view.php:1773
+#: templates/order/order-view.php:1697
 #: templates/order/tip-view.php:103
 msgid "Tip sent"
 msgstr ""
@@ -16131,22 +16130,22 @@ msgid "Changed my mind"
 msgstr ""
 
 #: src/functions/order-status.php:28
-#: templates/order/order-view.php:2186
+#: templates/order/order-view.php:2110
 msgid "Found an alternative"
 msgstr ""
 
 #: src/functions/order-status.php:29
-#: templates/order/order-view.php:2187
+#: templates/order/order-view.php:2111
 msgid "Taking too long"
 msgstr ""
 
 #: src/functions/order-status.php:30
-#: templates/order/order-view.php:2188
+#: templates/order/order-view.php:2112
 msgid "Ordered by mistake"
 msgstr ""
 
 #: src/functions/order-status.php:31
-#: templates/order/order-view.php:2189
+#: templates/order/order-view.php:2113
 msgid "Communication issues with vendor"
 msgstr ""
 
@@ -16155,17 +16154,17 @@ msgid "Seller cannot complete the work"
 msgstr ""
 
 #: src/functions/order-status.php:33
-#: templates/order/order-view.php:2181
+#: templates/order/order-view.php:2105
 msgid "The scope changed"
 msgstr ""
 
 #: src/functions/order-status.php:34
-#: templates/order/order-view.php:2182
+#: templates/order/order-view.php:2106
 msgid "The buyer is not responding"
 msgstr ""
 
 #: src/functions/order-status.php:35
-#: templates/order/order-view.php:2183
+#: templates/order/order-view.php:2107
 msgid "This order was a mistake"
 msgstr ""
 
@@ -16203,7 +16202,7 @@ msgstr ""
 
 #: src/functions/order-status.php:71
 #: templates/myaccount/service-orders.php:118
-#: templates/order/order-view.php:169
+#: templates/order/order-view.php:187
 msgid "Late"
 msgstr ""
 
@@ -16214,7 +16213,7 @@ msgid "Disputed"
 msgstr ""
 
 #: src/functions/order-status.php:78
-#: templates/order/order-view.php:789
+#: templates/order/order-view.php:807
 #: templates/order/timeline.php:92
 msgid "Partially refunded"
 msgstr ""
@@ -16271,7 +16270,7 @@ msgid "This quote for extra work is on hold while the order is not active, so it
 msgstr ""
 
 #: src/functions/orders.php:944
-#: src/Integrations/Gateways/OfflineGateway.php:1060
+#: src/Integrations/Gateways/OfflineGateway.php:1045
 #: src/Privacy/PersonalData.php:404
 #: templates/order/payment.php:48
 msgid "Payment reference"
@@ -16436,7 +16435,7 @@ msgid "Please complete the required add-on \"%s\"."
 msgstr ""
 
 #: src/functions/payments.php:198
-#: templates/order/order-view.php:2003
+#: templates/order/order-view.php:1927
 #: templates/partials/review-body.php:69
 msgid "Communication"
 msgstr ""
@@ -16478,7 +16477,7 @@ msgstr ""
 #: src/functions/payments.php:747
 #: src/Integrations/Gateways/AbstractPaymentGateway.php:81
 #: templates/checkout/summary.php:100
-#: templates/order/order-view.php:296
+#: templates/order/order-view.php:314
 #, php-format
 msgid "Pay %s"
 msgstr ""
@@ -16753,7 +16752,7 @@ msgid "This service is no longer offered."
 msgstr ""
 
 #: src/functions/services.php:880
-#: templates/cart/cart.php:510
+#: templates/cart/cart.php:184
 msgid "This service is not currently available."
 msgstr ""
 
@@ -16846,6 +16845,33 @@ msgstr ""
 #: src/functions/templates.php:829
 #: src/Integrations/Stripe/StripeGateway.php:1822
 msgid "Read"
+msgstr ""
+
+#: src/functions/templates.php:1049
+msgid "Approve delivery of this phase? This marks it as complete and cannot be undone."
+msgstr ""
+
+#: src/functions/templates.php:1050
+msgid "Decline this phase? Your vendor can propose a revised one."
+msgstr ""
+
+#: src/functions/templates.php:1051
+msgid "Cancel this phase proposal? This removes it and cannot be undone."
+msgstr ""
+
+#: src/functions/templates.php:1052
+#: src/Privacy/PersonalData.php:442
+#: src/Privacy/PersonalData.php:465
+#: src/Privacy/PersonalData.php:724
+msgid "Sent"
+msgstr ""
+
+#: src/functions/templates.php:1054
+msgid "Error"
+msgstr ""
+
+#: src/functions/templates.php:1055
+msgid "Network error."
 msgstr ""
 
 #: src/functions/urls.php:504
@@ -17039,8 +17065,8 @@ msgstr ""
 #: src/Integrations/Gateways/OfflineGateway.php:160
 #: src/Integrations/Gateways/OfflineGateway.php:373
 #: src/Integrations/Gateways/OfflineGateway.php:464
-#: src/Integrations/Gateways/OfflineGateway.php:1055
-#: src/Integrations/Gateways/OfflineGateway.php:1359
+#: src/Integrations/Gateways/OfflineGateway.php:1040
+#: src/Integrations/Gateways/OfflineGateway.php:1345
 msgid "Offline payment"
 msgstr ""
 
@@ -17087,7 +17113,7 @@ msgstr ""
 
 #: src/Integrations/Gateways/OfflineGateway.php:637
 #: src/Integrations/Gateways/OfflineGateway.php:854
-#: src/Integrations/Gateways/OfflineGateway.php:1309
+#: src/Integrations/Gateways/OfflineGateway.php:1295
 msgid "Payment instructions"
 msgstr ""
 
@@ -17136,93 +17162,93 @@ msgid "Paid by bank transfer or another offline method? Upload your receipt and 
 msgstr ""
 
 #: src/Integrations/Gateways/OfflineGateway.php:930
-msgid "Receipt or screenshot"
-msgstr ""
-
-#: src/Integrations/Gateways/OfflineGateway.php:934
-msgid "Reference number (optional)"
-msgstr ""
-
-#: src/Integrations/Gateways/OfflineGateway.php:935
-msgid "Bank reference, transaction id…"
-msgstr ""
-
-#: src/Integrations/Gateways/OfflineGateway.php:937
-msgid "Send receipt"
-msgstr ""
-
-#: src/Integrations/Gateways/OfflineGateway.php:955
 msgid "Could not send that receipt."
 msgstr ""
 
-#: src/Integrations/Gateways/OfflineGateway.php:1032
+#: src/Integrations/Gateways/OfflineGateway.php:934
+msgid "Receipt or screenshot"
+msgstr ""
+
+#: src/Integrations/Gateways/OfflineGateway.php:938
+msgid "Reference number (optional)"
+msgstr ""
+
+#: src/Integrations/Gateways/OfflineGateway.php:939
+msgid "Bank reference, transaction id…"
+msgstr ""
+
+#: src/Integrations/Gateways/OfflineGateway.php:941
+msgid "Send receipt"
+msgstr ""
+
+#: src/Integrations/Gateways/OfflineGateway.php:1017
 msgid "Payment receipt"
 msgstr ""
 
-#: src/Integrations/Gateways/OfflineGateway.php:1035
+#: src/Integrations/Gateways/OfflineGateway.php:1020
 msgid "Print or save as PDF"
 msgstr ""
 
-#: src/Integrations/Gateways/OfflineGateway.php:1042
+#: src/Integrations/Gateways/OfflineGateway.php:1027
 msgid "Receipt for"
 msgstr ""
 
-#: src/Integrations/Gateways/OfflineGateway.php:1050
+#: src/Integrations/Gateways/OfflineGateway.php:1035
 msgid "Amount paid"
 msgstr ""
 
-#: src/Integrations/Gateways/OfflineGateway.php:1066
+#: src/Integrations/Gateways/OfflineGateway.php:1051
 #: templates/order/payment.php:40
 msgid "Paid on"
 msgstr ""
 
-#: src/Integrations/Gateways/OfflineGateway.php:1080
+#: src/Integrations/Gateways/OfflineGateway.php:1065
 msgid "Verified on"
 msgstr ""
 
-#: src/Integrations/Gateways/OfflineGateway.php:1232
+#: src/Integrations/Gateways/OfflineGateway.php:1218
 msgid "Available placeholders for instructions"
 msgstr ""
 
-#: src/Integrations/Gateways/OfflineGateway.php:1234
+#: src/Integrations/Gateways/OfflineGateway.php:1220
 msgid "You can use these placeholders in the payment instructions:"
 msgstr ""
 
-#: src/Integrations/Gateways/OfflineGateway.php:1237
+#: src/Integrations/Gateways/OfflineGateway.php:1223
 msgid "Order reference number"
 msgstr ""
 
-#: src/Integrations/Gateways/OfflineGateway.php:1239
+#: src/Integrations/Gateways/OfflineGateway.php:1225
 msgid "Formatted order total with currency"
 msgstr ""
 
-#: src/Integrations/Gateways/OfflineGateway.php:1240
+#: src/Integrations/Gateways/OfflineGateway.php:1226
 msgid "Currency code"
 msgstr ""
 
-#: src/Integrations/Gateways/OfflineGateway.php:1269
+#: src/Integrations/Gateways/OfflineGateway.php:1255
 msgid "Name each way a buyer can pay you offline. Leave a slot blank to skip it. Buyers choose from the enabled ones at checkout, and the method they picked is recorded on the order, so renaming or removing one later never changes what a past order says."
 msgstr ""
 
-#: src/Integrations/Gateways/OfflineGateway.php:1283
+#: src/Integrations/Gateways/OfflineGateway.php:1269
 msgid "e.g. Bank Transfer"
 msgstr ""
 
 #. translators: %d: method slot number.
-#: src/Integrations/Gateways/OfflineGateway.php:1292
+#: src/Integrations/Gateways/OfflineGateway.php:1278
 #, php-format
 msgid "Method %d"
 msgstr ""
 
-#: src/Integrations/Gateways/OfflineGateway.php:1316
+#: src/Integrations/Gateways/OfflineGateway.php:1302
 msgid "Account name, sort code, account number, and the reference to quote."
 msgstr ""
 
-#: src/Integrations/Gateways/OfflineGateway.php:1327
+#: src/Integrations/Gateways/OfflineGateway.php:1313
 msgid "Offer this method at checkout"
 msgstr ""
 
-#: src/Integrations/Gateways/OfflineGateway.php:1360
+#: src/Integrations/Gateways/OfflineGateway.php:1346
 msgid "Accept bank transfer, cash, and other manual payments."
 msgstr ""
 
@@ -17564,89 +17590,89 @@ msgstr ""
 msgid "Go to your orders"
 msgstr ""
 
-#: src/Integrations/Standalone/StandaloneCheckoutProvider.php:231
+#: src/Integrations/Standalone/StandaloneCheckoutProvider.php:232
 msgid "Payment not completed"
 msgstr ""
 
-#: src/Integrations/Standalone/StandaloneCheckoutProvider.php:234
+#: src/Integrations/Standalone/StandaloneCheckoutProvider.php:235
 msgid "Try another payment method"
 msgstr ""
 
-#: src/Integrations/Standalone/StandaloneCheckoutProvider.php:290
+#: src/Integrations/Standalone/StandaloneCheckoutProvider.php:291
 msgid "Payment was cancelled. You have not been charged. You can try again below."
 msgstr ""
 
-#: src/Integrations/Standalone/StandaloneCheckoutProvider.php:291
+#: src/Integrations/Standalone/StandaloneCheckoutProvider.php:292
 msgid "We could not confirm your payment. Check My Orders before paying again; if nothing is there, try again below."
 msgstr ""
 
-#: src/Integrations/Standalone/StandaloneCheckoutProvider.php:441
+#: src/Integrations/Standalone/StandaloneCheckoutProvider.php:442
 msgid "Choose a service and a package to check out."
 msgstr ""
 
-#: src/Integrations/Standalone/StandaloneCheckoutProvider.php:497
+#: src/Integrations/Standalone/StandaloneCheckoutProvider.php:498
 msgid "Please sign in to pay for this order."
 msgstr ""
 
-#: src/Integrations/Standalone/StandaloneCheckoutProvider.php:505
+#: src/Integrations/Standalone/StandaloneCheckoutProvider.php:506
 msgid "You do not have permission to pay for this order."
 msgstr ""
 
-#: src/Integrations/Standalone/StandaloneCheckoutProvider.php:514
-#: src/Integrations/Standalone/StandaloneCheckoutProvider.php:1007
+#: src/Integrations/Standalone/StandaloneCheckoutProvider.php:515
+#: src/Integrations/Standalone/StandaloneCheckoutProvider.php:739
 msgid "Back to order"
 msgstr ""
 
-#: src/Integrations/Standalone/StandaloneCheckoutProvider.php:691
+#: src/Integrations/Standalone/StandaloneCheckoutProvider.php:692
 #: templates/emails/tax-rows.php:48
 msgid "Subtotal"
 msgstr ""
 
-#: src/Integrations/Standalone/StandaloneCheckoutProvider.php:1007
+#: src/Integrations/Standalone/StandaloneCheckoutProvider.php:739
 msgid "Back to service"
 msgstr ""
 
-#: src/Integrations/Standalone/StandaloneCheckoutProvider.php:1011
-#: src/Integrations/Standalone/StandaloneCheckoutProvider.php:1641
+#: src/Integrations/Standalone/StandaloneCheckoutProvider.php:743
+#: src/Integrations/Standalone/StandaloneCheckoutProvider.php:1244
 msgid "Secure checkout"
 msgstr ""
 
-#: src/Integrations/Standalone/StandaloneCheckoutProvider.php:1030
-#: src/Integrations/Standalone/StandaloneCheckoutProvider.php:1660
+#: src/Integrations/Standalone/StandaloneCheckoutProvider.php:762
+#: src/Integrations/Standalone/StandaloneCheckoutProvider.php:1263
 msgid "Sign in to continue"
 msgstr ""
 
-#: src/Integrations/Standalone/StandaloneCheckoutProvider.php:1032
-#: src/Integrations/Standalone/StandaloneCheckoutProvider.php:1662
+#: src/Integrations/Standalone/StandaloneCheckoutProvider.php:764
+#: src/Integrations/Standalone/StandaloneCheckoutProvider.php:1265
 msgid "Please sign in or create an account to complete your purchase."
 msgstr ""
 
-#: src/Integrations/Standalone/StandaloneCheckoutProvider.php:1039
-#: src/Integrations/Standalone/StandaloneCheckoutProvider.php:1669
+#: src/Integrations/Standalone/StandaloneCheckoutProvider.php:771
+#: src/Integrations/Standalone/StandaloneCheckoutProvider.php:1272
 msgid "Register"
 msgstr ""
 
-#: src/Integrations/Standalone/StandaloneCheckoutProvider.php:1047
-#: src/Integrations/Standalone/StandaloneCheckoutProvider.php:1676
+#: src/Integrations/Standalone/StandaloneCheckoutProvider.php:779
+#: src/Integrations/Standalone/StandaloneCheckoutProvider.php:1279
 msgid "No payment methods available. Please contact support."
 msgstr ""
 
 #. translators: 1: number of remaining items, 2: current service title
-#: src/Integrations/Standalone/StandaloneCheckoutProvider.php:1069
+#: src/Integrations/Standalone/StandaloneCheckoutProvider.php:801
 #, php-format
 msgid "You have %1$d more item in your cart. This checkout is for %2$s only. Your other item will remain in your cart for separate checkout."
 msgid_plural "You have %1$d more items in your cart. This checkout is for %2$s only. Your other items will remain in your cart for separate checkout."
 msgstr[0] ""
 msgstr[1] ""
 
-#: src/Integrations/Standalone/StandaloneCheckoutProvider.php:1119
-#: templates/order/order-view.php:854
+#: src/Integrations/Standalone/StandaloneCheckoutProvider.php:851
+#: templates/order/order-view.php:872
 msgid "Service details"
 msgstr ""
 
 #. translators: %d: number of days
 #. translators: %d: delivery time in days
-#: src/Integrations/Standalone/StandaloneCheckoutProvider.php:1159
+#: src/Integrations/Standalone/StandaloneCheckoutProvider.php:891
 #: templates/content-service-card.php:265
 #, php-format
 msgid "%d-day delivery"
@@ -17656,7 +17682,7 @@ msgstr[1] ""
 
 #. translators: %d: number of revisions
 #. translators: %d: number of revisions.
-#: src/Integrations/Standalone/StandaloneCheckoutProvider.php:1169
+#: src/Integrations/Standalone/StandaloneCheckoutProvider.php:901
 #: src/Models/ServicePackage.php:205
 #, php-format
 msgid "%d revision"
@@ -17664,27 +17690,27 @@ msgid_plural "%d revisions"
 msgstr[0] ""
 msgstr[1] ""
 
-#: src/Integrations/Standalone/StandaloneCheckoutProvider.php:1198
+#: src/Integrations/Standalone/StandaloneCheckoutProvider.php:930
 msgid "We will create your account from the name and email below, so you can send the vendor your requirements and follow your order. You will get an email to choose a password."
 msgstr ""
 
-#: src/Integrations/Standalone/StandaloneCheckoutProvider.php:1227
+#: src/Integrations/Standalone/StandaloneCheckoutProvider.php:959
 msgid "Order payment"
 msgstr ""
 
-#: src/Integrations/Standalone/StandaloneCheckoutProvider.php:1227
-#: templates/cart/cart.php:570
+#: src/Integrations/Standalone/StandaloneCheckoutProvider.php:959
+#: templates/cart/cart.php:244
 #: templates/checkout/summary.php:28
-#: templates/order/order-view.php:650
+#: templates/order/order-view.php:668
 msgid "Order summary"
 msgstr ""
 
-#: src/Integrations/Standalone/StandaloneCheckoutProvider.php:1257
+#: src/Integrations/Standalone/StandaloneCheckoutProvider.php:989
 msgid "Orders completed"
 msgstr ""
 
 #. translators: %d: number of reviews
-#: src/Integrations/Standalone/StandaloneCheckoutProvider.php:1268
+#: src/Integrations/Standalone/StandaloneCheckoutProvider.php:1000
 #: templates/partials/service-reviews.php:90
 #, php-format
 msgid "%d review"
@@ -17692,40 +17718,40 @@ msgid_plural "%d reviews"
 msgstr[0] ""
 msgstr[1] ""
 
-#: src/Integrations/Standalone/StandaloneCheckoutProvider.php:1308
+#: src/Integrations/Standalone/StandaloneCheckoutProvider.php:1040
 #: src/Services/NotificationService.php:1883
 msgid "What happens next?"
 msgstr ""
 
-#: src/Integrations/Standalone/StandaloneCheckoutProvider.php:1315
-#: src/Integrations/Standalone/StandaloneCheckoutProvider.php:1343
-#: src/Integrations/Standalone/StandaloneCheckoutProvider.php:1344
+#: src/Integrations/Standalone/StandaloneCheckoutProvider.php:1047
+#: src/Integrations/Standalone/StandaloneCheckoutProvider.php:1075
+#: src/Integrations/Standalone/StandaloneCheckoutProvider.php:1076
 msgid "Pay"
 msgstr ""
 
-#: src/Integrations/Standalone/StandaloneCheckoutProvider.php:1323
-#: src/Integrations/Standalone/StandaloneCheckoutProvider.php:1332
+#: src/Integrations/Standalone/StandaloneCheckoutProvider.php:1055
+#: src/Integrations/Standalone/StandaloneCheckoutProvider.php:1064
 msgid "Vendor credited"
 msgstr ""
 
-#: src/Integrations/Standalone/StandaloneCheckoutProvider.php:1326
+#: src/Integrations/Standalone/StandaloneCheckoutProvider.php:1058
 msgid "Work continues on extended scope"
 msgstr ""
 
-#: src/Integrations/Standalone/StandaloneCheckoutProvider.php:1329
+#: src/Integrations/Standalone/StandaloneCheckoutProvider.php:1061
 msgid "Vendor works on this phase"
 msgstr ""
 
-#: src/Integrations/Standalone/StandaloneCheckoutProvider.php:1343
+#: src/Integrations/Standalone/StandaloneCheckoutProvider.php:1075
 msgid "Vendor works"
 msgstr ""
 
-#: src/Integrations/Standalone/StandaloneCheckoutProvider.php:1343
-#: src/Integrations/Standalone/StandaloneCheckoutProvider.php:1344
+#: src/Integrations/Standalone/StandaloneCheckoutProvider.php:1075
+#: src/Integrations/Standalone/StandaloneCheckoutProvider.php:1076
 msgid "Complete"
 msgstr ""
 
-#: src/Integrations/Standalone/StandaloneCheckoutProvider.php:1344
+#: src/Integrations/Standalone/StandaloneCheckoutProvider.php:1076
 #: templates/dashboard/sections/downloads.php:71
 #: templates/emails/new-order.php:140
 #: templates/order/download.php:50
@@ -17733,53 +17759,53 @@ msgstr ""
 msgid "Download"
 msgstr ""
 
-#: src/Integrations/Standalone/StandaloneCheckoutProvider.php:1478
+#: src/Integrations/Standalone/StandaloneCheckoutProvider.php:1210
 msgid "Your cart contains no valid services."
 msgstr ""
 
-#: src/Integrations/Standalone/StandaloneCheckoutProvider.php:1637
+#: src/Integrations/Standalone/StandaloneCheckoutProvider.php:1240
 msgid "Back to cart"
 msgstr ""
 
 #. translators: %d: number of items
-#: src/Integrations/Standalone/StandaloneCheckoutProvider.php:1708
+#: src/Integrations/Standalone/StandaloneCheckoutProvider.php:1311
 #, php-format
 msgid "Your order (%d service)"
 msgid_plural "Your Order (%d Services)"
 msgstr[0] ""
 msgstr[1] ""
 
-#: src/Integrations/Standalone/StandaloneCheckoutProvider.php:1741
+#: src/Integrations/Standalone/StandaloneCheckoutProvider.php:1344
 msgid "add-on(s)"
 msgstr ""
 
-#: src/Integrations/Standalone/StandaloneCheckoutProvider.php:1899
+#: src/Integrations/Standalone/StandaloneCheckoutProvider.php:1502
 msgid "Please select a payment method."
 msgstr ""
 
-#: src/Integrations/Standalone/StandaloneCheckoutProvider.php:1901
+#: src/Integrations/Standalone/StandaloneCheckoutProvider.php:1504
 msgid "Payment failed. Please try again."
 msgstr ""
 
-#: src/Integrations/Standalone/StandaloneCheckoutProvider.php:1905
+#: src/Integrations/Standalone/StandaloneCheckoutProvider.php:1508
 msgid "We could not create your account. Please check your details."
 msgstr ""
 
-#: src/Integrations/Standalone/StandaloneCheckoutProvider.php:2009
+#: src/Integrations/Standalone/StandaloneCheckoutProvider.php:1612
 msgid "Checkout is on hold because something in your cart is no longer for sale."
 msgstr ""
 
-#: src/Integrations/Standalone/StandaloneCheckoutProvider.php:2015
+#: src/Integrations/Standalone/StandaloneCheckoutProvider.php:1618
 msgid "A service that has since been removed"
 msgstr ""
 
 #. translators: 1: service name, 2: the reason it cannot be bought.
-#: src/Integrations/Standalone/StandaloneCheckoutProvider.php:2018
+#: src/Integrations/Standalone/StandaloneCheckoutProvider.php:1621
 #, php-format
 msgid "%1$s - %2$s"
 msgstr ""
 
-#: src/Integrations/Standalone/StandaloneCheckoutProvider.php:2028
+#: src/Integrations/Standalone/StandaloneCheckoutProvider.php:1631
 msgid "Go to your cart to remove it"
 msgstr ""
 
@@ -18132,7 +18158,7 @@ msgid "%d days delivery"
 msgstr ""
 
 #: src/Models/ServicePackage.php:196
-#: templates/order/order-view.php:203
+#: templates/order/order-view.php:221
 msgid "Unlimited revisions"
 msgstr ""
 
@@ -18604,7 +18630,7 @@ msgstr ""
 
 #: src/Privacy/PersonalData.php:176
 #: src/Services/RequirementsService.php:644
-#: templates/order/requirements-form.php:252
+#: templates/order/requirements-form.php:254
 msgid "Yes"
 msgstr ""
 
@@ -18682,13 +18708,6 @@ msgstr ""
 
 #: src/Privacy/PersonalData.php:440
 msgid "Proposed days"
-msgstr ""
-
-#: src/Privacy/PersonalData.php:442
-#: src/Privacy/PersonalData.php:465
-#: src/Privacy/PersonalData.php:724
-#: templates/order/order-view.php:1522
-msgid "Sent"
 msgstr ""
 
 #: src/Privacy/PersonalData.php:446
@@ -19876,7 +19895,7 @@ msgstr ""
 
 #: src/Services/EmailService.php:1381
 #: src/Services/NotificationService.php:1454
-#: templates/order/order-view.php:1621
+#: templates/order/order-view.php:1545
 msgid "Quote for extra work"
 msgstr ""
 
@@ -20335,22 +20354,22 @@ msgstr ""
 msgid "Add YouTube/Vimeo"
 msgstr ""
 
-#: src/Services/InvoiceService.php:271
+#: src/Services/InvoiceService.php:276
 msgid "This order has no invoice to revise."
 msgstr ""
 
-#: src/Services/InvoiceService.php:350
+#: src/Services/InvoiceService.php:355
 msgid "This invoice is not available to you."
 msgstr ""
 
-#: src/Services/InvoiceService.php:350
-#: src/Services/InvoiceService.php:354
+#: src/Services/InvoiceService.php:355
+#: src/Services/InvoiceService.php:359
 #: templates/emails/tax-rows.php:26
 #: templates/order/invoice.php:66
 msgid "Invoice"
 msgstr ""
 
-#: src/Services/InvoiceService.php:354
+#: src/Services/InvoiceService.php:359
 msgid "This order has no invoice."
 msgstr ""
 
@@ -20800,7 +20819,7 @@ msgstr ""
 #: templates/emails/vendor-rejected.php:66
 #: templates/emails/vendor-suspended.php:67
 #: templates/emails/withdrawal-rejected.php:66
-#: templates/order/order-view.php:1085
+#: templates/order/order-view.php:1103
 msgid "Reason:"
 msgstr ""
 
@@ -22273,39 +22292,39 @@ msgstr ""
 msgid "&larr; Back to tags"
 msgstr ""
 
-#: templates/cart/cart.php:363
+#: templates/cart/cart.php:37
 msgid "Sign in to use your cart"
 msgstr ""
 
-#: templates/cart/cart.php:364
+#: templates/cart/cart.php:38
 msgid "Your cart is saved to your account. You can also buy any service straight from its page."
 msgstr ""
 
-#: templates/cart/cart.php:378
+#: templates/cart/cart.php:52
 msgid "Browse our services and find the perfect match for your needs."
 msgstr ""
 
-#: templates/cart/cart.php:546
+#: templates/cart/cart.php:220
 msgid "Item total"
 msgstr ""
 
-#: templates/cart/cart.php:559
+#: templates/cart/cart.php:233
 msgid "Remove item"
 msgstr ""
 
 #. translators: %d: number of items
-#: templates/cart/cart.php:580
+#: templates/cart/cart.php:254
 #, php-format
 msgid "%d item"
 msgid_plural "%d items"
 msgstr[0] ""
 msgstr[1] ""
 
-#: templates/cart/cart.php:656
+#: templates/cart/cart.php:330
 msgid "Nothing in your cart is available to buy right now. Remove the unavailable items, or check back when the vendors are taking orders again."
 msgstr ""
 
-#: templates/cart/cart.php:660
+#: templates/cart/cart.php:334
 msgid "Proceed to checkout"
 msgstr ""
 
@@ -22469,7 +22488,7 @@ msgid "Deliver"
 msgstr ""
 
 #: templates/dashboard/partials/order-row.php:77
-#: templates/order/order-view.php:273
+#: templates/order/order-view.php:291
 msgid "Deliver revision"
 msgstr ""
 
@@ -22510,7 +22529,7 @@ msgstr ""
 
 #. translators: %s: buyer-paid amount
 #: templates/dashboard/partials/order-row.php:163
-#: templates/order/order-view.php:1372
+#: templates/order/order-view.php:1391
 #, php-format
 msgid "(buyer paid %s)"
 msgstr ""
@@ -22521,86 +22540,87 @@ msgstr ""
 msgid "Ordered %s"
 msgstr ""
 
-#: templates/dashboard/sections/create-request.php:41
-msgid "What do you need?"
-msgstr ""
-
-#: templates/dashboard/sections/create-request.php:55
-msgid "e.g., I need a WordPress website designed"
-msgstr ""
-
-#: templates/dashboard/sections/create-request.php:57
-msgid "Be specific about what you need"
-msgstr ""
-
-#: templates/dashboard/sections/create-request.php:71
-msgid "Describe your project in detail. Include any specific requirements, preferences, or examples..."
-msgstr ""
-
-#: templates/dashboard/sections/create-request.php:73
-msgid "The more details you provide, the better proposals you'll receive"
-msgstr ""
-
-#: templates/dashboard/sections/create-request.php:79
-#: templates/dashboard/sections/edit-request.php:132
-msgid "Select a category (optional)"
-msgstr ""
-
-#: templates/dashboard/sections/create-request.php:114
-#: templates/dashboard/sections/edit-request.php:175
-msgid "Budget & timeline"
-msgstr ""
-
-#: templates/dashboard/sections/create-request.php:118
-#: templates/dashboard/sections/edit-request.php:179
-msgid "Minimum budget"
-msgstr ""
-
-#: templates/dashboard/sections/create-request.php:146
-msgid "Leave empty if you're flexible on budget"
-msgstr ""
-
-#: templates/dashboard/sections/create-request.php:157
-msgid "Sellers can send proposals until this date."
-msgstr ""
-
-#: templates/dashboard/sections/create-request.php:167
-#: templates/dashboard/sections/edit-request.php:229
-msgid "e.g., WordPress, PHP, JavaScript (comma-separated)"
-msgstr ""
-
-#: templates/dashboard/sections/create-request.php:169
-msgid "Separate multiple skills with commas."
-msgstr ""
-
-#: templates/dashboard/sections/create-request.php:182
-msgid "Your request will be visible to all vendors who can then send you proposals."
-msgstr ""
-
-#: templates/dashboard/sections/create-request.php:201
-msgid "Wait for the attachments to finish uploading."
-msgstr ""
-
-#: templates/dashboard/sections/create-request.php:210
-#: templates/dashboard/sections/edit-request.php:270
-msgid "Minimum budget cannot be greater than maximum budget."
-msgstr ""
-
-#: templates/dashboard/sections/create-request.php:216
+#: templates/dashboard/sections/create-request.php:40
 msgid "Posting..."
 msgstr ""
 
-#: templates/dashboard/sections/create-request.php:230
+#: templates/dashboard/sections/create-request.php:41
 msgid "Request posted!"
 msgstr ""
 
-#: templates/dashboard/sections/create-request.php:231
+#: templates/dashboard/sections/create-request.php:42
 msgid "Your request is now live. Vendors will be able to send you proposals."
 msgstr ""
 
-#: templates/dashboard/sections/create-request.php:233
-#: templates/dashboard/sections/edit-request.php:291
+#: templates/dashboard/sections/create-request.php:43
+#: templates/dashboard/sections/edit-request.php:97
+msgid "Minimum budget cannot be greater than maximum budget."
+msgstr ""
+
+#: templates/dashboard/sections/create-request.php:44
+#: templates/dashboard/sections/edit-request.php:98
+msgid "Wait for the attachments to finish uploading."
+msgstr ""
+
+#: templates/dashboard/sections/create-request.php:47
+#: templates/dashboard/sections/edit-request.php:101
 msgid "View my requests"
+msgstr ""
+
+#: templates/dashboard/sections/create-request.php:56
+msgid "What do you need?"
+msgstr ""
+
+#: templates/dashboard/sections/create-request.php:70
+msgid "e.g., I need a WordPress website designed"
+msgstr ""
+
+#: templates/dashboard/sections/create-request.php:72
+msgid "Be specific about what you need"
+msgstr ""
+
+#: templates/dashboard/sections/create-request.php:86
+msgid "Describe your project in detail. Include any specific requirements, preferences, or examples..."
+msgstr ""
+
+#: templates/dashboard/sections/create-request.php:88
+msgid "The more details you provide, the better proposals you'll receive"
+msgstr ""
+
+#: templates/dashboard/sections/create-request.php:94
+#: templates/dashboard/sections/edit-request.php:146
+msgid "Select a category (optional)"
+msgstr ""
+
+#: templates/dashboard/sections/create-request.php:129
+#: templates/dashboard/sections/edit-request.php:189
+msgid "Budget & timeline"
+msgstr ""
+
+#: templates/dashboard/sections/create-request.php:133
+#: templates/dashboard/sections/edit-request.php:193
+msgid "Minimum budget"
+msgstr ""
+
+#: templates/dashboard/sections/create-request.php:161
+msgid "Leave empty if you're flexible on budget"
+msgstr ""
+
+#: templates/dashboard/sections/create-request.php:172
+msgid "Sellers can send proposals until this date."
+msgstr ""
+
+#: templates/dashboard/sections/create-request.php:182
+#: templates/dashboard/sections/edit-request.php:243
+msgid "e.g., WordPress, PHP, JavaScript (comma-separated)"
+msgstr ""
+
+#: templates/dashboard/sections/create-request.php:184
+msgid "Separate multiple skills with commas."
+msgstr ""
+
+#: templates/dashboard/sections/create-request.php:197
+msgid "Your request will be visible to all vendors who can then send you proposals."
 msgstr ""
 
 #: templates/dashboard/sections/disputes.php:55
@@ -22886,12 +22906,12 @@ msgstr ""
 msgid "A private offer cannot be edited. Accept or decline it in the conversation."
 msgstr ""
 
-#: templates/dashboard/sections/edit-request.php:248
-msgid "Update request"
+#: templates/dashboard/sections/edit-request.php:96
+msgid "Request updated!"
 msgstr ""
 
-#: templates/dashboard/sections/edit-request.php:289
-msgid "Request updated!"
+#: templates/dashboard/sections/edit-request.php:262
+msgid "Update request"
 msgstr ""
 
 #: templates/dashboard/sections/favorites.php:49
@@ -22913,12 +22933,12 @@ msgid "Favorite pages"
 msgstr ""
 
 #: templates/dashboard/sections/messages.php:117
-#: templates/order/conversation.php:190
+#: templates/order/conversation.php:197
 msgid "Show earlier messages"
 msgstr ""
 
 #: templates/dashboard/sections/messages.php:137
-#: templates/order/conversation.php:258
+#: templates/order/conversation.php:265
 msgid "Back to the latest messages"
 msgstr ""
 
@@ -22936,42 +22956,42 @@ msgstr ""
 msgid "Send offer"
 msgstr ""
 
-#: templates/dashboard/sections/messages.php:175
-#: templates/order/conversation.php:296
+#: templates/dashboard/sections/messages.php:176
+#: templates/order/conversation.php:303
 msgid "Type your message..."
 msgstr ""
 
-#: templates/dashboard/sections/messages.php:180
-#: templates/order/conversation.php:286
+#: templates/dashboard/sections/messages.php:181
+#: templates/order/conversation.php:293
 msgid "Attach files"
 msgstr ""
 
-#: templates/dashboard/sections/messages.php:262
+#: templates/dashboard/sections/messages.php:193
 msgid "Conversation not found or you do not have permission to view it."
 msgstr ""
 
-#: templates/dashboard/sections/messages.php:263
+#: templates/dashboard/sections/messages.php:194
 msgid "Back to messages"
 msgstr ""
 
 #. translators: %d: number of unread messages
-#: templates/dashboard/sections/messages.php:285
+#: templates/dashboard/sections/messages.php:216
 #, php-format
 msgid "You have %d unread message."
 msgid_plural "You have %d unread messages."
 msgstr[0] ""
 msgstr[1] ""
 
-#: templates/dashboard/sections/messages.php:298
+#: templates/dashboard/sections/messages.php:229
 msgid "Open the latest unread thread"
 msgstr ""
 
-#: templates/dashboard/sections/messages.php:310
+#: templates/dashboard/sections/messages.php:241
 msgid "Your conversations with buyers and vendors will appear here."
 msgstr ""
 
 #. translators: 1: number of unread messages, 2: other participant's name
-#: templates/dashboard/sections/messages.php:449
+#: templates/dashboard/sections/messages.php:380
 #, php-format
 msgid "%1$d unread message from %2$s"
 msgid_plural "%1$d unread messages from %2$s"
@@ -22979,18 +22999,18 @@ msgstr[0] ""
 msgstr[1] ""
 
 #. translators: %d: number of unread messages
-#: templates/dashboard/sections/messages.php:455
+#: templates/dashboard/sections/messages.php:386
 #, php-format
 msgid "%d unread message"
 msgid_plural "%d unread messages"
 msgstr[0] ""
 msgstr[1] ""
 
-#: templates/dashboard/sections/messages.php:479
+#: templates/dashboard/sections/messages.php:410
 msgid "You: "
 msgstr ""
 
-#: templates/dashboard/sections/messages.php:488
+#: templates/dashboard/sections/messages.php:419
 msgid "No messages yet. Say hello"
 msgstr ""
 
@@ -23318,7 +23338,7 @@ msgid "Review pages"
 msgstr ""
 
 #: templates/dashboard/sections/sales.php:98
-#: templates/order/conversation.php:208
+#: templates/order/conversation.php:215
 msgid "Today"
 msgstr ""
 
@@ -23545,7 +23565,7 @@ msgid "You can:"
 msgstr ""
 
 #: templates/emails/cancellation-requested.php:135
-#: templates/order/order-view.php:435
+#: templates/order/order-view.php:453
 msgid "Accept cancellation"
 msgstr ""
 
@@ -23554,7 +23574,7 @@ msgid "the order will be cancelled and a refund may be initiated."
 msgstr ""
 
 #: templates/emails/cancellation-requested.php:137
-#: templates/order/order-view.php:440
+#: templates/order/order-view.php:458
 msgid "Decline cancellation"
 msgstr ""
 
@@ -23563,7 +23583,7 @@ msgid "the work continues."
 msgstr ""
 
 #: templates/emails/cancellation-requested.php:139
-#: templates/order/order-view.php:440
+#: templates/order/order-view.php:458
 msgid "Dispute cancellation"
 msgstr ""
 
@@ -23618,7 +23638,7 @@ msgstr ""
 
 #: templates/emails/dispute-opened.php:64
 #: templates/emails/order-completed.php:32
-#: templates/order/order-view.php:1818
+#: templates/order/order-view.php:1742
 msgid "the vendor"
 msgstr ""
 
@@ -23762,8 +23782,8 @@ msgstr ""
 #: templates/emails/milestone-proposed.php:77
 #: templates/order/extension-view.php:191
 #: templates/order/milestone-view.php:232
-#: templates/order/order-view.php:1414
-#: templates/order/order-view.php:1658
+#: templates/order/order-view.php:1433
+#: templates/order/order-view.php:1582
 #, php-format
 msgid "Accept & pay %s"
 msgstr ""
@@ -23812,7 +23832,7 @@ msgid "What this phase covers:"
 msgstr ""
 
 #: templates/emails/milestone-proposed.php:61
-#: templates/order/order-view.php:1385
+#: templates/order/order-view.php:1404
 #: templates/single-request.php:399
 msgid "Deliverables:"
 msgstr ""
@@ -23846,7 +23866,7 @@ msgid "Delivery note from the vendor:"
 msgstr ""
 
 #: templates/emails/milestone-submitted.php:57
-#: templates/order/order-view.php:1436
+#: templates/order/order-view.php:1455
 msgid "Review & approve"
 msgstr ""
 
@@ -24452,64 +24472,64 @@ msgstr ""
 msgid "Cancellation details"
 msgstr ""
 
-#: templates/order/conversation.php:175
+#: templates/order/conversation.php:124
+msgid "Remove attachment"
+msgstr ""
+
+#: templates/order/conversation.php:182
 msgid "Start the conversation by sending a message!"
 msgstr ""
 
-#: templates/order/conversation.php:177
+#: templates/order/conversation.php:184
 msgid "No messages were exchanged during this order."
 msgstr ""
 
-#: templates/order/conversation.php:211
+#: templates/order/conversation.php:218
 msgid "Yesterday"
 msgstr ""
 
-#: templates/order/conversation.php:308
+#: templates/order/conversation.php:315
 msgid "Press Enter to send, Shift+Enter for new line"
 msgstr ""
 
-#: templates/order/conversation.php:318
+#: templates/order/conversation.php:325
 msgid "This order has been completed. You can no longer send messages."
 msgstr ""
 
-#: templates/order/conversation.php:320
+#: templates/order/conversation.php:327
 msgid "This order has been cancelled."
 msgstr ""
 
 #. translators: %s: refunded amount
-#: templates/order/conversation.php:325
+#: templates/order/conversation.php:332
 #, php-format
 msgid "This order has been refunded (%s returned)."
 msgstr ""
 
-#: templates/order/conversation.php:329
+#: templates/order/conversation.php:336
 msgid "This order has been refunded."
 msgstr ""
 
 #. translators: %s: refunded amount
-#: templates/order/conversation.php:339
+#: templates/order/conversation.php:346
 #, php-format
 msgid "This order has been partially refunded (%s returned)."
 msgstr ""
 
-#: templates/order/conversation.php:343
+#: templates/order/conversation.php:350
 msgid "This order has been partially refunded."
 msgstr ""
 
-#: templates/order/conversation.php:358
+#: templates/order/conversation.php:365
 msgid "You can message this vendor once the order is paid."
 msgstr ""
 
-#: templates/order/conversation.php:360
+#: templates/order/conversation.php:367
 msgid "This order was declined, so messaging is closed."
 msgstr ""
 
-#: templates/order/conversation.php:362
+#: templates/order/conversation.php:369
 msgid "Messaging is not available for this order status."
-msgstr ""
-
-#: templates/order/conversation.php:433
-msgid "Remove attachment"
 msgstr ""
 
 #: templates/order/deliveries.php:36
@@ -24608,7 +24628,7 @@ msgstr ""
 
 #: templates/order/extension-view.php:214
 #: templates/order/milestone-view.php:256
-#: templates/order/order-view.php:313
+#: templates/order/order-view.php:331
 msgid "Pay by another method"
 msgstr ""
 
@@ -24763,7 +24783,7 @@ msgid "This phase unlocks once the previous phase is approved."
 msgstr ""
 
 #: templates/order/milestone-view.php:264
-#: templates/order/order-view.php:1426
+#: templates/order/order-view.php:1445
 msgid "Cancel proposal"
 msgstr ""
 
@@ -24774,9 +24794,9 @@ msgstr ""
 #: templates/order/milestone-view.php:271
 #: templates/order/milestone-view.php:310
 #: templates/order/milestone-view.php:325
-#: templates/order/order-view.php:1431
-#: templates/order/order-view.php:1895
-#: templates/order/order-view.php:1963
+#: templates/order/order-view.php:1450
+#: templates/order/order-view.php:1819
+#: templates/order/order-view.php:1887
 msgid "Submit delivery"
 msgstr ""
 
@@ -24813,19 +24833,6 @@ msgstr ""
 msgid "Send back to vendor"
 msgstr ""
 
-#: templates/order/milestone-view.php:403
-msgid "Approve delivery of this phase? This marks it as complete and cannot be undone."
-msgstr ""
-
-#: templates/order/milestone-view.php:416
-#: templates/order/order-view.php:1548
-msgid "Decline this phase? Your vendor can propose a revised one."
-msgstr ""
-
-#: templates/order/milestone-view.php:429
-msgid "Cancel this phase proposal? This removes it and cannot be undone."
-msgstr ""
-
 #. translators: %s: vendor name
 #: templates/order/order-requirements.php:79
 #, php-format
@@ -24856,642 +24863,630 @@ msgstr ""
 msgid "Mention any specific preferences"
 msgstr ""
 
-#: templates/order/order-view.php:129
+#: templates/order/order-view.php:71
+msgid "Quote sent."
+msgstr ""
+
+#: templates/order/order-view.php:72
+msgid "Could not send quote."
+msgstr ""
+
+#: templates/order/order-view.php:73
+msgid "Network error. Try again."
+msgstr ""
+
+#: templates/order/order-view.php:147
 msgid "Back to sales orders"
 msgstr ""
 
-#: templates/order/order-view.php:199
+#: templates/order/order-view.php:217
 msgid "Revision policy for this order"
 msgstr ""
 
 #. translators: %d: total revisions used
-#: templates/order/order-view.php:207
+#: templates/order/order-view.php:225
 #, php-format
 msgid "All %d revisions used"
 msgstr ""
 
 #. translators: 1: revisions remaining, 2: total included
-#: templates/order/order-view.php:213
+#: templates/order/order-view.php:231
 #, php-format
 msgid "%1$d of %2$d revisions left"
 msgstr ""
 
-#: templates/order/order-view.php:265
+#: templates/order/order-view.php:283
 msgid "Start working"
 msgstr ""
 
-#: templates/order/order-view.php:273
+#: templates/order/order-view.php:291
 msgid "Deliver work"
 msgstr ""
 
-#: templates/order/order-view.php:347
+#: templates/order/order-view.php:365
 msgid "Accept & complete"
 msgstr ""
 
-#: templates/order/order-view.php:355
-#: templates/order/order-view.php:2047
+#: templates/order/order-view.php:373
+#: templates/order/order-view.php:1971
 msgid "Request revision"
 msgstr ""
 
 #. translators: %d: number of revisions remaining
-#: templates/order/order-view.php:357
+#: templates/order/order-view.php:375
 #, php-format
 msgid "Request revision (%d left)"
 msgstr ""
 
-#: templates/order/order-view.php:369
+#: templates/order/order-view.php:387
 msgid "Waiting for revised delivery"
 msgstr ""
 
-#: templates/order/order-view.php:371
+#: templates/order/order-view.php:389
 msgid "The vendor is working on your requested revision."
 msgstr ""
 
-#: templates/order/order-view.php:378
+#: templates/order/order-view.php:396
 msgid "Cancellation pending"
 msgstr ""
 
-#: templates/order/order-view.php:380
+#: templates/order/order-view.php:398
 msgid "Waiting for vendor response to your cancellation request."
 msgstr ""
 
-#: templates/order/order-view.php:388
-#: templates/order/order-view.php:2150
-#: templates/order/order-view.php:2215
+#: templates/order/order-view.php:406
+#: templates/order/order-view.php:2074
+#: templates/order/order-view.php:2139
 msgid "Cancel order"
 msgstr ""
 
-#: templates/order/order-view.php:401
+#: templates/order/order-view.php:419
 msgid "Request cancellation"
 msgstr ""
 
-#: templates/order/order-view.php:409
+#: templates/order/order-view.php:427
 msgid "Cancellation is closed because work has been delivered. If something is wrong, open a dispute."
 msgstr ""
 
-#: templates/order/order-view.php:413
+#: templates/order/order-view.php:431
 msgid "Cancellation closed"
 msgstr ""
 
-#: templates/order/order-view.php:425
+#: templates/order/order-view.php:443
 msgid "Ask buyer to cancel"
 msgstr ""
 
-#: templates/order/order-view.php:444
+#: templates/order/order-view.php:462
 msgid "Decline this cancellation request? The order goes back to its previous status and the seller keeps working on it."
 msgstr ""
 
-#: templates/order/order-view.php:588
+#: templates/order/order-view.php:606
 msgid "Project complete"
 msgstr ""
 
 #. translators: 1: approved phase count, 2: total paid
-#: templates/order/order-view.php:593
+#: templates/order/order-view.php:611
 #, php-format
 msgid "All %1$d phases approved. Total paid: %2$s."
 msgstr ""
 
 #. translators: %s: completion date
-#: templates/order/order-view.php:605
+#: templates/order/order-view.php:623
 #, php-format
 msgid "Finished %s."
 msgstr ""
 
-#: templates/order/order-view.php:687
+#: templates/order/order-view.php:705
 msgid "Order date"
 msgstr ""
 
-#: templates/order/order-view.php:729
+#: templates/order/order-view.php:747
 msgid "Total amount"
 msgstr ""
 
-#: templates/order/order-view.php:745
+#: templates/order/order-view.php:763
 msgid "Paid so far"
 msgstr ""
 
 #. translators: 1: amount paid, 2: contracted total, 3: number of phases.
-#: templates/order/order-view.php:750
+#: templates/order/order-view.php:768
 #, php-format
 msgid "%1$s of %2$s across %3$d phase"
 msgid_plural "%1$s of %2$s across %3$d phases"
 msgstr[0] ""
 msgstr[1] ""
 
-#: templates/order/order-view.php:777
+#: templates/order/order-view.php:795
 msgid "Refund on its way"
 msgstr ""
 
 #. translators: %s: refunded amount
-#: templates/order/order-view.php:797
+#: templates/order/order-view.php:815
 #, php-format
 msgid "-%s"
 msgstr ""
 
-#: templates/order/order-view.php:825
+#: templates/order/order-view.php:843
 msgid "Your earnings"
 msgstr ""
 
 #. translators: %s: number of reviews
-#: templates/order/order-view.php:926
+#: templates/order/order-view.php:944
 #, php-format
 msgid "(%s review)"
 msgid_plural "(%s reviews)"
 msgstr[0] ""
 msgstr[1] ""
 
-#: templates/order/order-view.php:984
+#: templates/order/order-view.php:1002
 msgid "Work has already started, but you can still submit requirements to help the vendor complete your order."
 msgstr ""
 
-#: templates/order/order-view.php:989
+#: templates/order/order-view.php:1007
 msgid "Please provide the following information so the vendor can start working on your order."
 msgstr ""
 
 #. translators: 1: days, 2: hours
-#: templates/order/order-view.php:1046
+#: templates/order/order-view.php:1064
 #, php-format
 msgid "Auto-cancels in %1$dd %2$dh if no response"
 msgstr ""
 
 #. translators: 1: hours, 2: minutes
-#: templates/order/order-view.php:1053
+#: templates/order/order-view.php:1071
 #, php-format
 msgid "Auto-cancels in %1$dh %2$dm if no response"
 msgstr ""
 
-#: templates/order/order-view.php:1059
+#: templates/order/order-view.php:1077
 msgid "Auto-cancellation pending. It will process within the hour."
 msgstr ""
 
-#: templates/order/order-view.php:1072
+#: templates/order/order-view.php:1090
 msgid "You asked the buyer to cancel this order. Waiting for their answer."
 msgstr ""
 
-#: templates/order/order-view.php:1074
+#: templates/order/order-view.php:1092
 msgid "The seller has asked to cancel this order. Accept to cancel and refund it, or decline to continue the work."
 msgstr ""
 
-#: templates/order/order-view.php:1077
+#: templates/order/order-view.php:1095
 msgid "The buyer has requested to cancel this order."
 msgstr ""
 
-#: templates/order/order-view.php:1079
+#: templates/order/order-view.php:1097
 msgid "Your cancellation request has been submitted. Waiting for vendor response."
 msgstr ""
 
-#: templates/order/order-view.php:1091
+#: templates/order/order-view.php:1109
 msgid "Details:"
 msgstr ""
 
-#: templates/order/order-view.php:1159
+#: templates/order/order-view.php:1177
 msgid "Conversation"
 msgstr ""
 
-#: templates/order/order-view.php:1205
+#: templates/order/order-view.php:1223
 msgid "Rate your experience"
 msgstr ""
 
-#: templates/order/order-view.php:1206
+#: templates/order/order-view.php:1224
 msgid "How was your experience with this order? Your feedback helps other buyers."
 msgstr ""
 
 #. translators: %d: number of days left to leave a review
-#: templates/order/order-view.php:1216
+#: templates/order/order-view.php:1234
 #, php-format
 msgid "%d day left to leave a review."
 msgid_plural "%d days left to leave a review."
 msgstr[0] ""
 msgstr[1] ""
 
-#: templates/order/order-view.php:1224
-#: templates/order/order-view.php:1977
+#: templates/order/order-view.php:1242
+#: templates/order/order-view.php:1901
 msgid "Write a review"
 msgstr ""
 
-#: templates/order/order-view.php:1235
+#: templates/order/order-view.php:1253
 msgid "Buyer review"
 msgstr ""
 
-#: templates/order/order-view.php:1236
-#: templates/order/order-view.php:2022
+#: templates/order/order-view.php:1254
+#: templates/order/order-view.php:1946
 msgid "Your review"
 msgstr ""
 
-#: templates/order/order-view.php:1254
+#: templates/order/order-view.php:1272
 msgid "This review is awaiting moderation and is not public yet."
 msgstr ""
 
-#: templates/order/order-view.php:1260
+#: templates/order/order-view.php:1278
 msgid "Respond to this review from your reviews section."
 msgstr ""
 
 #. translators: %d: milestone count
-#: templates/order/order-view.php:1289
+#: templates/order/order-view.php:1308
 #, php-format
 msgid "Milestones (%d)"
 msgstr ""
 
-#: templates/order/order-view.php:1296
+#: templates/order/order-view.php:1315
 msgid "+ Propose a phase"
 msgstr ""
 
-#: templates/order/order-view.php:1305
+#: templates/order/order-view.php:1324
 msgid "This is a custom project. Break it into paid phases so the buyer can approve each stage as you deliver."
 msgstr ""
 
-#: templates/order/order-view.php:1307
+#: templates/order/order-view.php:1326
 msgid "Your vendor will propose the first phase. You pay each phase up front; they deliver and you approve."
 msgstr ""
 
-#: templates/order/order-view.php:1332
-#: templates/order/order-view.php:1407
+#: templates/order/order-view.php:1351
+#: templates/order/order-view.php:1426
 msgid "Locked: finish the earlier phase first"
 msgstr ""
 
-#: templates/order/order-view.php:1333
+#: templates/order/order-view.php:1352
 msgid "Locked behind earlier phase"
 msgstr ""
 
-#: templates/order/order-view.php:1337
+#: templates/order/order-view.php:1356
 msgid "Awaiting your payment"
 msgstr ""
 
-#: templates/order/order-view.php:1338
+#: templates/order/order-view.php:1357
 msgid "Buyer paid · awaiting confirmation"
 msgstr ""
 
-#: templates/order/order-view.php:1340
+#: templates/order/order-view.php:1359
 msgid "Ready to pay"
 msgstr ""
 
-#: templates/order/order-view.php:1340
+#: templates/order/order-view.php:1359
 msgid "Awaiting buyer payment"
 msgstr ""
 
-#: templates/order/order-view.php:1344
+#: templates/order/order-view.php:1363
 msgid "Paid · ready for delivery"
 msgstr ""
 
-#: templates/order/order-view.php:1344
+#: templates/order/order-view.php:1363
 msgid "Paid · vendor working"
 msgstr ""
 
-#: templates/order/order-view.php:1347
+#: templates/order/order-view.php:1366
 msgid "Delivered · awaiting your approval"
 msgstr ""
 
-#: templates/order/order-view.php:1347
+#: templates/order/order-view.php:1366
 msgid "Submitted · awaiting buyer"
 msgstr ""
 
-#: templates/order/order-view.php:1350
+#: templates/order/order-view.php:1369
 msgid "Approved · completed"
 msgstr ""
 
-#: templates/order/order-view.php:1364
+#: templates/order/order-view.php:1383
 msgid "Untitled phase"
 msgstr ""
 
-#: templates/order/order-view.php:1403
+#: templates/order/order-view.php:1422
 msgid "This phase unlocks once the earlier phase is approved or cancelled."
 msgstr ""
 
-#: templates/order/order-view.php:1431
+#: templates/order/order-view.php:1450
 msgid "View / resubmit"
 msgstr ""
 
-#: templates/order/order-view.php:1440
+#: templates/order/order-view.php:1459
 msgid "View phase"
 msgstr ""
 
-#: templates/order/order-view.php:1457
+#: templates/order/order-view.php:1476
 msgid "Propose a phase"
 msgstr ""
 
-#: templates/order/order-view.php:1463
+#: templates/order/order-view.php:1482
 msgid "Break the work into a named phase the buyer can pay for up front. Once paid, you can start work and submit delivery here when done."
 msgstr ""
 
-#: templates/order/order-view.php:1467
+#: templates/order/order-view.php:1486
 msgid "Phase title"
 msgstr ""
 
-#: templates/order/order-view.php:1468
+#: templates/order/order-view.php:1487
 msgid "e.g. Phase 1: Concepts and wireframes"
 msgstr ""
 
-#: templates/order/order-view.php:1471
+#: templates/order/order-view.php:1490
 msgid "Description (buyer sees this)"
 msgstr ""
 
-#: templates/order/order-view.php:1472
+#: templates/order/order-view.php:1491
 #: templates/single-request.php:672
 msgid "What the buyer is paying for in this phase."
 msgstr ""
 
-#: templates/order/order-view.php:1480
+#: templates/order/order-view.php:1499
 msgid "Days to deliver"
 msgstr ""
 
-#: templates/order/order-view.php:1485
+#: templates/order/order-view.php:1504
 msgid "Deliverables (optional)"
 msgstr ""
 
-#: templates/order/order-view.php:1486
+#: templates/order/order-view.php:1505
 msgid "e.g. Low-fi sketches + 2 direction options + Figma file"
 msgstr ""
 
-#: templates/order/order-view.php:1491
+#: templates/order/order-view.php:1510
 msgid "Send to buyer"
 msgstr ""
 
-#: templates/order/order-view.php:1527
-msgid "Error"
-msgstr ""
-
-#: templates/order/order-view.php:1534
-msgid "Network error."
-msgstr ""
-
-#: templates/order/order-view.php:1575
-msgid "Cancel this phase proposal?"
-msgstr ""
-
-#: templates/order/order-view.php:1624
+#: templates/order/order-view.php:1548
 msgid "Your vendor sent a quote for additional work. It is on hold while the order is not active: you can pay it once the order is back in progress, or decline it now."
 msgstr ""
 
-#: templates/order/order-view.php:1627
+#: templates/order/order-view.php:1551
 msgid "Your vendor sent a quote for additional work on this order. Review the details, then pay to approve and they will continue with the expanded scope, or decline and discuss first in chat."
 msgstr ""
 
-#: templates/order/order-view.php:1677
+#: templates/order/order-view.php:1601
 msgid "Extra work awaiting buyer payment"
 msgstr ""
 
 #. translators: 1: amount, 2: days
-#: templates/order/order-view.php:1684
+#: templates/order/order-view.php:1608
 #, php-format
 msgid "You requested %1$s / %2$s. Buyer has not responded yet."
 msgstr ""
 
-#: templates/order/order-view.php:1698
+#: templates/order/order-view.php:1622
 msgid "Need to quote extra work?"
 msgstr ""
 
-#: templates/order/order-view.php:1699
+#: templates/order/order-view.php:1623
 msgid "Fixed-price order, buyer already paid the base. For small add-ons on top, quote the extra amount and time here. Once they pay, keep going on the expanded scope."
 msgstr ""
 
-#: templates/order/order-view.php:1702
-#: templates/order/order-view.php:2377
+#: templates/order/order-view.php:1626
+#: templates/order/order-view.php:2184
 msgid "Send quote to buyer"
 msgstr ""
 
-#: templates/order/order-view.php:1723
+#: templates/order/order-view.php:1647
 msgid "Need this again?"
 msgstr ""
 
-#: templates/order/order-view.php:1728
+#: templates/order/order-view.php:1652
 msgid "View the service"
 msgstr ""
 
 #. translators: 1: package name, 2: total at today's price
-#: templates/order/order-view.php:1735
+#: templates/order/order-view.php:1659
 #, php-format
 msgid "Same package (%1$s) and options as this order, for %2$s at today's price."
 msgstr ""
 
-#: templates/order/order-view.php:1746
+#: templates/order/order-view.php:1670
 msgid "Order again"
 msgstr ""
 
-#: templates/order/order-view.php:1773
+#: templates/order/order-view.php:1697
 #: templates/order/tip-view.php:103
 msgid "Tip sent, payment awaiting confirmation"
 msgstr ""
 
-#: templates/order/order-view.php:1773
+#: templates/order/order-view.php:1697
 #: templates/order/tip-view.php:103
 msgid "Tip not sent yet, payment didn't complete"
 msgstr ""
 
-#: templates/order/order-view.php:1787
+#: templates/order/order-view.php:1711
 msgid "Say thanks with a tip"
 msgstr ""
 
-#: templates/order/order-view.php:1788
+#: templates/order/order-view.php:1712
 msgid "Loved the work? Add a tip on top of the order total. It goes to the vendor's wallet, less any marketplace fee on tips."
 msgstr ""
 
-#: templates/order/order-view.php:1791
-#: templates/order/order-view.php:1805
+#: templates/order/order-view.php:1715
+#: templates/order/order-view.php:1729
 msgid "Send a tip"
 msgstr ""
 
 #. translators: %s: vendor display name
-#: templates/order/order-view.php:1817
+#: templates/order/order-view.php:1741
 #, php-format
 msgid "Send a tip to %s. It goes to their wallet, less any marketplace fee on tips."
 msgstr ""
 
-#: templates/order/order-view.php:1840
+#: templates/order/order-view.php:1764
 msgid "Custom amount"
 msgstr ""
 
-#: templates/order/order-view.php:1845
+#: templates/order/order-view.php:1769
 msgid "Message (optional)"
 msgstr ""
 
-#: templates/order/order-view.php:1846
+#: templates/order/order-view.php:1770
 msgid "Thanks for the great work!"
 msgstr ""
 
-#: templates/order/order-view.php:1854
+#: templates/order/order-view.php:1778
 msgid "Send tip"
 msgstr ""
 
-#: templates/order/order-view.php:1908
+#: templates/order/order-view.php:1832
 msgid "Describe what you are delivering. The buyer will review and can accept or request revisions."
 msgstr ""
 
-#: templates/order/order-view.php:1913
+#: templates/order/order-view.php:1837
 msgid "Delivery message"
 msgstr ""
 
-#: templates/order/order-view.php:1922
+#: templates/order/order-view.php:1846
 msgid "Describe what you are delivering and any important notes for the buyer..."
 msgstr ""
 
-#: templates/order/order-view.php:1928
+#: templates/order/order-view.php:1852
 msgid "Attachments (optional)"
 msgstr ""
 
-#: templates/order/order-view.php:1941
+#: templates/order/order-view.php:1865
 msgid "Choose files or drag and drop"
 msgstr ""
 
 #. translators: %s: maximum upload size, e.g. 10 MB
-#: templates/order/order-view.php:1949
+#: templates/order/order-view.php:1873
 #, php-format
 msgid "Max file size: %s. Supported: images, documents, archives."
 msgstr ""
 
-#: templates/order/order-view.php:1982
+#: templates/order/order-view.php:1906
 msgid "Choose a star rating to leave your review."
 msgstr ""
 
-#: templates/order/order-view.php:1988
+#: templates/order/order-view.php:1912
 msgid "Overall rating"
 msgstr ""
 
 #. translators: %d: star count
-#: templates/order/order-view.php:1992
-#: templates/order/order-view.php:2014
+#: templates/order/order-view.php:1916
+#: templates/order/order-view.php:1938
 #, php-format
 msgid "%d star"
 msgid_plural "%d stars"
 msgstr[0] ""
 msgstr[1] ""
 
-#: templates/order/order-view.php:2000
+#: templates/order/order-view.php:1924
 msgid "Rate the details (optional)"
 msgstr ""
 
-#: templates/order/order-view.php:2004
+#: templates/order/order-view.php:1928
 #: templates/partials/review-body.php:70
 msgid "Quality"
 msgstr ""
 
-#: templates/order/order-view.php:2005
+#: templates/order/order-view.php:1929
 #: templates/partials/review-body.php:71
 msgid "Value"
 msgstr ""
 
-#: templates/order/order-view.php:2012
+#: templates/order/order-view.php:1936
 msgid "Not rated"
 msgstr ""
 
-#: templates/order/order-view.php:2024
+#: templates/order/order-view.php:1948
 msgid "Share your experience with this service..."
 msgstr ""
 
-#: templates/order/order-view.php:2033
+#: templates/order/order-view.php:1957
 msgid "Submit review"
 msgstr ""
 
-#: templates/order/order-view.php:2059
+#: templates/order/order-view.php:1983
 msgid "Please describe the changes you need. The vendor will review your request and update the delivery."
 msgstr ""
 
-#: templates/order/order-view.php:2063
+#: templates/order/order-view.php:1987
 msgid "What changes would you like?"
 msgstr ""
 
-#: templates/order/order-view.php:2065
+#: templates/order/order-view.php:1989
 msgid "Please be specific about what needs to be changed..."
 msgstr ""
 
-#: templates/order/order-view.php:2074
+#: templates/order/order-view.php:1998
 msgid "Submit revision request"
 msgstr ""
 
-#: templates/order/order-view.php:2105
+#: templates/order/order-view.php:2029
 msgid "Opening a dispute will pause this order until resolved. Please try to resolve issues directly with the buyer first."
 msgstr ""
 
-#: templates/order/order-view.php:2107
+#: templates/order/order-view.php:2031
 msgid "Opening a dispute will pause this order until resolved. Please try to resolve issues directly with the vendor first."
 msgstr ""
 
-#: templates/order/order-view.php:2114
+#: templates/order/order-view.php:2038
 msgid "Reason for dispute"
 msgstr ""
 
-#: templates/order/order-view.php:2116
-#: templates/order/order-view.php:2178
+#: templates/order/order-view.php:2040
+#: templates/order/order-view.php:2102
 #: templates/partials/report-modal.php:41
 msgid "Select a reason"
 msgstr ""
 
-#: templates/order/order-view.php:2127
+#: templates/order/order-view.php:2051
 msgid "Please describe the issue in detail..."
 msgstr ""
 
-#: templates/order/order-view.php:2163
+#: templates/order/order-view.php:2087
 msgid "Your request goes to the buyer, who can accept it (the order is cancelled and refunded) or decline it (work continues). If they do not answer you can still open a dispute."
 msgstr ""
 
-#: templates/order/order-view.php:2168
+#: templates/order/order-view.php:2092
 msgid "Since work has already started, your cancellation request will be sent to the vendor for review. They have 48 hours to respond."
 msgstr ""
 
-#: templates/order/order-view.php:2174
+#: templates/order/order-view.php:2098
 msgid "Reason for cancellation"
 msgstr ""
 
-#: templates/order/order-view.php:2180
+#: templates/order/order-view.php:2104
 msgid "I cannot complete this work"
 msgstr ""
 
-#: templates/order/order-view.php:2185
+#: templates/order/order-view.php:2109
 msgid "I changed my mind"
 msgstr ""
 
-#: templates/order/order-view.php:2191
+#: templates/order/order-view.php:2115
 msgid "Other (please specify)"
 msgstr ""
 
-#: templates/order/order-view.php:2197
+#: templates/order/order-view.php:2121
 msgid "Additional details"
 msgstr ""
 
-#: templates/order/order-view.php:2198
+#: templates/order/order-view.php:2122
 msgid "(optional)"
 msgstr ""
 
-#: templates/order/order-view.php:2202
+#: templates/order/order-view.php:2126
 msgid "Any additional details about why you want to cancel..."
 msgstr ""
 
-#: templates/order/order-view.php:2208
+#: templates/order/order-view.php:2132
 msgid "Keep order"
 msgstr ""
 
-#: templates/order/order-view.php:2213
+#: templates/order/order-view.php:2137
 msgid "Submit cancellation request"
 msgstr ""
 
-#: templates/order/order-view.php:2349
+#: templates/order/order-view.php:2156
 msgid "Quote extra work"
 msgstr ""
 
-#: templates/order/order-view.php:2356
+#: templates/order/order-view.php:2163
 msgid "Quote extra work for this order: the buyer pays through the same checkout, then you continue on the extended scope."
 msgstr ""
 
-#: templates/order/order-view.php:2362
+#: templates/order/order-view.php:2169
 msgid "Extra amount"
 msgstr ""
 
-#: templates/order/order-view.php:2371
+#: templates/order/order-view.php:2178
 msgid "Describe the extra work (buyer sees this)"
 msgstr ""
 
-#: templates/order/order-view.php:2372
+#: templates/order/order-view.php:2179
 msgid "e.g. Added a second logo variation and source files, per your message on Mar 12."
-msgstr ""
-
-#: templates/order/order-view.php:2413
-msgid "Quote sent."
-msgstr ""
-
-#: templates/order/order-view.php:2418
-msgid "Could not send quote."
-msgstr ""
-
-#: templates/order/order-view.php:2424
-msgid "Network error. Try again."
 msgstr ""
 
 #: templates/order/payment.php:30
@@ -25514,75 +25509,75 @@ msgstr ""
 msgid "This field takes up to %1$d. %2$d files were not added."
 msgstr ""
 
-#. translators: 1: filled count, 2: total required
 #. translators: 1: questions answered, 2: questions required.
-#: templates/order/requirements-form.php:99
-#: templates/order/requirements-form.php:450
+#. translators: 1: filled count, 2: total required
+#: templates/order/requirements-form.php:47
+#: templates/order/requirements-form.php:101
 #, php-format
 msgid "%1$d of %2$d required answered"
 msgstr ""
 
-#: templates/order/requirements-form.php:116
+#: templates/order/requirements-form.php:118
 #: templates/single-request.php:213
 msgid "Project description"
 msgstr ""
 
-#: templates/order/requirements-form.php:125
+#: templates/order/requirements-form.php:127
 msgid "Please describe your project in detail..."
 msgstr ""
 
-#: templates/order/requirements-form.php:128
+#: templates/order/requirements-form.php:130
 msgid "Include as much detail as possible to help the vendor understand your needs."
 msgstr ""
 
-#: templates/order/requirements-form.php:134
+#: templates/order/requirements-form.php:136
 msgid "Reference files (optional)"
 msgstr ""
 
-#: templates/order/requirements-form.php:145
+#: templates/order/requirements-form.php:147
 msgid "Drag files here or click to upload"
 msgstr ""
 
 #. translators: %s: max file size
-#: templates/order/requirements-form.php:150
-#: templates/order/requirements-form.php:296
+#: templates/order/requirements-form.php:152
+#: templates/order/requirements-form.php:298
 #, php-format
 msgid "Maximum file size: %s"
 msgstr ""
 
-#: templates/order/requirements-form.php:204
+#: templates/order/requirements-form.php:206
 msgid "-- Select an option --"
 msgstr ""
 
-#: templates/order/requirements-form.php:224
+#: templates/order/requirements-form.php:226
 msgid "Hold Ctrl/Cmd to select multiple options"
 msgstr ""
 
-#: templates/order/requirements-form.php:253
+#: templates/order/requirements-form.php:255
 msgid "No"
 msgstr ""
 
-#: templates/order/requirements-form.php:291
+#: templates/order/requirements-form.php:293
 msgid "Drag a file here or click to upload"
 msgstr ""
 
-#: templates/order/requirements-form.php:337
+#: templates/order/requirements-form.php:339
 msgid "Additional notes (optional)"
 msgstr ""
 
-#: templates/order/requirements-form.php:344
+#: templates/order/requirements-form.php:346
 msgid "Any additional information or special requests..."
 msgstr ""
 
-#: templates/order/requirements-form.php:353
+#: templates/order/requirements-form.php:355
 msgid "Submitting…"
 msgstr ""
 
-#: templates/order/requirements-form.php:359
+#: templates/order/requirements-form.php:361
 msgid "The vendor has already started; your answers will be sent to them right away."
 msgstr ""
 
-#: templates/order/requirements-form.php:360
+#: templates/order/requirements-form.php:362
 msgid "Once submitted, the vendor will start working on your order."
 msgstr ""
 
@@ -25744,31 +25739,31 @@ msgstr ""
 msgid " and "
 msgstr ""
 
-#: templates/partials/notifications-list.php:116
+#: templates/partials/notifications-list.php:118
 msgid "Mark all as read"
 msgstr ""
 
-#: templates/partials/notifications-list.php:139
+#: templates/partials/notifications-list.php:141
 msgid "All notifications"
 msgstr ""
 
-#: templates/partials/notifications-list.php:140
+#: templates/partials/notifications-list.php:142
 msgid "Unread only"
 msgstr ""
 
-#: templates/partials/notifications-list.php:164
+#: templates/partials/notifications-list.php:166
 msgid "No notifications match this filter."
 msgstr ""
 
-#: templates/partials/notifications-list.php:165
+#: templates/partials/notifications-list.php:167
 msgid "You have no notifications yet."
 msgstr ""
 
-#: templates/partials/notifications-list.php:215
+#: templates/partials/notifications-list.php:217
 msgid "Mark as read"
 msgstr ""
 
-#: templates/partials/notifications-list.php:224
+#: templates/partials/notifications-list.php:226
 msgid "Notification pages"
 msgstr ""
 
@@ -25795,7 +25790,7 @@ msgid "Sent to %s. They can accept it until it expires."
 msgstr ""
 
 #: templates/partials/portfolio-dialog.php:56
-#: templates/partials/vendor-portfolio.php:389
+#: templates/partials/vendor-portfolio.php:130
 msgid "View project"
 msgstr ""
 
@@ -25823,18 +25818,18 @@ msgstr ""
 msgid "Send report"
 msgstr ""
 
-#: templates/partials/request-attachments.php:51
+#: templates/partials/request-attachments.php:41
+msgid "The file could not be uploaded."
+msgstr ""
+
+#: templates/partials/request-attachments.php:56
 msgid "A vendor has sent a proposal, so the files above stay on the request. You can still add more."
 msgstr ""
 
 #. translators: %s: maximum file size
-#: templates/partials/request-attachments.php:57
+#: templates/partials/request-attachments.php:62
 #, php-format
 msgid "A brief, mockups or reference images. Vendors see them on your request. Up to %s each."
-msgstr ""
-
-#: templates/partials/request-attachments.php:93
-msgid "The file could not be uploaded."
 msgstr ""
 
 #: templates/partials/requirement-answer.php:46
@@ -25986,7 +25981,7 @@ msgid "If you have questions, please contact us."
 msgstr ""
 
 #. translators: %s: portfolio project title
-#: templates/partials/vendor-portfolio.php:351
+#: templates/partials/vendor-portfolio.php:92
 #, php-format
 msgid "View project: %s"
 msgstr ""

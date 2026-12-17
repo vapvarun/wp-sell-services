@@ -32,9 +32,9 @@ $check( 'plugin surfaces declare dark color-scheme once, so every control inside
 $check( 'textarea.wpss-textarea declares color-scheme', false !== strpos( $ds, 'textarea.wpss-textarea,' ) && false !== strpos( $ds, ':root[data-theme="dark"] textarea.wpss-textarea' ) );
 $check( 'select.wpss-input declares color-scheme', false !== strpos( $ds, 'select.wpss-input,' ) && false !== strpos( $ds, '.wpss-dark select.wpss-input' ) );
 
-$conv = $read( 'templates/order/conversation.php' );
-preg_match( '/function updateAttachmentsPreview\(\) \{(.*?)\n\t\}/s', $conv, $fn );
-$check( 'attachment preview hydrates Lucide icons after inserting them', ! empty( $fn[1] ) && false !== strpos( $fn[1], 'createIcons' ) );
+$conv = $read( 'assets/js/frontend.js' ); // The order chat script moved here from conversation.php in 2.1.0.
+preg_match( '/function updateAttachmentsPreview\(\) \{(.*?)\n\t\t\}/s', $conv, $fn );
+$check( 'attachment preview hydrates Lucide icons after inserting them', ! empty( $fn[1] ) && ( false !== strpos( $fn[1], 'createIcons' ) || false !== strpos( $fn[1], 'hydrateIcons' ) ) );
 $check( 'attachment remove button has an accessible name', ! empty( $fn[1] ) && false !== strpos( $fn[1], 'aria-label' ) );
 $check( 'attachment names are inserted as text, not HTML', ! empty( $fn[1] ) && false === strpos( $fn[1], "+ file.name +" ) );
 

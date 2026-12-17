@@ -414,7 +414,7 @@ class OrdersListTable extends \WP_List_Table {
 			// The tab counts describe the rows the type filter shows.
 			$vendor_where .= $this->order_type_sql();
 
-			// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.InterpolatedNotPrepared
+			// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- gate-ok: $vendor_where is built with prepare() above.
 			$rows   = $wpdb->get_results( "SELECT status, COUNT(*) AS count FROM {$table}{$vendor_where} GROUP BY status" );
 			$counts = array();
 			foreach ( (array) $rows as $row ) {
@@ -773,7 +773,7 @@ class OrdersListTable extends \WP_List_Table {
 			$total_items = $wpdb->get_var( $wpdb->prepare( "SELECT COUNT(*) FROM {$table} WHERE {$where}", $params ) );
 		} else {
 			// No bound values, but $where may still carry a filter (Service orders only).
-			// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.InterpolatedNotPrepared
+			// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- gate-ok: no params means $where holds only constant or prepared fragments from get_filter_sql().
 			$total_items = $wpdb->get_var( "SELECT COUNT(*) FROM {$table} WHERE {$where}" );
 		}
 

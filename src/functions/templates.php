@@ -1024,6 +1024,41 @@ function wpss_enqueue_order_view_style(): void {
 }
 
 /**
+ * Enqueue the milestone actions script (assets/js/milestone-actions.js).
+ *
+ * One script wires the milestone buttons and modals on both the order view's
+ * milestone timeline and the milestone sub-order view.
+ *
+ * @since 2.1.0
+ *
+ * @return void
+ */
+function wpss_enqueue_milestone_actions_script(): void {
+	if ( wp_script_is( 'wpss-milestone-actions', 'enqueued' ) ) {
+		return;
+	}
+
+	\WPSellServices\Assets\ScriptRegistry::enqueue( 'wpss-milestone-actions', 'assets/js/milestone-actions.js' );
+	wp_localize_script(
+		'wpss-milestone-actions',
+		'wpssMilestones',
+		array(
+			'ajaxUrl' => admin_url( 'admin-ajax.php' ),
+			'nonce'   => wp_create_nonce( 'wpss_milestone_action' ),
+			'i18n'    => array(
+				'approveConfirm' => __( 'Approve delivery of this phase? This marks it as complete and cannot be undone.', 'wp-sell-services' ),
+				'declineConfirm' => __( 'Decline this phase? Your vendor can propose a revised one.', 'wp-sell-services' ),
+				'deleteConfirm'  => __( 'Cancel this phase proposal? This removes it and cannot be undone.', 'wp-sell-services' ),
+				'sent'           => __( 'Sent', 'wp-sell-services' ),
+				'done'           => __( 'Done', 'wp-sell-services' ),
+				'error'          => __( 'Error', 'wp-sell-services' ),
+				'networkError'   => __( 'Network error.', 'wp-sell-services' ),
+			),
+		)
+	);
+}
+
+/**
  * Enqueue the notification list stylesheet (assets/css/notifications.css).
  *
  * The list renders on the dashboard, My Account and the admin Notifications page from one

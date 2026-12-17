@@ -1,0 +1,7 @@
+# gate-check.sh allowlist: ID path-fragment  # reason (reviewed for 2.1.0)
+P9 src/Integrations/Gateways/AbstractPaymentGateway.php  # key check on settings save: the owner is told now whether the keys work
+P9 src/Integrations/Stripe/StripeGateway.php  # PaymentIntent, confirm and refund calls answer the buyer's or admin's own request
+P9 src/Integrations/PayPal/PayPalGateway.php  # create, capture and refund calls answer the buyer's or admin's own request
+P9 src/functions/tax.php  # VIES check decides reverse charge on the quote the buyer is looking at (tax standard); results cached
+P9 src/functions/files.php  # one canary fetch on the admin storage check, cached in a transient for a week
+P9 src/Services/RealtimeService.php  # publishes the live message event for the message just sent; deferring defeats real time

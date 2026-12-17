@@ -2,9 +2,9 @@
 Contributors: wbcomdesigns
 Tags: marketplace, freelance, services, standalone, fiverr
 Requires at least: 6.9
-Tested up to: 7.1
+Tested up to: 7.2
 Requires PHP: 8.1
-Stable tag: 2.0.0
+Stable tag: 2.1.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -342,7 +342,6 @@ Full tax support: rates by country and state, invoices, a tax report, exempt buy
 * Fix      - Each vendor profile gives search engines its own canonical link and title instead of the Vendors page, and theme builders treat profile and single-service checkout pages as real pages; the checkout is kept out of search.
 * Fix      - Abilities for AI agents send each REST route the fields it expects: accepting, delivering and cancelling an order, withdrawals, messages, reviews, service and request posting, price filters and unread notifications all work.
 * Fix      - Every control on the settings page has its own id, so labels and assistive technology reach the right switch (offline payment proof and real-time updates, and each gateway's webhook secret, shared one).
-* Security - The public checkout quote allows 10 new VAT number checks per 10 minutes per user or IP.
 * Fix      - A vendor no longer sees Contact me on their own service or seller card.
 * Fix      - The payment receipt and the admin Billed to card keep a gutter between their text and the card border.
 * Fix      - A suspended or unlisted vendor's service page no longer offers a buy button and is kept out of search results and sitemaps.
@@ -364,6 +363,7 @@ Full tax support: rates by country and state, invoices, a tax report, exempt buy
 * Fix      - Service cards in a row end level with the price at the bottom, and a narrow card wraps its rating and delivery time instead of cutting them off.
 * Fix      - A buyer's offline payment receipts are in the personal data export, and erasing the buyer keeps the receipt for the accounts with the payment reference blanked and deletes the uploaded proof file.
 * Fix      - Deleting an order's data also removes its payment receipt records, not only their files.
+* Security - The public checkout quote allows 10 new VAT number checks per 10 minutes per user or IP.
 * Dev      - New template vendor/profile-content.php holds the profile body; vendor/profile.php adds the theme header and footer around it.
 * Dev      - Every ability is one REST route dispatched one way; wpss/manage-favorites is replaced by wpss/list-favorites, wpss/add-favorite and wpss/remove-favorite.
 * Dev      - Admin order totals cache in the object cache instead of transients; the pending moderation count and vendor rating summary read live, so neither writes to wp_options and the rating summary no longer lags an approved or deleted review.
@@ -377,6 +377,7 @@ Full tax support: rates by country and state, invoices, a tax report, exempt buy
 * Dev      - New ServiceOrder::get_price_adjustment(), wpss_tax_settings() returns the invoice prefix, and the unused OrderRepository::get_vendor_tip_stats() is removed.
 * Dev      - Payment gateways draw their settings table through AbstractPaymentGateway::render_settings_rows(), replacing five private copies.
 * Dev      - wpss/manage-orders is replaced by single abilities such as wpss/start-order and wpss/cancel-order.
+* Dev      - Inline styles and scripts in the cart, checkout, order, request, message and notification templates moved into enqueued asset files; themes that override those templates should copy the 2.1.0 versions.
 * Compat   - Requires WordPress 6.9 or later.
 * Compat   - Pro 2.1.0 keeps the tax inside the Stripe Connect application fee. Install both updates together.
 
