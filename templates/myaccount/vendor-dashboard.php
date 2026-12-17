@@ -9,7 +9,7 @@
  *
  * @package WPSellServices\Templates
  * @since   1.0.0
- * @version 2.0.0
+ * @version 2.1.0
  *
  * @var \WPSellServices\Models\VendorProfile|null $vendor  Vendor profile.
  * @var object                                     $stats   Vendor statistics.

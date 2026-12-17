@@ -252,7 +252,6 @@ try {
 		$seeder = new \WPSellServices\Demo\MarketplaceSeeder();
 		$call   = static function ( string $method, array $args ) use ( $seeder ) {
 			$m = new ReflectionMethod( $seeder, $method );
-			$m->setAccessible( true );
 			return $m->invokeArgs( $seeder, $args );
 		};
 		$cat    = (int) ( get_terms( array( 'taxonomy' => 'wpss_service_category', 'hide_empty' => false, 'number' => 1, 'fields' => 'ids' ) )[0] ?? 0 );

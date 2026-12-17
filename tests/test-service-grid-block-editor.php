@@ -22,7 +22,6 @@ $term = wp_insert_term( 'QA Graphics & Design', 'wpss_service_category' );
 $id   = is_wp_error( $term ) ? 0 : (int) $term['term_id'];
 
 $method = new ReflectionMethod( BlocksManager::class, 'get_service_categories' );
-$method->setAccessible( true );
 $labels = wp_list_pluck( $method->invoke( BlocksManager::instance() ), 'label', 'value' );
 
 $check( 'fixture term created', $id > 0 );

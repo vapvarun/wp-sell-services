@@ -250,7 +250,6 @@ try {
 	$wizard = new \WPSellServices\Frontend\ServiceWizard();
 	$call   = static function ( string $method, array $args ) use ( $wizard ) {
 		$m = new ReflectionMethod( $wizard, $method );
-		$m->setAccessible( true );
 		return $m->invokeArgs( $wizard, $args );
 	};
 	// A fresh digital product posts no delivery time: the wizard hides the field (QA bounce, 10551449503).

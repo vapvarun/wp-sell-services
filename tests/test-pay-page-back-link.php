@@ -33,7 +33,6 @@ $request = wp_insert_post(
 );
 $render  = static function ( int $order_id ): string {
 	$method = new ReflectionMethod( \WPSellServices\Integrations\Standalone\StandaloneCheckoutProvider::class, 'render_pay_order_checkout' );
-	$method->setAccessible( true );
 	return (string) $method->invoke( new \WPSellServices\Integrations\Standalone\StandaloneCheckoutProvider(), $order_id );
 };
 $href    = static function ( string $html ): string {

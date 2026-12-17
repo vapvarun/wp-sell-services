@@ -309,7 +309,10 @@ Full tax support: rates by country and state, invoices, a tax report, exempt buy
 * Fix      - The admin cancel confirmation says how much goes back to the buyer, or that an unpaid order has nothing to refund.
 * Fix      - Payment gateways whose keys were refused or could not be checked say so in the Payment methods status, on the method's card and in the save message, not as Needs setup.
 * Fix      - After a partial refund, the platform fee and the vendor's earnings add up to the amount the earning row names; the vendor gets the cent that rounding used to drop.
+* Fix      - Deleting a member's account (privacy eraser, WP-CLI or the app) no longer logs out the admin who ran it; only the member's own sessions end.
+* Fix      - The audit log row for a plan Stripe would not cancel shows the subscription id, Stripe's reason, and the deleted account's user id.
 * Dev      - wpss_tax_quote() is the one tax formula and wpss_tax_settings() the one reader, shared with the other Wbcom plugins through the wbcom_tax_rules and wbcom_business_details options.
+* Dev      - New filter wpss_stripe_webhook_retry lets a Stripe webhook listener ask Stripe to resend an event it could not handle yet.
 * Dev      - New REST routes GET /orders/tax-report and PATCH /orders/{id}/billing, and new helpers wpss_is_test_sale() and wpss_test_sale_sql().
 * Dev      - The notification label and icon registry filter is now wpss_notification_type_registry, so it no longer shares a name with the Settings > Emails list, and the new wpss_notification_type_settings filter lets an add-on map its types to its own checkbox.
 * Dev      - New ServiceOrder::get_price_adjustment(), wpss_tax_settings() returns the invoice prefix, and the unused OrderRepository::get_vendor_tip_stats() is removed.

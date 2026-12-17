@@ -1041,7 +1041,7 @@
   },
   "hooks": {
     "actions_fired": 128,
-    "filters_exposed": 153,
+    "filters_exposed": 154,
     "_note": "Unique do_action()/apply_filters() literals in src/. Counts enumerated by hand for 1.3.1 and NOT re-counted since; treat as indicative, not exact. key_extension_hooks below is maintained per-change and is authoritative for documented seams."
   },
   "cli": {

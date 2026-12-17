@@ -59,7 +59,6 @@ $answer = 401;
 $out    = $stripe->sanitize_settings( $keys + array( 'test_secret_key' => 'sk_test_wrong' ) );
 $live = new StripeGateway();
 $prop = new ReflectionProperty( $live, 'settings' );
-$prop->setAccessible( true );
 $prop->setValue( $live, $out + array( 'enabled' => '1' ) );
 $check( 'Stripe: refused keys are flagged and take the gateway out of checkout', '0' === ( $out['verified_test'] ?? '' ) && ! $live->is_enabled(), wp_json_encode( $out ) );
 $prop->setValue( $live, array( 'verified_test' => '1', 'enabled' => '1' ) + $out );

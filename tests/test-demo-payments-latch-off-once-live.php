@@ -25,7 +25,6 @@ global $wpdb;
 
 $plugin = wpss();
 $prop   = new ReflectionProperty( $plugin, 'payment_gateways' );
-$prop->setAccessible( true );
 $all    = $prop->getValue( $plugin );
 $saved  = get_option( 'wpss_demo_payments', null );
 // A fresh install: no order rows yet.

@@ -106,7 +106,6 @@ try {
 	$schema = new \WPSellServices\Database\SchemaManager();
 	if ( method_exists( $schema, 'privatise_request_briefs' ) ) {
 		$m = new ReflectionMethod( $schema, 'privatise_request_briefs' );
-		$m->setAccessible( true );
 		$m->invoke( $schema );
 	}
 	clean_post_cache( $old );

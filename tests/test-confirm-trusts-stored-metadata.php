@@ -221,10 +221,8 @@ try {
 	add_filter( 'pre_http_request', $paypal, 8, 3 );
 	$gateway = new \WPSellServices\Integrations\PayPal\PayPalGateway();
 	$token   = new ReflectionProperty( $gateway, 'access_token' );
-	$token->setAccessible( true );
 	$token->setValue( $gateway, 'qa-token' );
 	$capture = new ReflectionMethod( $gateway, 'capture_and_settle' );
-	$capture->setAccessible( true );
 	wp_set_current_user( $buyer_b->ID );
 	$r    = $capture->invoke( $gateway, 'QAPAYPALFOREIGN' );
 	$rest = $gateway->rest_confirm_payment( array( 'payment_id' => 'QAPAYPALFOREIGN' ) );

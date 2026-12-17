@@ -29,7 +29,6 @@ $check = static function ( string $label, bool $ok ) use ( &$fails ) {
 $page   = new ServiceModerationPage();
 $counts = static function () use ( $page ): array {
 	$m = new ReflectionMethod( $page, 'get_status_counts' );
-	$m->setAccessible( true );
 	return $m->invoke( $page );
 };
 $queue  = static function ( string $state ): array {

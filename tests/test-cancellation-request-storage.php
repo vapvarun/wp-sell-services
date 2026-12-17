@@ -102,7 +102,6 @@ try {
 	$ids[] = $b;
 
 	$migrate = new ReflectionMethod( \WPSellServices\Database\SchemaManager::class, 'run_1_8_0_data_migrations' );
-	$migrate->setAccessible( true );
 	$migrate->invoke( new \WPSellServices\Database\SchemaManager() );
 
 	$r    = $row( $b );

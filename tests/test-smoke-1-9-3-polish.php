@@ -48,7 +48,6 @@ $check( 'new approval: the notice still says application approved', in_array( 'V
 // 2. Approved and paid are different news.
 $earnings = new EarningsService();
 $notify   = new ReflectionMethod( $earnings, 'notify_withdrawal_processed' );
-$notify->setAccessible( true );
 $row = (object) array( 'vendor_id' => $vendor, 'amount' => 10 );
 $notify->invoke( $earnings, 999999, EarningsService::WITHDRAWAL_APPROVED, $row );
 $approved = $after();

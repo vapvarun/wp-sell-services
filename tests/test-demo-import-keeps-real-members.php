@@ -32,7 +32,6 @@ if ( ! $existing ) {
 }
 
 $call = new ReflectionMethod( \WPSellServices\Admin\Admin::class, 'create_demo_vendors' );
-$call->setAccessible( true );
 $admin = ( new ReflectionClass( \WPSellServices\Admin\Admin::class ) )->newInstanceWithoutConstructor();
 $ids   = $call->invoke( $admin );
 

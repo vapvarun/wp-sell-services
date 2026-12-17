@@ -21,7 +21,6 @@ $refund = $read( 'src/Services/PendingRefundService.php' );
 $check( 'assign lock is claimed atomically', false !== strpos( $refund, 'INSERT IGNORE' ) && false === strpos( $refund, 'set_transient( $lock' ) );
 $service = new \WPSellServices\Services\PendingRefundService();
 $claim   = new ReflectionMethod( $service, 'claim_lock' );
-$claim->setAccessible( true );
 $name = 'wpss_test_lock_' . wp_generate_password( 6, false );
 $check( 'first claim wins', true === $claim->invoke( $service, $name ) );
 $check( 'second claim is refused', false === $claim->invoke( $service, $name ) );

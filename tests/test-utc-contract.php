@@ -184,7 +184,6 @@ try {
 	$paid_since  = $seed( 'standalone', '2026-03-10 10:00:00' );
 	$noted       = $seed( 'standalone', '2026-03-10 10:00:00' );
 	$late_values = new ReflectionMethod( UtcMigration::class, 'late_values' );
-	$late_values->setAccessible( true );
 	$ahead         = $plan( $old_in_band, $noted );
 	$ahead['late'] = array_filter(
 		$late_values->invoke( null, array( 'orders' ), $ahead['started'] ),

@@ -47,7 +47,7 @@ $general = get_option( 'wpss_general', array() );
 update_option( 'wpss_general', array_merge( (array) $general, array( 'ecommerce_platform' => 'standalone' ) ) );
 // The rail is resolved at boot, so render in a fresh process that boots on the standalone rail.
 $html = (string) WP_CLI::runcommand(
-	'eval \'wp_set_current_user( 1 ); $s = new \\WPSellServices\\Admin\\Settings(); $m = new ReflectionMethod( $s, "render_payments_tab" ); $m->setAccessible( true ); $m->invoke( $s );\'',
+	'eval \'wp_set_current_user( 1 ); $s = new \\WPSellServices\\Admin\\Settings(); $m = new ReflectionMethod( $s, "render_payments_tab" ); $m->invoke( $s );\'',
 	array( 'launch' => true, 'return' => true, 'exit_error' => false )
 );
 update_option( 'wpss_general', $general );

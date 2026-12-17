@@ -169,7 +169,6 @@ try {
 	// 4. Upgrade seeding.
 	$schema = new \WPSellServices\Database\SchemaManager();
 	$seed   = new ReflectionMethod( $schema, 'seed_shared_tax_rules' );
-	$seed->setAccessible( true );
 	$ours = array(
 		'enable_tax' => true,
 		'tax_rate'   => 20,

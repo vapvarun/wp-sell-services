@@ -87,7 +87,6 @@ $check( 'a custom quote cannot', 'wpss_reorder_not_available' === $code( wpss_ge
 // Quantity is kept on the standalone rail; a store rail sells one (section 11).
 $manager_early  = wpss()->get_integration_manager();
 $prop_early     = new ReflectionProperty( $manager_early, 'active_adapter' );
-$prop_early->setAccessible( true );
 $original_early = $prop_early->getValue( $manager_early );
 $prop_early->setValue( $manager_early, $manager_early->get_adapter( 'standalone' ) );
 $plan = wpss_get_reorder_plan( $make( array( 'subtotal' => 180, 'addons_total' => 10, 'total' => 190 ) ), $buyer->ID );
@@ -165,7 +164,6 @@ $check( 'REST says 404 for an order that is not there', 404 === $rest( 987654321
 remove_all_filters( 'wpss_add_service_to_cart' );
 $manager  = wpss()->get_integration_manager();
 $prop     = new ReflectionProperty( $manager, 'active_adapter' );
-$prop->setAccessible( true );
 $original = $prop->getValue( $manager );
 $prop->setValue( $manager, $manager->get_adapter( 'standalone' ) );
 delete_user_meta( $buyer->ID, '_wpss_cart' );

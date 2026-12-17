@@ -21,7 +21,6 @@ $check = static function ( string $label, bool $ok ) use ( &$fails ) {
 $wizard = ( new ReflectionClass( ServiceWizard::class ) )->newInstanceWithoutConstructor();
 $call   = static function ( string $method, ...$args ) use ( $wizard ) {
 	$m = new ReflectionMethod( ServiceWizard::class, $method );
-	$m->setAccessible( true );
 
 	return $m->invoke( $wizard, ...$args );
 };

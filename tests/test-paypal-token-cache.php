@@ -46,9 +46,7 @@ add_filter( 'pre_http_request', $stub, 10, 3 );
 try {
 	$gateway = new PayPalGateway();
 	$call    = new ReflectionMethod( $gateway, 'api_request' );
-	$call->setAccessible( true );
 	$key = new ReflectionMethod( $gateway, 'token_cache_key' );
-	$key->setAccessible( true );
 
 	// A token left over from other keys sits under the old, unkeyed name and is never read.
 	set_transient( 'wpss_paypal_access_token', 'stale-token', HOUR_IN_SECONDS );

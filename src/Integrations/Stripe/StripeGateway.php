@@ -653,6 +653,26 @@ class StripeGateway extends AbstractPaymentGateway {
 		 */
 		do_action( 'wpss_stripe_webhook_received', $event_type, $data, $payload );
 
+		/**
+		 * Filters whether a listener of wpss_stripe_webhook_received could not handle this event yet.
+		 *
+		 * True answers Stripe with a 500 and does not mark the event seen, so Stripe sends it again
+		 * (for example, Pro could not read the subscription back from Stripe).
+		 *
+		 * @since 2.1.0
+		 *
+		 * @param bool   $retry      Whether to ask Stripe to resend the event. Default false.
+		 * @param string $event_type Stripe event type.
+		 * @param array  $data       Event data object.
+		 */
+		if ( apply_filters( 'wpss_stripe_webhook_retry', false, $event_type, $data ) ) {
+			return array(
+				'success' => false,
+				'retry'   => true,
+				'message' => 'A listener could not handle this event yet.',
+			);
+		}
+
 		switch ( $event_type ) {
 			case 'payment_intent.succeeded':
 				return $this->handle_payment_succeeded( $data );

@@ -95,7 +95,6 @@ update_option( $groups['stripe'] ?? 'wpss_stripe_settings', array( 'enabled' => 
 $fresh = new \WPSellServices\Integrations\Stripe\StripeGateway();
 // Gateways are built once at boot, so the filter is too late: swap the cached instance.
 $list = new ReflectionProperty( wpss(), 'payment_gateways' );
-$list->setAccessible( true );
 $was  = $list->getValue( wpss() );
 $list->setValue( wpss(), array_merge( $was, array( 'stripe' => $fresh ) ) );
 $rows = array_column( wpss_payment_method_rows(), 'status', 'id' );

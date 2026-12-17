@@ -10,7 +10,7 @@ Every hook fired by WP Sell Services and WP Sell Services Pro, taken from
 source rather than maintained by hand. `hooks-filters.md` is the readable
 guide; this is the complete index.
 
-**620 hooks** across **844** firing sites.
+**621 hooks** across **845** firing sites.
 
 ## Actions (315)
 
@@ -332,7 +332,7 @@ guide; this is the complete index.
 | `wpss_wizard_pricing_after` | 1 | `src/Frontend/ServiceWizard.php` | Fires after the pricing tiers in the wizard's Pricing step. |
 | `wpss_wizard_save_service_meta` | 2 | `src/Frontend/ServiceWizard.php` | Fires after the wizard persists service meta. |
 
-## Filters (305)
+## Filters (306)
 
 | Hook | Args | Fired from | Description |
 |---|---|---|---|
@@ -598,6 +598,7 @@ guide; this is the complete index.
 | `wpss_stripe_payment_description` | 3 | `src/Integrations/Stripe/StripeGateway.php` | Filter the Stripe PaymentIntent description. |
 | `wpss_stripe_payment_intent_args` | 3 | `src/Integrations/Stripe/StripeGateway.php` | Filter Stripe PaymentIntent parameters before creation. |
 | `wpss_stripe_refund_args` | 5 | `src/Integrations/Stripe/StripeGateway.php` | Filter the Stripe refund request arguments. |
+| `wpss_stripe_webhook_retry` | 3 | `src/Integrations/Stripe/StripeGateway.php` | Filters whether a listener of wpss_stripe_webhook_received could not handle this event yet. |
 | `wpss_suppress_theme_title` | 1 | `src/Frontend/ShellHeader.php` | Filter whether the active theme's entry-title is suppressed on the current plugin-shell surface. |
 | `wpss_tax_components` | 2 | `src/functions/tax.php` | Filter the taxes one sale is charged: name + rate pairs, each on the price, or with `compound` on the price plus the taxes before it. Runs only while tax is on, |
 | `wpss_tax_exemption` | 2 | `src/functions/tax.php` | Filter why a sale is charged no tax. Runs while tax is on. |

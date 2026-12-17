@@ -14,7 +14,7 @@
  *
  * @package WPSellServices\Templates
  * @since   1.7.1
- * @version 2.0.0
+ * @version 2.1.0
  *
  * @var int           $user_id        Current user ID.
  * @var VendorService $vendor_service Vendor service instance.

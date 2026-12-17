@@ -438,6 +438,10 @@ class AuditLogPage {
 		);
 
 		if ( in_array( $type, array( 'vendor', 'user' ), true ) && $id > 0 ) {
+			if ( ! get_userdata( $id ) ) {
+				/* translators: %d: user ID */
+				return esc_html( sprintf( __( 'Deleted user #%d', 'wp-sell-services' ), $id ) );
+			}
 			return sprintf( '<a href="%s">%s</a>', esc_url( get_edit_user_link( $id ) ), esc_html( wpss_get_member_display_name( $id ) ) );
 		}
 
@@ -470,6 +474,11 @@ class AuditLogPage {
 	private static function describe_change( string $event, string $type, string $from, string $to, array $context ): string {
 		if ( 'email.failed' === $event ) {
 			return trim( (string) ( $context['subject'] ?? '' ) . ' - ' . (string) ( $context['error'] ?? '' ), ' -' );
+		}
+
+		if ( 'subscription.cancel_failed' === $event ) {
+			/* translators: 1: Stripe subscription ID, 2: the error Stripe or the site gave */
+			return trim( sprintf( __( 'Stripe subscription %1$s: %2$s', 'wp-sell-services' ), $to, (string) ( $context['error'] ?? '' ) ), ' :' );
 		}
 
 		if ( 'ledger' === $type ) {

@@ -95,7 +95,6 @@ if ( isset( wpss()->get_payment_gateways()['razorpay'] ) ) {
 	$fresh = new \WPSellServicesPro\Integrations\Razorpay\RazorpayGateway();
 	// Gateways are built once at boot, so the filter is too late: swap the cached instance.
 	$list = new ReflectionProperty( wpss(), 'payment_gateways' );
-	$list->setAccessible( true );
 	$was  = $list->getValue( wpss() );
 	$list->setValue( wpss(), array_merge( $was, array( 'razorpay' => $fresh ) ) );
 	add_filter(

@@ -21,7 +21,6 @@ $check = static function ( string $label, bool $ok ) use ( &$fails ) {
 };
 
 $next = new ReflectionMethod( EarningsService::class, 'get_next_schedule_time' );
-$next->setAccessible( true );
 $tz   = wp_timezone();
 $walk = static function ( string $schedule, string $start, int $runs ) use ( $next, $tz ): array {
 	$out  = array();

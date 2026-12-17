@@ -24,7 +24,6 @@ $check = static function ( string $label, bool $ok, string $detail = '' ) use ( 
 
 $split = static function ( array $order, float $base ): array {
 	$m = new ReflectionMethod( CommissionService::class, 'net_locked_breakdown' );
-	$m->setAccessible( true );
 	return $m->invoke( null, (object) $order, $base );
 };
 $minor = static fn( float $a ): int => wpss_amount_to_minor_units( $a, 'USD' );

@@ -75,7 +75,6 @@ try {
 
 	// The gateway's own helper, the one every Stripe confirm path calls.
 	$helper = new ReflectionMethod( StripeGateway::class, 'refund_unsettled_charge' );
-	$helper->setAccessible( true );
 	$helper->invoke( new StripeGateway(), $settled );
 	$check( '  and Stripe is sent no refund request for it', 0 === $refunds );
 

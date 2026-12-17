@@ -77,7 +77,6 @@ $hook = static function ( $template, $name ) use ( $swap ) {
 };
 add_filter( 'wpss_get_template', $hook, 10, 2 );
 $method = new ReflectionMethod( \WPSellServices\Services\EmailService::class, 'get_template_file' );
-$method->setAccessible( true );
 $service = ( new ReflectionClass( \WPSellServices\Services\EmailService::class ) )->newInstanceWithoutConstructor();
 $found   = $method->invoke( $service, \WPSellServices\Services\EmailService::TYPE_NEW_ORDER );
 remove_filter( 'wpss_get_template', $hook, 10 );
