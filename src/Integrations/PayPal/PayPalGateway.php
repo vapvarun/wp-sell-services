@@ -1240,17 +1240,7 @@ class PayPalGateway extends AbstractPaymentGateway {
 		?>
 		<?php $this->render_key_status( $this->settings ); ?>
 		<table class="form-table">
-			<?php foreach ( $fields as $key => $field ) : ?>
-				<tr>
-					<th scope="row"><?php echo esc_html( $field['label'] ); ?></th>
-					<td>
-						<?php $this->render_field( $key, $field ); ?>
-						<?php if ( ! empty( $field['description'] ) ) : ?>
-							<p class="description"><?php echo esc_html( $field['description'] ); ?></p>
-						<?php endif; ?>
-					</td>
-				</tr>
-			<?php endforeach; ?>
+			<?php $this->render_settings_rows( self::OPTION_NAME, $this->settings, $fields ); ?>
 		</table>
 
 		<div class="wpss-gateway-setup-guide" style="margin-top: 20px; padding: 15px; background: #f0f6fc; border: 1px solid #c8d8e6; border-radius: 4px;">
@@ -1325,57 +1315,6 @@ class PayPalGateway extends AbstractPaymentGateway {
 			</p>
 		</div>
 		<?php
-	}
-
-	/**
-	 * Render a settings field.
-	 *
-	 * @param string $key   Field key.
-	 * @param array  $field Field config.
-	 * @return void
-	 */
-	private function render_field( string $key, array $field ): void {
-		$value   = $this->settings[ $key ] ?? ( $field['default'] ?? '' );
-		$name    = self::OPTION_NAME . "[{$key}]";
-		$step    = $field['step'] ?? '1';
-		$min_val = $field['min'] ?? '';
-		$max_val = $field['max'] ?? '';
-
-		switch ( $field['type'] ) {
-			case 'checkbox':
-				?>
-				<label>
-					<input type="checkbox" name="<?php echo esc_attr( $name ); ?>" value="1" <?php checked( $value, '1' ); ?>>
-					<?php echo esc_html( $field['label'] ); ?>
-				</label>
-				<?php
-				break;
-
-			case 'password':
-				// Masked secret field — never echoes the stored value into
-				// HTML; empty submission means "keep saved" (Basecamp
-				// #9985175367). Rendered by Settings::render_secret_field().
-				do_action(
-					'wpss_render_secret_field',
-					array(
-						'option_name' => self::OPTION_NAME,
-						'field'       => $key,
-						'label'       => $field['label'],
-					)
-				);
-				break;
-
-			case 'number':
-				?>
-				<input type="number" name="<?php echo esc_attr( $name ); ?>" value="<?php echo esc_attr( $value ); ?>" class="small-text" step="<?php echo esc_attr( $step ); ?>" <?php echo '' !== $min_val ? 'min="' . esc_attr( $min_val ) . '"' : ''; ?> <?php echo '' !== $max_val ? 'max="' . esc_attr( $max_val ) . '"' : ''; ?>>
-				<?php
-				break;
-
-			default:
-				?>
-				<input type="text" name="<?php echo esc_attr( $name ); ?>" value="<?php echo esc_attr( $value ); ?>" class="regular-text">
-				<?php
-		}
 	}
 
 	/**

@@ -257,6 +257,7 @@ class Settings {
 		$this->tabs = apply_filters( 'wpss_settings_tabs', $this->tabs );
 
 		$this->register_settings();
+		add_action( 'admin_init', array( $this, 'label_single_controls' ), 99 );
 		add_action( 'wp_ajax_wpss_create_page', array( $this, 'ajax_create_page' ) );
 		add_action( 'wp_ajax_wpss_send_test_email', array( $this, 'ajax_send_test_email' ) );
 		add_action( 'admin_enqueue_scripts', array( $this, 'enqueue_assets' ) );
@@ -848,7 +849,8 @@ class Settings {
 			__( 'Wallet provider', 'wp-sell-services' ),
 			array( $this, 'render_wallet_provider_field' ),
 			'wpss_payouts',
-			'wpss_payouts_section'
+			'wpss_payouts_section',
+			array( 'label_for' => 'wpss_wallet_provider' )
 		);
 
 		add_settings_field(
@@ -3382,6 +3384,52 @@ class Settings {
 	 */
 	private function field_id( array $args ): string {
 		return (string) ( $args['id'] ?? $args['field'] );
+	}
+
+	/**
+	 * Give every single-control field its row title as its label.
+	 *
+	 * Core prints the row title as a <label for> only when the field passes label_for; almost none did, so
+	 * screen readers announced about 70 inputs with no name (Basecamp 10617818834). One pass after every
+	 * field is registered sets it for each renderer that draws one control. A checkbox already sits inside
+	 * its own label, and a group of controls has no single input to name.
+	 *
+	 * @since 2.1.0
+	 *
+	 * @return void
+	 */
+	public function label_single_controls(): void {
+		global $wp_settings_fields;
+
+		// Renderer => the arg its control id comes from (field_id() for the keyed ones, the option name for
+		// the ones that save a whole option).
+		$single = array(
+			'render_text_field'               => 'field',
+			'render_number_field'             => 'field',
+			'render_select_field'             => 'field',
+			'render_page_select_field'        => 'field',
+			'render_ecommerce_platform_field' => 'field',
+			'render_standalone_number_field'  => 'option',
+			'render_standalone_email_field'   => 'option',
+			'render_standalone_page_field'    => 'option',
+		);
+
+		foreach ( (array) $wp_settings_fields as $page => $sections ) {
+			if ( ! str_starts_with( (string) $page, 'wpss' ) ) {
+				continue;
+			}
+			foreach ( $sections as $section => $fields ) {
+				foreach ( $fields as $id => $field ) {
+					$callback = $field['callback'] ?? null;
+					$args     = (array) ( $field['args'] ?? array() );
+					$from     = is_array( $callback ) && $this === $callback[0] ? ( $single[ $callback[1] ] ?? '' ) : '';
+					if ( '' === $from || isset( $args['label_for'] ) || ! isset( $args[ $from ] ) ) {
+						continue;
+					}
+					$wp_settings_fields[ $page ][ $section ][ $id ]['args']['label_for'] = 'field' === $from ? $this->field_id( $args ) : (string) $args['option']; // phpcs:ignore WordPress.WP.GlobalVariablesOverride.Prohibited -- core's own registry, adding the key core reads.
+				}
+			}
+		}
 	}
 
 	/**

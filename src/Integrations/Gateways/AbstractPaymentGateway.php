@@ -764,4 +764,94 @@ abstract class AbstractPaymentGateway implements PaymentGatewayInterface {
 			: __( '%1$s refused these keys on %2$s, so buyers do not see it at checkout. Paste the keys again from your %1$s dashboard and save.', 'wp-sell-services' );
 		echo '<p class="wpss-gateway-keys wpss-gateway-keys--refused notice notice-error inline">' . esc_html( sprintf( $text, $this->get_name(), $when ) ) . '</p>';
 	}
+
+	/**
+	 * A gateway's settings rows: each row title labels its control.
+	 *
+	 * The one renderer for every gateway's settings table. Five gateways kept their own copy of the field
+	 * switch, and none tied the row title to its input, so screen readers read the keys, fees and titles
+	 * with no name (Basecamp 10617818834). The control id is "{option}-{key}", the id the secret field
+	 * renderer already uses.
+	 *
+	 * @since 2.1.0
+	 *
+	 * @param string               $option_name The gateway's option.
+	 * @param array<string, mixed> $settings    Its saved settings.
+	 * @param array<string, array> $fields      Field definitions: label, type (text, number, textarea,
+	 *                                          checkbox, password), description, default, step, min, max.
+	 * @return void
+	 */
+	protected function render_settings_rows( string $option_name, array $settings, array $fields ): void {
+		foreach ( $fields as $key => $field ) {
+			$id    = sanitize_html_class( $option_name . '-' . $key );
+			$type  = (string) ( $field['type'] ?? 'text' );
+			$label = (string) ( $field['label'] ?? '' );
+			echo '<tr><th scope="row">';
+			// A checkbox is named by the label wrapped around it.
+			echo 'checkbox' === $type ? esc_html( $label ) : '<label for="' . esc_attr( $id ) . '">' . esc_html( $label ) . '</label>';
+			echo '</th><td>';
+			$this->render_settings_control( $option_name, $id, (string) $key, $field, $settings[ $key ] ?? ( $field['default'] ?? '' ) );
+			if ( ! empty( $field['description'] ) ) {
+				echo '<p class="description">' . esc_html( $field['description'] ) . '</p>';
+			}
+			echo '</td></tr>';
+		}
+	}
+
+	/**
+	 * One gateway settings control.
+	 *
+	 * @param string $option_name The gateway's option.
+	 * @param string $id          Control id.
+	 * @param string $key         Field key.
+	 * @param array  $field       Field definition.
+	 * @param mixed  $value       Saved value.
+	 * @return void
+	 */
+	private function render_settings_control( string $option_name, string $id, string $key, array $field, $value ): void {
+		$name = $option_name . "[{$key}]";
+
+		switch ( $field['type'] ?? 'text' ) {
+			case 'checkbox':
+				printf(
+					'<label><input type="checkbox" id="%1$s" name="%2$s" value="1" %3$s> %4$s</label>',
+					esc_attr( $id ),
+					esc_attr( $name ),
+					checked( $value, '1', false ),
+					esc_html( (string) ( $field['label'] ?? '' ) )
+				);
+				break;
+
+			case 'password':
+				// Masked: the stored secret is never printed; an empty submit keeps it (Basecamp 9985175367).
+				do_action(
+					'wpss_render_secret_field',
+					array(
+						'option_name' => $option_name,
+						'field'       => $key,
+						'label'       => $field['label'] ?? '',
+					)
+				);
+				break;
+
+			case 'textarea':
+				printf( '<textarea id="%1$s" name="%2$s" rows="3" class="large-text">%3$s</textarea>', esc_attr( $id ), esc_attr( $name ), esc_textarea( (string) $value ) );
+				break;
+
+			case 'number':
+				printf(
+					'<input type="number" id="%1$s" name="%2$s" value="%3$s" class="small-text" step="%4$s"%5$s%6$s>',
+					esc_attr( $id ),
+					esc_attr( $name ),
+					esc_attr( (string) $value ),
+					esc_attr( (string) ( $field['step'] ?? '1' ) ),
+					isset( $field['min'] ) && '' !== $field['min'] ? ' min="' . esc_attr( (string) $field['min'] ) . '"' : '',
+					isset( $field['max'] ) && '' !== $field['max'] ? ' max="' . esc_attr( (string) $field['max'] ) . '"' : ''
+				);
+				break;
+
+			default:
+				printf( '<input type="text" id="%1$s" name="%2$s" value="%3$s" class="regular-text">', esc_attr( $id ), esc_attr( $name ), esc_attr( (string) $value ) );
+		}
+	}
 }

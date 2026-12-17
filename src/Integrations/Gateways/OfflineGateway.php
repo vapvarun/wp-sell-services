@@ -1189,17 +1189,7 @@ class OfflineGateway extends AbstractPaymentGateway {
 		$fields = $this->get_settings_fields();
 		?>
 		<table class="form-table">
-			<?php foreach ( $fields as $key => $field ) : ?>
-				<tr>
-					<th scope="row"><?php echo esc_html( $field['label'] ); ?></th>
-					<td>
-						<?php $this->render_field( $key, $field ); ?>
-						<?php if ( ! empty( $field['description'] ) ) : ?>
-							<p class="description"><?php echo esc_html( $field['description'] ); ?></p>
-						<?php endif; ?>
-					</td>
-				</tr>
-			<?php endforeach; ?>
+			<?php $this->render_settings_rows( self::OPTION_NAME, $this->settings, $fields ); ?>
 		</table>
 
 		<?php $this->render_methods_editor(); ?>
@@ -1307,62 +1297,6 @@ class OfflineGateway extends AbstractPaymentGateway {
 			<?php endfor; ?>
 		</table>
 		<?php
-	}
-
-	/**
-	 * Render a settings field.
-	 *
-	 * @param string $key   Field key.
-	 * @param array  $field Field config.
-	 * @return void
-	 */
-	private function render_field( string $key, array $field ): void {
-		$value   = $this->settings[ $key ] ?? ( $field['default'] ?? '' );
-		$name    = self::OPTION_NAME . "[{$key}]";
-		$min_val = $field['min'] ?? '';
-		$max_val = $field['max'] ?? '';
-
-		switch ( $field['type'] ) {
-			case 'checkbox':
-				?>
-				<label>
-					<input type="checkbox" name="<?php echo esc_attr( $name ); ?>" value="1" <?php checked( $value, '1' ); ?>>
-					<?php echo esc_html( $field['label'] ); ?>
-				</label>
-				<?php
-				break;
-
-			case 'textarea':
-				?>
-				<textarea name="<?php echo esc_attr( $name ); ?>" rows="3" class="large-text"><?php echo esc_textarea( $value ); ?></textarea>
-				<?php
-				break;
-
-			case 'editor':
-				wp_editor(
-					$value,
-					'wpss_offline_instructions',
-					array(
-						'textarea_name' => $name,
-						'textarea_rows' => 8,
-						'media_buttons' => false,
-						'teeny'         => true,
-						'quicktags'     => true,
-					)
-				);
-				break;
-
-			case 'number':
-				?>
-				<input type="number" name="<?php echo esc_attr( $name ); ?>" value="<?php echo esc_attr( $value ); ?>" class="small-text" <?php echo '' !== $min_val ? 'min="' . esc_attr( $min_val ) . '"' : ''; ?> <?php echo '' !== $max_val ? 'max="' . esc_attr( $max_val ) . '"' : ''; ?>>
-				<?php
-				break;
-
-			default:
-				?>
-				<input type="text" name="<?php echo esc_attr( $name ); ?>" value="<?php echo esc_attr( $value ); ?>" class="regular-text">
-				<?php
-		}
 	}
 
 	/**

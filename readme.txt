@@ -319,12 +319,14 @@ Full tax support: rates by country and state, invoices, a tax report, exempt buy
 * Fix      - A vendor no longer sees Contact me on their own service or seller card.
 * Fix      - The payment receipt and the admin Billed to card keep a gutter between their text and the card border.
 * Fix      - A suspended or unlisted vendor's service page no longer offers a buy button and is kept out of search results and sitemaps.
+* Fix      - Every settings field is named by its row title for screen readers, including each payment gateway's keys and fees.
 * Dev      - wpss_tax_quote() is the one tax formula and wpss_tax_settings() the one reader, shared with the other Wbcom plugins through the wbcom_tax_rules and wbcom_business_details options.
 * Dev      - New wpss_order_meta_sql() reads one order meta key in SQL; use it instead of LIKE on the meta text.
 * Dev      - New filter wpss_stripe_webhook_retry lets a Stripe webhook listener ask Stripe to resend an event it could not handle yet.
 * Dev      - New REST routes GET /orders/tax-report and PATCH /orders/{id}/billing, and new helpers wpss_is_test_sale() and wpss_test_sale_sql().
 * Dev      - The notification label and icon registry filter is now wpss_notification_type_registry, so it no longer shares a name with the Settings > Emails list, and the new wpss_notification_type_settings filter lets an add-on map its types to its own checkbox.
 * Dev      - New ServiceOrder::get_price_adjustment(), wpss_tax_settings() returns the invoice prefix, and the unused OrderRepository::get_vendor_tip_stats() is removed.
+* Dev      - Payment gateways draw their settings table through AbstractPaymentGateway::render_settings_rows(), replacing five private copies.
 * Compat   - Pro 2.1.0 keeps the tax inside the Stripe Connect application fee. Install both updates together.
 
 = 2.0.0 - November 2026 =
