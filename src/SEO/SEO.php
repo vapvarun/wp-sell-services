@@ -72,6 +72,7 @@ class SEO {
 
 		// Register hooks.
 		add_action( 'wp_head', [ $this, 'output_meta_tags' ], 1 );
+		add_filter( 'wp_robots', [ $this, 'service_robots' ] );
 		add_filter( 'document_title_parts', [ $this, 'modify_title' ] );
 		add_filter( 'get_canonical_url', [ $this, 'modify_canonical_url' ], 10, 2 );
 		add_action( 'wp_head', [ $this, 'output_open_graph' ], 5 );
@@ -239,15 +240,33 @@ class SEO {
 				esc_attr( $description )
 			);
 		}
+	}
 
-		// Robots meta.
-		$robots = $this->get_robots_meta( $service_id );
-		if ( $robots ) {
-			printf(
-				'<meta name="robots" content="%s" />' . "\n",
-				esc_attr( $robots )
-			);
+	/**
+	 * A service page's robots rule, added to core's one robots tag.
+	 *
+	 * This used to print a second robots tag beside core's (QA, Basecamp 10617827161).
+	 *
+	 * @since 2.1.0
+	 *
+	 * @param array<string, bool|string> $robots Core robots directives.
+	 * @return array<string, bool|string>
+	 */
+	public function service_robots( array $robots ): array {
+		if ( $this->has_active_seo_plugin() || ! is_singular( 'wpss_service' ) ) {
+			return $robots;
 		}
+
+		$rule = $this->get_robots_meta( (int) get_the_ID() );
+		if ( str_starts_with( $rule, 'noindex' ) ) {
+			$robots['noindex'] = true;
+			unset( $robots['max-image-preview'] );
+		}
+		if ( str_ends_with( $rule, 'nofollow' ) ) {
+			$robots['nofollow'] = true;
+		}
+
+		return $robots;
 	}
 
 	/**

@@ -47,9 +47,14 @@ $mapped  = static function () use ( $id ): bool {
 	return str_contains( $xml, '<loc>' . esc_url( get_permalink( $id ) ) . '</loc>' );
 };
 
+$contact = static fn( string $html ): bool => str_contains( $html, 'wpss-contact-btn' );
+$profile = static fn(): string => (string) wp_remote_retrieve_body( wp_remote_get( wpss_get_vendor_url( (int) $vendor->ID ), array( 'timeout' => 30 ) ) );
+
 $html = $page();
 $check( 'active seller: the buy button is live', $sells( $html ) );
+$check( 'active seller: Contact me is offered', $contact( $html ) );
 $check( 'active seller: the page is indexable', ! $noindex( $html ) );
+$check( '  in exactly one robots tag', 1 === preg_match_all( '/<meta name=[\'"]robots[\'"]/i', $html ) );
 $check( 'active seller: the service is in the sitemap', $mapped() );
 
 ( new VendorService() )->set_status( $vendor->ID, 'suspended', 'test' );
@@ -57,10 +62,24 @@ $html = $page();
 $check( 'suspended: no live buy button', ! $sells( $html ) );
 $check( 'suspended: a disabled button says why', str_contains( $html, 'wpss-order-btn--disabled' ) && str_contains( $html, 'This vendor is not taking new orders right now.' ) );
 $check( 'suspended: robots is noindex', $noindex( $html ) );
+$check( '  in exactly one robots tag', 1 === preg_match_all( '/<meta name=[\'"]robots[\'"]/i', $html ) );
 $check( 'suspended: the service leaves the sitemap', ! $mapped() );
+// The server refuses a message to a suspended seller, so no door offers one (QA nit on 10617827161).
+$check( 'suspended: no Contact me on the service page', ! $contact( $html ) );
 
 ( new VendorService() )->set_status( $vendor->ID, 'active', '' );
-$check( 'reactivated: the buy button is back', $sells( $page() ) );
+// A suspended account with a still-active vendor row: the profile renders, and the server refuses messages.
+update_user_meta( (int) $vendor->ID, 'wpss_account_status', 'suspended' );
+$html = $profile();
+$check( 'account suspended: the profile renders', str_contains( $html, 'wpss-profile-actions' ) );
+$check( 'account suspended: no Contact me on the profile', ! str_contains( $html, 'wpss-contact-btn' ) && ! str_contains( $html, 'Contact me' ) );
+delete_user_meta( (int) $vendor->ID, 'wpss_account_status' );
+$check( 'account back in standing: Contact me on the profile', str_contains( $profile(), 'wpss-contact-btn' ) || str_contains( $profile(), 'Contact me' ) );
+
+( new VendorService() )->set_status( $vendor->ID, 'active', '' );
+$html = $page();
+$check( 'reactivated: the buy button is back', $sells( $html ) );
+$check( 'reactivated: Contact me is back', $contact( $html ) );
 
 ServiceFactory::cleanup();
 UserFactory::cleanup();

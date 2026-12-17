@@ -460,9 +460,11 @@ do_action( 'wpss_before_service_packages', $service_id );
 				<span class="wpss-fav-toggle__label"><?php echo esc_html( $wpss_pkg_fav_label ); ?></span>
 			</button>
 			<?php // The same Contact Me button as the seller block and the vendor profile; it opens the contact modal. ?>
+			<?php if ( ! wpss_vendor_status_block( (int) $vendor_id ) ) : ?>
 			<button type="button" class="wpss-btn wpss-btn--outline wpss-btn--block wpss-contact-btn" data-vendor="<?php echo esc_attr( $vendor_id ); ?>">
 				<?php esc_html_e( 'Contact me', 'wp-sell-services' ); ?>
 			</button>
+			<?php endif; ?>
 		</div>
 	<?php endif; ?>
 </div>

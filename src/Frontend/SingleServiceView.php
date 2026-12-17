@@ -474,7 +474,8 @@ class SingleServiceView {
 
 					<?php // Opens a modal, it does not navigate - so a button, not an anchor with href="#" (Basecamp 10240020534). ?>
 					<?php // Never on the vendor's own service, as on their profile and the package sidebar (Basecamp 10585121293). ?>
-					<?php if ( get_current_user_id() !== (int) $vendor_id ) : ?>
+					<?php // Not for a vendor the server would refuse a message to (suspended, banned, rejected). ?>
+					<?php if ( get_current_user_id() !== (int) $vendor_id && ! wpss_vendor_status_block( (int) $vendor_id ) ) : ?>
 						<button type="button" class="wpss-btn wpss-btn--outline wpss-contact-btn"
 							data-vendor="<?php echo esc_attr( $vendor_id ); ?>">
 							<?php esc_html_e( 'Contact me', 'wp-sell-services' ); ?>
