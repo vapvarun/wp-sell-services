@@ -1602,13 +1602,13 @@ class OrderWorkflowManager {
 		// In minor units (the money rule). With no amount (the cancel path) the refund is what is still paid,
 		// never the whole total again after an earlier partial refund. With an amount, the event already counts
 		// it in the cumulative refunded, so what was paid before it is total minus the rest.
-		$currency      = (string) $order->currency;
-		$total_m       = wpss_amount_to_minor_units( (float) $order->total, $currency );
-		$cumulative_m  = wpss_amount_to_minor_units( wpss_get_order_refunded_amount( $order ), $currency );
-		$amount_m      = null === $amount ? 0 : wpss_amount_to_minor_units( $amount, $currency );
-		$remaining_m   = max( 0, null === $amount ? $total_m - $cumulative_m : $total_m - max( 0, $cumulative_m - $amount_m ) );
-		$refund_m      = ( $amount_m <= 0 || $amount_m > $remaining_m ) ? $remaining_m : $amount_m;
-		$is_partial    = null !== $amount && $cumulative_m < $total_m;
+		$currency     = (string) $order->currency;
+		$total_m      = wpss_amount_to_minor_units( (float) $order->total, $currency );
+		$cumulative_m = wpss_amount_to_minor_units( wpss_get_order_refunded_amount( $order ), $currency );
+		$amount_m     = null === $amount ? 0 : wpss_amount_to_minor_units( $amount, $currency );
+		$remaining_m  = max( 0, null === $amount ? $total_m - $cumulative_m : $total_m - max( 0, $cumulative_m - $amount_m ) );
+		$refund_m     = ( $amount_m <= 0 || $amount_m > $remaining_m ) ? $remaining_m : $amount_m;
+		$is_partial   = null !== $amount && $cumulative_m < $total_m;
 
 		if ( 0 === $refund_m ) {
 			return null; // Nothing left to refund.

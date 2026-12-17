@@ -330,11 +330,11 @@ class CheckoutIntentService {
 	 *
 	 * @since 1.7.1
 	 *
-	 * @param int   $service_id   Service ID (0 for a custom request with none).
-	 * @param float $subtotal     Package / proposal price (times quantity).
-	 * @param float $addons_total Add-ons total.
-	 * @param int   $vendor_id    Vendor, when the service cannot say (proposals).
-	 * @param int   $buyer_id     The buyer, whose billing address picks the rate; 0 is the current user.
+	 * @param int       $service_id   Service ID (0 for a custom request with none).
+	 * @param float     $subtotal     Package / proposal price (times quantity).
+	 * @param float     $addons_total Add-ons total.
+	 * @param int       $vendor_id    Vendor, when the service cannot say (proposals).
+	 * @param int       $buyer_id     The buyer, whose billing address picks the rate; 0 is the current user.
 	 * @param bool|null $inclusive True when the amounts already include the tax (an exact total), null for the setting.
 	 * @return array{subtotal:float,addons_total:float,tax:float,tax_rate:float,total:float,net:float,tax_included:bool,tax_label:string,tax_components:array<int, array<string, mixed>>,tax_country:string,tax_state:string}
 	 */
@@ -380,15 +380,15 @@ class CheckoutIntentService {
 	 * @param float       $amount     Amount the vendor quoted or the buyer tipped.
 	 * @param int         $service_id Parent order's service ID (0 for a custom request).
 	 * @param int         $vendor_id  Parent order's vendor.
-	 * @param object|null $parent     The parent order, whose terms are reused.
+	 * @param object|null $parent_order The parent order, whose terms are reused.
 	 * @return array{subtotal:float,total:float,tax_meta:array<string,mixed>}
 	 */
-	public static function price_sub_order( string $kind, float $amount, int $service_id, int $vendor_id, ?object $parent = null ): array {
-		$terms   = $parent ? wpss_get_order_tax( $parent ) : array( 'treatment' => '' );
+	public static function price_sub_order( string $kind, float $amount, int $service_id, int $vendor_id, ?object $parent_order = null ): array {
+		$terms   = $parent_order ? wpss_get_order_tax( $parent_order ) : array( 'treatment' => '' );
 		$taxable = ( 'tip' !== $kind || wpss_tips_are_taxed() ) && 'untaxed' !== $terms['treatment'];
 
 		if ( $taxable && 'taxed' === $terms['treatment'] ) {
-			$quote = wpss_tax_quote( $amount, (string) ( $parent->currency ?? '' ), array(), $terms['rate'], $terms['entered_gross'] ? null : $terms['included'], $terms['components'] );
+			$quote = wpss_tax_quote( $amount, (string) ( $parent_order->currency ?? '' ), array(), $terms['rate'], $terms['entered_gross'] ? null : $terms['included'], $terms['components'] );
 			$line  = array(
 				'tax'            => $quote['tax'],
 				'tax_rate'       => $quote['rate'],
@@ -400,7 +400,7 @@ class CheckoutIntentService {
 				'tax_state'      => $terms['state'],
 			);
 		} elseif ( $taxable ) {
-			$line = self::price_line( $service_id, $amount, 0.0, $vendor_id, (int) ( $parent->customer_id ?? 0 ) );
+			$line = self::price_line( $service_id, $amount, 0.0, $vendor_id, (int) ( $parent_order->customer_id ?? 0 ) );
 		} else {
 			$line = array(
 				'tax'            => 0.0,

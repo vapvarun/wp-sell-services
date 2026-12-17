@@ -146,7 +146,7 @@ function wpss_get_buyer_downloads( int $user_id, int $service_id = 0, int $limit
 	$table = $wpdb->prefix . 'wpss_orders';
 	// Narrowed by idx_customer first; the kind is a JSON key on those few rows.
 	$where = $wpdb->prepare(
-		"customer_id = %d AND payment_status IN ( 'paid', 'partially_refunded' ) AND status NOT IN ( 'cancelled', 'refunded' ) AND " . wpss_order_meta_sql( 'service_type' ) . " = %s", // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared
+		"customer_id = %d AND payment_status IN ( 'paid', 'partially_refunded' ) AND status NOT IN ( 'cancelled', 'refunded' ) AND " . wpss_order_meta_sql( 'service_type' ) . ' = %s', // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared
 		$user_id,
 		'digital'
 	);

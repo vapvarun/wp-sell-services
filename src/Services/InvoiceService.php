@@ -50,7 +50,14 @@ class InvoiceService {
 	 */
 	public function init(): void {
 		// Early, so the order-paid emails sent at the default priority already carry the number.
-		add_action( 'wpss_order_paid', array( self::class, 'assign' ), 5, 1 );
+		add_action(
+			'wpss_order_paid',
+			static function ( $order_id ): void {
+				self::assign( (int) $order_id );
+			},
+			5,
+			1
+		);
 		add_action( 'template_redirect', array( $this, 'maybe_render' ) );
 	}
 

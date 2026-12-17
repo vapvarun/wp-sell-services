@@ -661,7 +661,7 @@ function wpss_order_meta_sql( string $key, string $column = 'meta' ): string {
 }
 
 /**
- * wpss_is_test_sale() as a predicate on the orders table: true for a test sale.
+ * The SQL form of wpss_is_test_sale() on the orders table: true for a test sale.
  *
  * @since 2.1.0
  *

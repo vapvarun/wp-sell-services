@@ -120,7 +120,7 @@ add_action( 'wpss_loaded', function( $plugin ) {
 | `wpss_delivery_accepted` | `int $order_id` | `src/Services/DeliveryService.php:282` |
 | `wpss_revision_requested` | `int $order_id, string $reason` | `src/Services/DeliveryService.php:353` |
 | `wpss_requirements_submitted` | `int $order_id, array $field_data, array $attachments` | `src/Services/RequirementsService.php:561` |
-| `wpss_cancellation_requested` | `int $order_id, int $user_id, string $reason, string $note` | `src/Services/OrderService.php:1593` |
+| `wpss_cancellation_requested` | `int $order_id, int $user_id, string $reason, string $note` | `src/Services/OrderService.php:1602` |
 | `wpss_order_auto_refunded` | `int $order_id, object $order, mixed $refund_result` | `src/Services/OrderWorkflowManager.php:1816` |
 | `wpss_new_order_message` | `int $order_id, int $sender_id, string $content` (chat only; not deliveries or revision requests) | `src/Services/ConversationService.php:450` |
 
@@ -824,7 +824,7 @@ add_filter( 'wpss_settings_currencies', function( $currencies ) {
 
 | Filter | Parameters | File |
 |--------|-----------|------|
-| `wpss_order_status_transitions` | `$transitions, $from, $to` | `src/Services/OrderService.php:1213` |
+| `wpss_order_status_transitions` | `$transitions, $from, $to` | `src/Services/OrderService.php:1222` |
 | `wpss_commission_rate` | `$rate, $order, $vendor_id, $service_id` | `src/Services/CommissionService.php:480` |
 | `wpss_proposal_order_revisions` | `$revisions, $proposal, $request` | `src/Services/BuyerRequestService.php:1082` |
 | `wpss_max_order_quantity` | `$max` | `src/Checkout/CheckoutIntentService.php:298` |
@@ -912,9 +912,9 @@ add_filter( 'wpss_reign_hide_left_panel', '__return_false' );
 | `wpss_vendor_page_schema` | `$schema, $user_id` | `src/SEO/SchemaMarkup.php:414` |
 | `wpss_organization_schema` | `$schema` | `src/SEO/SchemaMarkup.php:445` |
 | `wpss_seo_integrations` | `array<string, SeoIntegrationInterface> $integrations` | `src/SEO/SEO.php:54` |
-| `wpss_open_graph_data` | `$data, $service_id` | `src/SEO/SEO.php:366` |
-| `wpss_sitemap_post_types` | `$post_types` | `src/SEO/SEO.php:428` |
-| `wpss_breadcrumbs` | `$breadcrumbs, $service_id` | `src/SEO/SEO.php:502` |
+| `wpss_open_graph_data` | `$data, $service_id` | `src/SEO/SEO.php:376` |
+| `wpss_sitemap_post_types` | `$post_types` | `src/SEO/SEO.php:438` |
+| `wpss_breadcrumbs` | `$breadcrumbs, $service_id` | `src/SEO/SEO.php:512` |
 | `wpss_notification_email_content` | `$content, $subject, $user_id, $data` | `src/Services/NotificationService.php:2442` |
 | `wpss_vendor_welcome_email_content` | `$content, $user, $platform_name` | `src/Services/NotificationService.php:1848` |
 | `wpss_admin_vendor_notification_content` | `$content, $user` | `src/Services/NotificationService.php:2003` |

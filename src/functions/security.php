@@ -652,8 +652,8 @@ function wpss_remove_ticked_secrets( $value, string $option ) {
 	if ( ! wp_verify_nonce( sanitize_key( wp_unslash( $_POST['_wpnonce'] ) ), $page . '-options' ) || ! current_user_can( 'manage_options' ) ) {
 		return $value;
 	}
-	$ticked = (array) wp_unslash( $_POST['wpss_remove_secret'][ $option ] );
-	foreach ( array_map( 'sanitize_key', $ticked ) as $field ) {
+	$ticked = array_map( 'sanitize_key', (array) wp_unslash( $_POST['wpss_remove_secret'][ $option ] ) );
+	foreach ( $ticked as $field ) {
 		if ( array_key_exists( $field, $value ) ) {
 			$value[ $field ] = '';
 		}

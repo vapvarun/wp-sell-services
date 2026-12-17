@@ -476,15 +476,24 @@ class OrderService {
 			$set[]  = "'$." . $key . "', JSON_EXTRACT( %s, '$' )";
 			$args[] = (string) wp_json_encode( $value );
 		}
-		$expr = "CASE WHEN meta IS NULL OR meta IN ('', '[]') THEN '{}' ELSE meta END";
-		$expr = $set ? 'JSON_SET( ' . $expr . ', ' . implode( ', ', $set ) . ' )' : $expr;
-		$expr = $remove ? 'JSON_REMOVE( ' . $expr . ', ' . implode( ', ', $remove ) . ' )' : $expr;
+		$expr   = "CASE WHEN meta IS NULL OR meta IN ('', '[]') THEN '{}' ELSE meta END";
+		$expr   = $set ? 'JSON_SET( ' . $expr . ', ' . implode( ', ', $set ) . ' )' : $expr;
+		$expr   = $remove ? 'JSON_REMOVE( ' . $expr . ', ' . implode( ', ', $remove ) . ' )' : $expr;
 		$args[] = $order_id;
 
 		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- keys are the fixed names above.
 		return false !== $wpdb->query( $wpdb->prepare( "UPDATE {$wpdb->prefix}wpss_orders SET meta = {$expr} WHERE id = %d", $args ) );
 	}
 
+	/**
+	 * Apply a refund to one order: move the money, then record the outcome.
+	 *
+	 * @param int                  $order_id Order ID.
+	 * @param float|null           $amount   Amount to refund; null for the full refundable amount.
+	 * @param string               $status   Order status after the refund.
+	 * @param array<string, mixed> $ctx Caller context (settled_at_rail and the like).
+	 * @return array<string, mixed> Outcome: ok, outcome, amount, status_after, gateway, message, retryable.
+	 */
 	private function apply_refund( int $order_id, ?float $amount, string $status, array $ctx ): array {
 		global $wpdb;
 

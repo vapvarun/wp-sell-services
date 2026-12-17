@@ -1204,6 +1204,32 @@
       "permission_callback": "WPSellServices\\API\\OrdersController::check_permissions",
       "object_id": false,
       "writes": false
+    },
+    "GET /wpss/v1/orders/tax-report": {
+      "audience": "admin",
+      "permission_callback": "wpss_rest_require_admin",
+      "object_id": false,
+      "writes": false
+    },
+    "PATCH /wpss/v1/orders/(?P<id>[\\d]+)/billing": {
+      "audience": "admin",
+      "permission_callback": "Closure",
+      "object_id": true,
+      "writes": true,
+      "reason": "manage_options or wpss_manage_orders: staff correct the buyer details on an issued invoice; recorded as a revision on the invoice."
+    },
+    "POST /wpss/v1/payments/quote": {
+      "audience": "public",
+      "permission_callback": "__return_true",
+      "object_id": true,
+      "writes": false,
+      "reason": "Guests check out, so the checkout total is quoted before sign-in. Saves nothing. The service id is priced by CheckoutIntentService::price_service_line(), which refuses an unpublished, paused or on-vacation service: verified over HTTP 2026-12-18, a draft service returns 409 wpss_service_unavailable. A new VAT number lookup is rate limited per user or IP."
+    },
+    "POST /wpss/v1/vendors/(?P<id>[\\d]+)/status": {
+      "audience": "admin",
+      "permission_callback": "WPSellServices\\API\\VendorsController::check_admin_permissions",
+      "object_id": true,
+      "writes": true
     }
   }
 }

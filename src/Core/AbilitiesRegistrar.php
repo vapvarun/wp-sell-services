@@ -76,6 +76,8 @@ class AbilitiesRegistrar {
 	 *
 	 * @param string               $name Ability name, e.g. 'wpss/start-order'.
 	 * @param array<string, mixed> $spec {
+	 *     What the ability is and which route it calls.
+	 *
 	 *     @type string $label       Label.
 	 *     @type string $description What it does, for an agent.
 	 *     @type string $route       Verb and wpss/v1 path, ids as {placeholders}: 'POST orders/{order_id}/start'.

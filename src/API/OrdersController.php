@@ -281,21 +281,21 @@ class OrdersController extends RestController {
 					'callback'            => array( $this, 'perform_action' ),
 					'permission_callback' => array( $this, 'check_action_permissions' ),
 					'args'                => array(
-						'id'     => array(
+						'id'          => array(
 							'description' => __( 'Order ID.', 'wp-sell-services' ),
 							'type'        => 'integer',
 							'required'    => true,
 						),
-						'action' => array(
+						'action'      => array(
 							'description' => __( 'Action to perform.', 'wp-sell-services' ),
 							'type'        => 'string',
 							'required'    => true,
 						),
-						'reason'  => array(
+						'reason'      => array(
 							'description' => __( 'Reason for action (required for reject, cancel, dispute).', 'wp-sell-services' ),
 							'type'        => 'string',
 						),
-						'message' => array(
+						'message'     => array(
 							'description' => __( 'deliver only: the delivery note. A delivery needs a note or files.', 'wp-sell-services' ),
 							'type'        => 'string',
 						),
@@ -307,7 +307,7 @@ class OrdersController extends RestController {
 							'description' => __( 'dispute only: what happened. Defaults to the reason.', 'wp-sell-services' ),
 							'type'        => 'string',
 						),
-						'amount' => array(
+						'amount'      => array(
 							'description' => __( 'assign-refund only: part of the waiting refund to assign to this order.', 'wp-sell-services' ),
 							'type'        => 'number',
 						),
@@ -564,12 +564,12 @@ class OrdersController extends RestController {
 		}
 		$report = array();
 		foreach ( \WPSellServices\Services\TaxReportService::report( $bounds[0], $bounds[1] ) as $currency => $data ) {
-			$amount = static fn( int $minor ): float => wpss_amount_from_minor_units( $minor, (string) $currency );
+			$amount   = static fn( int $minor ): float => wpss_amount_from_minor_units( $minor, (string) $currency );
 			$report[] = array(
 				'currency' => $currency,
 				'totals'   => array(
-					'sales'        => $data['totals']['sales'],
-					'refunds'      => $data['totals']['refunds'],
+					'sales'              => $data['totals']['sales'],
+					'refunds'            => $data['totals']['refunds'],
 					'net'                => $amount( $data['totals']['net'] ),
 					'tax'                => $amount( $data['totals']['tax'] ),
 					'refunded_tax'       => $amount( $data['totals']['refunded_tax'] ),
@@ -580,15 +580,15 @@ class OrdersController extends RestController {
 				'taxes'    => array_values(
 					array_map(
 						static fn( array $r ): array => array(
-							'country'      => $r['country'],
-							'state'        => $r['state'],
-							'name'         => $r['name'],
-							'rate'         => $r['rate'],
-							'sales'        => $r['count'],
-							'taxable'      => $amount( $r['taxable'] ),
-							'tax'          => $amount( $r['tax'] ),
-							'refunded_tax' => $amount( $r['refunded'] ),
-							'tax_due'      => $amount( $r['tax'] - $r['refunded'] ),
+							'country'            => $r['country'],
+							'state'              => $r['state'],
+							'name'               => $r['name'],
+							'rate'               => $r['rate'],
+							'sales'              => $r['count'],
+							'taxable'            => $amount( $r['taxable'] ),
+							'tax'                => $amount( $r['tax'] ),
+							'refunded_tax'       => $amount( $r['refunded'] ),
+							'tax_due'            => $amount( $r['tax'] - $r['refunded'] ),
 							// The exact figures: floats can print as 4.3300000000000001 on some hosts.
 							'taxable_minor'      => $r['taxable'],
 							'tax_minor'          => $r['tax'],
@@ -1809,7 +1809,7 @@ class OrdersController extends RestController {
 			// One currency for the whole row, so the minor units are added
 			// alongside the floats rather than through wpss_rest_money() -
 			// that would repeat the shared 'currency' key three times.
-			$row_currency    = (string) $row->currency;
+			$row_currency = (string) $row->currency;
 			// The one earnings reader (refunds take their share off); null while no split is recorded.
 			$money           = wpss_get_order_revenue( $row );
 			$vendor_earnings = isset( $row->vendor_earnings ) ? (float) $money->vendor_earnings : null;

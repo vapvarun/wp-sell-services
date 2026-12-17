@@ -133,7 +133,7 @@ class PersonalData {
 	 * @return array<string, array<string, mixed>>
 	 */
 	public function register_eraser( array $erasers ): array {
-		$erasers['wp-sell-services'] = array(
+		$erasers['wp-sell-services']        = array(
 			'eraser_friendly_name' => __( 'Marketplace activity', 'wp-sell-services' ),
 			'callback'             => array( $this, 'erase' ),
 		);
@@ -474,7 +474,7 @@ class PersonalData {
 			),
 			'billing'          => array(
 				'label'  => __( 'Marketplace billing addresses', 'wp-sell-services' ),
-				'sql'    => "SELECT id, order_number, " . wpss_order_meta_sql( 'invoice_number' ) . " AS invoice_number, billing_address FROM {$p}orders WHERE customer_id = %d AND billing_address IS NOT NULL AND billing_address <> '' ORDER BY id DESC",
+				'sql'    => 'SELECT id, order_number, ' . wpss_order_meta_sql( 'invoice_number' ) . " AS invoice_number, billing_address FROM {$p}orders WHERE customer_id = %d AND billing_address IS NOT NULL AND billing_address <> '' ORDER BY id DESC",
 				'params' => 1,
 				'fields' => array(
 					'order_number'    => __( 'Order number', 'wp-sell-services' ),

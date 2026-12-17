@@ -938,14 +938,14 @@ function wpss_sort_payment_methods( array $gateways ): array {
 function wpss_payment_method_rows(): array {
 	$currency = wpss_get_currency();
 	$labels   = array(
-		'off'         => __( 'Off', 'wp-sell-services' ),
-		'needs_setup' => __( 'Needs setup', 'wp-sell-services' ),
+		'off'            => __( 'Off', 'wp-sell-services' ),
+		'needs_setup'    => __( 'Needs setup', 'wp-sell-services' ),
 		'keys_refused'   => __( 'Keys refused', 'wp-sell-services' ),
 		'keys_unchecked' => __( 'Keys not checked, save again', 'wp-sell-services' ),
 		/* translators: %s: currency code */
-		'currency'    => sprintf( __( 'Does not take %s', 'wp-sell-services' ), $currency ),
-		'test'        => __( 'Test mode', 'wp-sell-services' ),
-		'live'        => __( 'Ready', 'wp-sell-services' ),
+		'currency'       => sprintf( __( 'Does not take %s', 'wp-sell-services' ), $currency ),
+		'test'           => __( 'Test mode', 'wp-sell-services' ),
+		'live'           => __( 'Ready', 'wp-sell-services' ),
 	);
 	$rows     = array();
 
@@ -958,7 +958,7 @@ function wpss_payment_method_rows(): array {
 		// The saved switch, not is_enabled(): Stripe and PayPal also need their keys to count as on.
 		$saved  = (array) get_option( $card['option_group'], array() );
 		$on     = ! empty( $saved['enabled'] );
-		$keys   = (string) ( $saved[ 'verified_' . ( empty( $card['test_mode'] ) ? 'live' : 'test' ) ] ?? '' ); // AbstractPaymentGateway::check_keys().
+		$keys   = (string) ( $saved[ 'verified_' . ( empty( $card['test_mode'] ) ? 'live' : 'test' ) ] ?? '' ); // Flag written by the gateway's key check.
 		$status = match ( true ) {
 			! $on                                      => 'off',
 			'0' === $keys                              => 'keys_refused',

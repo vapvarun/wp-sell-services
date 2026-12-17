@@ -3387,7 +3387,7 @@ class Settings {
 	 * A field's HTML id: its own 'id' arg when two options share a field key (both say
 	 * 'enabled'), else the key, so existing ids and the labels that point at them keep working.
 	 *
-	 * @param array $args Field args.
+	 * @param array<string, mixed> $args Field args.
 	 * @return string
 	 */
 	private function field_id( array $args ): string {
@@ -3503,7 +3503,7 @@ class Settings {
 		$prefix_hint = isset( $args['prefix'] ) ? (string) $args['prefix'] : '';
 		$input_name  = (string) ( $args['name'] ?? $option_name . '[' . $field . ']' );
 		// Gateways share key names (Stripe and Razorpay both have webhook_secret), so the default id names the option too.
-		$input_id    = (string) ( $args['id'] ?? sanitize_html_class( $option_name . '-' . $field ) );
+		$input_id = (string) ( $args['id'] ?? sanitize_html_class( $option_name . '-' . $field ) );
 
 		// Supplied by wp-config.php: nothing to type here, and a save never stores it.
 		$constant = wpss_secret_constant( $option_name, $field );
@@ -4403,7 +4403,7 @@ class Settings {
 				add_settings_error( 'wpss_general', $currency->get_error_code(), $currency->get_error_message() . ' ' . __( 'The previous currency was kept.', 'wp-sell-services' ) );
 			} else {
 				$sanitized['currency'] = $currency;
-				$old = wpss_get_currency();
+				$old                   = wpss_get_currency();
 				if ( $currency !== $old ) {
 					self::$currency_changed_from = $old;
 					// Places equal to the old currency's own were never customised: let them follow the new one

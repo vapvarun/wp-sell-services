@@ -156,7 +156,11 @@ function wpss_seller_country(): string {
  */
 function wpss_tax_shared_with_plugins(): array {
 	$names = array();
-	foreach ( array( 'LEARNOMY_VERSION' => 'Learnomy', 'BUDDYNEXT_VERSION' => 'BuddyNext', 'WPCP_VERSION' => 'ConnectPress' ) as $constant => $name ) {
+	foreach ( array(
+		'LEARNOMY_VERSION'  => 'Learnomy',
+		'BUDDYNEXT_VERSION' => 'BuddyNext',
+		'WPCP_VERSION'      => 'ConnectPress',
+	) as $constant => $name ) {
 		if ( defined( $constant ) ) {
 			$names[] = $name;
 		}

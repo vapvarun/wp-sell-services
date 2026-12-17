@@ -18,12 +18,12 @@ use WPSellServices\Services\InvoiceService;
 
 defined( 'ABSPATH' ) || exit;
 
-$wpss_currency  = (string) $wpss_order->currency;
-$wpss_seller    = InvoiceService::seller( $wpss_order );
-$wpss_buyer     = InvoiceService::buyer( $wpss_order );
-$wpss_tax_info  = wpss_get_order_tax( $wpss_order );
-$wpss_tax_rows  = wpss_order_tax_rows( $wpss_order );
-$wpss_items     = $wpss_order->get_items();
+$wpss_currency = (string) $wpss_order->currency;
+$wpss_seller   = InvoiceService::seller( $wpss_order );
+$wpss_buyer    = InvoiceService::buyer( $wpss_order );
+$wpss_tax_info = wpss_get_order_tax( $wpss_order );
+$wpss_tax_rows = wpss_order_tax_rows( $wpss_order );
+$wpss_items    = $wpss_order->get_items();
 // The first line is the service bought, with its package beneath: "Logo design", "Basic".
 if ( $wpss_items ) {
 	$wpss_items[0]['description'] = trim( $wpss_items[0]['name'] . ( '' !== $wpss_items[0]['description'] ? ', ' . $wpss_items[0]['description'] : '' ) );
@@ -35,13 +35,13 @@ $wpss_paid_at   = $wpss_order->paid_at ? $wpss_order->paid_at->format( 'Y-m-d H:
 $wpss_gap       = $wpss_order->get_price_adjustment(); // The same Discount row as the order page and the emails.
 $wpss_refunded  = wpss_get_order_refunded_amount( $wpss_order );
 
-$wpss_place = static function ( array $who, string $prefix ) use ( $wpss_countries ): array {
+$wpss_place        = static function ( array $who, string $prefix ) use ( $wpss_countries ): array {
 	$country = (string) ( $who[ $prefix . 'country' ] ?? '' );
 	$state   = (string) ( $who[ $prefix . 'state' ] ?? '' );
 	$states  = '' !== $country ? wpss_get_country_states( $country ) : array();
 	// "Vancouver, British Columbia V5K 0A1": the city, then the state and postcode.
-	$region  = trim( implode( ' ', array_filter( array( $states[ $state ] ?? $state, $who[ $prefix . 'postcode' ] ?? '' ) ) ) );
-	$city    = implode( ', ', array_filter( array( $who[ $prefix . 'city' ] ?? '', $region ) ) );
+	$region = trim( implode( ' ', array_filter( array( $states[ $state ] ?? $state, $who[ $prefix . 'postcode' ] ?? '' ) ) ) );
+	$city   = implode( ', ', array_filter( array( $who[ $prefix . 'city' ] ?? '', $region ) ) );
 
 	return array_values( array_filter( array( $who[ $prefix . 'address_1' ] ?? '', $who[ $prefix . 'address_2' ] ?? '', $city, $wpss_countries[ $country ] ?? $country ) ) );
 };
@@ -56,6 +56,7 @@ $wpss_buyer_name   = trim( ( $wpss_buyer['billing_first_name'] ?? '' ) . ' ' . (
 	<meta name="robots" content="noindex, nofollow">
 	<?php /* translators: %s: invoice number */ ?>
 	<title><?php echo esc_html( sprintf( __( 'Invoice %s', 'wp-sell-services' ), InvoiceService::label( $wpss_order ) ) ); ?></title>
+	<?php // phpcs:ignore WordPress.WP.EnqueuedResources.NonEnqueuedStylesheet -- a standalone printable page, rendered without wp_head(). ?>
 	<link rel="stylesheet" href="<?php echo esc_url( WPSS_PLUGIN_URL . 'assets/css/invoice.min.css?ver=' . WPSS_VERSION ); ?>">
 </head>
 <body>
@@ -188,6 +189,7 @@ $wpss_buyer_name   = trim( ( $wpss_buyer['billing_first_name'] ?? '' ) . ' ' . (
 
 	<p class="wpss-invoice__print"><button type="button" data-wpss-invoice-print><?php esc_html_e( 'Print / save as PDF', 'wp-sell-services' ); ?></button></p>
 </main>
+<?php // phpcs:ignore WordPress.WP.EnqueuedResources.NonEnqueuedScript -- a standalone printable page, rendered without wp_footer(). ?>
 <script src="<?php echo esc_url( WPSS_PLUGIN_URL . 'assets/js/invoice.min.js?ver=' . WPSS_VERSION ); ?>"></script>
 </body>
 </html>

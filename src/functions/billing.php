@@ -56,10 +56,10 @@ function wpss_get_billing_fields(): array {
 	$tax = wpss_tax_settings();
 	$eu  = ! empty( $tax['enabled'] ) && in_array( wpss_seller_country(), wpss_eu_countries(), true );
 	if ( ! empty( $tax['enabled'] ) && ( ! empty( $tax['rules'] ) || $eu ) ) {
-		$need = array( 'billing_country' => true )
+		$need   = array( 'billing_country' => true )
 			+ ( wpss_tax_state_rule_countries() ? array( 'billing_state' => true ) : array() )
 			+ ( $eu ? array( 'billing_gst' => true ) : array() );
-		$all  = $fields;
+		$all    = $fields;
 		$fields = array();
 		foreach ( wpss_get_all_billing_field_definitions() as $key => $definition ) {
 			if ( isset( $all[ $key ] ) ) {
