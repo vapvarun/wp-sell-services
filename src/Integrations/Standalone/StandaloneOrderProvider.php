@@ -484,7 +484,7 @@ class StandaloneOrderProvider implements OrderProviderInterface {
 		if ( $result ) {
 			// A sandbox sale is no sale: frozen now, so it never gets an invoice number or counts in the tax report.
 			$gateway = wpss()->get_payment_gateway( (string) $payment_method );
-			if ( $gateway && method_exists( $gateway, 'is_test_mode' ) && $gateway->is_test_mode() ) {
+			if ( $gateway && \WPSellServices\Integrations\Gateways\AbstractPaymentGateway::gateway_in_test_mode( $gateway ) ) {
 				\WPSellServices\Services\OrderService::write_meta_keys( $order_id, array( 'test_mode' => true ) );
 			}
 			// Numbered before the status hooks below send the paid emails, so they print the same number as the page.
