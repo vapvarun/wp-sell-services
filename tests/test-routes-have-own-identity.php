@@ -101,6 +101,11 @@ $parts = apply_filters( 'document_title_parts', array( 'title' => 'Dashboard' ) 
 $check( 'dashboard section: core title names the section', 'Favorites' === ( $parts['title'] ?? '' ), (string) ( $parts['title'] ?? '' ) );
 $check( '  and so do Yoast, Rank Math and AIOSEO', str_starts_with( (string) apply_filters( 'wpseo_title', 'Dashboard' ), 'Favorites' ) && str_starts_with( (string) apply_filters( 'rank_math/frontend/title', 'Dashboard' ), 'Favorites' ) && str_starts_with( (string) apply_filters( 'aioseo_title', 'Dashboard' ), 'Favorites' ), (string) apply_filters( 'wpseo_title', 'Dashboard' ) );
 $check( '  and the canonical is left to the page', 'http://x/dashboard/' === apply_filters( 'wpseo_canonical', 'http://x/dashboard/' ) );
+// A page with [wpss_post_request] borrows the dashboard's CSS but keeps its own title (10618706824).
+$request_page = (int) wp_insert_post( array( 'post_type' => 'page', 'post_status' => 'publish', 'post_title' => 'QA-RFT Post a request', 'post_content' => '[wpss_post_request]' ) );
+$GLOBALS['post'] = get_post( $request_page ); // phpcs:ignore WordPress.WP.GlobalVariablesOverride.Prohibited
+$check( '  a Post a request page is not given a dashboard section title', '' === ( new \WPSellServices\Frontend\UnifiedDashboard() )->current_section_title() );
+wp_delete_post( $request_page, true );
 wp_set_current_user( 0 );
 unset( $GLOBALS['post'] );
 

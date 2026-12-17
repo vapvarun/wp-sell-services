@@ -103,7 +103,10 @@ class UnifiedDashboard {
 	 * @return string
 	 */
 	public function current_section_title(): string {
-		if ( ! is_user_logged_in() || ! $this->is_dashboard_page() ) {
+		// Only a page that renders the dashboard: is_dashboard_page() also matches [wpss_post_request], which
+		// borrows the dashboard's CSS but keeps its own title (10618706824).
+		$content = (string) ( $GLOBALS['post']->post_content ?? '' );
+		if ( ! is_user_logged_in() || ! ( has_shortcode( $content, 'wpss_dashboard' ) || has_shortcode( $content, 'wpss_account' ) ) ) {
 			return '';
 		}
 
