@@ -4110,41 +4110,28 @@ a.wpss-back-link:focus {
 	align-items: stretch;
 }
 
-.wpss-services-grid.wpss-columns-2,
-.wpss-categories-grid.wpss-columns-2 { grid-template-columns: repeat(2, 1fr); }
-.wpss-services-grid.wpss-columns-3,
-.wpss-categories-grid.wpss-columns-3 { grid-template-columns: repeat(3, 1fr); }
-.wpss-services-grid.wpss-columns-4,
-.wpss-categories-grid.wpss-columns-4 { grid-template-columns: repeat(4, 1fr); }
-.wpss-services-grid.wpss-columns-5,
-.wpss-categories-grid.wpss-columns-5 { grid-template-columns: repeat(5, 1fr); }
+/* columns="" is the most a row holds; each column keeps at least 220px of the grid's OWN width,
+   so a narrow content column or sidebar gets fewer, readable cards at any viewport. */
+.wpss-columns-2 { --wpss-cols: 2; }
+.wpss-columns-3 { --wpss-cols: 3; }
+.wpss-columns-4 { --wpss-cols: 4; }
+.wpss-columns-5 { --wpss-cols: 5; }
+
+.wpss-services-grid[class*="wpss-columns-"],
+.wpss-categories-grid[class*="wpss-columns-"] {
+	grid-template-columns: repeat(auto-fill, minmax(max(min(var(--wpss-col-min, 220px), 100%), calc((100% - (var(--wpss-cols) - 1) * 1.5rem) / var(--wpss-cols))), 1fr));
+}
 
 @media (max-width: 782px) {
-	.wpss-services-grid,
-	.wpss-services-grid.wpss-columns-2,
-	.wpss-services-grid.wpss-columns-3,
-	.wpss-services-grid.wpss-columns-4,
-	.wpss-services-grid.wpss-columns-5,
-	.wpss-categories-grid,
-	.wpss-categories-grid.wpss-columns-2,
-	.wpss-categories-grid.wpss-columns-3,
-	.wpss-categories-grid.wpss-columns-4,
-	.wpss-categories-grid.wpss-columns-5 {
+	.wpss-services-grid:not([class*="wpss-columns-"]),
+	.wpss-categories-grid:not([class*="wpss-columns-"]) {
 		grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
 	}
 }
 
 @media (max-width: 480px) {
-	.wpss-services-grid,
-	.wpss-services-grid.wpss-columns-2,
-	.wpss-services-grid.wpss-columns-3,
-	.wpss-services-grid.wpss-columns-4,
-	.wpss-services-grid.wpss-columns-5,
-	.wpss-categories-grid,
-	.wpss-categories-grid.wpss-columns-2,
-	.wpss-categories-grid.wpss-columns-3,
-	.wpss-categories-grid.wpss-columns-4,
-	.wpss-categories-grid.wpss-columns-5 {
+	.wpss-services-grid:not([class*="wpss-columns-"]),
+	.wpss-categories-grid:not([class*="wpss-columns-"]) {
 		grid-template-columns: minmax(0, 1fr);
 	}
 }

@@ -333,6 +333,8 @@ Full tax support: rates by country and state, invoices, a tax report, exempt buy
 * Fix      - The Featured Services block draws the same service card as every other listing, so card hooks, theme overrides, favourites and the Show rating and Show price toggles apply there too.
 * Fix      - Featured Services sizes its cards from the block's own width, so a narrow content column shows fewer, readable cards, fewer services fill the row, and the arrows and dots hide when there is nothing to page through.
 * Fix      - A card's Featured label and category sit side by side in one row instead of on top of each other.
+* Fix      - The last page of the Featured Services carousel shows the last full set of cards instead of one card and empty space.
+* Fix      - Service grids and category grids, as blocks or shortcodes, size their columns from their own width, so a narrow content column gets fewer, readable cards and category names no longer break mid-word.
 * Fix      - Service cards in a row end level with the price at the bottom, and a narrow card wraps its rating and delivery time instead of cutting them off.
 * Fix      - A buyer's offline payment receipts are in the personal data export, and erasing the buyer keeps the receipt for the accounts with the payment reference blanked and deletes the uploaded proof file.
 * Fix      - Deleting an order's data also removes its payment receipt records, not only their files.

@@ -88,25 +88,27 @@
 	color: var(--wpss-block-star);
 }
 
-/* Grid Columns */
-.wpss-grid-cols-2 .wpss-services-grid,
-.wpss-grid-cols-2 .wpss-categories-list {
-	grid-template-columns: repeat(2, minmax(0, 1fr));
+/* Grid Columns: the block's Columns is the most a row holds; each column keeps at least 220px
+   of the block's own width (same rule as .wpss-columns-N in frontend.css). */
+.wpss-grid-cols-2 {
+	--wpss-cols: 2;
 }
 
-.wpss-grid-cols-3 .wpss-services-grid,
-.wpss-grid-cols-3 .wpss-categories-list {
-	grid-template-columns: repeat(3, minmax(0, 1fr));
+.wpss-grid-cols-3 {
+	--wpss-cols: 3;
 }
 
-.wpss-grid-cols-4 .wpss-services-grid,
-.wpss-grid-cols-4 .wpss-categories-list {
-	grid-template-columns: repeat(4, minmax(0, 1fr));
+.wpss-grid-cols-4 {
+	--wpss-cols: 4;
 }
 
-.wpss-grid-cols-5 .wpss-services-grid,
-.wpss-grid-cols-5 .wpss-categories-list {
-	grid-template-columns: repeat(5, minmax(0, 1fr));
+.wpss-grid-cols-5 {
+	--wpss-cols: 5;
+}
+
+[class*="wpss-grid-cols-"] .wpss-services-grid,
+[class*="wpss-grid-cols-"] .wpss-categories-list {
+	grid-template-columns: repeat(auto-fill, minmax(max(min(var(--wpss-col-min, 220px), 100%), calc((100% - (var(--wpss-cols) - 1) * 1.5rem) / var(--wpss-cols))), 1fr));
 }
 
 /* Pagination */
@@ -446,7 +448,7 @@
 .wpss-category-content {
 	flex: 1;
 	min-width: 0;
-	overflow-wrap: anywhere;
+	overflow-wrap: break-word;
 }
 
 .wpss-category-name {
@@ -1082,26 +1084,7 @@
    Responsive Styles
    ========================================================================== */
 
-@media screen and (max-width: 1024px) {
-	.wpss-grid-cols-5 .wpss-services-grid,
-	.wpss-grid-cols-5 .wpss-categories-list {
-		grid-template-columns: repeat(4, minmax(0, 1fr));
-	}
-}
-
 @media screen and (max-width: 768px) {
-	.wpss-grid-cols-4 .wpss-services-grid,
-	.wpss-grid-cols-4 .wpss-categories-list,
-	.wpss-grid-cols-5 .wpss-services-grid,
-	.wpss-grid-cols-5 .wpss-categories-list {
-		grid-template-columns: repeat(2, minmax(0, 1fr));
-	}
-
-	.wpss-grid-cols-3 .wpss-services-grid,
-	.wpss-grid-cols-3 .wpss-categories-list {
-		grid-template-columns: repeat(2, minmax(0, 1fr));
-	}
-
 	.wpss-search-fields {
 		flex-direction: column;
 	}
@@ -1136,17 +1119,6 @@
 }
 
 @media screen and (max-width: 480px) {
-	.wpss-grid-cols-2 .wpss-services-grid,
-	.wpss-grid-cols-3 .wpss-services-grid,
-	.wpss-grid-cols-4 .wpss-services-grid,
-	.wpss-grid-cols-5 .wpss-services-grid,
-	.wpss-grid-cols-2 .wpss-categories-list,
-	.wpss-grid-cols-3 .wpss-categories-list,
-	.wpss-grid-cols-4 .wpss-categories-list,
-	.wpss-grid-cols-5 .wpss-categories-list {
-		grid-template-columns: minmax(0, 1fr);
-	}
-
 	.wpss-carousel-arrow {
 		display: none;
 	}

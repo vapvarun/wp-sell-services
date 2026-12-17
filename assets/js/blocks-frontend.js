@@ -241,7 +241,9 @@
 		this.currentSlide = index;
 
 		const slideWidth = this.$slideItems.first().outerWidth(true);
-		const offset = -(index * this.slidesPerView * slideWidth);
+		// The last page stops at the last full view, so it shows the last N cards, not one and blanks.
+		const maxStep = Math.max(0, this.slideCount - this.slidesPerView);
+		const offset = -(Math.min(index * this.slidesPerView, maxStep) * slideWidth);
 
 		this.$slides.css('transform', 'translateX(' + offset + 'px)');
 
