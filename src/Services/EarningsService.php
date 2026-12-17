@@ -940,6 +940,10 @@ class EarningsService {
 			}
 		}
 
+		// Store what is checked: the amount in whole minor units, so 28050.904 against 28050.90 is
+		// 28050.90, never a fraction the ledger can go below zero by (Basecamp 10618431846).
+		$amount = wpss_amount_from_minor_units( wpss_amount_to_minor_units( $amount ) );
+
 		$min_withdrawal = self::get_min_withdrawal_amount();
 		// In minor units: the balance is a float difference (0.30 less 0.10 is 0.19999999999999998).
 		if ( wpss_amount_to_minor_units( $amount ) < wpss_amount_to_minor_units( $min_withdrawal ) ) {

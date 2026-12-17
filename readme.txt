@@ -288,6 +288,8 @@ Full tax support: rates by country and state, invoices, a tax report, exempt buy
 * Improve  - Analytics revenue, the tax report and invoices leave test sales out, while vendor earnings still count them so a test order can be walked to a payout.
 * Improve  - Order exports and the vendor sales CSV include the tax, and Kuwaiti dinar tax rounds to the 10-fils step.
 * Improve  - The profile State field is a list wherever the country's states are known.
+* Fix      - A withdrawal stores the amount in whole cents, so a request a fraction over the balance can no longer leave the vendor owing.
+* Fix      - A partial refund before completion keeps the commission split the order locked at payment, including a filtered commission base.
 * Fix      - The REST earnings summary includes pending_clearance, the "Clearing from open orders" figure the dashboard shows.
 * Fix      - The vendor's portfolio preview in the dashboard shows every image of a project, the same view buyers get on the profile, and has no arrows to nowhere.
 * Fix      - The Messages item in the dashboard sidebar shows the unread message count, like Notifications.

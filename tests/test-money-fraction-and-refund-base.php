@@ -1,0 +1,87 @@
+<?php
+/**
+ * Money edges from the 2.1.0 fix audit (Basecamp 10618431846).
+ *
+ * 1. A withdrawal stores the amount it was checked at: whole minor units, never a fraction over the balance.
+ * 2. A partial refund nets the split the order locked (fee + earnings), so a filtered
+ *    wpss_commission_base_amount is honoured, not rebuilt from the unfiltered base.
+ * 3. A Stripe Connect refund sends reverse_transfer and refund_application_fee true, and the
+ *    wpss_stripe_refund_args filter can turn the fee refund off.
+ *
+ * The withdrawal row is written through the private writer only (no mail, notification or audit row)
+ * and deleted at the end.
+ *
+ * Run: wp eval-file wp-content/plugins/wp-sell-services/tests/test-money-fraction-and-refund-base.php
+ *
+ * @package WPSellServices\Tests
+ */
+
+global $wpdb;
+
+$fails = 0;
+$check = static function ( string $label, bool $ok ) use ( &$fails ): void {
+	echo ( $ok ? 'PASS ' : 'FAIL ' ) . $label . "\n";
+	$fails += $ok ? 0 : 1;
+};
+
+// 1. Withdrawal fraction.
+$vendor = get_user_by( 'login', 'wpss_vendor_maya' );
+if ( $vendor ) {
+	$service   = new \WPSellServices\Services\EarningsService();
+	$available = (float) $service->get_summary( $vendor->ID )['available_balance'];
+	$writer    = new ReflectionMethod( $service, 'write_withdrawal' );
+	$writer->setAccessible( true );
+	$result = $writer->invoke( $service, $vendor->ID, $available + 0.004, '', array(), false );
+	$id     = (int) ( $result['withdrawal_id'] ?? 0 );
+	if ( $id ) {
+		$stored = (string) $wpdb->get_var( $wpdb->prepare( "SELECT amount FROM {$wpdb->prefix}wpss_withdrawals WHERE id = %d", $id ) );
+		$wpdb->delete( $wpdb->prefix . 'wpss_withdrawals', array( 'id' => $id ) );
+		$check( "withdrawal of balance + 0.004 stores the balance ({$stored})", wpss_amount_to_minor_units( (float) $stored ) === wpss_amount_to_minor_units( $available ) && abs( (float) $stored - $available ) < 0.0001 );
+		$check( 'returned amount has no fraction', abs( (float) $result['amount'] - $available ) < 0.0001 );
+	} else {
+		$check( 'withdrawal written (' . ( $result['code'] ?? '?' ) . ')', false );
+	}
+} else {
+	echo "SKIP no demo vendor\n";
+}
+
+// 2. Partial refund nets the locked split.
+$order = (object) array(
+	'total'           => 100.0,
+	'refunded_amount' => 50.0,
+	'commission_rate' => 10.0,
+	'platform_fee'    => 8.0,  // A site filtered the base 100 down to 80: fee 8, earnings 72.
+	'vendor_earnings' => 72.0,
+	'currency'        => 'USD',
+);
+$net = new ReflectionMethod( \WPSellServices\Services\CommissionService::class, 'net_locked_breakdown' );
+$net->setAccessible( true );
+$half = $net->invoke( null, $order );
+$check( "half refund: earnings 36.00 (got {$half['vendor_earnings']})", 36.0 === (float) $half['vendor_earnings'] );
+$check( "half refund: fee 4.00 (got {$half['platform_fee']})", 4.0 === (float) $half['platform_fee'] );
+$check( 'half refund: fee + earnings = kept base 40.00', 40.0 === (float) $half['order_total'] );
+$order->refunded_amount = 0.0;
+$full                   = $net->invoke( null, $order );
+$check( 'no refund: the locked split unchanged (8 / 72, base 80)', 8.0 === (float) $full['platform_fee'] && 72.0 === (float) $full['vendor_earnings'] && 80.0 === (float) $full['order_total'] );
+
+// 3. Stripe Connect refund flags.
+$stripe  = new \WPSellServices\Integrations\Stripe\StripeGateway();
+$connect = array(
+	'currency'      => 'usd',
+	'transfer_data' => array( 'destination' => 'acct_test' ),
+);
+$args    = $stripe->build_refund_args( 'pi_test', 10.0, '', $connect );
+$check( 'Connect refund reverses the transfer', 'true' === ( $args['reverse_transfer'] ?? null ) );
+$check( 'Connect refund returns the application fee', 'true' === ( $args['refund_application_fee'] ?? null ) );
+$keep = static function ( array $a ): array {
+	$a['refund_application_fee'] = false;
+	return $a;
+};
+add_filter( 'wpss_stripe_refund_args', $keep );
+$args = $stripe->build_refund_args( 'pi_test', 10.0, '', $connect );
+remove_filter( 'wpss_stripe_refund_args', $keep );
+$check( 'the filter can keep the fee (sent as "false")', 'false' === ( $args['refund_application_fee'] ?? null ) );
+$plain = $stripe->build_refund_args( 'pi_test', 10.0, '', array( 'currency' => 'usd' ) );
+$check( 'a non-Connect refund sends neither flag', ! isset( $plain['reverse_transfer'] ) && ! isset( $plain['refund_application_fee'] ) );
+
+echo $fails ? "FAILED: {$fails}\n" : "ALL PASS\n";

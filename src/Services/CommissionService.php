@@ -55,7 +55,7 @@ class CommissionService {
 		// partial refund before completion still credits the netted figure.
 		// Rows from before 1.2.2 have no rate and are computed as before.
 		if ( null !== $order->commission_rate && null !== $order->vendor_earnings ) {
-			return self::net_locked_breakdown( $order, $commission_base );
+			return self::net_locked_breakdown( $order );
 		}
 
 		return self::compute_breakdown( $commission_base, $order );
@@ -66,16 +66,19 @@ class CommissionService {
 	 *
 	 * @since 1.7.1
 	 *
+	 * The base is the stored fee + earnings, not a fresh pre-tax base: a site that filters
+	 * wpss_commission_base_amount locked a different base at payment (Basecamp 10618431846).
+	 *
 	 * @param object $order Order exposing commission_rate, platform_fee,
 	 *                      vendor_earnings, total, refunded_amount, currency.
-	 * @param float  $base  Pre-tax base (subtotal + addons).
 	 * @return array{order_total: float, commission_rate: float, platform_fee: float, vendor_earnings: float}
 	 */
-	private static function net_locked_breakdown( object $order, float $base ): array {
+	private static function net_locked_breakdown( object $order ): array {
 		$decimals = wpss_get_currency_decimals( (string) ( $order->currency ?? '' ) );
 		$total    = (float) ( $order->total ?? 0 );
 		$refunded = (float) ( $order->refunded_amount ?? 0 );
 		$kept     = ( $refunded > 0 && $total > 0 ) ? 1 - ( min( $refunded, $total ) / $total ) : 1.0;
+		$base     = (float) ( $order->platform_fee ?? 0 ) + (float) $order->vendor_earnings;
 
 		if ( $kept >= 1.0 ) {
 			return array(
