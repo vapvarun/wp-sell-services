@@ -110,6 +110,34 @@ if ( class_exists( '\WPSellServicesPro\Integrations\Razorpay\RazorpayGateway' ) 
 	$check( 'Razorpay: new test keys are checked against /v1/payments', '1' === ( $out['verified_test'] ?? '' ) && array( 'https://api.razorpay.com/v1/payments?count=1' ) === $urls, wp_json_encode( $urls ) );
 }
 
+// 7. The owner sees why on the screen they land on: the save says it, and the Payment methods row and card name it.
+$GLOBALS['wp_settings_errors'] = array();
+$answer = 401;
+$stripe->sanitize_settings( $keys + array( 'test_secret_key' => 'sk_test_wrong2' ) );
+$stripe->sanitize_settings( $keys + array( 'test_secret_key' => 'sk_test_wrong2' ) ); // options.php may sanitize twice.
+$said = wp_list_filter( get_settings_errors(), array( 'code' => 'wpss_keys_stripe_test' ) );
+$check( 'a refused save shows one error naming the refusal', 1 === count( $said ) && false !== strpos( (string) current( $said )['message'], 'refused your test keys' ), wp_json_encode( get_settings_errors() ) );
+$GLOBALS['wp_settings_errors'] = array();
+$answer = 0;
+$stripe->sanitize_settings( $keys + array( 'test_secret_key' => 'sk_test_wrong3' ) );
+$check( '  no answer says save again', false !== strpos( (string) ( current( get_settings_errors() )['message'] ?? '' ), 'could not be checked' ) );
+$GLOBALS['wp_settings_errors'] = array();
+$answer = 200;
+$stripe->sanitize_settings( $keys + array( 'test_secret_key' => 'sk_test_ok4' ) );
+$check( '  accepted keys add no error, so the save reads "Settings saved."', array() === get_settings_errors() );
+
+$row = static function ( string $flag ): array {
+	$f = static fn( $v ) => array_merge( (array) $v, array( 'enabled' => '1', 'verified_test' => $flag, 'verified_live' => $flag ) );
+	add_filter( 'option_wpss_stripe_settings', $f );
+	$r = current( wp_list_filter( wpss_payment_method_rows(), array( 'id' => 'stripe' ) ) ) ?: array();
+	remove_filter( 'option_wpss_stripe_settings', $f );
+	return $r;
+};
+$check( 'Payment methods row: refused keys read "Keys refused"', 'keys_refused' === ( $row( '0' )['status'] ?? '' ) && 'Keys refused' === ( $row( '0' )['status_label'] ?? '' ), wp_json_encode( $row( '0' ) ) );
+$check( '  unchecked keys read "Keys not checked, save again"', 'keys_unchecked' === ( $row( 'unchecked' )['status'] ?? '' ) );
+$check( '  accepted keys are not flagged', ! in_array( $row( '1' )['status'] ?? '', array( 'keys_refused', 'keys_unchecked' ), true ) );
+$check( '  keys from before 2.1.0 (no flag) are not flagged', ! in_array( $row( '' )['status'] ?? '', array( 'keys_refused', 'keys_unchecked' ), true ) );
+
 remove_filter( 'pre_http_request', $stub, 10 );
 $check( 'the saved Stripe settings were not touched', $saved === (array) get_option( 'wpss_stripe_settings', array() ) );
 

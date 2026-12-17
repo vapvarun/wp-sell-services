@@ -125,7 +125,7 @@
 
 		// The method's own card below saves its whole option, Enabled box included: keep it in step with
 		// the table, or saving that card afterwards would quietly undo the switch made here.
-		function syncCard( id, enabled ) {
+		function syncCard( id, enabled, method ) {
 			var card = document.getElementById( 'wpss-gateway-' + id );
 			if ( ! card ) {
 				return;
@@ -135,7 +135,10 @@
 			if ( box2 ) {
 				box2.checked = enabled;
 			}
-			if ( badge ) {
+			if ( badge && method && 0 === method.status.indexOf( 'keys_' ) ) {
+				badge.className = 'wpss-gateway-badge wpss-gateway-badge--' + method.status;
+				badge.textContent = method.status_label;
+			} else if ( badge ) {
 				badge.className = 'wpss-gateway-badge wpss-gateway-badge--' + ( enabled ? 'enabled' : 'disabled' );
 				badge.textContent = badge.getAttribute( enabled ? 'data-on' : 'data-off' );
 			}
@@ -151,7 +154,7 @@
 						badge.textContent = m.status_label;
 						row.querySelector( '.wpss-payment-methods__toggle' ).checked = !! m.enabled;
 					}
-					syncCard( m.id, !! m.enabled );
+					syncCard( m.id, !! m.enabled, m );
 				} );
 			} );
 		}

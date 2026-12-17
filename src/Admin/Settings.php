@@ -2428,10 +2428,13 @@ class Settings {
 		$plugin  = \WPSellServices\Core\Plugin::get_instance();
 		$gateway = $plugin->get_payment_gateway( $gateway_id );
 		$enabled = $gateway && $gateway->is_enabled();
+		// Refused or unchecked keys say so on the card, and its panel opens on the reason.
+		$row  = current( wp_list_filter( wpss_payment_method_rows(), array( 'id' => $gateway_id ) ) ) ?: array();
+		$keys = 0 === strpos( (string) ( $row['status'] ?? '' ), 'keys_' );
 
-		$badge_class = $enabled ? 'wpss-gateway-badge--enabled' : 'wpss-gateway-badge--disabled';
-		$badge_text  = $enabled ? __( 'Enabled', 'wp-sell-services' ) : __( 'Disabled', 'wp-sell-services' );
-		$collapsed   = $enabled ? '' : ' is-collapsed';
+		$badge_class = $keys ? 'wpss-gateway-badge--' . $row['status'] : ( $enabled ? 'wpss-gateway-badge--enabled' : 'wpss-gateway-badge--disabled' );
+		$badge_text  = $keys ? $row['status_label'] : ( $enabled ? __( 'Enabled', 'wp-sell-services' ) : __( 'Disabled', 'wp-sell-services' ) );
+		$collapsed   = $enabled || $keys ? '' : ' is-collapsed';
 		?>
 		<div id="wpss-gateway-<?php echo esc_attr( $gateway_id ); ?>" class="wpss-card<?php echo esc_attr( $collapsed ); ?>" data-gateway="<?php echo esc_attr( $gateway_id ); ?>">
 			<div class="wpss-card__head wpss-card__head--with-badge">

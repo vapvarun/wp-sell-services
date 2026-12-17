@@ -1723,6 +1723,7 @@ class StripeGateway extends AbstractPaymentGateway {
 	public function render_settings_fields(): void {
 		$fields = $this->get_settings_fields();
 		?>
+		<?php $this->render_key_status( $this->settings ); ?>
 		<table class="form-table">
 			<?php foreach ( $fields as $key => $field ) : ?>
 				<tr>
@@ -1736,7 +1737,6 @@ class StripeGateway extends AbstractPaymentGateway {
 				</tr>
 			<?php endforeach; ?>
 		</table>
-		<?php $this->render_key_status( $this->settings ); ?>
 
 		<div class="wpss-gateway-setup-guide" style="margin-top: 20px; padding: 15px; background: #f0f6fc; border: 1px solid #c8d8e6; border-radius: 4px;">
 			<h3 style="margin-top: 0;"><?php esc_html_e( 'Stripe setup guide', 'wp-sell-services' ); ?></h3>

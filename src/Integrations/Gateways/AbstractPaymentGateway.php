@@ -677,9 +677,35 @@ abstract class AbstractPaymentGateway implements PaymentGatewayInterface {
 			$answer               = $probe( $out, (string) $mode );
 			$out[ $flag ]         = null === $answer ? 'unchecked' : ( $answer ? '1' : '0' );
 			$out[ $flag . '_at' ] = gmdate( 'Y-m-d H:i:s' );
+			if ( true !== $answer ) {
+				$this->tell_keys_failed( (string) $mode, null === $answer );
+			}
 		}
 
 		return $out;
+	}
+
+	/**
+	 * Say on the save itself that the keys did not pass, not only inside the gateway's panel.
+	 *
+	 * @since 2.1.0
+	 *
+	 * @param string $mode      'test' or 'live'.
+	 * @param bool   $no_answer The processor did not answer (else it refused).
+	 * @return void
+	 */
+	private function tell_keys_failed( string $mode, bool $no_answer ): void {
+		$code = 'wpss_keys_' . $this->get_id() . '_' . $mode;
+		// options.php can run a sanitizer twice on a first save: one notice per key set.
+		if ( wp_list_filter( get_settings_errors(), array( 'code' => $code ) ) ) {
+			return;
+		}
+		$text = $no_answer
+			/* translators: 1: gateway name, 2: "test" or "live" */
+			? __( 'Settings saved, but your %2$s keys could not be checked with %1$s, so buyers do not see it at checkout yet. Save again to retry.', 'wp-sell-services' )
+			/* translators: 1: gateway name, 2: "test" or "live" */
+			: __( 'Settings saved, but %1$s refused your %2$s keys, so buyers do not see it at checkout. Paste the keys again from your %1$s dashboard and save.', 'wp-sell-services' );
+		add_settings_error( 'wpss_' . $this->get_id() . '_settings', $code, sprintf( $text, $this->get_name(), 'live' === $mode ? __( 'live', 'wp-sell-services' ) : __( 'test', 'wp-sell-services' ) ), 'error' );
 	}
 
 	/**

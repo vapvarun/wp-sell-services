@@ -270,6 +270,8 @@
 }
 
 .wpss-gateway-badge--needs_setup,
+.wpss-gateway-badge--keys_refused,
+.wpss-gateway-badge--keys_unchecked,
 .wpss-gateway-badge--currency {
 	background: rgba(219, 166, 23, 0.12);
 	color: var(--wpss-warning-dark, #8a5a00);
