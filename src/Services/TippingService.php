@@ -290,7 +290,7 @@ class TippingService {
 		$currency     = ( $parent->currency ?: wpss_get_currency() );
 		$tip_message  = sanitize_textarea_field( $message );
 
-		$priced = \WPSellServices\Checkout\CheckoutIntentService::price_sub_order( 'tip', $amount, (int) $parent->service_id, (int) $parent->vendor_id );
+		$priced = \WPSellServices\Checkout\CheckoutIntentService::price_sub_order( 'tip', $amount, (int) $parent->service_id, (int) $parent->vendor_id, $parent );
 
 		// phpcs:disable WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
 		$inserted = $wpdb->insert(
@@ -456,6 +456,8 @@ class TippingService {
 		}
 
 		if ( $vendor_earnings <= 0 ) {
+			// A 100% tip rate is the owner's choice, but a credit that comes to nothing should be visible.
+			wpss_log( sprintf( 'Tip order %d: no vendor credit, the platform fee took the whole tip (rate %s).', (int) $tip_order_id, (string) $commission_rate ), 'warning' );
 			return false;
 		}
 
@@ -728,13 +730,20 @@ class TippingService {
 		$table = $wpdb->prefix . 'wpss_wallet_transactions';
 
 		// phpcs:disable WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.InterpolatedNotPrepared
+		// A refunded tip writes an order_reversal against the tip's order; it comes off here, as it comes off
+		// the vendor's balance and the revenue figures. ABS(), as the balance reader applies the sign.
 		$total = $wpdb->get_var(
 			$wpdb->prepare(
-				"SELECT COALESCE(SUM(amount), 0) FROM {$table}
-				WHERE user_id = %d AND type = %s AND status = %s",
+				"SELECT COALESCE( SUM( CASE WHEN type = 'order_reversal' THEN -ABS( amount ) ELSE amount END ), 0 ) FROM {$table}
+				WHERE user_id = %d AND status = %s
+				AND ( type = %s OR ( type = 'order_reversal' AND reference_type = 'order' AND reference_id IN (
+					SELECT reference_id FROM ( SELECT reference_id FROM {$table} WHERE user_id = %d AND type = %s AND reference_type = 'order' ) AS tips
+				) ) )",
 				$vendor_id,
+				self::STATUS_COMPLETED,
 				self::TYPE_TIP,
-				self::STATUS_COMPLETED
+				$vendor_id,
+				self::TYPE_TIP
 			)
 		);
 		// phpcs:enable WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.InterpolatedNotPrepared

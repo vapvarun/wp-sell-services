@@ -32,7 +32,7 @@ $restore  = static function () use ( $orig_tax ) {
 	null === $orig_tax ? delete_option( 'wpss_tax' ) : update_option( 'wpss_tax', $orig_tax );
 };
 
-update_option( 'wpss_tax', array_merge( (array) $orig_tax, array( 'enable_tax' => true, 'tax_label' => 'GST', 'tax_rate' => 10 ) ) );
+update_option( 'wpss_tax', array_merge( (array) $orig_tax, array( 'own_rates' => 1, 'enable_tax' => true, 'tax_label' => 'GST', 'tax_rate' => 10 ) ) );
 
 $has = function_exists( 'wpss_order_tax_meta' );
 $check( 'wpss_order_tax_meta exists', $has );

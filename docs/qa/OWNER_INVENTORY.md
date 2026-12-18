@@ -5,8 +5,8 @@
 | Lens | Count | QA question it feeds |
 |---|---|---|
 | Options / settings | 45 (+16 foreign) | O-* — does each do what it says, is the default right |
-| Admin pages | 26 | O-* / A-* — can the owner find it |
-| Templates | 105 shipped, 16 named literally, 28 locate_template call(s), theme-override loader: yes | T-* — looks right on their theme, can they override |
+| Admin pages | 20 (17 menu, 3 hidden) | O-* / A-* — can the owner find it |
+| Templates | 91 shipped, 16 named literally, 28 locate_template call(s), theme-override loader: yes | T-* — looks right on their theme, can they override |
 | Emails | 19 `wp_mail` sites | E-* — what fires, when, editable |
 | Hooks | 247 actions, 252 filters (491 own, 428 documented) | D-* — developer-friendly |
 
@@ -32,6 +32,7 @@ Every option the code reads, with the default it falls back to. **A blank defaul
 | `wpss_activated_at` | `` | 2 |  | src/Core/Activator.php |
 | `wpss_billing_field_settings` | `array(` | 2 | Y | src/Admin/Settings.php |
 | `wpss_tax` | `array(` | 2 | Y | src/Admin/Settings.php |
+| `wbcom_business_details` | `array()` (shared with Learnomy, BuddyNext, ConnectPress) | 2 | Y | src/functions/tax.php (`wpss_business_details()`), written by the Tax tab |
 | `wpss_notification_settings` | `array(` | 2 | Y | src/Admin/Settings.php |
 | `wpss_order_meta_table_version` | `` | 2 |  | src/Integrations/Standalone/StandaloneOrderProvider.php |
 | `wpss_max_featured_portfolio` | `6` | 2 |  | src/API/PortfolioController.php |
@@ -148,20 +149,6 @@ Shipped:
 - `templates/emails/order-cancelled.php`
 - `templates/emails/order-completed.php`
 - `templates/emails/order-in-progress.php`
-- `templates/emails/plain/cancellation-requested.php`
-- `templates/emails/plain/delivery-ready.php`
-- `templates/emails/plain/dispute-opened.php`
-- `templates/emails/plain/new-message.php`
-- `templates/emails/plain/new-order.php`
-- `templates/emails/plain/order-cancelled.php`
-- `templates/emails/plain/order-completed.php`
-- `templates/emails/plain/order-in-progress.php`
-- `templates/emails/plain/requirements-reminder.php`
-- `templates/emails/plain/requirements-submitted.php`
-- `templates/emails/plain/revision-requested.php`
-- `templates/emails/plain/seller-level-promotion.php`
-- `templates/emails/plain/withdrawal-auto.php`
-- `templates/emails/plain/withdrawal-requested.php`
 - `templates/emails/requirements-reminder.php`
 - `templates/emails/requirements-submitted.php`
 - `templates/emails/review-received.php`
@@ -584,7 +571,6 @@ BuddyPress notifications: 0 · WooCommerce emails: 32 · mail filters: 57
 - `wpss_suppress_theme_title` — src/Frontend/ShellHeader.php
 - `wpss_sticky_top_offset` — src/Frontend/Frontend.php
 - `wpss_show_mini_cart` — src/Frontend/Frontend.php
-- `wpss_analytics_page_url` — src/Admin/ProTeaser.php
 - `wpss_settings_tabs` — src/Admin/Settings.php
 - `wpss_ecommerce_platform_status` — src/Admin/Settings.php
 - `wpss_ecommerce_platform_description` — src/Admin/Settings.php
@@ -684,7 +670,7 @@ BuddyPress notifications: 0 · WooCommerce emails: 32 · mail filters: 57
 - `wpss_currency_decimals` — src/functions/money.php
 - `wpss_ledger_debit_types` — src/functions/money.php
 - `wpss_order_is_refundable` — src/functions/money.php
-- `wpss_checkout_tax_rate` — src/functions/money.php
+- `wpss_tax_rate`, `wpss_tax_components` — src/functions/tax.php (`wpss_checkout_tax_rate` deprecated in 2.1.0, still applied while tax is on)
 - `wpss_three_decimal_currencies` — src/functions/money.php
 - `wpss_zero_decimal_currencies` — src/functions/money.php
 - `wpss_currency` — src/functions/money.php

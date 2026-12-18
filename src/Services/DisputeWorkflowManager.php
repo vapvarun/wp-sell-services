@@ -1041,14 +1041,9 @@ class DisputeWorkflowManager {
 				$meta['status_before_dispute'] = $order->status;
 			}
 
-			// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
-			$wpdb->update(
-				$wpdb->prefix . 'wpss_orders',
-				array( 'meta' => wp_json_encode( $meta ) ),
-				array( 'id' => $order_id ),
-				array( '%s' ),
-				array( '%d' )
-			);
+			if ( isset( $meta['status_before_dispute'] ) ) {
+				OrderService::write_meta_keys( $order_id, array( 'status_before_dispute' => $meta['status_before_dispute'] ) );
+			}
 
 			// Set initial response deadline.
 			$response_days = (int) get_option( 'wpss_dispute_response_days', 3 );

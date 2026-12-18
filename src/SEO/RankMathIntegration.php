@@ -277,9 +277,7 @@ class RankMathIntegration extends AbstractSeoIntegration {
 			return $exclude;
 		}
 
-		$status = wpss_get_service_status( $post_id );
-
-		return 'paused' === $status;
+		return wpss_service_is_off_market( (int) $post_id );
 	}
 
 	/**
@@ -293,10 +291,7 @@ class RankMathIntegration extends AbstractSeoIntegration {
 			return $robots;
 		}
 
-		$service_id = get_the_ID();
-		$status     = wpss_get_service_status( $service_id );
-
-		if ( 'paused' === $status ) {
+		if ( wpss_service_is_off_market( (int) get_the_ID() ) ) {
 			$robots['index'] = 'noindex';
 		}
 

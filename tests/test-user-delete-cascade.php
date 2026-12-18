@@ -154,8 +154,56 @@ $wpdb->insert(
 	)
 );
 
+// The buyer's proof of an offline payment: a typed bank reference and a real file on disk.
+$receipt_dir = wpss_order_files_dirs()[0] . $order_id . '/';
+wp_mkdir_p( $receipt_dir );
+file_put_contents( $receipt_dir . 'statement-f9.pdf', '%PDF fixture' ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_file_put_contents
+$wpdb->insert(
+	"{$p}payment_receipts",
+	array(
+		'order_id'    => $order_id,
+		'uploaded_by' => $buyer,
+		'note'        => 'F9 bank ref 4471',
+		'attachments' => wp_json_encode( array( array( 'name' => 'statement-f9.pdf', 'path' => 'statement-f9.pdf' ) ) ),
+		'status'      => 'pending',
+		'created_at'  => current_time( 'mysql', true ),
+	)
+);
+$receipt_id = (int) $wpdb->insert_id;
+
+// 0. The buyer's export carries the receipt (Basecamp 10618081308).
+$export   = ( new \WPSellServices\Privacy\PersonalData() )->export( "wpss-f9-buyer-{$stamp}@example.test" );
+$receipts = array_values( array_filter( $export['data'] ?? array(), static fn( $item ) => 'wpss-receipts' === ( $item['group_id'] ?? '' ) ) );
+$values   = $receipts ? wp_list_pluck( $receipts[0]['data'], 'value' ) : array();
+$check( 1 === count( $receipts ), 'export(buyer): no payment receipts group.' );
+$check( in_array( 'F9 bank ref 4471', $values, true ) && in_array( 'statement-f9.pdf', $values, true ), 'export(buyer): the receipt lacks its reference or file name.' );
+
+// 0b. The vendor's export lists the files on their deliveries (QA lean review, 2026-12-18).
+$vexport    = ( new \WPSellServices\Privacy\PersonalData() )->export( "wpss-f9-vendor-{$stamp}@example.test" );
+$deliveries = array_values( array_filter( $vexport['data'] ?? array(), static fn( $item ) => 'wpss-deliveries' === ( $item['group_id'] ?? '' ) ) );
+$check( $deliveries && in_array( 'deliverable.txt', wp_list_pluck( $deliveries[0]['data'], 'value' ), true ), 'export(vendor): the delivery does not list its file names.' );
+
 // 1. Admin deletes the buyer from wp-admin.
 wp_delete_user( $buyer );
+
+$receipt = $row( 'payment_receipts', $receipt_id );
+$check( null !== $receipt, 'wp_delete_user(buyer): the payment receipt was deleted - the owner needs it for the accounts.' );
+if ( $receipt ) {
+	$check( 0 === (int) $receipt->uploaded_by && empty( $receipt->note ), 'wp_delete_user(buyer): the receipt still names the buyer or keeps the bank reference.' );
+	// Owner decision 2026-12-18: the row stays, the uploaded proof (often a bank statement) goes.
+	$check( empty( $receipt->attachments ), 'wp_delete_user(buyer): the receipt row still lists the uploaded file.' );
+	$check( ! file_exists( $receipt_dir . 'statement-f9.pdf' ), 'wp_delete_user(buyer): the uploaded receipt file is still on disk.' );
+	// The owner sees why the proof has no file (QA note on 10618081308). Receipts on for this render only.
+	$receipts_on = static fn( $v ) => array_merge( (array) $v, array( 'enabled' => 1 ) );
+	add_filter( 'option_wpss_offline_receipt_settings', $receipts_on );
+	add_filter( 'default_option_wpss_offline_receipt_settings', $receipts_on );
+	ob_start();
+	( new ReflectionMethod( \WPSellServices\Admin\OrderScreen::class, 'render_receipt_review' ) )->invoke( new \WPSellServices\Admin\OrderScreen(), $order_id );
+	$proof_box = (string) ob_get_clean();
+	remove_filter( 'option_wpss_offline_receipt_settings', $receipts_on );
+	remove_filter( 'default_option_wpss_offline_receipt_settings', $receipts_on );
+	$check( str_contains( $proof_box, 'deleted at the member' ), 'admin order screen: the erased receipt does not say its file was deleted at the member\'s request.' );
+}
 
 $order = $row( 'orders', $order_id );
 $check( null !== $order, "wp_delete_user(buyer): order {$order_id} was deleted - the vendor's completed order is gone." );
@@ -204,7 +252,12 @@ if ( $withdrawal ) {
 	$check( 0 === (int) $withdrawal->vendor_id && empty( $withdrawal->details ), 'eraser(vendor): withdrawal still carries the vendor id or payout details.' );
 }
 
-// 3. Deleting the order removes its files.
+// 3. Deleting an order's data removes its receipt rows with its files.
+$cascade = new \WPSellServices\Services\DataCascadeHandler();
+( new ReflectionMethod( $cascade, 'delete_order_data' ) )->invoke( $cascade, $order_id );
+$check( null === $row( 'payment_receipts', $receipt_id ), 'delete_order_data(): the payment receipt row outlived its order.' );
+
+// Deleting the order removes its files.
 if ( function_exists( 'wpss_delete_order_files' ) ) {
 	wpss_delete_order_files( $order_id );
 	$check( ! is_dir( $files_dir ), "wpss_delete_order_files({$order_id}) left {$files_dir} on disk." );
@@ -215,6 +268,7 @@ if ( function_exists( 'wpss_delete_order_files' ) ) {
 // Clean up.
 $wpdb->delete( "{$p}orders", array( 'id' => $order_id ) );
 $wpdb->delete( "{$p}deliveries", array( 'order_id' => $order_id ) );
+$wpdb->delete( "{$p}payment_receipts", array( 'order_id' => $order_id ) );
 $wpdb->delete( "{$p}wallet_transactions", array( 'id' => $ledger_id ) );
 $wpdb->delete( "{$p}reviews", array( 'id' => $review_id ) );
 $wpdb->delete( "{$p}withdrawals", array( 'id' => $withdrawal_id ) );

@@ -78,7 +78,7 @@ VALID_MENU_ITEMS = {
     "Buyer requests", "Add new request", "Categories", "Tags",
     "Moderation", "Review moderation", "Disputes", "Vendors", "Orders",
     "Create order", "Subscriptions", "Withdrawals", "Analytics",
-    "Audit log", "My notifications", "Settings", "License", "Upgrade to Pro",
+    "Audit log", "Tax report", "My notifications", "Settings", "License", "Upgrade to Pro",
     "Member reports", "Import reviews",
 }
 

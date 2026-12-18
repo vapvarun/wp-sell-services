@@ -92,7 +92,6 @@ try {
 	// conversion stored (request text and files).
 	$wpdb->update( $table, array( 'field_data' => wp_json_encode( array( 'request_title' => 'Brief' ) ) ), array( 'id' => $row ) ); // phpcs:ignore WordPress.DB
 	$save = new ReflectionMethod( \WPSellServices\Services\RequirementsService::class, 'save' );
-	$save->setAccessible( true );
 	$save->invoke( new \WPSellServices\Services\RequirementsService(), $order_id, array( 'description' => 'Later answers' ), array( array( 'id' => 'new-upload', 'name' => 'later.pdf' ) ) );
 	$row   = (int) $wpdb->get_var( $wpdb->prepare( "SELECT id FROM {$table} WHERE order_id = %d ORDER BY id DESC LIMIT 1", $order_id ) ); // phpcs:ignore WordPress.DB
 	$after = $order->get_submitted_requirements();

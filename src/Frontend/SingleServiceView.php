@@ -196,17 +196,8 @@ class SingleServiceView {
 		$views = (int) get_post_meta( $service_id, '_wpss_views', true );
 		update_post_meta( $service_id, '_wpss_views', $views + 1 );
 
-		// Set cookie via JavaScript to avoid "headers already sent" warning.
-		// The wp_head hook fires after output has started, so PHP setcookie() cannot be used here.
-		$cookie_path   = defined( 'COOKIEPATH' ) ? COOKIEPATH : '/';
-		$cookie_domain = defined( 'COOKIE_DOMAIN' ) ? COOKIE_DOMAIN : '';
-		$expires       = gmdate( 'D, d M Y H:i:s T', time() + DAY_IN_SECONDS );
-		printf(
-			'<script>document.cookie=%s;</script>',
-			wp_json_encode(
-				esc_js( $viewed_key ) . '=1; expires=' . $expires . '; path=' . $cookie_path . ( $cookie_domain ? '; domain=' . $cookie_domain : '' )
-			)
-		);
+		// Set from the browser: this runs on wp_head, after output has started.
+		wpss_set_view_cookie( $viewed_key );
 	}
 
 	/**
@@ -279,7 +270,7 @@ class SingleServiceView {
 				<div class="wpss-meta-item wpss-meta-rating">
 					<a href="#reviews" class="wpss-rating-link">
 						<i data-lucide="star" class="wpss-icon wpss-star filled" aria-hidden="true"></i>
-						<span class="wpss-rating-value"><?php echo esc_html( number_format_i18n( $rating_avg, 1 ) ); ?></span>
+						<span class="wpss-rating-value"><?php echo esc_html( number_format_i18n( $rating_avg, 1 ) ); // not-money: a star rating ?></span>
 						<span class="wpss-rating-count">(<?php echo esc_html( $rating_count ); ?>)</span>
 					</a>
 				</div>
@@ -452,7 +443,7 @@ class SingleServiceView {
 								?>
 								<span class="wpss-quick-stat" title="<?php esc_attr_e( 'Overall vendor rating across all their services', 'wp-sell-services' ); ?>">
 									<i data-lucide="star" class="wpss-icon wpss-star filled" aria-hidden="true"></i>
-									<?php echo esc_html( number_format_i18n( $rating_avg, 1 ) ); ?>
+									<?php echo esc_html( number_format_i18n( $rating_avg, 1 ) ); // not-money: a star rating ?>
 									(<?php echo esc_html( $rating_count ); ?>)
 									<span class="wpss-quick-stat__note"><?php esc_html_e( 'vendor rating', 'wp-sell-services' ); ?></span>
 								</span>
@@ -473,10 +464,14 @@ class SingleServiceView {
 					</div>
 
 					<?php // Opens a modal, it does not navigate - so a button, not an anchor with href="#" (Basecamp 10240020534). ?>
-					<button type="button" class="wpss-btn wpss-btn--outline wpss-contact-btn"
-						data-vendor="<?php echo esc_attr( $vendor_id ); ?>">
-						<?php esc_html_e( 'Contact me', 'wp-sell-services' ); ?>
-					</button>
+					<?php // Never on the vendor's own service, as on their profile and the package sidebar (Basecamp 10585121293). ?>
+					<?php // Not for a vendor the server would refuse a message to (suspended, banned, rejected). ?>
+					<?php if ( get_current_user_id() !== (int) $vendor_id && ! wpss_vendor_status_block( (int) $vendor_id ) ) : ?>
+						<button type="button" class="wpss-btn wpss-btn--outline wpss-contact-btn"
+							data-vendor="<?php echo esc_attr( $vendor_id ); ?>">
+							<?php esc_html_e( 'Contact me', 'wp-sell-services' ); ?>
+						</button>
+					<?php endif; ?>
 				</div>
 
 				<?php if ( $bio ) : ?>
@@ -663,6 +658,7 @@ class SingleServiceView {
 				'service'       => $service,
 				'wpss_vacation' => $this->get_vendor_vacation( $service ),
 				'wpss_paused'   => 'paused' === wpss_get_service_status( $service->id ),
+				'wpss_closed'   => wpss_service_is_off_market( (int) $service->id ),
 			)
 		);
 	}
@@ -1125,16 +1121,9 @@ class SingleServiceView {
 	 * @return int Queue count.
 	 */
 	private function get_queue_count( int $vendor_id ): int {
-		global $wpdb;
-
-		$table = $wpdb->prefix . 'wpss_orders';
-
-		return (int) $wpdb->get_var(
-			$wpdb->prepare(
-				"SELECT COUNT(*) FROM {$table}
-				WHERE vendor_id = %d AND status IN ('pending', 'in_progress') AND " . wpss_order_rows_sql(),
-				$vendor_id
-			)
-		);
+		// The vendor's Active orders, the count their dashboard shows. The old own list counted unpaid
+		// 'pending' orders and missed revisions, late and requirements work (Basecamp 10615695376).
+		// One COUNT on the Active group, not the vendor's whole stats (a ledger sum) on every page view.
+		return ( new \WPSellServices\Database\Repositories\OrderRepository() )->count_by_vendor( $vendor_id, array( 'status__in' => wpss_get_order_status_groups()['active']['statuses'] ?? array() ) );
 	}
 }

@@ -100,6 +100,8 @@ if ( ! $vendor_user ) {
 }
 if ( $vendor_user ) {
 	set_query_var( 'wpss_vendor', $vendor_user->user_nicename );
+	// A real request runs both: the route's identity (and title) on `wp`, then the template.
+	( new \WPSellServices\SEO\SEO() )->align_route_identity();
 	( new \WPSellServices\Frontend\TemplateLoader() )->template_include( '' );
 	set_query_var( 'wpss_vendor', '' );
 	$check( 'vendor route document title names the vendor', str_contains( wp_get_document_title(), wpss_get_member_display_name( (int) $vendor_user->ID ) ) );

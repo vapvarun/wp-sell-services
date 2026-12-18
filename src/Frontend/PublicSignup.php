@@ -542,10 +542,14 @@ class PublicSignup {
 	public function render_form( string $intent = 'vendor' ): void {
 		$intent    = in_array( $intent, array( 'buyer', 'vendor' ), true ) ? $intent : 'vendor';
 		$nonce     = wp_create_nonce( 'wpss_public_signup' );
-		$ajax_url  = admin_url( 'admin-ajax.php' );
 		$login_url = wp_login_url( get_permalink() );
+		// The submit handler is WPSS.initPublicSignup() in frontend.js.
+		wpss_enqueue_frontend_assets();
 		?>
-		<form class="wpss-signup-form" data-wpss-signup-form data-intent="<?php echo esc_attr( $intent ); ?>">
+		<form class="wpss-signup-form" data-wpss-signup-form data-intent="<?php echo esc_attr( $intent ); ?>"
+			data-busy-label="<?php esc_attr_e( 'Creating your account…', 'wp-sell-services' ); ?>"
+			data-error="<?php esc_attr_e( 'Could not create your account. Try again.', 'wp-sell-services' ); ?>"
+			data-network-error="<?php esc_attr_e( 'Network error. Please try again.', 'wp-sell-services' ); ?>">
 			<?php /* Form-level error summary populated by WpssFormError.summary(). */ ?>
 			<div class="wpss-form-error-summary" hidden>
 				<p class="wpss-form-error-summary__title"><?php esc_html_e( 'Please fix the following:', 'wp-sell-services' ); ?></p>
@@ -620,67 +624,6 @@ class PublicSignup {
 				<a href="<?php echo esc_url( $login_url ); ?>"><?php esc_html_e( 'Sign in', 'wp-sell-services' ); ?></a>
 			</p>
 		</form>
-
-		<script>
-			(function () {
-				var form = document.querySelector( '[data-wpss-signup-form]' );
-				if ( ! form ) { return; }
-				var ajaxUrl = <?php echo wp_json_encode( $ajax_url ); ?>;
-				var submitBtn = form.querySelector( '.wpss-signup-form__submit' );
-				var submitLabel = submitBtn.textContent;
-				var fieldIds = [ 'wpss-signup-display-name', 'wpss-signup-email', 'wpss-signup-password' ];
-				var fieldByName = {
-					display_name: 'wpss-signup-display-name',
-					email: 'wpss-signup-email',
-					password: 'wpss-signup-password'
-				};
-
-				form.addEventListener( 'submit', function ( e ) {
-					e.preventDefault();
-
-					// Clear stale errors from any previous attempt.
-					if ( window.WpssFormError ) {
-						fieldIds.forEach( function ( id ) { window.WpssFormError.clear( id ); } );
-						window.WpssFormError.summary( form, [] );
-					}
-
-					submitBtn.disabled = true;
-					submitBtn.textContent = <?php echo wp_json_encode( __( 'Creating your account…', 'wp-sell-services' ) ); ?>;
-
-					var formData = new FormData( form );
-					fetch( ajaxUrl, { method: 'POST', body: formData, credentials: 'same-origin' } )
-						.then( function ( r ) { return r.json(); } )
-						.then( function ( res ) {
-							if ( res && res.success && res.data && res.data.redirect ) {
-								window.location.href = res.data.redirect;
-								return;
-							}
-
-							var msg = ( res && res.data && res.data.message ) || <?php echo wp_json_encode( __( 'Could not create your account. Try again.', 'wp-sell-services' ) ); ?>;
-							var fieldName = res && res.data && res.data.field;
-
-							if ( window.WpssFormError ) {
-								if ( fieldName && fieldByName[ fieldName ] ) {
-									window.WpssFormError.show( fieldByName[ fieldName ], msg );
-								}
-								window.WpssFormError.summary( form, [ msg ] );
-								window.WpssFormError.scrollToFirst( form );
-							}
-
-							submitBtn.disabled = false;
-							submitBtn.textContent = submitLabel;
-						} )
-						.catch( function () {
-							var fallback = <?php echo wp_json_encode( __( 'Network error. Please try again.', 'wp-sell-services' ) ); ?>;
-							if ( window.WpssFormError ) {
-								window.WpssFormError.summary( form, [ fallback ] );
-							}
-							submitBtn.disabled = false;
-							submitBtn.textContent = submitLabel;
-						} );
-				} );
-			} )();
-		</script>
 		<?php
 	}
 }

@@ -29,6 +29,20 @@ defined( 'ABSPATH' ) || exit;
 abstract class AbstractPaymentGateway implements PaymentGatewayInterface {
 
 	/**
+	 * Does this gateway take sandbox payments (test keys)? Gateways answer through their own public
+	 * is_test_mode(); the base class declares none, because an add-on built before 2.1.0 may declare it
+	 * private and a public parent method would fatal that add-on on load.
+	 *
+	 * @since 2.1.0
+	 *
+	 * @param object $gateway Gateway instance.
+	 * @return bool
+	 */
+	public static function gateway_in_test_mode( object $gateway ): bool {
+		return is_callable( array( $gateway, 'is_test_mode' ) ) && (bool) $gateway->is_test_mode();
+	}
+
+	/**
 	 * Features this gateway has, read through supports().
 	 *
 	 * - manual_confirmation: the money arrives outside the site and the owner confirms it (Mark as paid,
@@ -210,6 +224,11 @@ abstract class AbstractPaymentGateway implements PaymentGatewayInterface {
 	public function open_pending_order( array $request ) {
 		$pay_order = absint( $request['pay_order'] ?? 0 );
 
+		$changed = $this->price_changed( $request );
+		if ( $changed ) {
+			return $changed;
+		}
+
 		if ( ! $pay_order ) {
 			return $this->create_service_order(
 				absint( $request['service_id'] ?? 0 ),
@@ -239,6 +258,25 @@ abstract class AbstractPaymentGateway implements PaymentGatewayInterface {
 	}
 
 	/**
+	 * The page showed a total the server no longer prices (a rate changed behind an open checkout): the
+	 * refusal, so a pay-later order is never placed at a total the buyer did not see. Null when it matches
+	 * or the page sent none. The same check as the paid-now rails (CheckoutIntentService::resolve()).
+	 *
+	 * @since 2.1.0
+	 *
+	 * @param array<string, mixed> $request Checkout request with expected_total.
+	 * @return WP_Error|null
+	 */
+	private function price_changed( array $request ): ?WP_Error {
+		if ( null === ( $request['expected_total'] ?? null ) ) {
+			return null;
+		}
+		$intent = ( new \WPSellServices\Checkout\CheckoutIntentService() )->resolve( $request + array( 'pay_order' => 0 ), get_current_user_id() );
+
+		return is_wp_error( $intent ) && 'wpss_price_changed' === $intent->get_error_code() ? $intent : null;
+	}
+
+	/**
 	 * Open one pending-payment order per line of the buyer's cart, on this rail, and empty the cart.
 	 *
 	 * The cart checkout's writer for every rail that is paid later (Offline, a third-party bank
@@ -247,13 +285,24 @@ abstract class AbstractPaymentGateway implements PaymentGatewayInterface {
 	 *
 	 * @since 2.0.0 Lifted from OfflineGateway so every pay-later gateway has it.
 	 *
-	 * @param int $customer_id Buyer.
+	 * @param int        $customer_id    Buyer.
+	 * @param float|null $expected_total The total the page showed; null = not checked.
 	 * @return int[]|WP_Error Created order ids.
 	 */
-	public function open_pending_cart_orders( int $customer_id ) {
+	public function open_pending_cart_orders( int $customer_id, ?float $expected_total = null ) {
 		$standing = wpss_account_status_block( $customer_id );
 		if ( $standing ) {
 			return $standing;
+		}
+
+		$changed = $this->price_changed(
+			array(
+				'is_multi_checkout' => true,
+				'expected_total'    => $expected_total,
+			)
+		);
+		if ( $changed ) {
+			return $changed;
 		}
 
 		// The one cart reader: it drops services the seller paused or deleted.
@@ -598,5 +647,214 @@ abstract class AbstractPaymentGateway implements PaymentGatewayInterface {
 			'success' => true,
 			'message' => $closed ? 'Chargeback closed on the order.' : 'No open chargeback for this dispute.',
 		);
+	}
+
+	/**
+	 * Keep each mode's "keys verified" flag in the gateway's own option (owner, 2026-12-17).
+	 *
+	 * On save, a mode whose keys changed is checked once with the processor (Save is the test): accepted
+	 * writes verified_<mode> = '1', a refusal '0', and no answer 'unchecked'. Only '1' is offered at checkout
+	 * (Tax Standard section 13: new keys stay hidden until they pass); saving again retries. Unchanged keys
+	 * keep their flag, and an install from before 2.1.0 has none and stays offered.
+	 *
+	 * @since 2.1.0
+	 *
+	 * @param array<string, mixed>                          $out   Sanitized settings about to be saved.
+	 * @param array<string, mixed>                          $saved Settings saved before this submit.
+	 * @param array<string, string[]>                       $keys  Mode ('test', 'live') => the setting keys that hold its credentials.
+	 * @param callable(array<string, mixed>, string): ?bool $probe Asks the processor: true accepted, false refused, null no answer.
+	 * @return array<string, mixed> $out with the flags.
+	 */
+	protected function check_keys( array $out, array $saved, array $keys, callable $probe ): array {
+		foreach ( $keys as $mode => $fields ) {
+			$flag = 'verified_' . $mode;
+			$now  = array_map( static fn( $k ) => (string) ( $out[ $k ] ?? '' ), $fields );
+			if ( in_array( '', $now, true ) ) {
+				continue; // Not set up: no flag.
+			}
+			if ( array_map( static fn( $k ) => (string) ( $saved[ $k ] ?? '' ), $fields ) === $now && isset( $saved[ $flag ] ) ) {
+				$out[ $flag ]         = $saved[ $flag ];
+				$out[ $flag . '_at' ] = $saved[ $flag . '_at' ] ?? '';
+				continue;
+			}
+			$answer               = $probe( $out, (string) $mode );
+			$out[ $flag ]         = null === $answer ? 'unchecked' : ( $answer ? '1' : '0' );
+			$out[ $flag . '_at' ] = gmdate( 'Y-m-d H:i:s' );
+			if ( true !== $answer ) {
+				$this->tell_keys_failed( (string) $mode, null === $answer );
+			}
+		}
+
+		return $out;
+	}
+
+	/**
+	 * Say on the save itself that the keys did not pass, not only inside the gateway's panel.
+	 *
+	 * @since 2.1.0
+	 *
+	 * @param string $mode      'test' or 'live'.
+	 * @param bool   $no_answer The processor did not answer (else it refused).
+	 * @return void
+	 */
+	private function tell_keys_failed( string $mode, bool $no_answer ): void {
+		$code = 'wpss_keys_' . $this->get_id() . '_' . $mode;
+		// options.php can run a sanitizer twice on a first save: one notice per key set.
+		if ( wp_list_filter( get_settings_errors(), array( 'code' => $code ) ) ) {
+			return;
+		}
+		$text = $no_answer
+			/* translators: 1: gateway name, 2: "test" or "live" */
+			? __( 'Settings saved, but your %2$s keys could not be checked with %1$s, so buyers do not see it at checkout yet. Save again to retry.', 'wp-sell-services' )
+			/* translators: 1: gateway name, 2: "test" or "live" */
+			: __( 'Settings saved, but %1$s refused your %2$s keys, so buyers do not see it at checkout. Paste the keys again from your %1$s dashboard and save.', 'wp-sell-services' );
+		add_settings_error( 'wpss_' . $this->get_id() . '_settings', $code, sprintf( $text, $this->get_name(), 'live' === $mode ? __( 'live', 'wp-sell-services' ) : __( 'test', 'wp-sell-services' ) ), 'error' );
+	}
+
+	/**
+	 * Ask a processor whether it accepts a set of keys, with one light request.
+	 *
+	 * @since 2.1.0
+	 *
+	 * @param string               $url  The endpoint.
+	 * @param array<string, mixed> $args wp_remote_request() arguments (method, headers, body).
+	 * @return bool|null True accepted (2xx), false refused (401 or 403), null no answer.
+	 */
+	protected static function probe_keys( string $url, array $args ): ?bool {
+		$response = wp_remote_request( $url, $args + array( 'timeout' => 10 ) );
+		$code     = is_wp_error( $response ) ? 0 : (int) wp_remote_retrieve_response_code( $response );
+
+		return $code >= 200 && $code < 300 ? true : ( in_array( $code, array( 401, 403 ), true ) ? false : null );
+	}
+
+	/**
+	 * Whether the keys of the mode in use are kept from checkout: refused, or new and not yet confirmed. Keys
+	 * saved before 2.1.0 carry no flag and stay offered.
+	 *
+	 * @since 2.1.0
+	 *
+	 * @param array<string, mixed> $settings The gateway's settings.
+	 * @return bool
+	 */
+	protected function keys_rejected( array $settings ): bool {
+		return in_array( (string) ( $settings[ 'verified_' . ( self::gateway_in_test_mode( $this ) ? 'test' : 'live' ) ] ?? '' ), array( '0', 'unchecked' ), true );
+	}
+
+	/**
+	 * The settings line under a gateway's keys: when the keys in use were checked, or that they were refused.
+	 *
+	 * @since 2.1.0
+	 *
+	 * @param array<string, mixed> $settings The gateway's settings.
+	 * @return void
+	 */
+	protected function render_key_status( array $settings ): void {
+		$mode = self::gateway_in_test_mode( $this ) ? 'test' : 'live';
+		$flag = (string) ( $settings[ 'verified_' . $mode ] ?? '' );
+		if ( '' === $flag ) {
+			return;
+		}
+		$when = wpss_datetime_label( (string) ( $settings[ 'verified_' . $mode . '_at' ] ?? '' ) );
+		if ( '1' === $flag ) {
+			/* translators: 1: gateway name, 2: date and time */
+			echo '<p class="wpss-gateway-keys wpss-gateway-keys--ok">' . esc_html( sprintf( __( '%1$s accepted these keys on %2$s.', 'wp-sell-services' ), $this->get_name(), $when ) ) . '</p>';
+			return;
+		}
+		$text = 'unchecked' === $flag
+			/* translators: 1: gateway name, 2: date and time */
+			? __( 'These keys could not be checked with %1$s on %2$s, so buyers do not see it at checkout yet. Save again to retry.', 'wp-sell-services' )
+			/* translators: 1: gateway name, 2: date and time */
+			: __( '%1$s refused these keys on %2$s, so buyers do not see it at checkout. Paste the keys again from your %1$s dashboard and save.', 'wp-sell-services' );
+		echo '<p class="wpss-gateway-keys wpss-gateway-keys--refused notice notice-error inline">' . esc_html( sprintf( $text, $this->get_name(), $when ) ) . '</p>';
+	}
+
+	/**
+	 * A gateway's settings rows: each row title labels its control.
+	 *
+	 * The one renderer for every gateway's settings table. Five gateways kept their own copy of the field
+	 * switch, and none tied the row title to its input, so screen readers read the keys, fees and titles
+	 * with no name (Basecamp 10617818834). The control id is "{option}-{key}", the id the secret field
+	 * renderer already uses.
+	 *
+	 * @since 2.1.0
+	 *
+	 * @param string                              $option_name The gateway's option.
+	 * @param array<string, mixed>                $settings    Its saved settings.
+	 * @param array<string, array<string, mixed>> $fields Field definitions: label, type (text, number, textarea,
+	 *                                          checkbox, password), description, default, step, min, max.
+	 * @return void
+	 */
+	protected function render_settings_rows( string $option_name, array $settings, array $fields ): void {
+		foreach ( $fields as $key => $field ) {
+			$id    = sanitize_html_class( $option_name . '-' . $key );
+			$type  = (string) ( $field['type'] ?? 'text' );
+			$label = (string) ( $field['label'] ?? '' );
+			echo '<tr><th scope="row">';
+			// A checkbox is named by the label wrapped around it.
+			echo 'checkbox' === $type ? esc_html( $label ) : '<label for="' . esc_attr( $id ) . '">' . esc_html( $label ) . '</label>';
+			echo '</th><td>';
+			$this->render_settings_control( $option_name, $id, (string) $key, $field, $settings[ $key ] ?? ( $field['default'] ?? '' ) );
+			if ( ! empty( $field['description'] ) ) {
+				echo '<p class="description">' . esc_html( $field['description'] ) . '</p>';
+			}
+			echo '</td></tr>';
+		}
+	}
+
+	/**
+	 * One gateway settings control.
+	 *
+	 * @param string               $option_name The gateway's option.
+	 * @param string               $id          Control id.
+	 * @param string               $key         Field key.
+	 * @param array<string, mixed> $field Field definition.
+	 * @param mixed                $value       Saved value.
+	 * @return void
+	 */
+	private function render_settings_control( string $option_name, string $id, string $key, array $field, $value ): void {
+		$name = $option_name . "[{$key}]";
+
+		switch ( $field['type'] ?? 'text' ) {
+			case 'checkbox':
+				printf(
+					'<label><input type="checkbox" id="%1$s" name="%2$s" value="1" %3$s> %4$s</label>',
+					esc_attr( $id ),
+					esc_attr( $name ),
+					checked( $value, '1', false ),
+					esc_html( (string) ( $field['label'] ?? '' ) )
+				);
+				break;
+
+			case 'password':
+				// Masked: the stored secret is never printed; an empty submit keeps it (Basecamp 9985175367).
+				do_action(
+					'wpss_render_secret_field',
+					array(
+						'option_name' => $option_name,
+						'field'       => $key,
+						'label'       => $field['label'] ?? '',
+					)
+				);
+				break;
+
+			case 'textarea':
+				printf( '<textarea id="%1$s" name="%2$s" rows="3" class="large-text">%3$s</textarea>', esc_attr( $id ), esc_attr( $name ), esc_textarea( (string) $value ) );
+				break;
+
+			case 'number':
+				printf(
+					'<input type="number" id="%1$s" name="%2$s" value="%3$s" class="small-text" step="%4$s"%5$s%6$s>',
+					esc_attr( $id ),
+					esc_attr( $name ),
+					esc_attr( (string) $value ),
+					esc_attr( (string) ( $field['step'] ?? '1' ) ),
+					isset( $field['min'] ) && '' !== $field['min'] ? ' min="' . esc_attr( (string) $field['min'] ) . '"' : '',
+					isset( $field['max'] ) && '' !== $field['max'] ? ' max="' . esc_attr( (string) $field['max'] ) . '"' : ''
+				);
+				break;
+
+			default:
+				printf( '<input type="text" id="%1$s" name="%2$s" value="%3$s" class="regular-text">', esc_attr( $id ), esc_attr( $name ), esc_attr( (string) $value ) );
+		}
 	}
 }

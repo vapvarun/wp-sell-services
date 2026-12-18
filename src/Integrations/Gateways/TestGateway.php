@@ -26,6 +26,15 @@ defined( 'ABSPATH' ) || exit;
 class TestGateway extends AbstractPaymentGateway {
 
 	/**
+	 * Every payment here is a test.
+	 *
+	 * @return bool
+	 */
+	public function is_test_mode(): bool {
+		return true;
+	}
+
+	/**
 	 * Gateway ID.
 	 */
 	private const GATEWAY_ID = 'test';
@@ -388,17 +397,7 @@ class TestGateway extends AbstractPaymentGateway {
 		</div>
 
 		<table class="form-table">
-			<?php foreach ( $fields as $key => $field ) : ?>
-				<tr>
-					<th scope="row"><?php echo esc_html( $field['label'] ); ?></th>
-					<td>
-						<?php $this->render_field( $key, $field ); ?>
-						<?php if ( ! empty( $field['description'] ) ) : ?>
-							<p class="description"><?php echo esc_html( $field['description'] ); ?></p>
-						<?php endif; ?>
-					</td>
-				</tr>
-			<?php endforeach; ?>
+			<?php $this->render_settings_rows( self::OPTION_NAME, $this->settings, $fields ); ?>
 		</table>
 
 		<?php if ( ! defined( 'WP_DEBUG' ) || ! WP_DEBUG ) : ?>
@@ -407,34 +406,6 @@ class TestGateway extends AbstractPaymentGateway {
 			</p>
 		<?php endif; ?>
 		<?php
-	}
-
-	/**
-	 * Render a settings field.
-	 *
-	 * @param string $key   Field key.
-	 * @param array  $field Field config.
-	 * @return void
-	 */
-	private function render_field( string $key, array $field ): void {
-		$value = $this->settings[ $key ] ?? ( $field['default'] ?? '' );
-		$name  = self::OPTION_NAME . "[{$key}]";
-
-		switch ( $field['type'] ) {
-			case 'checkbox':
-				?>
-				<label>
-					<input type="checkbox" name="<?php echo esc_attr( $name ); ?>" value="1" <?php checked( $value, '1' ); ?>>
-					<?php echo esc_html( $field['label'] ); ?>
-				</label>
-				<?php
-				break;
-
-			default:
-				?>
-				<input type="text" name="<?php echo esc_attr( $name ); ?>" value="<?php echo esc_attr( $value ); ?>" class="regular-text">
-				<?php
-		}
 	}
 
 	/**

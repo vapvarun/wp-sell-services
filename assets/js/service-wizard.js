@@ -54,6 +54,18 @@ function wpssServiceWizard(existingData = {}) {
 		// Validation errors
 		validationErrors: [],
 
+		// Comparisons live here, not in the markup: a raw '>' in an attribute lets wptexturize treat the
+		// rest of the attribute as text and curl its quotes on some themes (QA 10618363608).
+		get titleOk() {
+			return (this.data.title?.length || 0) >= wpssWizard.thresholds.title_length;
+		},
+		get descriptionOk() {
+			return (this.data.description?.length || 0) >= wpssWizard.thresholds.description_length;
+		},
+		get hasErrors() {
+			return this.validationErrors.length > 0;
+		},
+
 		// Has unsaved changes
 		isDirty: false,
 

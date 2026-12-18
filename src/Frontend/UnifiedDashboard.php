@@ -92,6 +92,34 @@ class UnifiedDashboard {
 	}
 
 	/**
+	 * The title of the dashboard section on screen, '' off the dashboard.
+	 *
+	 * The browser tab names the section, as the page heading does (Basecamp 10617904533), with or without an
+	 * SEO plugin: SEO::align_route_identity() hands it to core and to Yoast, Rank Math and AIOSEO (10618644975).
+	 * Same resolution as render(), so tab and heading cannot differ.
+	 *
+	 * @since 2.1.0
+	 *
+	 * @return string
+	 */
+	public function current_section_title(): string {
+		// Only a page that renders the dashboard: is_dashboard_page() also matches [wpss_post_request], which
+		// borrows the dashboard's CSS but keeps its own title (10618706824).
+		$content = (string) ( $GLOBALS['post']->post_content ?? '' );
+		if ( ! is_user_logged_in() || ! ( has_shortcode( $content, 'wpss_dashboard' ) || has_shortcode( $content, 'wpss_account' ) ) ) {
+			return '';
+		}
+
+		$this->sections = $this->get_sections();
+		$section        = $this->resolve_current_section();
+		if ( ! $this->can_access_section( $section ) ) {
+			$section = $this->default_section();
+		}
+
+		return (string) ( $this->get_section_data( $section )['title'] ?? '' );
+	}
+
+	/**
 	 * Enqueue dashboard assets.
 	 *
 	 * @param mixed $force True to load without the page check. Untyped: WordPress
@@ -826,7 +854,17 @@ class UnifiedDashboard {
 												$unread = wpss_count_user_notifications( get_current_user_id(), array( 'unread_only' => true ) );
 												?>
 												<span class="wpss-dashboard__nav-badge" data-wpss-notification-count <?php echo $unread ? '' : 'hidden'; ?>><?php echo esc_html( (string) $unread ); ?></span>
-											<?php endif; ?>
+												<?php
+											elseif ( 'messages' === $item_key ) :
+												// The count the Messages banner shows (Basecamp 10585226767).
+												$unread = ( new \WPSellServices\Services\ConversationService() )->get_unread_count( get_current_user_id() );
+												if ( $unread ) :
+													?>
+													<span class="wpss-dashboard__nav-badge"><?php echo esc_html( (string) $unread ); ?></span>
+													<?php
+												endif;
+											endif;
+											?>
 										</a>
 									</li>
 								<?php endforeach; ?>

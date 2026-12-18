@@ -67,11 +67,24 @@ class CheckoutIntentService {
 			return $standing;
 		}
 
-		if ( ! empty( $request['is_multi_checkout'] ) ) {
-			return $this->resolve_cart( $buyer_id );
+		$intent = ! empty( $request['is_multi_checkout'] ) ? $this->resolve_cart( $buyer_id ) : $this->resolve_single( $request, $buyer_id );
+
+		// The page showed one total and the server now prices another (the address changed, the owner changed a
+		// rate): the buyer sees the new total before anything is charged, never after.
+		$shown = $request['expected_total'] ?? null;
+		if ( ! is_wp_error( $intent ) && null !== $shown && wpss_amount_to_minor_units( (float) $shown, $intent->currency ) !== wpss_amount_to_minor_units( $intent->amount, $intent->currency ) ) {
+			return new \WP_Error(
+				'wpss_price_changed',
+				/* translators: %s: the new total */
+				sprintf( __( 'The total is now %s. Please check it and pay again.', 'wp-sell-services' ), wp_strip_all_tags( wpss_format_price( $intent->amount, $intent->currency ) ) ),
+				array(
+					'status' => 409,
+					'total'  => $intent->amount,
+				)
+			);
 		}
 
-		return $this->resolve_single( $request, $buyer_id );
+		return $intent;
 	}
 
 	/**
@@ -161,7 +174,7 @@ class CheckoutIntentService {
 				continue;
 			}
 
-			$line = self::price_service_line( $service_id, (int) ( $item['package_id'] ?? 0 ), max( 1, (int) ( $item['quantity'] ?? 1 ) ), $item['addons'] ?? array() );
+			$line = self::price_service_line( $service_id, (int) ( $item['package_id'] ?? 0 ), max( 1, (int) ( $item['quantity'] ?? 1 ) ), $item['addons'] ?? array(), $buyer_id );
 
 			// A line whose package or required add-on no longer resolves stops
 			// the checkout with the reason, rather than dropping out of the
@@ -248,11 +261,13 @@ class CheckoutIntentService {
 	 * @param int   $package_ref Stable package id, or legacy index.
 	 * @param int   $quantity    How many of the package.
 	 * @param mixed $selection   Add-on selection (see wpss_normalize_addon_selection()).
+	 * @param int   $buyer_id    Who is buying; their billing address picks the tax. 0 = the current user. A webhook has
+	 *                           no current user, so the settle path passes the buyer or it would price another tax.
 	 * @return array<string, mixed>|\WP_Error Line: service_id, vendor_id, package_id (index), package, quantity,
 	 *                                        subtotal, addons, addons_total, delivery_days_extra, tax, tax_rate,
 	 *                                        net, tax_included, total.
 	 */
-	public static function price_service_line( int $service_id, int $package_ref, int $quantity, $selection ) {
+	public static function price_service_line( int $service_id, int $package_ref, int $quantity, $selection, int $buyer_id = 0 ) {
 		// Paused: the page stays up but no new order is taken. The service page
 		// only hid its button, so /service-checkout/{id}/ still sold a paused
 		// service (Basecamp 10337190248, order 6962). Every purchase path prices
@@ -291,7 +306,7 @@ class CheckoutIntentService {
 		}
 
 		$vendor_id = (int) get_post_field( 'post_author', $service_id );
-		$line      = self::price_line( $service_id, $subtotal, (float) $addons['addons_total'], $vendor_id );
+		$line      = self::price_line( $service_id, $subtotal, (float) $addons['addons_total'], $vendor_id, $buyer_id );
 
 		return array(
 			'service_id'          => $service_id,
@@ -315,64 +330,97 @@ class CheckoutIntentService {
 	 *
 	 * @since 1.7.1
 	 *
-	 * @param int   $service_id   Service ID (0 for a custom request with none).
-	 * @param float $subtotal     Package / proposal price (times quantity).
-	 * @param float $addons_total Add-ons total.
-	 * @param int   $vendor_id    Vendor, when the service cannot say (proposals).
-	 * @return array{subtotal:float,addons_total:float,tax:float,tax_rate:float,total:float,net:float,tax_included:bool,tax_label:string}
+	 * @param int       $service_id   Service ID (0 for a custom request with none).
+	 * @param float     $subtotal     Package / proposal price (times quantity).
+	 * @param float     $addons_total Add-ons total.
+	 * @param int       $vendor_id    Vendor, when the service cannot say (proposals).
+	 * @param int       $buyer_id     The buyer, whose billing address picks the rate; 0 is the current user.
+	 * @param bool|null $inclusive True when the amounts already include the tax (an exact total), null for the setting.
+	 * @return array{subtotal:float,addons_total:float,tax:float,tax_rate:float,total:float,net:float,tax_included:bool,tax_label:string,tax_components:array<int, array<string, mixed>>,tax_country:string,tax_state:string}
 	 */
-	public static function price_line( int $service_id, float $subtotal, float $addons_total, int $vendor_id = 0 ): array {
+	public static function price_line( int $service_id, float $subtotal, float $addons_total, int $vendor_id = 0, int $buyer_id = 0, ?bool $inclusive = null ): array {
 		$vendor_id = $vendor_id > 0 ? $vendor_id : (int) get_post_field( 'post_author', $service_id );
-		$tax       = wpss_calculate_tax( $subtotal + $addons_total, $vendor_id, $service_id );
+		$tax       = wpss_calculate_tax( $subtotal + $addons_total, $vendor_id, $service_id, $buyer_id, $inclusive );
 
 		return array(
-			'subtotal'     => $subtotal,
-			'addons_total' => $addons_total,
-			'tax'          => (float) $tax['amount'],
-			'tax_rate'     => (float) $tax['rate'],
-			'total'        => (float) $tax['total'],
-			'net'          => (float) $tax['net'],
-			'tax_included' => (bool) $tax['included'],
-			'tax_label'    => (string) $tax['label'],
+			'subtotal'       => $subtotal,
+			'addons_total'   => $addons_total,
+			'tax'            => (float) $tax['amount'],
+			'tax_rate'       => (float) $tax['rate'],
+			'total'          => (float) $tax['total'],
+			'net'            => (float) $tax['net'],
+			'tax_included'   => (bool) $tax['included'],
+			'tax_label'      => (string) $tax['label'],
+			'tax_components' => $tax['components'],
+			'tax_country'    => $tax['country'],
+			'tax_state'      => $tax['state'],
+			'tax_exemption'  => $tax['exemption'],
+			'tax_number'     => $tax['tax_number'],
+			'vat_status'     => $tax['vat_status'],
+			'vat_checked_at' => $tax['vat_checked_at'],
 		);
 	}
 
 	/**
-	 * Price a phase, an extension or a tip the way the order it hangs off is priced.
+	 * Price a phase, an extension or a tip on the terms of the order it hangs off.
 	 *
-	 * Phases and extensions carry the site's tax like any other part of the service. A tip is taxed
-	 * only when the owner turns on "Tax tips" (off by default: it is often treated as a gift). The row
-	 * keeps the quoted amount as `subtotal` and the taxed `total` (what the buyer pays on every rail),
-	 * with the rate, amount and tax_included flag in `meta`; wpss_order_commission_base() takes the tax
-	 * out of an inclusive subtotal, so commission is never taken on tax in either mode.
+	 * A sub-order reuses its parent's frozen tax terms (rate, each tax, inclusive or not, and the place),
+	 * so a milestone paid a year later, or after the buyer moved, is taxed the way the contract was
+	 * (Wbcom Tax Standard section 13). A parent with no tax stays untaxed. A parent from before 2.1.0
+	 * recorded no terms, so its sub-orders are taxed by the current settings, as they always were. A tip
+	 * is taxed only when the owner turns on "Tax tips" (off by default: it is often treated as a gift).
+	 * The row keeps the quoted amount as `subtotal` and the taxed `total` (what the buyer pays on every
+	 * rail), with the terms in `meta`; wpss_order_commission_base() takes the tax out of an inclusive
+	 * subtotal, so commission is never taken on tax in either mode.
 	 *
 	 * @since 1.9.1
+	 * @since 2.1.0 Reuses the parent order's frozen tax terms.
 	 *
-	 * @param string $kind       'milestone', 'extension' or 'tip'.
-	 * @param float  $amount     Amount the vendor quoted or the buyer tipped.
-	 * @param int    $service_id Parent order's service ID (0 for a custom request).
-	 * @param int    $vendor_id  Parent order's vendor.
+	 * @param string      $kind       'milestone', 'extension' or 'tip'.
+	 * @param float       $amount     Amount the vendor quoted or the buyer tipped.
+	 * @param int         $service_id Parent order's service ID (0 for a custom request).
+	 * @param int         $vendor_id  Parent order's vendor.
+	 * @param object|null $parent_order The parent order, whose terms are reused.
 	 * @return array{subtotal:float,total:float,tax_meta:array<string,mixed>}
 	 */
-	public static function price_sub_order( string $kind, float $amount, int $service_id, int $vendor_id ): array {
-		$taxable = 'tip' !== $kind || wpss_tips_are_taxed();
-		$line    = $taxable
-			? self::price_line( $service_id, $amount, 0.0, $vendor_id )
-			: array(
-				'tax'          => 0.0,
-				'tax_rate'     => 0.0,
-				'total'        => $amount,
-				'tax_included' => false,
-				'tax_label'    => '',
+	public static function price_sub_order( string $kind, float $amount, int $service_id, int $vendor_id, ?object $parent_order = null ): array {
+		$terms   = $parent_order ? wpss_get_order_tax( $parent_order ) : array( 'treatment' => '' );
+		$taxable = ( 'tip' !== $kind || wpss_tips_are_taxed() ) && 'untaxed' !== $terms['treatment'];
+
+		if ( $taxable && 'taxed' === $terms['treatment'] ) {
+			$quote = wpss_tax_quote( $amount, (string) ( $parent_order->currency ?? '' ), array(), $terms['rate'], $terms['entered_gross'] ? null : $terms['included'], $terms['components'] );
+			$line  = array(
+				'tax'            => $quote['tax'],
+				'tax_rate'       => $quote['rate'],
+				'total'          => $quote['gross'],
+				'tax_included'   => $quote['inclusive'],
+				'tax_label'      => $terms['label'],
+				'tax_components' => $quote['components'],
+				'tax_country'    => $terms['country'],
+				'tax_state'      => $terms['state'],
 			);
+		} elseif ( $taxable ) {
+			$line = self::price_line( $service_id, $amount, 0.0, $vendor_id, (int) ( $parent_order->customer_id ?? 0 ) );
+		} else {
+			$line = array(
+				'tax'            => 0.0,
+				'tax_rate'       => 0.0,
+				'total'          => $amount,
+				'tax_included'   => false,
+				'tax_label'      => '',
+				// An exempt or reverse-charged order's phases say why, as the order does.
+				'tax_exemption'  => 'untaxed' === $terms['treatment'] ? (string) ( $terms['exemption'] ?? '' ) : '',
+				'tax_number'     => 'untaxed' === $terms['treatment'] ? (string) ( $terms['tax_number'] ?? '' ) : '',
+				'vat_status'     => 'untaxed' === $terms['treatment'] ? (string) ( $terms['vat_status'] ?? '' ) : '',
+				'vat_checked_at' => 'untaxed' === $terms['treatment'] ? (string) ( $terms['vat_checked_at'] ?? '' ) : '',
+			);
+		}
 
 		return array(
 			'subtotal' => $amount,
 			// To the currency's minor unit: the column holds 3 places, and every rail charges in minor units.
 			'total'    => round( (float) $line['total'], wpss_get_currency_decimals() ),
-			'tax_meta' => $line['tax'] > 0
-				? wpss_order_tax_meta( (float) $line['tax_rate'], (float) $line['tax'], (bool) $line['tax_included'], (string) $line['tax_label'] )
-				: array(),
+			'tax_meta' => wpss_order_tax_meta( (float) $line['tax_rate'], (float) $line['tax'], (bool) $line['tax_included'], (string) $line['tax_label'], $line ),
 		);
 	}
 
@@ -404,7 +452,7 @@ class CheckoutIntentService {
 		// what the buyer was shown (Basecamp 10254444011) - the template, this
 		// intent and the order row all read the same line.
 		$selection = self::request_selection( $request );
-		$line      = self::price_service_line( $service_id, absint( $request['package_id'] ?? 0 ), max( 1, absint( $request['quantity'] ?? 1 ) ), $selection );
+		$line      = self::price_service_line( $service_id, absint( $request['package_id'] ?? 0 ), max( 1, absint( $request['quantity'] ?? 1 ) ), $selection, $buyer_id );
 
 		if ( is_wp_error( $line ) ) {
 			return $line;
@@ -483,6 +531,8 @@ class CheckoutIntentService {
 			'quantity'          => max( 1, absint( $post['quantity'] ?? 1 ) ),
 			'addon_sel'         => isset( $post['addon_sel'] ) ? (string) $post['addon_sel'] : '',
 			'addon_ids'         => isset( $post['addon_ids'] ) ? sanitize_text_field( (string) $post['addon_ids'] ) : '',
+			// The total the page showed, checked against the server's price; absent = not checked.
+			'expected_total'    => isset( $post['expected_total'] ) && is_numeric( $post['expected_total'] ) ? (float) $post['expected_total'] : null,
 		);
 	}
 

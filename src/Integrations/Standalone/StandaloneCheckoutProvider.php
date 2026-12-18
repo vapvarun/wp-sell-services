@@ -77,13 +77,16 @@ class StandaloneCheckoutProvider implements CheckoutProviderInterface {
 	 * @return string
 	 */
 	public function get_checkout_url( int $service_id, array $args = [] ): string {
-		$url = wpss_route_url(
-			StandaloneAdapter::get_checkout_slug() . '/' . $service_id . '/',
-			array(
-				'wpss_checkout'   => 1,
-				'wpss_service_id' => $service_id,
-			)
-		);
+		$checkout_id = (int) wpss_get_page_id( 'checkout' );
+		$url         = ( $checkout_id && ! get_option( 'permalink_structure' ) )
+			? add_query_arg( 'wpss_service_id', $service_id, get_permalink( $checkout_id ) )
+			: wpss_route_url(
+				StandaloneAdapter::get_checkout_slug() . '/' . $service_id . '/',
+				array(
+					'wpss_checkout'   => 1,
+					'wpss_service_id' => $service_id,
+				)
+			);
 
 		// Index 0 is a real package, so the arg must survive it.
 		if ( isset( $args['package_id'] ) && '' !== $args['package_id'] ) {
@@ -217,8 +220,9 @@ class StandaloneCheckoutProvider implements CheckoutProviderInterface {
 				<p><strong><?php esc_html_e( 'Please do not pay again.', 'wp-sell-services' ); ?></strong></p>
 				<p><a class="wpss-btn wpss-btn--primary" href="<?php echo esc_url( $orders ); ?>"><?php esc_html_e( 'Go to your orders', 'wp-sell-services' ); ?></a></p>
 			</div>
-			<script>setTimeout(function(){ window.location.reload(); }, 5000);</script>
 			<?php
+			// checkout.js reloads a [data-wpss-return-poll] page every 5 seconds.
+			$this->enqueue_checkout_script();
 		} else {
 			// Genuinely not paid — this is the ONE branch where offering to pay
 			// again is correct.
@@ -688,7 +692,7 @@ class StandaloneCheckoutProvider implements CheckoutProviderInterface {
 					'label'  => __( 'Subtotal', 'wp-sell-services' ),
 					'amount' => $tax_included ? $total : $total - $tax_amount,
 				);
-				$summary_lines[] = $this->tax_summary_line( $tax_label, $tax_rate, $tax_amount, $tax_included );
+				$summary_lines[] = self::tax_summary_line( $tax_label, $tax_rate, $tax_amount, $tax_included );
 			}
 			$summary_lines[] = array(
 				'label'  => __( 'Order total', 'wp-sell-services' ),
@@ -711,285 +715,19 @@ class StandaloneCheckoutProvider implements CheckoutProviderInterface {
 					'type'   => 'addon',
 				);
 			}
-			if ( $tax_amount > 0 ) {
-				$summary_lines[] = $this->tax_summary_line( $tax_label, $tax_rate, $tax_amount, ! empty( $tax_included ) );
+			$tax_row = self::tax_summary( array( $line ) )['line'];
+			if ( $tax_row ) {
+				$summary_lines[] = $tax_row;
 			}
 		}
 
 		$this->enqueue_checkout_script();
 		?>
 
-		<style>
-			/* Force full-width checkout — hide theme sidebar. */
-			body.wpss-checkout-page #secondary,
-			body.wpss-checkout-page aside.widget-area,
-			body.wpss-checkout-page .left-sidebar,
-			body.wpss-checkout-page .right-sidebar { display: none !important; }
-			body.wpss-checkout-page .site-content { display: block !important; }
-			body.wpss-checkout-page .content-area,
-			body.wpss-checkout-page #primary { width: 100% !important; max-width: 100% !important; float: none !important; flex: 1 !important; }
-
-			/* Header bar */
-			.wpss-co-header {
-				display: flex;
-				align-items: center;
-				justify-content: space-between;
-				padding: var(--wpss-space-4) 0;
-				margin-bottom: var(--wpss-space-6);
-				border-bottom: 1px solid var(--wpss-border-light);
-			}
-			.wpss-co-header__back {
-				display: inline-flex;
-				align-items: center;
-				gap: var(--wpss-space-2);
-				font-size: var(--wpss-text-base);
-				font-weight: 500;
-				color: var(--wpss-text-muted);
-				text-decoration: none;
-				transition: color var(--wpss-ease);
-			}
-			.wpss-co-header__back:hover { color: var(--wpss-primary-accent, #4f46e5); text-decoration: none; }
-			.wpss-co-header__secure {
-				display: inline-flex;
-				align-items: center;
-				gap: var(--wpss-space-2);
-				font-size: var(--wpss-text-sm);
-				font-weight: 600;
-				color: var(--wpss-success);
-			}
-
-			/* Service info card */
-			.wpss-co-service { display: flex; gap: var(--wpss-space-5); align-items: flex-start; }
-			.wpss-co-service__thumb {
-				width: 120px; height: 80px; object-fit: cover;
-				border-radius: var(--wpss-radius); flex-shrink: 0;
-			}
-			.wpss-co-service__details { flex: 1; min-width: 0; }
-			.wpss-co-service__title {
-				font-size: var(--wpss-text-lg); font-weight: 600; color: var(--wpss-text);
-				margin: 0 0 var(--wpss-space-2); line-height: 1.3;
-			}
-			.wpss-co-vendor {
-				display: flex; align-items: center; gap: var(--wpss-space-2);
-				margin-bottom: var(--wpss-space-3);
-			}
-			.wpss-co-vendor__avatar {
-				width: 28px; height: 28px; border-radius: var(--wpss-radius-full); object-fit: cover;
-			}
-			.wpss-co-vendor__name { font-size: var(--wpss-text-sm); color: var(--wpss-text-secondary); font-weight: 500; }
-			.wpss-co-meta {
-				display: flex; flex-wrap: wrap; gap: var(--wpss-space-4);
-				font-size: var(--wpss-text-sm); color: var(--wpss-text-muted);
-			}
-			.wpss-co-meta__item { display: inline-flex; align-items: center; gap: var(--wpss-space-1); }
-			.wpss-co-stars { color: var(--wpss-star); fill: currentColor; }
-
-			/* Payment method cards */
-			.wpss-co-methods { display: flex; flex-direction: column; gap: var(--wpss-space-3); }
-			.wpss-co-method {
-				position: relative;
-				border: 2px solid var(--wpss-border);
-				border-radius: var(--wpss-radius-lg);
-				padding: var(--wpss-space-4) var(--wpss-space-5);
-				cursor: pointer;
-				transition: border-color var(--wpss-ease), box-shadow var(--wpss-ease), background var(--wpss-ease);
-			}
-			.wpss-co-method:hover { border-color: var(--wpss-text-hint); }
-			.wpss-co-method.wpss-co-method--active {
-				border-color: var(--wpss-primary);
-				background: var(--wpss-primary-light);
-				box-shadow: 0 0 0 3px var(--wpss-primary-50);
-			}
-			.wpss-co-method__label {
-				display: flex; align-items: center; gap: var(--wpss-space-3);
-				cursor: pointer; font-size: var(--wpss-text-base); font-weight: 500; color: var(--wpss-text);
-			}
-			.wpss-co-method__label input[type="radio"] {
-				width: 18px; height: 18px; accent-color: var(--wpss-primary); cursor: pointer; margin: 0; flex-shrink: 0;
-			}
-			.wpss-co-method__form {
-				margin-top: var(--wpss-space-4);
-				padding-top: var(--wpss-space-4);
-				border-top: 1px solid var(--wpss-border-light);
-			}
-
-			/* Order summary sidebar */
-			.wpss-co-summary-line {
-				display: flex; justify-content: space-between; align-items: center;
-				padding: var(--wpss-space-2) 0;
-				font-size: var(--wpss-text-base); color: var(--wpss-text-secondary);
-			}
-			.wpss-co-summary-line--addon { font-size: var(--wpss-text-sm); color: var(--wpss-text-muted); }
-			.wpss-co-summary-subheading { margin-top: var(--wpss-space-2); font-size: var(--wpss-text-xs); font-weight: 600; letter-spacing: 0.04em; text-transform: uppercase; color: var(--wpss-text-muted); }
-			.wpss-co-summary-line--tax { font-size: var(--wpss-text-sm); color: var(--wpss-text-muted); }
-			.wpss-co-summary-total {
-				display: flex; justify-content: space-between; align-items: center;
-				padding: var(--wpss-space-4) 0 0;
-				margin-top: var(--wpss-space-3);
-				border-top: 2px solid var(--wpss-text);
-				font-size: var(--wpss-text-xl); font-weight: 700; color: var(--wpss-text);
-			}
-
-			/* Trust indicators */
-			.wpss-co-trust {
-				display: flex; flex-direction: column; gap: var(--wpss-space-3);
-				padding: var(--wpss-space-4) 0;
-			}
-			.wpss-co-trust__item {
-				display: flex; align-items: center; gap: var(--wpss-space-3);
-				font-size: var(--wpss-text-sm); color: var(--wpss-text-muted);
-			}
-			.wpss-co-trust__icon { width: 20px; flex-shrink: 0; }
-
-			/* Seller stats */
-			.wpss-co-seller-stats {
-				display: grid; grid-template-columns: repeat(auto-fit, minmax(80px, 1fr));
-				gap: var(--wpss-space-3); text-align: center;
-			}
-			.wpss-co-seller-stat__value {
-				display: block; font-size: var(--wpss-text-xl); font-weight: 700;
-				color: var(--wpss-text); line-height: 1.3;
-			}
-			.wpss-co-seller-stat__label {
-				display: block; font-size: var(--wpss-text-xs);
-				color: var(--wpss-text-muted); margin-top: 2px;
-			}
-
-			/* Testimonial */
-			.wpss-co-testimonial {
-				margin-top: var(--wpss-space-4); padding-top: var(--wpss-space-4);
-				border-top: 1px solid var(--wpss-border-light);
-			}
-			.wpss-co-testimonial__text {
-				font-size: var(--wpss-text-sm); color: var(--wpss-text-secondary);
-				font-style: italic; line-height: 1.6; margin: 0 0 var(--wpss-space-2);
-			}
-			.wpss-co-testimonial__author {
-				font-size: var(--wpss-text-xs); color: var(--wpss-text-muted); font-weight: 500;
-			}
-
-			/* Guarantee badges — horizontal bar below layout */
-			.wpss-co-guarantees-bar {
-				/*
-				 * wrap, because three badges on one line do not fit a phone.
-				 * Without it this bar forced 401px of content into a 390px
-				 * viewport and the whole checkout scrolled sideways - the buyer
-				 * had to pan to read the total (Basecamp 10208392848).
-				 */
-				display: flex; flex-wrap: wrap; justify-content: space-around; gap: var(--wpss-space-6);
-				padding: var(--wpss-space-6);
-				background: var(--wpss-bg-subtle); border-radius: var(--wpss-radius-lg);
-				margin-top: var(--wpss-space-6);
-			}
-			.wpss-co-guarantees {
-				display: flex; flex-direction: column; gap: var(--wpss-space-4);
-			}
-			.wpss-co-guarantee {
-				display: flex; align-items: flex-start; gap: var(--wpss-space-3);
-			}
-			.wpss-co-guarantee > span:first-child {
-				font-size: 20px; line-height: 1; flex-shrink: 0; margin-top: 2px;
-				color: var(--wpss-primary-accent, #4f46e5);
-			}
-			.wpss-co-guarantee strong {
-				display: block; font-size: var(--wpss-text-sm); font-weight: 600;
-				color: var(--wpss-text); margin-bottom: 1px;
-			}
-			.wpss-co-guarantee span {
-				font-size: var(--wpss-text-xs); color: var(--wpss-text-muted);
-			}
-
-			/* What happens next — step indicator */
-			.wpss-co-steps { margin-top: var(--wpss-space-8); }
-			.wpss-co-steps__track {
-				display: flex; align-items: flex-start; justify-content: space-between;
-				position: relative; padding: 0;
-			}
-			.wpss-co-steps__track::before {
-				content: '';
-				position: absolute; top: 16px; left: 24px; right: 24px;
-				height: 2px; background: var(--wpss-border);
-			}
-			.wpss-co-step {
-				display: flex; flex-direction: column; align-items: center;
-				gap: var(--wpss-space-2); position: relative; flex: 1; text-align: center;
-			}
-			.wpss-co-step__dot {
-				width: 32px; height: 32px; border-radius: var(--wpss-radius-full);
-				background: var(--wpss-bg); border: 2px solid var(--wpss-border);
-				display: flex; align-items: center; justify-content: center;
-				font-size: var(--wpss-text-sm); font-weight: 600; color: var(--wpss-text-muted);
-				position: relative; z-index: 1;
-			}
-			.wpss-co-step:first-child .wpss-co-step__dot {
-				background: var(--wpss-primary); border-color: var(--wpss-primary); color: var(--wpss-on-primary, #fff);
-			}
-			.wpss-co-step__label { font-size: var(--wpss-text-xs); color: var(--wpss-text-muted); font-weight: 500; }
-
-			/* Login card */
-			.wpss-co-login { text-align: center; padding: var(--wpss-space-10) var(--wpss-space-6); }
-			.wpss-co-login__actions { display: flex; gap: var(--wpss-space-3); justify-content: center; margin-top: var(--wpss-space-5); }
-
-			/*
-			 * Stacking order once the sidebar drops below the form.
-			 *
-			 * .wpss-layout--sidebar-right collapses to one column at 1024px, and
-			 * a collapsed grid emits the columns in source order - so the whole
-			 * sidebar landed after Payment Method and the buyer chose how to pay
-			 * BEFORE seeing what they were paying. Measured at 390: Payment
-			 * Method y=2001, Order Summary y=2274 (Basecamp 10304335437).
-			 *
-			 * display: contents lifts the two columns out of the box tree so all
-			 * six cards become siblings that `order` can sequence. The sticky
-			 * column has nothing to stick to at this width, so losing position:
-			 * sticky here is the intent, not a side effect.
-			 */
-			/*
-			 * The aside sticks as ONE column (Basecamp 10411948180). Sticking only the
-			 * summary made it pin at the top while the cards after it scrolled up
-			 * through the same space, so they overlapped whatever z-index said. As a
-			 * single sticky box the cards stack in flow and can never intersect; when
-			 * the column is taller than the viewport it scrolls inside itself, so the
-			 * top (total) and the bottom card are both reachable.
-			 */
-			.wpss-checkout-page .wpss-co-aside { align-self: start; }
-			/* Sticky only when the viewport is tall enough to show the whole column: a shorter one would clip the cards below the fold with no scroll cue. */
-			@media (min-height: 1100px) { .wpss-checkout-page .wpss-co-aside { position: sticky; top: var(--wpss-sticky-top, 32px); } }
-			.wpss-checkout-page .wpss-co-card--summary.wpss-sticky { position: static; }
-
-			@media (max-width: 1024px) {
-				.wpss-checkout-page .wpss-layout--sidebar-right { display: flex; flex-direction: column; }
-				.wpss-checkout-page .wpss-layout--sidebar-right > .wpss-stack,
-				.wpss-checkout-page .wpss-layout--sidebar-right > .wpss-co-aside { display: contents; position: static; max-height: none; overflow: visible; }
-				.wpss-checkout-page .wpss-co-card--summary.wpss-sticky { align-self: stretch; }
-				/*
-				 * Service details, the total, what happens next, then the form.
-				 *
-				 * The steps are deliberately shown before the buyer pays. On a
-				 * wide screen the sidebar puts them beside the summary and above
-				 * the payment form for free, but once the columns stack, every
-				 * remaining sidebar card fell below the form - so on a phone the
-				 * one place the explanation mattered most was the one place it
-				 * came too late.
-				 */
-				.wpss-checkout-page .wpss-layout--sidebar-right > .wpss-stack > * { order: 4; }
-				.wpss-checkout-page .wpss-layout--sidebar-right > .wpss-stack > :first-child { order: 1; }
-				.wpss-checkout-page .wpss-layout--sidebar-right > .wpss-co-aside > * { order: 5; }
-				.wpss-checkout-page .wpss-layout--sidebar-right > .wpss-co-aside > .wpss-co-card--summary { order: 2; }
-				.wpss-checkout-page .wpss-layout--sidebar-right > .wpss-co-aside > .wpss-co-steps { order: 3; }
-			}
-
-			/* Responsive */
-			@media (max-width: 768px) {
-				.wpss-co-header { flex-direction: column; gap: var(--wpss-space-2); align-items: flex-start; }
-				.wpss-co-service { flex-direction: column; }
-				.wpss-co-service__thumb { width: 100%; height: 160px; }
-				.wpss-co-steps__track { flex-wrap: wrap; gap: var(--wpss-space-3); }
-				.wpss-co-steps__track::before { display: none; }
-				.wpss-co-step { flex-direction: row; text-align: left; }
-				.wpss-co-guarantees-bar { flex-direction: column; gap: var(--wpss-space-4); }
-			}
-		</style>
+		<?php
+		wpss_register_design_system();
+		wpss_enqueue_style( 'wpss-checkout', 'assets/css/checkout.css' );
+		?>
 
 		<div class="wpss-checkout-page">
 			<!-- Header bar -->
@@ -1089,12 +827,12 @@ class StandaloneCheckoutProvider implements CheckoutProviderInterface {
 					<?php else : ?>
 						<input type="hidden" name="package_id" value="<?php echo esc_attr( $package_id ); ?>">
 						<input type="hidden" name="quantity" value="<?php echo esc_attr( $quantity ); ?>">
-						<input type="hidden" name="tax_amount" value="<?php echo esc_attr( round( $tax_amount, 2 ) ); ?>">
+						<input type="hidden" name="tax_amount" value="<?php echo esc_attr( (string) wpss_amount_from_minor_units( wpss_amount_to_minor_units( (float) $tax_amount, $currency ), $currency ) ); ?>">
 						<?php if ( ! empty( $addon_lines ) ) : ?>
 							<?php foreach ( CheckoutIntentService::selection_metadata( $addon_lines ) as $sel_key => $sel_value ) : ?>
 								<input type="hidden" name="<?php echo esc_attr( $sel_key ); ?>" value="<?php echo esc_attr( $sel_value ); ?>">
 							<?php endforeach; ?>
-							<input type="hidden" name="addons_total" value="<?php echo esc_attr( round( $addons_total, 2 ) ); ?>">
+							<input type="hidden" name="addons_total" value="<?php echo esc_attr( (string) wpss_amount_from_minor_units( wpss_amount_to_minor_units( (float) $addons_total, $currency ), $currency ) ); ?>">
 						<?php endif; ?>
 					<?php endif; ?>
 					<input type="hidden" name="amount" value="<?php echo esc_attr( $total ); ?>">
@@ -1135,7 +873,7 @@ class StandaloneCheckoutProvider implements CheckoutProviderInterface {
 												<?php if ( $review_count > 0 ) : ?>
 													<span class="wpss-co-meta__item">
 														<i data-lucide="star" class="wpss-icon wpss-icon--sm wpss-co-stars" aria-hidden="true"></i>
-														<strong><?php echo esc_html( number_format_i18n( $review_avg, 1 ) ); ?></strong>
+														<strong><?php echo esc_html( number_format_i18n( $review_avg, 1 ) ); // not-money: a star rating ?></strong>
 														<span>(<?php echo esc_html( $review_count ); ?>)</span>
 													</span>
 												<?php endif; ?>
@@ -1232,14 +970,13 @@ class StandaloneCheckoutProvider implements CheckoutProviderInterface {
 							if ( $vendor_id_for_stats ) :
 								global $wpdb;
 								$orders_table      = $wpdb->prefix . 'wpss_orders';
-								$reviews_table     = $wpdb->prefix . 'wpss_reviews';
 								$vendor_orders     = (int) $wpdb->get_var( $wpdb->prepare( "SELECT COUNT(*) FROM {$orders_table} WHERE vendor_id = %d AND status = 'completed' AND " . wpss_order_rows_sql(), $vendor_id_for_stats ) ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery,WordPress.DB.PreparedSQL.InterpolatedNotPrepared
 								$vendor_member_obj = get_userdata( $vendor_id_for_stats );
 								// The profile row's date, the one the vendor profile and card show.
 								$vendor_joined = $vendor_member_obj ? wpss_date_label( ( new \WPSellServices\Services\VendorService() )->get_profile( (int) $vendor_id_for_stats )->created_at ?? $vendor_member_obj->user_registered, '—', 'M Y' ) : '';
 
-								// Get latest review for this vendor.
-								$latest_review = $wpdb->get_row( $wpdb->prepare( "SELECT r.review as content, r.rating, COALESCE(NULLIF(u.display_name, ''), r.reviewer_name) as reviewer_display_name FROM {$reviews_table} r LEFT JOIN {$wpdb->users} u ON r.customer_id = u.ID WHERE r.vendor_id = %d AND r.status = 'approved' ORDER BY r.created_at DESC LIMIT 1", $vendor_id_for_stats ) ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery,WordPress.DB.PreparedSQL.InterpolatedNotPrepared
+								// Latest review OF this vendor, from the one reader: a vendor's review of a buyer is not one.
+								$latest_review = ( new \WPSellServices\Database\Repositories\ReviewRepository() )->get_by_vendor( (int) $vendor_id_for_stats, array( 'limit' => 1 ) )[0] ?? null;
 								?>
 							<div class="wpss-card" style="margin-top: var(--wpss-space-4);">
 								<div class="wpss-card__header">
@@ -1255,7 +992,7 @@ class StandaloneCheckoutProvider implements CheckoutProviderInterface {
 										<div class="wpss-co-seller-stat">
 											<span class="wpss-co-seller-stat__value">
 												<i data-lucide="star" class="wpss-icon wpss-star filled" aria-hidden="true"></i>
-												<?php echo esc_html( number_format_i18n( $review_avg, 1 ) ); ?>
+												<?php echo esc_html( number_format_i18n( $review_avg, 1 ) ); // not-money: a star rating ?>
 											</span>
 											<span class="wpss-co-seller-stat__label">
 												<?php
@@ -1275,8 +1012,8 @@ class StandaloneCheckoutProvider implements CheckoutProviderInterface {
 
 									<?php if ( $latest_review ) : ?>
 									<div class="wpss-co-testimonial">
-										<p class="wpss-co-testimonial__text">&ldquo;<?php echo esc_html( wp_trim_words( $latest_review->content ?? $latest_review->review ?? '', 30 ) ); ?>&rdquo;</p>
-										<span class="wpss-co-testimonial__author">&mdash; <?php echo esc_html( $latest_review->reviewer_display_name ?? __( 'Verified buyer', 'wp-sell-services' ) ); ?></span>
+										<p class="wpss-co-testimonial__text">&ldquo;<?php echo esc_html( wp_trim_words( (string) $latest_review->review, 30 ) ); ?>&rdquo;</p>
+										<span class="wpss-co-testimonial__author">&mdash; <?php echo esc_html( \WPSellServices\Models\Review::from_db( $latest_review )->get_reviewer_name() ); ?></span>
 									</div>
 									<?php endif; ?>
 								</div>
@@ -1415,10 +1152,7 @@ class StandaloneCheckoutProvider implements CheckoutProviderInterface {
 
 		// Tax comes from the priced lines (the amount charged), never re-read from the option:
 		// a wpss_checkout_tax_rate filter changes the rate per line.
-		$tax_rates    = array();
-		$tax_included = false;
-		$tax_label    = '';
-		$tax_amount   = 0.0;
+		$priced_lines = array();
 
 		foreach ( $cart_items as $key => $item ) {
 			$service_id = (int) ( $item['service_id'] ?? 0 );
@@ -1443,12 +1177,7 @@ class StandaloneCheckoutProvider implements CheckoutProviderInterface {
 			$addon_lines      = $line['addons'];
 			$addons_total     = (float) $line['addons_total'];
 			$line_total       = (float) $line['total'];
-			$tax_amount      += (float) $line['tax'];
-			if ( (float) $line['tax'] > 0 ) {
-				$tax_rates[]  = (float) $line['tax_rate'];
-				$tax_included = ! empty( $line['tax_included'] );
-				$tax_label    = (string) $line['tax_label'];
-			}
+			$priced_lines[]   = $line;
 
 			$vendor        = get_userdata( $service->vendor_id );
 			$vendor_name   = $vendor ? $vendor->display_name : '';
@@ -1489,146 +1218,19 @@ class StandaloneCheckoutProvider implements CheckoutProviderInterface {
 				'amount' => $ei['line_subtotal'],
 			);
 		}
-		if ( $tax_amount > 0 ) {
-			// One rate shows as "(20%)"; lines taxed at different rates show the label alone.
-			$tax_rate        = 1 === count( array_unique( $tax_rates ) ) ? $tax_rates[0] : null;
-			$summary_lines[] = $this->tax_summary_line( $tax_label, $tax_rate, $tax_amount, $tax_included );
+		$tax_summary = self::tax_summary( $priced_lines );
+		$tax_amount  = $tax_summary['tax'];
+		if ( $tax_summary['line'] ) {
+			$summary_lines[] = $tax_summary['line'];
 		}
 
 		$this->enqueue_checkout_script();
 
+		wpss_register_design_system();
+		wpss_enqueue_style( 'wpss-checkout', 'assets/css/checkout.css' );
+
 		ob_start();
 		?>
-		<style>
-			/* Inherit base checkout page styles. */
-			body.wpss-checkout-page #secondary,
-			body.wpss-checkout-page aside.widget-area,
-			body.wpss-checkout-page .left-sidebar,
-			body.wpss-checkout-page .right-sidebar { display: none !important; }
-			body.wpss-checkout-page .site-content { display: block !important; }
-			body.wpss-checkout-page .content-area,
-			body.wpss-checkout-page #primary { width: 100% !important; max-width: 100% !important; float: none !important; flex: 1 !important; }
-
-			.wpss-co-header {
-				display: flex;
-				align-items: center;
-				justify-content: space-between;
-				padding: var(--wpss-space-4) 0;
-				margin-bottom: var(--wpss-space-6);
-				border-bottom: 1px solid var(--wpss-border-light);
-			}
-			.wpss-co-header__back {
-				display: inline-flex;
-				align-items: center;
-				gap: var(--wpss-space-2);
-				font-size: var(--wpss-text-base);
-				font-weight: 500;
-				color: var(--wpss-text-muted);
-				text-decoration: none;
-				transition: color var(--wpss-ease);
-			}
-			.wpss-co-header__back:hover { color: var(--wpss-primary-accent, #4f46e5); text-decoration: none; }
-			.wpss-co-header__secure {
-				display: inline-flex;
-				align-items: center;
-				gap: var(--wpss-space-2);
-				font-size: var(--wpss-text-sm);
-				font-weight: 600;
-				color: var(--wpss-success);
-			}
-			.wpss-co-multi-item {
-				display: flex;
-				align-items: flex-start;
-				gap: var(--wpss-space-4);
-				padding: var(--wpss-space-4) 0;
-				border-bottom: 1px solid var(--wpss-border-light);
-			}
-			.wpss-co-multi-item:last-child { border-bottom: none; }
-			.wpss-co-multi-item__thumb {
-				width: 80px; height: 56px; object-fit: cover;
-				border-radius: var(--wpss-radius); flex-shrink: 0;
-			}
-			.wpss-co-multi-item__placeholder {
-				width: 80px; height: 56px;
-				background: var(--wpss-bg-subtle);
-				border-radius: var(--wpss-radius); flex-shrink: 0;
-				display: flex; align-items: center; justify-content: center;
-				font-size: 24px;
-			}
-			.wpss-co-multi-item__details { flex: 1; min-width: 0; }
-			.wpss-co-multi-item__title {
-				font-size: var(--wpss-text-base); font-weight: 600;
-				color: var(--wpss-text); margin: 0 0 var(--wpss-space-1); line-height: 1.3;
-			}
-			.wpss-co-multi-item__vendor {
-				display: flex; align-items: center; gap: var(--wpss-space-2);
-				font-size: var(--wpss-text-sm); color: var(--wpss-text-secondary);
-				margin-bottom: var(--wpss-space-1);
-			}
-			.wpss-co-multi-item__vendor img {
-				width: 20px; height: 20px;
-				border-radius: var(--wpss-radius-full); object-fit: cover;
-			}
-			.wpss-co-multi-item__package {
-				font-size: var(--wpss-text-sm); color: var(--wpss-text-muted);
-			}
-			.wpss-co-multi-item__price {
-				font-size: var(--wpss-text-base); font-weight: 700;
-				color: var(--wpss-text); white-space: nowrap; flex-shrink: 0;
-			}
-			.wpss-co-summary-line {
-				display: flex; justify-content: space-between; align-items: center;
-				padding: var(--wpss-space-2) 0;
-				font-size: var(--wpss-text-base); color: var(--wpss-text-secondary);
-			}
-			.wpss-co-summary-line--tax { font-size: var(--wpss-text-sm); color: var(--wpss-text-muted); }
-			.wpss-co-summary-total {
-				display: flex; justify-content: space-between; align-items: center;
-				padding: var(--wpss-space-4) 0 0;
-				margin-top: var(--wpss-space-3);
-				border-top: 2px solid var(--wpss-text);
-				font-size: var(--wpss-text-xl); font-weight: 700; color: var(--wpss-text);
-			}
-			.wpss-co-methods { display: flex; flex-direction: column; gap: var(--wpss-space-3); }
-			.wpss-co-method {
-				position: relative;
-				border: 2px solid var(--wpss-border);
-				border-radius: var(--wpss-radius-lg);
-				padding: var(--wpss-space-4) var(--wpss-space-5);
-				cursor: pointer;
-				transition: border-color var(--wpss-ease), box-shadow var(--wpss-ease), background var(--wpss-ease);
-			}
-			.wpss-co-method:hover { border-color: var(--wpss-text-hint); }
-			.wpss-co-method.wpss-co-method--active {
-				border-color: var(--wpss-primary);
-				background: var(--wpss-primary-light);
-				box-shadow: 0 0 0 3px var(--wpss-primary-50);
-			}
-			.wpss-co-method__label {
-				display: flex; align-items: center; gap: var(--wpss-space-3);
-				cursor: pointer; font-size: var(--wpss-text-base); font-weight: 500; color: var(--wpss-text);
-			}
-			.wpss-co-method__label input[type="radio"] {
-				width: 18px; height: 18px; accent-color: var(--wpss-primary); cursor: pointer; margin: 0; flex-shrink: 0;
-			}
-			.wpss-co-method__form {
-				margin-top: var(--wpss-space-4);
-				padding-top: var(--wpss-space-4);
-				border-top: 1px solid var(--wpss-border-light);
-			}
-			.wpss-co-trust {
-				display: flex; flex-direction: column; gap: var(--wpss-space-3);
-				padding: var(--wpss-space-4) 0;
-			}
-			.wpss-co-trust__item {
-				display: flex; align-items: center; gap: var(--wpss-space-3);
-				font-size: var(--wpss-text-sm); color: var(--wpss-text-muted);
-			}
-			.wpss-co-trust__icon { width: 20px; flex-shrink: 0; }
-			@media (max-width: 768px) {
-				.wpss-co-header { flex-direction: column; gap: var(--wpss-space-2); align-items: flex-start; }
-			}
-		</style>
 
 		<div class="wpss-checkout-page">
 			<!-- Header bar -->
@@ -1684,7 +1286,7 @@ class StandaloneCheckoutProvider implements CheckoutProviderInterface {
 				<form method="post" class="wpss-checkout-form" id="wpss-multi-checkout-form" data-wpss-checkout-notice="wpss-multi-checkout-notice">
 					<?php wp_nonce_field( 'wpss_checkout', 'wpss_checkout_nonce' ); ?>
 					<input type="hidden" name="is_multi_checkout" value="1">
-					<input type="hidden" name="amount" value="<?php echo esc_attr( round( $grand_total, 2 ) ); ?>">
+					<input type="hidden" name="amount" value="<?php echo esc_attr( (string) wpss_amount_from_minor_units( wpss_amount_to_minor_units( (float) $grand_total, $currency ), $currency ) ); ?>">
 					<input type="hidden" name="currency" value="<?php echo esc_attr( $currency ); ?>">
 
 					<?php foreach ( $enriched_items as $key => $ei ) : ?>
@@ -1806,6 +1408,53 @@ class StandaloneCheckoutProvider implements CheckoutProviderInterface {
 	}
 
 	/**
+	 * The tax line and total of priced lines, for the checkout summary and the live quote (POST /payment/quote),
+	 * so the page and its refresh print the same thing.
+	 *
+	 * @since 2.1.0
+	 *
+	 * @param array<int, array<string, mixed>> $lines Lines from CheckoutIntentService::price_service_line().
+	 * @return array{tax: float, total: float, line: array<string, mixed>|null}
+	 */
+	public static function tax_summary( array $lines ): array {
+		$tax   = 0.0;
+		$total = 0.0;
+		$rates = array();
+		$label = '';
+		$incl  = false;
+		$why   = '';
+		foreach ( $lines as $line ) {
+			$tax   += (float) $line['tax'];
+			$total += (float) $line['total'];
+			if ( (float) $line['tax'] > 0 ) {
+				$rates[] = (float) $line['tax_rate'];
+				$incl    = ! empty( $line['tax_included'] );
+				$label   = (string) $line['tax_label'];
+			}
+			// One buyer, one decision: every line carries the same exemption and VAT check.
+			$why = '' !== $why ? $why : wpss_tax_exemption_note( (string) ( $line['tax_exemption'] ?? '' ), (string) ( $line['tax_number'] ?? '' ), (string) ( $line['vat_status'] ?? '' ) );
+		}
+
+		// One rate shows as "(20%)"; lines taxed at different rates show the label alone.
+		$row = $tax > 0 ? self::tax_summary_line( $label, 1 === count( array_unique( $rates ) ) ? $rates[0] : null, $tax, $incl ) : null;
+		if ( '' !== $why ) {
+			// Exempt or reverse-charged: a zero tax line that says why. A VAT number that is not valid: why it is taxed.
+			$row         = $row ?? array(
+				'label'  => __( 'Tax', 'wp-sell-services' ),
+				'amount' => 0.0,
+				'type'   => 'tax',
+			);
+			$row['note'] = $why;
+		}
+
+		return array(
+			'tax'   => $tax,
+			'total' => $total,
+			'line'  => $row,
+		);
+	}
+
+	/**
 	 * Build the tax line for templates/checkout/summary.php.
 	 *
 	 * Prices that already include tax show it as "(18%, included)", as the cart
@@ -1818,25 +1467,9 @@ class StandaloneCheckoutProvider implements CheckoutProviderInterface {
 	 * @param bool       $included Whether the prices above already include it.
 	 * @return array
 	 */
-	private function tax_summary_line( string $label, ?float $rate, float $amount, bool $included = false ): array {
-		$label = '' !== trim( $label ) ? $label : __( 'Tax', 'wp-sell-services' );
-
-		if ( null === $rate ) {
-			return array(
-				'label'  => $included
-					/* translators: %s: tax label, e.g. VAT. */
-					? sprintf( __( '%s (included)', 'wp-sell-services' ), $label )
-					: $label,
-				'amount' => $amount,
-				'type'   => 'tax',
-			);
-		}
-
+	public static function tax_summary_line( string $label, ?float $rate, float $amount, bool $included = false ): array {
 		return array(
-			'label'  => $included
-				/* translators: 1: tax label, e.g. VAT. 2: tax rate in percent. */
-				? sprintf( __( '%1$s (%2$s%%, included)', 'wp-sell-services' ), $label, $rate )
-				: sprintf( '%s (%s%%)', $label, $rate ),
+			'label'  => wpss_tax_line_label( $label, $rate, $included ),
 			'amount' => $amount,
 			'type'   => 'tax',
 		);
@@ -1862,11 +1495,15 @@ class StandaloneCheckoutProvider implements CheckoutProviderInterface {
 				// Server decides, never the client: true only when the visitor
 				// is logged out AND the owner enabled account-at-checkout.
 				'needsAccount' => ! is_user_logged_in() && wpss_checkout_creates_accounts(),
+				// The tax follows the billing address: POST /payments/quote re-prices on a country or state change.
+				'quoteUrl'     => rest_url( 'wpss/v1/payments/quote' ),
+				'restNonce'    => wp_create_nonce( 'wp_rest' ),
 				'i18n'         => array(
 					'selectMethod'  => __( 'Please select a payment method.', 'wp-sell-services' ),
 					'processing'    => __( 'Processing...', 'wp-sell-services' ),
 					'paymentFailed' => __( 'Payment failed. Please try again.', 'wp-sell-services' ),
 					'genericError'  => __( 'An error occurred. Please try again.', 'wp-sell-services' ),
+					'selectState'   => __( 'Select one', 'wp-sell-services' ),
 					'logIn'         => __( 'Sign in', 'wp-sell-services' ),
 					'accountFailed' => __( 'We could not create your account. Please check your details.', 'wp-sell-services' ),
 				),

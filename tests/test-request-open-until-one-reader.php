@@ -45,9 +45,7 @@ try {
 
 	$controller = ( new ReflectionClass( ProposalsController::class ) )->newInstanceWithoutConstructor();
 	$prepare    = new ReflectionMethod( ProposalsController::class, 'prepare_proposal_for_response' );
-	$prepare->setAccessible( true );
 	$pp = new ReflectionProperty( ProposalsController::class, 'proposal_service' );
-	$pp->setAccessible( true );
 	$pp->setValue( $controller, new \WPSellServices\Services\ProposalService() );
 	$data = $prepare->invoke( $controller, (object) array( 'id' => 0, 'request_id' => $request, 'vendor_id' => 1, 'service_id' => 0, 'proposed_price' => 10, 'proposed_days' => 3, 'status' => 'pending', 'cover_letter' => '', 'created_at' => $expires ), true );
 	$check( 'proposals API request.deadline is the expiry (ISO 8601)', wpss_rest_date( $expires ) === ( $data['request']['deadline'] ?? null ), wp_json_encode( $data['request']['deadline'] ?? null ) );

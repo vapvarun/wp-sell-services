@@ -72,6 +72,7 @@ class SEO {
 
 		// Register hooks.
 		add_action( 'wp_head', [ $this, 'output_meta_tags' ], 1 );
+		add_filter( 'wp_robots', [ $this, 'service_robots' ] );
 		add_filter( 'document_title_parts', [ $this, 'modify_title' ] );
 		add_filter( 'get_canonical_url', [ $this, 'modify_canonical_url' ], 10, 2 );
 		add_action( 'wp_head', [ $this, 'output_open_graph' ], 5 );
@@ -79,6 +80,103 @@ class SEO {
 		// Sitemap hooks.
 		add_filter( 'wp_sitemaps_post_types', [ $this, 'add_to_sitemap' ] );
 		add_filter( 'wp_sitemaps_posts_query_args', [ $this, 'sitemap_query_args' ], 10, 2 );
+
+		// Runs on `wp` (see Plugin::define_seo_hooks()), before any template_redirect reads the conditionals.
+		$this->align_route_identity();
+	}
+
+	/**
+	 * Search identity for the routes that live on a host page: one service's checkout, a dashboard section and
+	 * a vendor profile.
+	 *
+	 * Both rewrite rules point at their host page (page_id + query var, StandaloneAdapter::register_rewrite_rules()
+	 * and Plugin's vendor rule), so the main query already is that page for themes, builders and SEO plugins.
+	 * What is left is what the page alone cannot say: a checkout is not a landing page, so it is noindex (core's
+	 * wp_robots, which Yoast merges; Rank Math replaces it, hence its one line); a dashboard section gets its own
+	 * title; a vendor gets its own canonical and title. Yoast and Rank Math print those instead of core's, so
+	 * each goes to their filters too (Basecamp 10584751929, 10618644975).
+	 *
+	 * @since 2.1.0
+	 *
+	 * @return void
+	 */
+	public function align_route_identity(): void {
+		$route = $this->route_identity();
+		if ( ! $route ) {
+			return;
+		}
+
+		if ( ! empty( $route['noindex'] ) ) {
+			add_filter( 'wp_robots', 'wp_robots_no_robots', 30 );
+			add_filter(
+				'rank_math/frontend/robots',
+				static fn( $robots ): array => array_merge(
+					(array) $robots,
+					array(
+						'index'  => 'noindex',
+						'follow' => 'nofollow',
+					)
+				),
+				30
+			);
+			return;
+		}
+
+		if ( ! empty( $route['url'] ) ) {
+			$url = static fn(): string => (string) $route['url'];
+			foreach ( array( 'get_canonical_url', 'wpseo_canonical', 'wpseo_opengraph_url', 'rank_math/frontend/canonical', 'rank_math/opengraph/url', 'aioseo_canonical_url' ) as $hook ) {
+				add_filter( $hook, $url, 30 );
+			}
+		}
+
+		$title = (string) $route['title'] . ' ' . apply_filters( 'document_title_separator', '-' ) . ' ' . get_bloginfo( 'name', 'display' ); // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound -- core hook.
+		foreach ( array( 'wpseo_title', 'wpseo_opengraph_title', 'wpseo_twitter_title', 'rank_math/frontend/title', 'rank_math/opengraph/facebook/og_title', 'rank_math/opengraph/twitter/twitter_title', 'aioseo_title' ) as $hook ) {
+			add_filter( $hook, static fn(): string => $title, 30 );
+		}
+		add_filter(
+			'document_title_parts',
+			static function ( array $parts ) use ( $route ): array {
+				$parts['title'] = (string) $route['title'];
+				return $parts;
+			},
+			30
+		);
+	}
+
+	/**
+	 * Which host-page route this request is, if any.
+	 *
+	 * @return array{noindex?:bool,url?:string,title?:string}|null A title with no url leaves the canonical alone.
+	 */
+	private function route_identity(): ?array {
+		$checkout = (int) wpss_get_page_id( 'checkout' );
+		if ( (int) get_query_var( 'wpss_service_id' ) > 0 && ( get_query_var( 'wpss_checkout' ) || ( $checkout && is_page( $checkout ) ) ) ) {
+			return array( 'noindex' => true );
+		}
+
+		// A dashboard section is named for the section on screen, not "Dashboard" (10618644975).
+		$section = ( new \WPSellServices\Frontend\UnifiedDashboard() )->current_section_title();
+		if ( '' !== $section ) {
+			return array( 'title' => $section );
+		}
+
+		$slug      = (string) get_query_var( 'wpss_vendor' );
+		$directory = wpss_get_vendors_page_id();
+		// phpcs:ignore WordPress.Security.NonceVerification.Recommended -- read-only public link.
+		if ( '' === $slug && isset( $_GET['vendor'] ) && $directory && is_page( $directory ) ) {
+			$slug = sanitize_title( wp_unslash( $_GET['vendor'] ) ); // phpcs:ignore WordPress.Security.NonceVerification.Recommended
+		}
+
+		// An unknown slug is the template loader's to answer (404, or the directory kept out of search).
+		$user = '' !== $slug ? get_user_by( 'slug', $slug ) : false;
+		if ( ! $user || ! wpss_is_vendor( $user->ID ) ) {
+			return null;
+		}
+
+		return array(
+			'url'   => wpss_get_vendor_url( (int) $user->ID ),
+			'title' => wpss_get_member_display_name( (int) $user->ID ),
+		);
 	}
 
 	/**
@@ -114,15 +212,33 @@ class SEO {
 				esc_attr( $description )
 			);
 		}
+	}
 
-		// Robots meta.
-		$robots = $this->get_robots_meta( $service_id );
-		if ( $robots ) {
-			printf(
-				'<meta name="robots" content="%s" />' . "\n",
-				esc_attr( $robots )
-			);
+	/**
+	 * A service page's robots rule, added to core's one robots tag.
+	 *
+	 * This used to print a second robots tag beside core's (QA, Basecamp 10617827161).
+	 *
+	 * @since 2.1.0
+	 *
+	 * @param array<string, bool|string> $robots Core robots directives.
+	 * @return array<string, bool|string>
+	 */
+	public function service_robots( array $robots ): array {
+		if ( $this->has_active_seo_plugin() || ! is_singular( 'wpss_service' ) ) {
+			return $robots;
 		}
+
+		$rule = $this->get_robots_meta( (int) get_the_ID() );
+		if ( str_starts_with( $rule, 'noindex' ) ) {
+			$robots['noindex'] = true;
+			unset( $robots['max-image-preview'] );
+		}
+		if ( str_ends_with( $rule, 'nofollow' ) ) {
+			$robots['nofollow'] = true;
+		}
+
+		return $robots;
 	}
 
 	/**
@@ -304,9 +420,7 @@ class SEO {
 			return 'noindex,nofollow';
 		}
 
-		// Check if service is active.
-		$status = wpss_get_service_status( $service_id );
-		if ( 'paused' === $status ) {
+		if ( wpss_service_is_off_market( $service_id ) ) {
 			return 'noindex,follow';
 		}
 
@@ -350,6 +464,12 @@ class SEO {
 				'compare' => 'NOT EXISTS',
 			],
 		];
+
+		// Sellers the owner took down stay out of the sitemap; a seller on vacation stays in.
+		$unlisted = wpss_get_unlisted_seller_ids( false );
+		if ( $unlisted ) {
+			$args['author__not_in'] = $unlisted;
+		}
 
 		return $args;
 	}

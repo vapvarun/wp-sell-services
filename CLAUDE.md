@@ -93,6 +93,9 @@ your tools back.
 | Catalogue | `bin/gen-openapi.php` | the published API spec going stale |
 | Preflight | `wp wpss preflight` | install health |
 | Pristine install | Docker, from the built zip | packaging faults no dev-tree gate can see |
+| Screen catalog | `grunt verify:qa-catalog` (`strict since=<last tag>`) | a screen changed since the last release that QA has not re-verified |
+
+A new REST route, admin page or screen ships with its `audit/qa/screens.json` entry in the same commit (`bin/qa-catalog-check.php` fails CI otherwise). Screens untouched since the last tag and never verified stay a WARN; QA stamps them over time.
 
 **PHPStan needs a dev autoload shim.** The shipped `vendor/autoload.php` is
 generated `--no-dev`, so `szepeviktor/phpstan-wordpress` is present on disk but
@@ -133,7 +136,7 @@ WPSellServices\API\           # REST API endpoints
 
 ### Where does X go
 
-Class, helper, CSS and JS placement is one table in `docs/standards/skeleton.md`; `php bin/check-skeleton.php` enforces the helper rules. New third-party integrations follow `docs/standards/integration-seams.md` (base class + filter registry, no core edit).
+Class, helper, CSS and JS placement is one table in `docs/standards/skeleton.md`; `php bin/check-skeleton.php` enforces the helper rules. New third-party integrations follow `docs/standards/integration-seams.md` (base class + filter registry, no core edit). Any AI feature goes through the WordPress 7.0 core AI client only, and every member and owner outcome is an executable ability that calls its REST route: `docs/standards/ai-integration.md`.
 
 ### Directory Structure
 ```
@@ -240,7 +243,8 @@ Real cases found and fixed in 1.2.2:
 2. **Money math lives in exactly one place.** All fee/earnings computation goes
    through `CommissionService::compute_breakdown()`. Gateways are execution
    adapters: they move the amount we already persisted, they never re-derive it.
-   Tax, tip commission and refund amounts have one owner each (`wpss_calculate_tax()`,
+   Tax, tip commission and refund amounts have one owner each (tax: `src/functions/tax.php`,
+   `wpss_tax_settings()` the one reader and `wpss_tax_quote()` the one formula, per `docs/standards/tax.md`;
    `TippingService`, `OrderService::refund()` with `OrderWorkflowManager::handle_gateway_refund()`);
    `tests/test-money-rules-gateway-independent.php` fails if a gateway or a refund owner holds
    those rules or names a provider.

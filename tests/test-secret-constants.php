@@ -47,12 +47,10 @@ $check( 'other fields are left alone', ( $backup['live_secret_key'] ?? '' ) === 
 // The gateway itself, through its own private reader.
 $gw = new \WPSellServices\Integrations\Stripe\StripeGateway();
 $rs = new ReflectionProperty( $gw, 'settings' );
-$rs->setAccessible( true );
 $s              = (array) $rs->getValue( $gw );
 $s['test_mode'] = '1';
 $rs->setValue( $gw, $s );
 $rm = new ReflectionMethod( $gw, 'get_secret_key' );
-$rm->setAccessible( true );
 $check( 'the Stripe gateway charges with the constant', 'sk_test_from_config' === $rm->invoke( $gw ) );
 
 // Saving the settings form (masked field submits empty) must not write the constant.

@@ -37,7 +37,7 @@ class FeaturedServices extends AbstractBlock {
 	 * @return string
 	 */
 	public function get_title(): string {
-		return __( 'Featured Services', 'wp-sell-services' );
+		return __( 'Featured services', 'wp-sell-services' );
 	}
 
 	/**
@@ -206,9 +206,15 @@ class FeaturedServices extends AbstractBlock {
 				<div class="wpss-featured-track">
 					<div class="wpss-featured-slides">
 						<?php
+						// The shared card, so its theme override, wpss_service_card_* hooks, favourites and the one
+						// rating source apply here too; this block drew its own copy (Basecamp 10545807826).
+						wpss_prime_service_card_caches( $query->posts );
+						$card_args = wpss_service_card_display( $attributes ) + array( 'wpss_featured_badge' => true );
 						while ( $query->have_posts() ) :
 							$query->the_post();
-							$this->render_featured_card( $attributes );
+							echo '<div class="wpss-featured-slide">';
+							wpss_get_template_part( 'content', 'service-card', $card_args );
+							echo '</div>';
 						endwhile;
 						?>
 					</div>
@@ -230,62 +236,5 @@ class FeaturedServices extends AbstractBlock {
 		wp_reset_postdata();
 
 		return $this->end_render();
-	}
-
-	/**
-	 * Render a single featured service card.
-	 *
-	 * @param array $attributes Block attributes.
-	 * @return void
-	 */
-	private function render_featured_card( array $attributes ): void {
-		$service_id   = get_the_ID();
-		$thumbnail    = get_the_post_thumbnail_url( $service_id, 'medium_large' );
-		$seller_id    = get_post_field( 'post_author', $service_id );
-		$price        = get_post_meta( $service_id, '_wpss_starting_price', true );
-		$rating       = get_post_meta( $service_id, '_wpss_rating_average', true );
-		$review_count = get_post_meta( $service_id, '_wpss_review_count', true );
-		?>
-		<div class="wpss-featured-slide">
-			<article class="wpss-featured-card">
-				<a href="<?php the_permalink(); ?>" class="wpss-featured-card-link">
-					<div class="wpss-featured-thumbnail">
-						<span class="wpss-featured-badge"><?php esc_html_e( 'Featured', 'wp-sell-services' ); ?></span>
-						<?php if ( $thumbnail ) : ?>
-							<img src="<?php echo esc_url( $thumbnail ); ?>" alt="<?php the_title_attribute(); ?>" loading="lazy">
-						<?php else : ?>
-							<div class="wpss-thumbnail-placeholder">
-								<i data-lucide="image" class="wpss-icon" aria-hidden="true"></i>
-							</div>
-						<?php endif; ?>
-					</div>
-
-					<div class="wpss-featured-content">
-						<div class="wpss-featured-seller">
-							<?php echo get_avatar( $seller_id, 24 ); ?>
-							<span><?php echo esc_html( get_the_author_meta( 'display_name', $seller_id ) ); ?></span>
-						</div>
-
-						<h3 class="wpss-featured-service-title"><?php the_title(); ?></h3>
-
-						<?php if ( $attributes['showRating'] && $rating ) : ?>
-							<div class="wpss-featured-rating">
-								<i data-lucide="star" class="wpss-icon wpss-star filled" aria-hidden="true"></i>
-								<span class="wpss-rating-value"><?php echo esc_html( number_format_i18n( (float) $rating, 1 ) ); ?></span>
-								<span class="wpss-review-count">(<?php echo esc_html( $review_count ?: 0 ); ?>)</span>
-							</div>
-						<?php endif; ?>
-					</div>
-
-					<?php if ( $attributes['showPrice'] && $price ) : ?>
-						<div class="wpss-featured-footer">
-							<span class="wpss-price-label"><?php esc_html_e( 'Starting at', 'wp-sell-services' ); ?></span>
-							<span class="wpss-price-value"><?php echo esc_html( wpss_format_currency( (float) $price ) ); ?></span>
-						</div>
-					<?php endif; ?>
-				</a>
-			</article>
-		</div>
-		<?php
 	}
 }

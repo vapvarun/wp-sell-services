@@ -21,7 +21,7 @@
  *
  * @package WPSellServices\Templates
  * @since   1.0.0
- * @version 2.0.0
+ * @version 2.1.0
  */
 
 defined( 'ABSPATH' ) || exit;
@@ -35,6 +35,8 @@ defined( 'ABSPATH' ) || exit;
 $wpss_show_rating = ! isset( $wpss_show_rating ) || $wpss_show_rating;
 $wpss_show_price  = ! isset( $wpss_show_price ) || $wpss_show_price;
 $wpss_show_seller = ! isset( $wpss_show_seller ) || $wpss_show_seller;
+// A listing of featured services labels its cards (the Featured Services block passes it).
+$wpss_featured_badge = ! empty( $wpss_featured_badge );
 
 $service_id     = get_the_ID();
 $vendor_id      = (int) get_post_field( 'post_author', $service_id );
@@ -139,8 +141,16 @@ do_action( 'wpss_before_service_card', $service_id );
 				<span class="screen-reader-text wpss-fav-toggle__label"><?php echo esc_html( $wpss_card_fav_label ); ?></span>
 			</button>
 
-			<?php if ( ! empty( $categories ) ) : ?>
-				<span class="wpss-service-card__category"><?php echo esc_html( $categories[0] ); ?></span>
+			<?php if ( $wpss_featured_badge || ! empty( $categories ) ) : ?>
+				<?php // One wrapping row, so the Featured label and the category never sit on each other. ?>
+				<div class="wpss-service-card__chips">
+					<?php if ( $wpss_featured_badge ) : ?>
+						<span class="wpss-service-card__badge wpss-service-card__badge--featured"><?php esc_html_e( 'Featured', 'wp-sell-services' ); ?></span>
+					<?php endif; ?>
+					<?php if ( ! empty( $categories ) ) : ?>
+						<span class="wpss-service-card__category"><?php echo esc_html( $categories[0] ); ?></span>
+					<?php endif; ?>
+				</div>
 			<?php endif; ?>
 		</div>
 
@@ -228,7 +238,7 @@ do_action( 'wpss_before_service_card', $service_id );
 			<div class="wpss-service-card__rating">
 				<?php if ( $rating_count > 0 ) : ?>
 					<i data-lucide="star" class="wpss-icon wpss-icon--sm wpss-service-card__star" aria-hidden="true"></i>
-					<span class="wpss-service-card__rating-value"><?php echo esc_html( number_format_i18n( $rating_avg, 1 ) ); ?></span>
+					<span class="wpss-service-card__rating-value"><?php echo esc_html( number_format_i18n( $rating_avg, 1 ) ); // not-money: a star rating ?></span>
 					<span class="wpss-service-card__rating-count">
 						<?php
 						printf(

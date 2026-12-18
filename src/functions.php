@@ -38,6 +38,7 @@ $wpss_function_files = array(
 	'urls',
 	'rest',
 	'billing',
+	'tax',
 	'files',
 	'order-files',
 	'request-files',

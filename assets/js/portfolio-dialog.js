@@ -1,7 +1,8 @@
 /**
  * Vendor portfolio: open a project in its native <dialog>, close it from its button or the backdrop.
  *
- * Enqueued by templates/partials/vendor-portfolio.php; one delegated listener, however many
+ * Enqueued by templates/partials/vendor-portfolio.php and the dashboard portfolio section, which
+ * both print templates/partials/portfolio-dialog.php; one delegated listener, however many
  * portfolios the page shows.
  *
  * @package WPSellServices
@@ -20,5 +21,18 @@ document.addEventListener( 'click', function ( e ) {
 		e.target.closest( 'dialog' ).close();
 	} else if ( e.target.matches && e.target.matches( 'dialog.wpss-portfolio-public__dialog' ) ) {
 		e.target.close(); // Click on the backdrop.
+	}
+} );
+
+// A non-button opener (the dashboard's role="button" title) opens on Enter and Space too.
+document.addEventListener( 'keydown', function ( e ) {
+	var open;
+	if ( 'Enter' !== e.key && ' ' !== e.key ) {
+		return;
+	}
+	open = e.target.closest && e.target.closest( '[data-wpss-portfolio-open]:not(button)' );
+	if ( open ) {
+		e.preventDefault();
+		open.click();
 	}
 } );

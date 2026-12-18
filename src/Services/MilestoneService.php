@@ -219,7 +219,7 @@ class MilestoneService {
 			$due_date = gmdate( 'Y-m-d H:i:s', time() + ( $days_to_deliver * DAY_IN_SECONDS ) );
 		}
 
-		$priced = \WPSellServices\Checkout\CheckoutIntentService::price_sub_order( 'milestone', $amount, (int) $parent->service_id, (int) $parent->vendor_id );
+		$priced = \WPSellServices\Checkout\CheckoutIntentService::price_sub_order( 'milestone', $amount, (int) $parent->service_id, (int) $parent->vendor_id, $parent );
 
 		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
 		$inserted = $wpdb->insert(
@@ -538,11 +538,11 @@ class MilestoneService {
 			$wpdb->prefix . 'wpss_orders',
 			array(
 				'status'     => ServiceOrder::STATUS_PENDING_APPROVAL,
-				'meta'       => wp_json_encode( $meta ),
 				'updated_at' => current_time( 'mysql', true ),
 			),
 			array( 'id' => $milestone_id )
 		);
+		OrderService::write_meta_keys( $milestone_id, array_intersect_key( $meta, array_flip( array( 'submit_note', 'submitted_at' ) ) ) );
 
 		do_action( 'wpss_milestone_submitted', $milestone_id, (int) $sub->platform_order_id, $vendor_id, (int) $sub->customer_id );
 
@@ -668,11 +668,13 @@ class MilestoneService {
 			$wpdb->prefix . 'wpss_orders',
 			array(
 				'status'     => ServiceOrder::STATUS_REVISION_REQUESTED,
-				'meta'       => wp_json_encode( $meta ),
 				'updated_at' => current_time( 'mysql', true ),
 			),
 			array( 'id' => $milestone_id )
 		);
+		if ( false !== $updated && ! OrderService::write_meta_keys( $milestone_id, array_intersect_key( $meta, array_flip( array( 'revision_reason', 'revision_requested_at' ) ) ) ) ) {
+			$updated = false;
+		}
 
 		if ( false === $updated ) {
 			wpss_log( "Milestone revision request failed: could not update phase {$milestone_id}.", 'error' );
@@ -884,7 +886,7 @@ class MilestoneService {
 		// phases for weeks while the vendor produces deliverables. Only
 		// ad-hoc milestones the vendor proposed mid-flight without buyer
 		// commitment go to the abandon-cron. The marker is stored in the
-		// sub-order's meta JSON; we filter on the JSON text so the
+		// sub-order's meta JSON; we read that key (wpss_order_meta_sql) so the
 		// cleanup stays a single SQL statement.
 
 		/*
@@ -902,11 +904,11 @@ class MilestoneService {
 				AND status = %s
 				AND created_at < %s
 				AND NOT {$manual}
-				AND ( meta IS NULL OR meta NOT LIKE %s )",
+				AND COALESCE( " . wpss_order_meta_sql( 'is_contract_milestone' ) . ", '' ) NOT IN ( %s, '1' )",
 				self::ORDER_TYPE,
 				'pending_payment',
 				$threshold,
-				'%"is_contract_milestone":true%'
+				'true'
 			)
 		);
 
@@ -923,12 +925,12 @@ class MilestoneService {
 				AND status = %s
 				AND created_at < %s
 				AND NOT {$manual}
-				AND ( meta IS NULL OR meta NOT LIKE %s )",
+				AND COALESCE( " . wpss_order_meta_sql( 'is_contract_milestone' ) . ", '' ) NOT IN ( %s, '1' )",
 				current_time( 'mysql', true ),
 				self::ORDER_TYPE,
 				'pending_payment',
 				$threshold,
-				'%"is_contract_milestone":true%'
+				'true'
 			)
 		);
 
@@ -966,7 +968,10 @@ class MilestoneService {
 			'paid_count' => 0,
 		);
 
-		foreach ( $this->get_for_parent( $parent_order_id ) as $phase ) {
+		$phases = $this->get_for_parent( $parent_order_id );
+		wpss_get_credited_order_ids( array_map( 'intval', array_column( $phases, 'id' ) ) ); // One query for the reader below.
+
+		foreach ( $phases as $phase ) {
 			$status = (string) ( $phase['status'] ?? '' );
 
 			if ( in_array( $status, array( 'cancelled', 'rejected' ), true ) ) {
@@ -978,12 +983,25 @@ class MilestoneService {
 			++$totals['count'];
 			$totals['total'] += $amount;
 
-			// Refunded was paid and came back, so it is contracted but no longer paid.
+			// Refunded was paid and came back, so it is contracted but no longer paid. What a phase paid, and its
+			// commission and earnings, come from the one revenue reader, so a partly refunded phase counts its net.
 			if ( 'paid' === ( $phase['payment_status'] ?? '' ) && 'refunded' !== $status ) {
-				$totals['paid'] += $amount;
+				$money           = wpss_get_order_revenue(
+					(object) array(
+						'id'              => (int) $phase['id'],
+						'status'          => $status,
+						'payment_status'  => (string) $phase['payment_status'],
+						'paid_at'         => $phase['paid_at'] ?? null,
+						'total'           => $amount,
+						'refunded_amount' => (float) ( $phase['refunded_amount'] ?? 0 ),
+						'platform_fee'    => $phase['platform_fee'] ?? 0,
+						'vendor_earnings' => $phase['vendor_earnings'] ?? 0,
+					)
+				);
+				$totals['paid'] += $money->revenue;
 				++$totals['paid_count'];
-				$totals['commission'] += (float) ( $phase['platform_fee'] ?? 0 );
-				$totals['earnings']   += (float) ( $phase['vendor_earnings'] ?? 0 );
+				$totals['commission'] += $money->commission;
+				$totals['earnings']   += $money->vendor_earnings;
 			}
 		}
 
@@ -1043,6 +1061,8 @@ class MilestoneService {
 				'payment_status'        => (string) $row->payment_status,
 				'amount'                => (float) $row->total,
 				'amount_minor'          => wpss_amount_to_minor_units( (float) $row->total, $row_currency ),
+				'refunded_amount'       => wpss_get_order_refunded_amount( $row ),
+				'paid_at'               => $row->paid_at ?? null,
 				'vendor_earnings'       => $vendor_earnings,
 				'vendor_earnings_minor' => null !== $vendor_earnings ? wpss_amount_to_minor_units( $vendor_earnings, $row_currency ) : null,
 				'platform_fee'          => $platform_fee,

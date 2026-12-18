@@ -9,7 +9,7 @@
  *
  * @package WPSellServices\Templates
  * @since   1.1.0
- * @version 2.0.0
+ * @version 2.1.0
  *
  * @var int            $user_id        Current user ID.
  * @var VendorService  $vendor_service Vendor service instance.
@@ -33,7 +33,22 @@ $categories = wpss_get_category_terms( array( 'hide_empty' => false ) );
 ?>
 
 <div class="wpss-request-wizard">
-	<form id="wpss-post-request-form" class="wpss-profile-form" data-ajax-form="post-request">
+	<?php
+	// Read by UnifiedDashboard.handleRequestSubmit() in assets/js/unified-dashboard.js.
+	$wpss_request_form = array(
+		'action'      => 'wpss_post_request',
+		'busy'        => __( 'Posting...', 'wp-sell-services' ),
+		'doneTitle'   => __( 'Request posted!', 'wp-sell-services' ),
+		'doneText'    => __( 'Your request is now live. Vendors will be able to send you proposals.', 'wp-sell-services' ),
+		'budgetError' => __( 'Minimum budget cannot be greater than maximum budget.', 'wp-sell-services' ),
+		'uploadWait'  => __( 'Wait for the attachments to finish uploading.', 'wp-sell-services' ),
+		'error'       => __( 'An error occurred.', 'wp-sell-services' ),
+		'errorRetry'  => __( 'An error occurred. Please try again.', 'wp-sell-services' ),
+		'viewLabel'   => __( 'View my requests', 'wp-sell-services' ),
+		'viewUrl'     => wpss_get_dashboard_url( 'requests' ),
+	);
+	?>
+	<form id="wpss-post-request-form" class="wpss-profile-form" data-ajax-form="post-request" data-wpss-request-form="<?php echo esc_attr( wp_json_encode( $wpss_request_form ) ); ?>">
 		<?php wp_nonce_field( 'wpss_post_request', 'wpss_request_nonce' ); ?>
 
 		<!-- Request Details Section -->
@@ -185,72 +200,6 @@ $categories = wpss_get_category_terms( array( 'hide_empty' => false ) );
 	</form>
 </div>
 
-
-<script>
-(function($) {
-	'use strict';
-
-	$('#wpss-post-request-form').on('submit', function(e) {
-		e.preventDefault();
-
-		var $form = $(this);
-		var $button = $form.find('button[type="submit"]');
-		var originalHtml = $button.html();
-
-		if ($form.find('.wpss-request-files__item--uploading').length) {
-			wpssToast('<?php echo esc_js( __( 'Wait for the attachments to finish uploading.', 'wp-sell-services' ) ); ?>', 'error');
-			return;
-		}
-
-		// Validate budget
-		var minBudget = parseFloat($('#request_budget_min').val()) || 0;
-		var maxBudget = parseFloat($('#request_budget_max').val()) || 0;
-
-		if (maxBudget > 0 && minBudget > maxBudget) {
-			wpssToast('<?php echo esc_js( __( 'Minimum budget cannot be greater than maximum budget.', 'wp-sell-services' ) ); ?>', 'error');
-			return;
-		}
-
-		$button
-			.prop('disabled', true)
-			.html('<span class="wpss-spinner"></span> <?php echo esc_js( __( 'Posting...', 'wp-sell-services' ) ); ?>');
-
-		$.ajax({
-			url: wpssUnifiedDashboard.ajaxUrl,
-			type: 'POST',
-			data: $form.serialize() + '&action=wpss_post_request',
-			success: function(response) {
-				if (response.success) {
-					// Show success message
-					$form.html(
-						'<div class="wpss-empty-state wpss-empty-state--compact">' +
-							'<div class="wpss-empty-state__icon" style="color: var(--wpss-success);">' +
-								'<i data-lucide="check-circle-2" class="wpss-icon wpss-icon--lg" aria-hidden="true"></i>' +
-							'</div>' +
-							'<h3><?php echo esc_js( __( 'Request posted!', 'wp-sell-services' ) ); ?></h3>' +
-							'<p><?php echo esc_js( __( 'Your request is now live. Vendors will be able to send you proposals.', 'wp-sell-services' ) ); ?></p>' +
-							'<a href="' + (response.data.redirect || '<?php echo esc_url( wpss_get_dashboard_url( 'requests' ) ); ?>') + '" class="wpss-btn wpss-btn--primary">' +
-								'<?php echo esc_js( __( 'View my requests', 'wp-sell-services' ) ); ?>' +
-							'</a>' +
-						'</div>'
-					);
-				} else {
-					wpssToast(response.data.message || '<?php echo esc_js( __( 'An error occurred.', 'wp-sell-services' ) ); ?>', 'error');
-					$button
-						.prop('disabled', false)
-						.html(originalHtml);
-				}
-			},
-			error: function() {
-				wpssToast('<?php echo esc_js( __( 'An error occurred. Please try again.', 'wp-sell-services' ) ); ?>', 'error');
-				$button
-					.prop('disabled', false)
-					.html(originalHtml);
-			}
-		});
-	});
-})(jQuery);
-</script>
 
 <?php
 /**

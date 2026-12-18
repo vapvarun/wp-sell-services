@@ -25,6 +25,13 @@ use WPSellServices\Models\Message;
 class OrderService {
 
 	/**
+	 * Statuses the vendor may start work from, for every door (REST start action, the legacy AJAX wrapper).
+	 *
+	 * @since 2.1.0
+	 */
+	public const STARTABLE_STATUSES = array( 'accepted', 'requirements_submitted', 'pending_requirements' );
+
+	/**
 	 * Orders whose refund was already settled AT the payment rail.
 	 *
 	 * Keyed by order id, held only for the duration of the status change.
@@ -438,6 +445,55 @@ class OrderService {
 	 * @param array<string, mixed> $ctx      Context, as refund().
 	 * @return array<string, mixed>
 	 */
+	/**
+	 * Write some of an order's meta keys in place (JSON_SET; null removes a key), leaving the rest of its meta
+	 * alone, so two writers of different keys never overwrite each other (refund tax, invoice number, buyer).
+	 *
+	 * @since 2.1.0
+	 *
+	 * @param int                  $order_id Order ID.
+	 * @param array<string, mixed> $keys     Key => value; keys are plain snake_case names.
+	 * @return bool Whether the write ran.
+	 */
+	public static function write_meta_keys( int $order_id, array $keys ): bool {
+		global $wpdb;
+
+		foreach ( array_keys( $keys ) as $key ) {
+			if ( ! preg_match( '/^[a-z_]+$/', (string) $key ) ) {
+				return false; // The names are written into the SQL path.
+			}
+		}
+
+		$set    = array();
+		$remove = array();
+		$args   = array();
+		foreach ( $keys as $key => $value ) {
+			if ( null === $value ) {
+				$remove[] = "'$." . $key . "'";
+				continue;
+			}
+			// JSON_EXTRACT, not CAST(... AS JSON): MariaDB has no JSON cast.
+			$set[]  = "'$." . $key . "', JSON_EXTRACT( %s, '$' )";
+			$args[] = (string) wp_json_encode( $value );
+		}
+		$expr   = "CASE WHEN meta IS NULL OR meta IN ('', '[]') THEN '{}' ELSE meta END";
+		$expr   = $set ? 'JSON_SET( ' . $expr . ', ' . implode( ', ', $set ) . ' )' : $expr;
+		$expr   = $remove ? 'JSON_REMOVE( ' . $expr . ', ' . implode( ', ', $remove ) . ' )' : $expr;
+		$args[] = $order_id;
+
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- keys are the fixed names above.
+		return false !== $wpdb->query( $wpdb->prepare( "UPDATE {$wpdb->prefix}wpss_orders SET meta = {$expr} WHERE id = %d", $args ) );
+	}
+
+	/**
+	 * Apply a refund to one order: move the money, then record the outcome.
+	 *
+	 * @param int                  $order_id Order ID.
+	 * @param float|null           $amount   Amount to refund; null for the full refundable amount.
+	 * @param string               $status   Order status after the refund.
+	 * @param array<string, mixed> $ctx Caller context (settled_at_rail and the like).
+	 * @return array<string, mixed> Outcome: ok, outcome, amount, status_after, gateway, message, retryable.
+	 */
 	private function apply_refund( int $order_id, ?float $amount, string $status, array $ctx ): array {
 		global $wpdb;
 
@@ -481,14 +537,17 @@ class OrderService {
 
 		$table    = $wpdb->prefix . 'wpss_orders';
 		$total    = (float) $order->total;
-		$decimals = wpss_get_currency_decimals( (string) ( $order->currency ?? '' ) );
+		$currency = (string) ( $order->currency ?? '' );
 
 		// Refunds ACCUMULATE. `refunded_amount` is the running total; this call
-		// adds one event to it. What is left is what can still go back.
-		$previous  = ServiceOrder::STATUS_REFUNDED === $order->status ? $total : (float) ( $order->refunded_amount ?? 0 );
-		$remaining = round( $total - $previous, $decimals );
+		// adds one event to it. What is left is what can still go back. Read through
+		// the one refund reader and counted in minor units (the money rule).
+		$total_m     = wpss_amount_to_minor_units( $total, $currency );
+		$previous_m  = ServiceOrder::STATUS_REFUNDED === $order->status ? $total_m : wpss_amount_to_minor_units( wpss_get_order_refunded_amount( $order ), $currency );
+		$remaining_m = $total_m - $previous_m;
+		$amount_m    = null === $amount ? 0 : wpss_amount_to_minor_units( $amount, $currency );
 
-		if ( $remaining <= 0 ) {
+		if ( $remaining_m <= 0 ) {
 			wpss_log( sprintf( 'Refused a refund on order %d: the full total %s is already refunded.', $order_id, (string) $total ), 'error' );
 			return $result( false, 'refused', 0.0, (string) $order->status, null, __( 'This order has already been refunded in full.', 'wp-sell-services' ) );
 		}
@@ -504,7 +563,7 @@ class OrderService {
 		// instruction, and one for the whole total is a full refund - the caller
 		// should say so, rather than leave a row that claims both.
 		if ( ServiceOrder::STATUS_PARTIALLY_REFUNDED === $status
-			&& ( null === $amount || $amount <= 0 || $amount >= $total ) ) {
+			&& ( $amount_m <= 0 || $amount_m >= $total_m ) ) {
 			wpss_log(
 				sprintf(
 					'Refused a partial refund on order %d: amount %s is not between 0 and the order total %s.',
@@ -522,15 +581,15 @@ class OrderService {
 		// is recorded as one; a larger amount is clamped to what is left rather
 		// than trusted - it would otherwise claw back more from the vendor than
 		// they ever earned. NULL / 0 for a full refund means "the remainder".
-		$delta = ( null === $amount || $amount <= 0 || $amount >= $remaining )
-			? $remaining
-			: round( $amount, $decimals );
+		$delta_m = ( $amount_m <= 0 || $amount_m >= $remaining_m ) ? $remaining_m : $amount_m;
+		$closes  = $delta_m >= $remaining_m;
 
-		if ( $delta >= $remaining ) {
+		if ( $closes ) {
 			$status = ServiceOrder::STATUS_REFUNDED;
 		}
 
-		$cumulative = round( $previous + $delta, $decimals );
+		$delta      = wpss_amount_from_minor_units( $delta_m, $currency );
+		$cumulative = wpss_amount_from_minor_units( $previous_m + $delta_m, $currency );
 
 		// Refuse before any money moves if the order may not take this status.
 		// Asking afterwards is how a refunded buyer ended up on an order that
@@ -543,7 +602,7 @@ class OrderService {
 		$gateway = null;
 
 		if ( ! $settled_at_rail ) {
-			$gateway = ( new OrderWorkflowManager() )->refund_at_gateway( $order, $delta, $delta < $remaining );
+			$gateway = ( new OrderWorkflowManager() )->refund_at_gateway( $order, $delta, ! $closes );
 
 			if ( is_array( $gateway ) && empty( $gateway['success'] ) && empty( $gateway['manual'] ) ) {
 				$message = (string) ( $gateway['message'] ?? '' );
@@ -568,6 +627,21 @@ class OrderService {
 
 		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
 		$wpdb->update( $table, array( 'refunded_amount' => $cumulative ), array( 'id' => $order_id ), array( '%f' ), array( '%d' ) );
+
+		// The refund's tax, tax by tax (wpss_refund_tax_share()). Only these keys are written, in place: the
+		// gateway call above took time, and a copy of the whole meta read before it would undo other writers.
+		$tax_share = wpss_refund_tax_share( $order, $delta, $closes );
+		// Each refund is kept with its date, so the tax report puts it in the period it happened in, not the sale's
+		// (a refund next quarter must not rewrite a period already filed). Under the per-order refund lock.
+		$events   = is_array( $order->meta['refund_events'] ?? null ) ? $order->meta['refund_events'] : array();
+		$events[] = array(
+			'at'     => gmdate( 'Y-m-d H:i:s' ),
+			'amount' => $delta,
+			'tax'    => $tax_share['share'],
+			'parts'  => $tax_share['parts'],
+			'ref'    => (string) ( $gateway['refund_id'] ?? $ctx['refund_id'] ?? '' ),
+		);
+		self::write_meta_keys( $order_id, $tax_share['meta'] + array( 'refund_events' => $events ) );
 
 		self::$refund_deltas[ $order_id ] = $delta;
 
@@ -606,6 +680,9 @@ class OrderService {
 				array( '%f' ),
 				array( '%d' )
 			);
+			// Back to the refund tax and refund list the order had before this refund (none: the keys go).
+			$written = $tax_share['meta'] + array( 'refund_events' => true );
+			self::write_meta_keys( $order_id, array_intersect_key( $order->meta, $written ) + array_fill_keys( array_keys( $written ), null ) );
 
 			wpss_log(
 				sprintf( 'Order %d: refund to "%s" was refused; refunded_amount restored.', $order_id, $status ),
@@ -1318,6 +1395,11 @@ class OrderService {
 	 * @return array{success: bool, message?: string}
 	 */
 	public function cancel( int $order_id, int $user_id, string $reason = '', string $note = '' ): array {
+		$needs_note = self::other_needs_note( $reason, $note );
+		if ( $needs_note ) {
+			return $needs_note;
+		}
+
 		$order = $this->get( $order_id );
 
 		if ( ! $order ) {
@@ -1407,9 +1489,8 @@ class OrderService {
 		}
 
 		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
-		$written = $wpdb->update( $table, array( 'meta' => wp_json_encode( $meta ) ), array( 'id' => $order_id ) );
-
-		return false === $written ? null : $old_meta;
+		// Only this key: a whole-meta write from this copy could undo another writer's key (an invoice number).
+		return self::write_meta_keys( $order_id, array( 'cancellation_request' => $meta['cancellation_request'] ) ) ? $old_meta : null;
 	}
 
 	/**
@@ -1424,6 +1505,11 @@ class OrderService {
 	 * @return array{success: bool, message?: string}
 	 */
 	public function request_cancellation( int $order_id, int $user_id, string $reason, string $note = '' ): array {
+		$needs_note = self::other_needs_note( $reason, $note );
+		if ( $needs_note ) {
+			return $needs_note;
+		}
+
 		$order = $this->get( $order_id );
 
 		if ( ! $order ) {
@@ -1476,7 +1562,7 @@ class OrderService {
 		// (Basecamp 10336370631).
 		global $wpdb;
 		$table    = $wpdb->prefix . 'wpss_orders';
-		$old_meta = $this->store_cancellation( $order_id, sanitize_key( $reason ), $note, $user_id );
+		$old_meta = $this->store_cancellation( $order_id, sanitize_text_field( $reason ), $note, $user_id );
 
 		if ( null === $old_meta ) {
 			return array(
@@ -1538,6 +1624,28 @@ class OrderService {
 	}
 
 	/**
+	 * "Other" says nothing on its own: the other side and the admin need the details (QA 10618432637).
+	 *
+	 * One rule for cancel(), request_cancellation() and request_seller_cancellation(), so AJAX, REST and
+	 * the cancel-order ability refuse the same thing the modal does.
+	 *
+	 * @param string $reason Reason key.
+	 * @param string $note   Details typed with it.
+	 * @return array{success: false, code: string, message: string}|null Null when the request may go on.
+	 */
+	private static function other_needs_note( string $reason, string $note ): ?array {
+		if ( 'other' !== $reason || '' !== trim( $note ) ) {
+			return null;
+		}
+
+		return array(
+			'success' => false,
+			'code'    => 'wpss_cancel_details_required',
+			'message' => __( 'Please describe the reason in the details.', 'wp-sell-services' ),
+		);
+	}
+
+	/**
 	 * A seller asks the buyer to cancel an order they cannot complete.
 	 *
 	 * The mirror of request_cancellation(): the buyer accepts (cancel and refund)
@@ -1553,6 +1661,11 @@ class OrderService {
 	 * @return array{success: bool, message?: string}
 	 */
 	public function request_seller_cancellation( int $order_id, int $user_id, string $reason, string $note = '' ): array {
+		$needs_note = self::other_needs_note( $reason, $note );
+		if ( $needs_note ) {
+			return $needs_note;
+		}
+
 		$order = $this->get( $order_id );
 
 		if ( ! $order || (int) $order->vendor_id !== $user_id ) {
@@ -1570,7 +1683,9 @@ class OrderService {
 		}
 
 		global $wpdb;
-		$old_meta = $this->store_cancellation( $order_id, sanitize_key( $reason ), $note, $user_id, (string) $order->status );
+		// A key or free text, as cancel() keeps it: the label shows a key's words and text as written (sanitize_key
+		// turned "The brief changed" into "thebriefchanged", Basecamp 10565224024).
+		$old_meta = $this->store_cancellation( $order_id, sanitize_text_field( $reason ), $note, $user_id, (string) $order->status );
 
 		if ( null === $old_meta ) {
 			return array(
@@ -1610,6 +1725,54 @@ class OrderService {
 	 */
 	public static function is_declining_cancellation( int $order_id ): bool {
 		return isset( self::$declining_cancellation[ $order_id ] );
+	}
+
+	/**
+	 * The vendor turns down the buyer's cancellation request: the order goes to a dispute.
+	 *
+	 * The one implementation for the dashboard (AJAX) and REST, which had drifted (only REST fired
+	 * wpss_order_disputed). The description carries the buyer's reason and details, so the admin sees
+	 * both sides without opening the order (QA 10618432637). The caller checks who may respond.
+	 *
+	 * @since 2.1.0
+	 *
+	 * @param int    $order_id Order ID.
+	 * @param int    $user_id  The vendor.
+	 * @param string $note     What the vendor wrote, if anything.
+	 * @return array{success: bool, dispute_id?: int, message?: string}
+	 */
+	public function dispute_cancellation( int $order_id, int $user_id, string $note = '' ): array {
+		$order   = $this->get( $order_id );
+		$request = $order ? ( $order->get_cancellation_request() ?? array() ) : array();
+		$lines   = array( '' !== trim( $note ) ? sanitize_textarea_field( $note ) : __( 'Vendor disputed the buyer cancellation request.', 'wp-sell-services' ) );
+
+		if ( ! empty( $request['reason'] ) ) {
+			/* translators: %s: the buyer's cancellation reason */
+			$lines[] = sprintf( __( 'Buyer\'s reason: %s', 'wp-sell-services' ), wpss_get_cancellation_reason_label( (string) $request['reason'] ) );
+		}
+		if ( ! empty( $request['note'] ) ) {
+			/* translators: %s: the buyer's cancellation details */
+			$lines[] = sprintf( __( 'Buyer\'s details: %s', 'wp-sell-services' ), (string) $request['note'] );
+		}
+
+		$description = implode( "\n", $lines );
+		$disputes    = new DisputeService();
+		// A reason KEY in the reason column; the sentence is the description.
+		$dispute_id = $disputes->open( $order_id, $user_id, \WPSellServices\Models\Dispute::REASON_OTHER, $description );
+
+		if ( ! $dispute_id ) {
+			return array(
+				'success' => false,
+				'message' => $disputes->last_error() ?: __( 'Failed to open dispute. A dispute may already exist for this order.', 'wp-sell-services' ),
+			);
+		}
+
+		do_action( 'wpss_order_disputed', $order_id, 'vendor', $description );
+
+		return array(
+			'success'    => true,
+			'dispute_id' => (int) $dispute_id,
+		);
 	}
 
 	/**

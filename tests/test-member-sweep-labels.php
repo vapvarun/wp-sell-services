@@ -26,7 +26,6 @@ if ( function_exists( 'WC' ) && WC()->payment_gateways() && isset( WC()->payment
 $check( 'an unknown slug still reads as words', 'Some Thing' === wpss_get_payment_method_label( 'some_thing' ) );
 
 $method = new ReflectionMethod( NotificationService::class, 'dispute_reason_label' );
-$method->setAccessible( true );
 $service = new NotificationService();
 $key     = (string) array_key_first( wpss_get_dispute_reasons() );
 $check( 'a dispute reason key becomes its label', wpss_get_dispute_reasons()[ $key ] === $method->invoke( $service, $key ) );

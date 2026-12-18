@@ -55,10 +55,11 @@ $tax = $row ? (array) json_decode( (string) $row->meta, true ) : array();
 $check( 'JPY: total stored as 1076, not 1076.075', $row && '1076.000' === (string) $row->total, (string) ( $row->total ?? 'none' ) );
 $check( 'JPY: tax amount 75, not 75.08', isset( $tax['tax_amount'] ) && 75.0 === (float) $tax['tax_amount'], (string) ( $tax['tax_amount'] ?? 'none' ) );
 
-// KWD, 3 decimals: 10.01 + 7.5% tax = 0.75075.
+// KWD, 3 decimals: 10.01 + 7.5% tax = 0.75075, charged on the 10-fils step every Wbcom plugin uses
+// (Wbcom Tax Standard, wpss_money_step_minor()): 0.750.
 $row = $phase( 'KWD', 10.01 );
 $tax = $row ? (array) json_decode( (string) $row->meta, true ) : array();
-$check( 'KWD: tax amount 0.751 (3 places), not 0.75', isset( $tax['tax_amount'] ) && abs( (float) $tax['tax_amount'] - 0.751 ) < 0.0001, (string) ( $tax['tax_amount'] ?? 'none' ) );
-$check( 'KWD: total 10.761', $row && '10.761' === (string) $row->total, (string) ( $row->total ?? 'none' ) );
+$check( 'KWD: tax amount 0.750 (3 places, 10-fils step)', isset( $tax['tax_amount'] ) && abs( (float) $tax['tax_amount'] - 0.75 ) < 0.0001, (string) ( $tax['tax_amount'] ?? 'none' ) );
+$check( 'KWD: total 10.760', $row && '10.760' === (string) $row->total, (string) ( $row->total ?? 'none' ) );
 
 echo $fails ? "FAILED: {$fails}\n" : "OK\n";

@@ -91,7 +91,8 @@ foreach ( $plain_mails as $mail ) {
 		$buyer_mail .= $mail['message'];
 	}
 }
-$check( 'the buyer hears the order started, not a request for requirements', '' !== $buyer_mail && false === stripos( $buyer_mail, 'Submit Requirements' ) && false !== stripos( $buyer_mail, 'started working' ) );
+// The paid-order receipt, worded for an order that starts at once (2551b974).
+$check( 'the buyer hears the order started, not a request for requirements', '' !== $buyer_mail && false === stripos( $buyer_mail, 'Submit Requirements' ) && false !== stripos( $buyer_mail, 'start right away' ) );
 
 $check( 'the helper agrees', ! wpss_order_needs_requirements( (object) array( 'service_id' => $plain, 'platform' => 'standalone' ) ) && wpss_order_needs_requirements( (object) array( 'service_id' => $asks, 'platform' => 'standalone' ) ) );
 

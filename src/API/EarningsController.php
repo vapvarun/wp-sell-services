@@ -291,20 +291,23 @@ class EarningsController extends RestController {
 		// 25.200000000000003, which fails a >= check against 25.2.
 		return new WP_REST_Response(
 			array(
-				'total_earned'             => round( $summary['total_earned'], 2 ),
-				'total_withdrawn'          => round( $summary['withdrawn'], 2 ),
-				'pending_withdrawal'       => round( $summary['pending_withdrawal'], 2 ),
-				'available_balance'        => round( $summary['available_balance'], 2 ),
-				'in_clearance'             => round( $summary['in_clearance'], 2 ),
+				'total_earned'             => wpss_amount_from_minor_units( wpss_amount_to_minor_units( (float) $summary['total_earned'], $currency ), $currency ),
+				'total_withdrawn'          => wpss_amount_from_minor_units( wpss_amount_to_minor_units( (float) $summary['withdrawn'], $currency ), $currency ),
+				'pending_withdrawal'       => wpss_amount_from_minor_units( wpss_amount_to_minor_units( (float) $summary['pending_withdrawal'], $currency ), $currency ),
+				'available_balance'        => wpss_amount_from_minor_units( wpss_amount_to_minor_units( (float) $summary['available_balance'], $currency ), $currency ),
+				'in_clearance'             => wpss_amount_from_minor_units( wpss_amount_to_minor_units( (float) $summary['in_clearance'], $currency ), $currency ),
+				// The dashboard's "Clearing from open orders": open-order earnings plus in_clearance.
+				'pending_clearance'        => wpss_amount_from_minor_units( wpss_amount_to_minor_units( (float) $summary['pending_clearance'], $currency ), $currency ),
 				// 'negative' when the vendor owes the platform; clients show an explanation, not a bare minus figure.
 				// What the admin Vendors screen shows; available_balance also subtracts a withdrawal in progress.
-				'ledger_balance'           => round( $summary['ledger_balance'], 2 ),
+				'ledger_balance'           => wpss_amount_from_minor_units( wpss_amount_to_minor_units( (float) $summary['ledger_balance'], $currency ), $currency ),
 				'balance_state'            => \WPSellServices\Services\EarningsService::classify_balance( (float) $summary['available_balance'] ),
 				'total_earned_minor'       => wpss_amount_to_minor_units( (float) $summary['total_earned'], $currency ),
 				'total_withdrawn_minor'    => wpss_amount_to_minor_units( (float) $summary['withdrawn'], $currency ),
 				'pending_withdrawal_minor' => wpss_amount_to_minor_units( (float) $summary['pending_withdrawal'], $currency ),
 				'available_balance_minor'  => wpss_amount_to_minor_units( (float) $summary['available_balance'], $currency ),
 				'in_clearance_minor'       => wpss_amount_to_minor_units( (float) $summary['in_clearance'], $currency ),
+				'pending_clearance_minor'  => wpss_amount_to_minor_units( (float) $summary['pending_clearance'], $currency ),
 				'currency'                 => $currency,
 			)
 		);
@@ -332,7 +335,7 @@ class EarningsController extends RestController {
 
 		$orders = $wpdb->get_results(
 			$wpdb->prepare(
-				"SELECT id, order_number, service_id, total, vendor_earnings, platform_fee, currency, completed_at, created_at
+				"SELECT id, order_number, service_id, status, payment_status, paid_at, total, refunded_amount, vendor_earnings, platform_fee, currency, completed_at, created_at
 				FROM {$orders_table}
 				WHERE vendor_id = %d AND status = 'completed'
 				ORDER BY completed_at DESC
@@ -344,26 +347,31 @@ class EarningsController extends RestController {
 			ARRAY_A
 		);
 
+		// One query for the page: the earnings reader asks which orders were credited.
+		wpss_get_credited_order_ids( array_map( 'intval', wp_list_pluck( $orders ?: array(), 'id' ) ) );
+
 		$items = array();
 		foreach ( $orders ?: array() as $order ) {
 			$service = get_post( $order['service_id'] );
 
 			$row_currency = (string) $order['currency'];
+			// The one earnings reader, so a refunded order reads here as on the dashboard.
+			$money = wpss_get_order_revenue( (object) $order );
 
 			$items[] = array(
 				'order_id'              => (int) $order['id'],
 				'order_number'          => $order['order_number'],
 				'service_title'         => $service ? $service->post_title : __( 'Deleted service', 'wp-sell-services' ),
 				'total'                 => (float) $order['total'],
-				'vendor_earnings'       => (float) $order['vendor_earnings'],
-				'commission'            => (float) $order['platform_fee'],
+				'vendor_earnings'       => (float) $money->vendor_earnings,
+				'commission'            => (float) $money->commission,
 				// Minor units alongside the floats, same contract as /orders
 				// and /earnings/summary. Per-row currency, not the site
 				// default, because a historic row keeps the currency it was
 				// sold in and zero-decimal currencies scale differently.
 				'total_minor'           => wpss_amount_to_minor_units( (float) $order['total'], $row_currency ),
-				'vendor_earnings_minor' => wpss_amount_to_minor_units( (float) $order['vendor_earnings'], $row_currency ),
-				'commission_minor'      => wpss_amount_to_minor_units( (float) $order['platform_fee'], $row_currency ),
+				'vendor_earnings_minor' => wpss_amount_to_minor_units( (float) $money->vendor_earnings, $row_currency ),
+				'commission_minor'      => wpss_amount_to_minor_units( (float) $money->commission, $row_currency ),
 				'currency'              => $row_currency,
 				'completed_at'          => $this->format_datetime( $order['completed_at'] ),
 			);
@@ -407,7 +415,7 @@ class EarningsController extends RestController {
 			$where .= $wpdb->prepare( ' AND created_at <= %s', (string) $request->get_param( 'to' ) );
 		}
 
-		// phpcs:disable WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- $txn_table from $wpdb->prefix; $where built from $wpdb->prepare fragments only; LIMIT/OFFSET prepared below.
+		// phpcs:disable WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- $txn_table from $wpdb->prefix; $where built from $wpdb->prepare fragments only; LIMIT/OFFSET prepared below. gate-ok: prepared fragments only.
 		$total = (int) $wpdb->get_var( "SELECT COUNT(*) FROM {$txn_table} WHERE {$where}" );
 
 		$rows = $wpdb->get_results(
@@ -535,20 +543,9 @@ class EarningsController extends RestController {
 			);
 		}
 
-		$withdrawal_id = (int) $result['withdrawal_id'];
-
-		return new WP_REST_Response(
-			array(
-				'id'           => $withdrawal_id,
-				'amount'       => $amount,
-				'amount_minor' => wpss_amount_to_minor_units( (float) $amount, wpss_get_currency() ),
-				'currency'     => wpss_get_currency(),
-				'method'       => $method,
-				'status'       => 'pending',
-				'created_at'   => current_time( 'mysql', true ),
-			),
-			201
-		);
+		// The stored row, as GET /withdrawals shows it: the amount is what was checked and saved,
+		// not what was posted (28050.904 is saved as 28050.90, QA 10618431846).
+		return new WP_REST_Response( $this->prepare_withdrawal( ( new \WPSellServices\Services\EarningsService() )->get_withdrawal( (int) $result['withdrawal_id'] ) ), 201 );
 	}
 
 	/**
@@ -614,7 +611,7 @@ class EarningsController extends RestController {
 			$where .= $wpdb->prepare( ' AND status = %s', sanitize_text_field( $status ) );
 		}
 
-		// phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared
+		// phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- gate-ok: $where is built from prepare() fragments above.
 		$total = (int) $wpdb->get_var( "SELECT COUNT(*) FROM {$wd_table} WHERE {$where}" );
 
 		// phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared
@@ -629,31 +626,44 @@ class EarningsController extends RestController {
 
 		$withdrawals = array();
 		foreach ( $items ?: array() as $item ) {
-			$wd = array(
-				'id'           => (int) $item['id'],
-				'vendor_id'    => (int) $item['vendor_id'],
-				'amount'       => (float) $item['amount'],
-				// See get_summary(): float kept, integer added. This is the
-				// value a client compares against available_balance_minor.
-				'amount_minor' => wpss_amount_to_minor_units( (float) $item['amount'], wpss_get_currency() ),
-				'currency'     => wpss_get_currency(),
-				'method'       => $item['method'],
-				'details'      => json_decode( wpss_decrypt_secret( (string) ( $item['details'] ?? '' ) ), true ) ?: array(),
-				'status'       => $item['status'],
-				'notes'        => $item['admin_note'] ?? '',
-				'processed_at' => $this->format_datetime( $item['processed_at'] ?? null ),
-				'created_at'   => $this->format_datetime( $item['created_at'] ),
-			);
-
-			if ( $is_admin ) {
-				$user              = get_user_by( 'id', $item['vendor_id'] );
-				$wd['vendor_name'] = wpss_get_member_display_name( (int) ( $user->ID ?? 0 ), __( 'Unknown', 'wp-sell-services' ) );
-			}
-
-			$withdrawals[] = $wd;
+			$withdrawals[] = $this->prepare_withdrawal( $item, $is_admin );
 		}
 
 		return $this->paginated_response( $withdrawals, $total, $pagination['page'], $pagination['per_page'] );
+	}
+
+	/**
+	 * One withdrawal row as the API returns it: the list and the create response share it.
+	 *
+	 * @since 2.1.0
+	 *
+	 * @param array<string, mixed> $item     Row from wpss_withdrawals.
+	 * @param bool                 $is_admin Add the vendor's name for the admin.
+	 * @return array<string, mixed>
+	 */
+	public function prepare_withdrawal( array $item, bool $is_admin = false ): array {
+		$wd = array(
+			'id'           => (int) $item['id'],
+			'vendor_id'    => (int) $item['vendor_id'],
+			'amount'       => (float) $item['amount'],
+			// See get_summary(): float kept, integer added. This is the
+			// value a client compares against available_balance_minor.
+			'amount_minor' => wpss_amount_to_minor_units( (float) $item['amount'], wpss_get_currency() ),
+			'currency'     => wpss_get_currency(),
+			'method'       => $item['method'],
+			'details'      => json_decode( wpss_decrypt_secret( (string) ( $item['details'] ?? '' ) ), true ) ?: array(),
+			'status'       => $item['status'],
+			'notes'        => $item['admin_note'] ?? '',
+			'processed_at' => $this->format_datetime( $item['processed_at'] ?? null ),
+			'created_at'   => $this->format_datetime( $item['created_at'] ),
+		);
+
+		if ( $is_admin ) {
+			$user              = get_user_by( 'id', $item['vendor_id'] );
+			$wd['vendor_name'] = wpss_get_member_display_name( (int) ( $user->ID ?? 0 ), __( 'Unknown', 'wp-sell-services' ) );
+		}
+
+		return $wd;
 	}
 
 	/**

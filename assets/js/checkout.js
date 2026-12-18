@@ -50,6 +50,11 @@
 				out[name] = el.value;
 			}
 		});
+		// The total the buyer is looking at: the server refuses to charge a different one.
+		var shown = document.querySelector('form[data-wpss-checkout-notice] input[name="amount"]');
+		if (shown && shown.value) {
+			out.expected_total = shown.value;
+		}
 		return out;
 	};
 
@@ -205,6 +210,10 @@
 			});
 		});
 
+		initTaxQuote(form, function() {
+			setButtons(selectedLabel(), false);
+		});
+
 		form.addEventListener('submit', function(e) {
 			e.preventDefault();
 			hideNotice();
@@ -236,6 +245,11 @@
 			ensureAccount().then(function() {
 				var formData = new FormData(form);
 				formData.append('action', 'wpss_' + paymentMethod.value + '_process_payment');
+				// The total on screen: a pay-later rail refuses to place the order at another one.
+				var shown = window.wpssCheckoutSelection ? window.wpssCheckoutSelection().expected_total : '';
+				if (shown) {
+					formData.append('expected_total', shown);
+				}
 				// Gateway-specific nonce if the gateway renders one (e.g.
 				// wpss_test_nonce), otherwise the checkout nonce.
 				var gatewayNonce = form.querySelector('[name="wpss_' + paymentMethod.value + '_nonce"]');
@@ -258,6 +272,7 @@
 						window.location.href = data.data.redirect;
 					} else {
 						showNotice((data.data && data.data.message) ? data.data.message : i18n.paymentFailed);
+						document.dispatchEvent(new CustomEvent('wpss:payment-refused'));
 						restoreButton();
 					}
 				});
@@ -276,6 +291,173 @@
 		});
 	}
 
+	/*
+	 * The tax follows the billing address (Wbcom Tax Standard section 4): when the country or state
+	 * changes, POST /payments/quote prices the order for it and the summary's tax line, total, the
+	 * hidden amount and the Pay labels are replaced with the server's figures. The state field becomes
+	 * a list for a country whose states are known, free text otherwise. An existing order (pay_order)
+	 * keeps the tax it was agreed at.
+	 */
+	function initTaxQuote(form, relabel) {
+		var section = document.querySelector('[data-wpss-billing]');
+		var payOrder = form.querySelector('input[name="pay_order"]');
+		if (!section || !config.quoteUrl || (payOrder && payOrder.value)) {
+			return;
+		}
+		var seq = 0;
+
+		function stateField(states) {
+			var current = section.querySelector('[name="billing_state"]');
+			if (!current) {
+				return;
+			}
+			var codes = Object.keys(states || {});
+			var isSelect = current.tagName === 'SELECT';
+			if (!codes.length && !isSelect) {
+				return;
+			}
+			var next = document.createElement(codes.length ? 'select' : 'input');
+			['id', 'name', 'class', 'autocomplete'].forEach(function(attr) {
+				if (current.getAttribute(attr)) {
+					next.setAttribute(attr, current.getAttribute(attr));
+				}
+			});
+			next.required = current.required;
+			if (codes.length) {
+				var blank = document.createElement('option');
+				blank.value = '';
+				blank.textContent = i18n.selectState || '';
+				next.appendChild(blank);
+				codes.forEach(function(code) {
+					var opt = document.createElement('option');
+					opt.value = code;
+					opt.textContent = states[code];
+					next.appendChild(opt);
+				});
+				next.value = codes.indexOf(String(current.value).toUpperCase()) > -1 ? String(current.value).toUpperCase() : '';
+			} else {
+				next.type = 'text';
+			}
+			current.replaceWith(next);
+		}
+
+		function apply(q) {
+			var card = form.querySelector('.wpss-co-card--summary');
+			var totalRow = card && card.querySelector('.wpss-co-summary-total');
+			if (!totalRow) {
+				return;
+			}
+			var taxRow = card.querySelector('.wpss-co-summary-line--tax');
+			if (q.tax_line) {
+				if (!taxRow) {
+					taxRow = document.createElement('div');
+					taxRow.className = 'wpss-co-summary-line wpss-co-summary-line--tax';
+					taxRow.appendChild(document.createElement('span'));
+					taxRow.appendChild(document.createElement('span'));
+					totalRow.parentNode.insertBefore(taxRow, totalRow);
+				}
+				taxRow.children[0].textContent = q.tax_line.label;
+				if (q.tax_line.note) {
+					// Why no tax (exempt, EU reverse charge) or why a VAT number is still taxed.
+					var caption = document.createElement('span');
+					caption.className = 'wpss-caption';
+					caption.textContent = q.tax_line.note;
+					taxRow.children[0].appendChild(document.createTextNode(' '));
+					taxRow.children[0].appendChild(caption);
+				}
+				taxRow.children[1].textContent = q.tax_line.amount;
+			} else if (taxRow) {
+				taxRow.remove();
+			}
+			totalRow.lastElementChild.textContent = q.total_formatted;
+			var amount = form.querySelector('input[name="amount"]');
+			var tax = form.querySelector('input[name="tax_amount"]');
+			if (amount) {
+				amount.value = q.total;
+			}
+			if (tax) {
+				tax.value = q.tax;
+			}
+			form.querySelectorAll('input[name="payment_method"]').forEach(function(radio) {
+				if (q.button_labels && q.button_labels[radio.value]) {
+					radio.setAttribute('data-button-label', q.button_labels[radio.value]);
+				}
+			});
+			relabel();
+			// Gateways that drew a payment field for the old amount (Stripe) follow it.
+			document.dispatchEvent(new CustomEvent('wpss:checkout-total', { detail: { total: q.total } }));
+		}
+
+		function requote(countryChanged) {
+			var country = section.querySelector('[name="billing_country"]');
+			var state = section.querySelector('[name="billing_state"]');
+			var body = Object.assign({
+				billing_country: country ? country.value : '',
+				billing_state: state && !countryChanged ? state.value : (state && state.tagName !== 'SELECT' ? state.value : ''),
+				service_id: (form.querySelector('input[name="service_id"]') || {}).value || '',
+				package_id: (form.querySelector('input[name="package_id"]') || {}).value || '',
+				is_multi_checkout: form.id === 'wpss-multi-checkout-form' ? 1 : '',
+			}, window.wpssCheckoutSelection ? window.wpssCheckoutSelection() : {});
+			delete body.expected_total;
+			// The tax number decides an EU reverse charge; sent only when the form asks for it.
+			var gst = section.querySelector('[name="billing_gst"]');
+			if (gst) {
+				body.billing_gst = gst.value.trim();
+			}
+			var mine = ++seq;
+			fetch(config.quoteUrl, {
+				method: 'POST',
+				credentials: 'same-origin',
+				headers: { 'Content-Type': 'application/json', 'X-WP-Nonce': config.restNonce || '' },
+				body: JSON.stringify(body),
+			}).then(function(r) {
+				return r.ok ? r.json() : null;
+			}).then(function(q) {
+				// A slower answer for an address already changed again is dropped.
+				if (!q || mine !== seq) {
+					return;
+				}
+				if (countryChanged) {
+					stateField(q.states);
+					var stateEl = section.querySelector('[name="billing_state"]');
+					if (stateEl) {
+						// Required where a tax rule names a state, else as the owner set it.
+						stateEl.required = !!q.state_required || section.getAttribute('data-state-required') === '1';
+						var label = section.querySelector('label[for="' + stateEl.id + '"]');
+						var star = label && label.querySelector('.wpss-required');
+						if (label && stateEl.required && !star) {
+							star = document.createElement('span');
+							star.className = 'wpss-required';
+							star.setAttribute('aria-hidden', 'true');
+							star.textContent = '*';
+							label.appendChild(document.createTextNode(' '));
+							label.appendChild(star);
+						} else if (star && !stateEl.required) {
+							star.remove();
+						}
+					}
+				}
+				apply(q);
+			}).catch(function() {
+				// The page keeps its total; the server still refuses to charge a different one.
+			});
+		}
+
+		section.addEventListener('change', function(e) {
+			if (e.target.name === 'billing_country') {
+				requote(true);
+			} else if (e.target.name === 'billing_state' || e.target.name === 'billing_gst') {
+				requote(false);
+			}
+		});
+
+		// A payment was refused (often "The total is now ..."): show the server's price again, so the
+		// summary and the amount sent next match it. Every gateway script fires this on a refusal.
+		document.addEventListener('wpss:payment-refused', function() {
+			requote(false);
+		});
+	}
+
 	function init() {
 		// Hides the theme sidebar via the body.wpss-checkout-page rules the
 		// checkout renders. Set on any page carrying the checkout shell,
@@ -286,6 +468,11 @@
 		}
 
 		document.querySelectorAll('form[data-wpss-checkout-notice]').forEach(initForm);
+
+		// Off-site payment return still confirming: refresh until the webhook settles it.
+		if (document.querySelector('[data-wpss-return-poll]')) {
+			setTimeout(function() { window.location.reload(); }, 5000);
+		}
 	}
 
 	if (document.readyState === 'loading') {

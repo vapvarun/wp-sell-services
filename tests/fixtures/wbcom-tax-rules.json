@@ -1,0 +1,31 @@
+{
+	"about": "Shared fixture for the wbcom_tax_rules site option (wbcom-tax-standard.md section 12). Every Wbcom plugin that reads the option runs its own reader over these cases and must get the same figures. Amounts are major units; tax is rounded once, half up, on the currency's step.",
+	"option": {
+		"version": 1,
+		"enabled": true,
+		"inclusive": false,
+		"default_rate": 0,
+		"default_label": "Tax",
+		"rules": [
+			{ "country": "CA", "state": "BC", "label": "", "components": [ { "name": "GST", "rate": 5, "compound": false }, { "name": "PST", "rate": 7, "compound": false } ] },
+			{ "country": "CA", "state": "QC", "label": "", "components": [ { "name": "GST", "rate": 5, "compound": false }, { "name": "QST", "rate": 9.975, "compound": true } ] },
+			{ "country": "US", "state": "NY", "label": "NY sales tax", "components": [ { "name": "NY sales tax", "rate": 8.875, "compound": false } ] },
+			{ "country": "DE", "state": "", "label": "MwSt", "components": [ { "name": "MwSt", "rate": 19, "compound": false } ] },
+			{ "country": "FR", "state": "", "label": "TVA", "components": [ { "name": "TVA", "rate": 20, "compound": false } ] }
+		]
+	},
+	"cases": [
+		{ "what": "GST 5 + PST 7 on 100.00", "seller_country": "CA", "buyer": { "country": "CA", "state": "BC" }, "amount": 100.00, "currency": "USD", "tax": 12.00, "gross": 112.00, "lines": [ [ "GST", 5.00 ], [ "PST", 7.00 ] ] },
+		{ "what": "GST 5 + PST 7 on 19.99", "seller_country": "CA", "buyer": { "country": "CA", "state": "BC" }, "amount": 19.99, "currency": "USD", "tax": 2.40, "gross": 22.39, "lines": [ [ "GST", 1.00 ], [ "PST", 1.40 ] ] },
+		{ "what": "GST 5 + PST 7 on KWD 10.560 (10-fils step)", "seller_country": "CA", "buyer": { "country": "CA", "state": "BC" }, "amount": 10.560, "currency": "KWD", "tax": 1.270, "gross": 11.830, "lines": [ [ "GST", 0.530 ], [ "PST", 0.740 ] ] },
+		{ "what": "GST 5 + compound QST 9.975 on 100.00", "seller_country": "CA", "buyer": { "country": "CA", "state": "QC" }, "amount": 100.00, "currency": "USD", "tax": 15.47, "gross": 115.47, "lines": [ [ "GST", 5.00 ], [ "QST", 10.47 ] ] },
+		{ "what": "One state tax, 8.875% on 100.00", "seller_country": "US", "buyer": { "country": "US", "state": "NY" }, "amount": 100.00, "currency": "USD", "tax": 8.88, "gross": 108.88, "lines": [ [ "NY sales tax", 8.88 ] ] },
+		{ "what": "No rule for the address, default rate 0", "seller_country": "US", "buyer": { "country": "GB", "state": "" }, "amount": 100.00, "currency": "USD", "tax": 0, "gross": 100.00, "lines": [] },
+		{ "what": "Reverse charge: EU seller, business buyer in another EU country with a tax number", "seller_country": "DE", "buyer": { "country": "FR", "state": "", "tax_number": "FR12345678901" }, "amount": 100.00, "currency": "EUR", "tax": 0, "gross": 100.00, "lines": [], "exemption": "reverse_charge" },
+		{ "what": "No reverse charge in the seller's own country", "seller_country": "DE", "buyer": { "country": "DE", "state": "", "tax_number": "DE123456789" }, "amount": 100.00, "currency": "EUR", "tax": 19.00, "gross": 119.00, "lines": [ [ "MwSt", 19.00 ] ] },
+		{ "what": "No reverse charge without a tax number", "seller_country": "DE", "buyer": { "country": "FR", "state": "" }, "amount": 100.00, "currency": "EUR", "tax": 20.00, "gross": 120.00, "lines": [ [ "TVA", 20.00 ] ] },
+		{ "what": "No reverse charge for a seller outside the EU", "seller_country": "US", "buyer": { "country": "FR", "state": "", "tax_number": "FR12345678901" }, "amount": 100.00, "currency": "EUR", "tax": 20.00, "gross": 120.00, "lines": [ [ "TVA", 20.00 ] ] },
+		{ "what": "No reverse charge when the seller's country is unknown", "seller_country": "", "buyer": { "country": "FR", "state": "", "tax_number": "FR12345678901" }, "amount": 100.00, "currency": "EUR", "tax": 20.00, "gross": 120.00, "lines": [ [ "TVA", 20.00 ] ] },
+		{ "what": "A buyer the owner marked tax-exempt", "seller_country": "CA", "buyer": { "country": "CA", "state": "BC", "tax_exempt": true }, "amount": 100.00, "currency": "USD", "tax": 0, "gross": 100.00, "lines": [], "exemption": "exempt" }
+	]
+}

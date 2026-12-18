@@ -283,6 +283,9 @@ final class Plugin {
 		// no listener, so the retention setting never trimmed the table.
 		( new \WPSellServices\Services\AuditLogService() )->init();
 
+		// Invoices: numbered when an order is paid, printed at ?wpss_invoice=<id>.
+		( new \WPSellServices\Services\InvoiceService() )->init();
+
 		// Notification retention: read rows older than 90 days (UTC cutoff).
 		add_action(
 			\WPSellServices\Services\NotificationService::CLEANUP_HOOK,
@@ -550,6 +553,14 @@ final class Plugin {
 				'init',
 				static function () use ( $installed_version ): void {
 					Activator::create_pages( '' === (string) $installed_version );
+
+					// 2.0.0 latched demo payments off on sites whose only orders were pre-2.0.0 sample data, leaving
+					// checkout with no payment method (Basecamp 10560538394). 2.0.0 wrote the owner's own 'no', so
+					// the repair runs only where those sample rows exist (the sites the bug hit) and the store has
+					// never been live by the corrected test. Everywhere else the owner's choice stands.
+					if ( $installed_version && version_compare( (string) $installed_version, '2.1.0', '<' ) && 'no' === get_option( 'wpss_demo_payments', '' ) && wpss_has_legacy_demo_orders() && ! wpss_store_is_live() ) {
+						delete_option( 'wpss_demo_payments' );
+					}
 					// Re-run cron scheduling so new hooks shipped in this
 					// version get registered without a deactivate / reactivate.
 					// Idempotent — Scheduler::has_pending() gates every insert.
@@ -724,12 +735,14 @@ final class Plugin {
 				 */
 				$order_slug = apply_filters( 'wpss_service_order_slug', 'service-order' );
 
-				// Vendor profile: /vendor/{username}/.
-				add_rewrite_rule(
-					'^' . $vendor_slug . '/([^/]+)/?$',
-					'index.php?wpss_vendor=$matches[1]',
-					'top'
-				);
+				// Vendor profile: /{vendor slug}/{username}/ is the vendors page with the vendor named
+				// (page_id + query var, like the dashboard sections below), so themes and SEO plugins read a real page.
+				$vendors_page = (int) wpss_get_vendors_page_id();
+				$vendor_regex = '^' . $vendor_slug . '/([^/]+)/?$';
+				$vendor_query = $vendors_page
+					? 'index.php?page_id=' . $vendors_page . '&wpss_vendor=$matches[1]'
+					: 'index.php?wpss_vendor=$matches[1]';
+				add_rewrite_rule( $vendor_regex, $vendor_query, 'top' );
 
 				// Service order with action: /service-order/{id}/{action}/.
 				add_rewrite_rule(
@@ -766,9 +779,11 @@ final class Plugin {
 				$callback_regex = '^wpss-payment/([^/]+)/callback/?$';
 				add_rewrite_rule( $callback_regex, 'index.php?wpss_payment_callback=1&wpss_gateway=$matches[1]', 'top' );
 
-				// Sites upgraded from a rail that never registered the rule get it without a Permalinks save.
+				// Sites upgraded from a rail that never registered the callback rule, or whose vendors page changed,
+				// get the rules rebuilt without a Permalinks save.
 				$live_rules = get_option( 'rewrite_rules' );
-				if ( is_array( $live_rules ) && ! isset( $live_rules[ $callback_regex ] ) && get_option( 'permalink_structure' ) ) {
+				$stale      = ! isset( $live_rules[ $callback_regex ] ) || ( $live_rules[ $vendor_regex ] ?? '' ) !== $vendor_query;
+				if ( is_array( $live_rules ) && $stale && get_option( 'permalink_structure' ) ) {
 					add_action(
 						'wp_loaded',
 						static function (): void {
@@ -793,6 +808,16 @@ final class Plugin {
 				$vars[] = 'wpss_payment_callback';
 				$vars[] = 'wpss_gateway';
 				return $vars;
+			}
+		);
+
+		// A route on a host page that is also the front page (/provider/x/, /dashboard/orders/): core sends
+		// ?page_id=<front page> to / (wp-includes/canonical.php), which would drop the route.
+		add_filter(
+			'redirect_canonical',
+			static function ( $url ) {
+				$on_route = get_query_var( 'wpss_vendor' ) || get_query_var( 'wpss_service_id' ) || get_query_var( 'wpss_section' ) || get_query_var( 'wpss_pay_order' );
+				return ( $on_route && is_front_page() ) ? false : $url;
 			}
 		);
 
@@ -3033,6 +3058,9 @@ final class Plugin {
 			4
 		);
 
+		// A credit Stripe Connect already paid to the vendor's Stripe account is offset, on every credit path.
+		add_action( 'wpss_commission_recorded', array( \WPSellServices\Services\CommissionService::class, 'offset_connect_split' ), 5, 3 );
+
 		// A vendor credit whose ledger write failed is retried (CommissionService::record(), Basecamp 10551463043).
 		add_action(
 			'wpss_retry_commission',
@@ -3379,18 +3407,12 @@ final class Plugin {
 	/**
 	 * Define WordPress Abilities API hooks.
 	 *
-	 * Registers marketplace abilities for AI assistant integration.
-	 * Only activates on WordPress 6.9+ which includes the Abilities API.
+	 * Registers marketplace abilities for AI assistant integration (WordPress 6.9 Abilities API).
 	 *
 	 * @since 1.4.0
 	 * @return void
 	 */
 	private function define_abilities_hooks(): void {
-		// Abilities API is available in WP 6.9+.
-		if ( ! function_exists( 'wp_register_ability' ) ) {
-			return;
-		}
-
 		$this->abilities_registrar = new AbilitiesRegistrar();
 		$this->abilities_registrar->init();
 	}

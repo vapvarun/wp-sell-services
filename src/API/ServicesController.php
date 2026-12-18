@@ -1878,7 +1878,7 @@ class ServicesController extends RestController {
 				$this->get_common_schema_properties(),
 				array(
 					'title'        => array(
-						'description' => __( 'Service title.', 'wp-sell-services' ),
+						'description' => __( 'Service title', 'wp-sell-services' ),
 						'type'        => 'string',
 						'context'     => array( 'view', 'edit' ),
 						'required'    => true,
@@ -1911,6 +1911,13 @@ class ServicesController extends RestController {
 						'description' => __( 'Category IDs or slugs.', 'wp-sell-services' ),
 						'type'        => 'array',
 						'items'       => array( 'type' => array( 'integer', 'string' ) ),
+						'context'     => array( 'view', 'edit' ),
+					),
+					'packages'     => array(
+						// Read on create and update and returned on every read; it was never declared.
+						'description' => __( 'Pricing packages: name, description, price, delivery_days, revisions.', 'wp-sell-services' ),
+						// A list or keyed by tier: clients send both.
+						'type'        => array( 'array', 'object' ),
 						'context'     => array( 'view', 'edit' ),
 					),
 					'tags'         => array(

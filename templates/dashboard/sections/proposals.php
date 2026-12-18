@@ -14,7 +14,7 @@
  *
  * @package WPSellServices\Templates
  * @since   1.7.1
- * @version 2.0.0
+ * @version 2.1.0
  *
  * @var int           $user_id        Current user ID.
  * @var VendorService $vendor_service Vendor service instance.
@@ -47,7 +47,7 @@ if ( ! isset( $status_groups[ $proposals_group ] ) ) {
 }
 $proposals_status = 'all' === $proposals_group ? '' : $proposals_group;
 $proposals_total  = '' === $proposals_status ? array_sum( $status_counts ) : (int) ( $status_counts[ $proposals_status ] ?? 0 );
-$total_pages      = (int) ceil( $proposals_total / $per_page );
+$total_pages      = (int) ceil( $proposals_total / $per_page ); // not-money: a page count
 $proposals        = $proposal_service->get_by_vendor(
 	$user_id,
 	array(

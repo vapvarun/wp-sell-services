@@ -215,14 +215,15 @@ function wpss_count_orders_for( string $column, int $user_id, string $status = '
  * @return object{total:int,in_progress:int,completed:int,pending:int,revenue:float,commission:float}
  */
 function wpss_get_order_aggregates(): object {
-	$cached = get_transient( 'wpss_order_aggregates' );
+	// The object cache, not a transient: no wp_options write per scan (Core-First, card 10504312003).
+	$cached = wp_cache_get( 'order_aggregates', 'wpss' );
 
 	if ( is_object( $cached ) ) {
 		return $cached;
 	}
 
 	$aggregates = ( new \WPSellServices\Database\Repositories\OrderRepository() )->get_aggregates();
-	set_transient( 'wpss_order_aggregates', $aggregates, 5 * MINUTE_IN_SECONDS );
+	wp_cache_set( 'order_aggregates', $aggregates, 'wpss', 5 * MINUTE_IN_SECONDS );
 
 	return $aggregates;
 }
@@ -237,7 +238,7 @@ function wpss_get_order_aggregates(): object {
  * @since 1.8.0
  *
  * @param array<string, mixed> $args from, to, vendor_id, group_by, limit.
- * @return array<int, object{key:string,orders:int,gross:float,refunded:float,revenue:float,commission:float,vendor_earnings:float}>
+ * @return array<int, object{key:string,orders:int,gross:float,refunded:float,revenue:float,commission:float,vendor_earnings:float,tax:float}> tax: the tax inside revenue, after refunds.
  */
 function wpss_get_revenue( array $args = array() ): array {
 	return ( new \WPSellServices\Database\Repositories\OrderRepository() )->get_revenue( $args );
@@ -383,7 +384,7 @@ function wpss_get_credited_order_ids( array $order_ids ): array {
  * @return void
  */
 function wpss_flush_order_aggregates(): void {
-	delete_transient( 'wpss_order_aggregates' );
+	wp_cache_delete( 'order_aggregates', 'wpss' );
 }
 
 // A second partial refund is not a status change, so the refund hooks are listed too.

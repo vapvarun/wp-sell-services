@@ -40,7 +40,6 @@ $order_id = 0;
 
 $call = static function ( string $method, ...$args ) use ( $seeder ) {
 	$m = new ReflectionMethod( MarketplaceSeeder::class, $method );
-	$m->setAccessible( true );
 
 	return $m->invoke( $seeder, ...$args );
 };

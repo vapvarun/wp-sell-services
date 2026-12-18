@@ -500,12 +500,12 @@ function wpss_validate_service_publishable( array $service ): array {
 			$cheapest  = null;
 
 			foreach ( $packages as $package ) {
-				if ( null === $cheapest || (float) ( $package['price'] ?? 0 ) < (float) ( $cheapest['price'] ?? 0 ) ) {
+				if ( null === $cheapest || wpss_amount_to_minor_units( (float) ( $package['price'] ?? 0 ) ) < wpss_amount_to_minor_units( (float) ( $cheapest['price'] ?? 0 ) ) ) {
 					$cheapest = $package;
 				}
 			}
 
-			if ( (float) ( $cheapest['price'] ?? 0 ) < $min_price ) {
+			if ( wpss_amount_to_minor_units( (float) ( $cheapest['price'] ?? 0 ) ) < wpss_amount_to_minor_units( (float) $min_price ) ) {
 				$errors[] = sprintf(
 					/* translators: %s: formatted minimum price (e.g. $5.00). */
 					__( 'Basic package price must be at least %s.', 'wp-sell-services' ),
@@ -915,6 +915,30 @@ function wpss_service_unavailable_reason( int $service_id ): string {
 }
 
 /**
+ * Whether a published service is off the market: paused, or its seller is suspended, banned or blocked.
+ *
+ * The one rule the service page's buy button, its robots meta, every SEO plugin and every sitemap read, so a
+ * service the owner took down is neither sold nor indexed from a direct link (Basecamp 10617827161). A seller
+ * on vacation is not off the market: the page stays indexed and its own branch blocks buying (10618431983).
+ *
+ * @since 2.1.0
+ *
+ * @param int $service_id Service post ID.
+ * @return bool
+ */
+function wpss_service_is_off_market( int $service_id ): bool {
+	static $unlisted = null; // shortcut: one seller read per request, since sitemaps ask per post; a status change mid-request is not seen.
+
+	if ( 'paused' === wpss_get_service_status( $service_id ) ) {
+		return true;
+	}
+
+	$unlisted ??= wpss_get_unlisted_seller_ids( false );
+
+	return in_array( (int) get_post_field( 'post_author', $service_id ), $unlisted, true );
+}
+
+/**
  * Why a seller cannot take a new order right now, or '' when they can.
  *
  * The seller half of wpss_service_unavailable_reason(), for a cart whose product
@@ -963,7 +987,7 @@ function wpss_get_service_rating( int $service_id ): array {
 	$count = (int) get_post_meta( $service_id, '_wpss_rating_count', true );
 
 	return array(
-		'average' => $count > 0 ? round( (float) get_post_meta( $service_id, '_wpss_rating_average', true ), 1 ) : 0.0,
+		'average' => $count > 0 ? round( (float) get_post_meta( $service_id, '_wpss_rating_average', true ), 1 ) : 0.0, // not-money: a star rating
 		'count'   => $count,
 	);
 }
@@ -983,7 +1007,7 @@ function wpss_recount_service_rating( int $service_id ): array {
 	$stats = ( new \WPSellServices\Database\Repositories\ReviewRepository() )->rating_stats( 'service_id', $service_id );
 	$count = $stats['count'];
 
-	update_post_meta( $service_id, '_wpss_rating_average', $count > 0 ? round( $stats['average'], 2 ) : 0 );
+	update_post_meta( $service_id, '_wpss_rating_average', $count > 0 ? round( $stats['average'], 2 ) : 0 ); // not-money: a star rating
 	update_post_meta( $service_id, '_wpss_rating_count', $count );
 	update_post_meta( $service_id, '_wpss_review_count', $count );
 

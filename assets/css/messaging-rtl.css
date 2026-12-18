@@ -1327,6 +1327,17 @@
 	margin-block-start: var(--wpss-space-3, 12px);
 }
 
+/* The thread is a fixed-height box that clips, so an open offer form scrolls inside its own share of it:
+   every field and the Send offer button stay reachable, and the reply box stays in view (Basecamp 10585338467). */
+.wpss-offer-form[open] {
+	flex: 0 1 auto;
+	min-height: 0;
+	max-height: 55%;
+	padding-block-end: var(--wpss-space-4, 16px);
+	overflow-y: auto;
+	overscroll-behavior: contain;
+}
+
 @media (max-width: 480px) {
 	.wpss-offer-card__actions .wpss-btn {
 		flex: 1 1 100%;

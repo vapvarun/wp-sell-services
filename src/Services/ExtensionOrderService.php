@@ -217,7 +217,7 @@ class ExtensionOrderService {
 		$order_number     = 'EXT-' . strtoupper( wp_generate_password( 8, false, false ) );
 		$currency         = ( $parent->currency ?: wpss_get_currency() );
 
-		$priced = \WPSellServices\Checkout\CheckoutIntentService::price_sub_order( 'extension', $amount, (int) $parent->service_id, (int) $parent->vendor_id );
+		$priced = \WPSellServices\Checkout\CheckoutIntentService::price_sub_order( 'extension', $amount, (int) $parent->service_id, (int) $parent->vendor_id, $parent );
 
 		$wpdb->query( 'START TRANSACTION' );
 
@@ -389,10 +389,10 @@ class ExtensionOrderService {
 		$new_balance = $current_balance + $vendor_earnings;
 
 		$description = sprintf(
-			/* translators: 1: sub-order number, 2: parent order id */
-			__( 'Extension payment for order #%2$d (%1$s)', 'wp-sell-services' ),
+			/* translators: 1: sub-order number, 2: parent order number */
+			__( 'Extension payment for order #%2$s (%1$s)', 'wp-sell-services' ),
 			$sub->order_number,
-			$parent_order_id
+			(string) ( wpss_get_order( (int) $parent_order_id )->order_number ?? '' ) ?: (string) $parent_order_id
 		);
 
 		$inserted = wpss_insert_ledger_row(

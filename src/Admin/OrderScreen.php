@@ -190,12 +190,16 @@ class OrderScreen {
 			// Cast to float IS the sanitisation for a money field; there is no
 			// sanitize_* that returns a float. Nonce is verified above.
 			// phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized
-			$amount     = isset( $_POST['refund_amount'] ) ? (float) wp_unslash( $_POST['refund_amount'] ) : 0.0;
-			$is_partial = $amount > 0 && $amount < $order_total;
+			$amount = isset( $_POST['refund_amount'] ) ? (float) wp_unslash( $_POST['refund_amount'] ) : 0.0;
+			// Partial when less than what is still refundable, compared in the order currency's minor units;
+			// otherwise the rest of the order (the engine refunds what is left for a null amount).
+			$currency   = (string) $order->currency;
+			$left_m     = wpss_amount_to_minor_units( $order_total, $currency ) - wpss_amount_to_minor_units( wpss_get_order_refunded_amount( $order ), $currency );
+			$is_partial = $amount > 0 && wpss_amount_to_minor_units( $amount, $currency ) < $left_m;
 
 			$refund = $this->order_service->refund(
 				$order_id,
-				$is_partial ? round( $amount, 2 ) : $order_total,
+				$is_partial ? $amount : null,
 				$is_partial ? 'partially_refunded' : 'refunded',
 				array( 'origin' => 'admin' )
 			);
@@ -273,7 +277,7 @@ class OrderScreen {
 		// Store admin notes in the meta JSON column (no admin_notes column exists).
 		$meta                = $order->meta;
 		$meta['admin_notes'] = $notes;
-		$this->order_repo->update( $order_id, array( 'meta' => wp_json_encode( $meta ) ) );
+		\WPSellServices\Services\OrderService::write_meta_keys( $order_id, array( 'admin_notes' => $meta['admin_notes'] ) );
 
 		wp_send_json_success(
 			array(
@@ -457,6 +461,9 @@ class OrderScreen {
 					esc_url( $url ),
 					esc_html__( 'Open the uploaded file', 'wp-sell-services' )
 				);
+			} elseif ( 0 === (int) $receipt->uploaded_by ) {
+				// Erasing a member deletes their proof file and blanks the uploader (DataCascadeHandler::erase_receipt_files()).
+				printf( '<p style="margin:0 0 6px;"><em>%s</em></p>', esc_html__( 'File deleted at the member\'s request.', 'wp-sell-services' ) );
 			}
 
 			if ( 'submitted' === (string) $receipt->status ) {

@@ -8,7 +8,7 @@
  *
  * @package WPSellServices\Templates\Emails
  * @since   1.0.0
- * @version 2.0.0
+ * @version 2.1.0
  *
  * @var WPSellServices\Models\ServiceOrder $order Service order object.
  * @var WP_User $recipient     Recipient user object (vendor).
@@ -97,6 +97,7 @@ do_action( 'wpss_email_content_before', 'new_order', $order, $recipient );
 				<td style="padding: 12px; border-bottom: 1px solid #e5e5e5;"><?php echo esc_html( $customer_name ); ?></td>
 			<?php endif; ?>
 		</tr>
+		<?php wpss_get_template_part( 'emails/tax-rows', '', array( 'wpss_order' => $order ) ); ?>
 		<tr>
 			<th style="padding: 12px; text-align: left; font-weight: 600;"><?php esc_html_e( 'Total', 'wp-sell-services' ); ?></th>
 			<td style="padding: 12px; font-weight: 600; color: <?php echo esc_attr( $base_color ); ?>;"><?php echo wp_kses_post( wpss_format_price( (float) $order->total, (string) $order->currency ) ); ?></td>
@@ -104,11 +105,19 @@ do_action( 'wpss_email_content_before', 'new_order', $order, $recipient );
 	</tbody>
 </table>
 
+<?php
+// Work can start now: no questions to answer, or the order was already moved into work (a manual order made "In progress").
+$wpss_starts_now = 'in_progress' === $order->status || ! wpss_order_needs_requirements( $order );
+?>
 <p style="margin: 0 0 20px 0; font-size: 16px; color: #3c3c3c; line-height: 1.6;">
 	<?php if ( ! empty( $is_digital ) && ! empty( $is_customer ) ) : ?>
 		<?php esc_html_e( 'Your download is ready. Download it from this order or from Downloads in your dashboard, any time. You always get the latest version.', 'wp-sell-services' ); ?>
 	<?php elseif ( ! empty( $is_digital ) ) : ?>
 		<?php esc_html_e( 'The buyer has their download, so there is nothing to deliver.', 'wp-sell-services' ); ?>
+	<?php elseif ( $wpss_starts_now && ! empty( $is_customer ) ) : ?>
+		<?php esc_html_e( 'Your order is confirmed and the vendor can start right away. You will hear from them on the order page.', 'wp-sell-services' ); ?>
+	<?php elseif ( $wpss_starts_now ) : ?>
+		<?php esc_html_e( 'There are no requirements to wait for, so you can start work now.', 'wp-sell-services' ); ?>
 	<?php elseif ( ! empty( $is_customer ) ) : ?>
 		<?php esc_html_e( 'Please submit your requirements so the vendor can start working on your order. Click the button below to get started.', 'wp-sell-services' ); ?>
 	<?php else : ?>
@@ -129,7 +138,7 @@ do_action( 'wpss_email_content_before', 'new_order', $order, $recipient );
 	if ( ! empty( $is_customer ) && ! empty( $is_digital ) ) {
 		$default_url  = wpss_get_order_url( $order->id );
 		$default_text = __( 'Download', 'wp-sell-services' );
-	} elseif ( ! empty( $is_customer ) ) {
+	} elseif ( ! empty( $is_customer ) && ! $wpss_starts_now ) {
 		$default_url  = wpss_get_order_requirements_url( $order->id );
 		$default_text = __( 'Submit requirements', 'wp-sell-services' );
 	} else {

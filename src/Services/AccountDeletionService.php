@@ -226,7 +226,8 @@ class AccountDeletionService {
 
 		// 1. Kill every credential first.
 		wpss_revoke_app_sessions( $user_id );
-		wp_destroy_all_sessions();
+		// The deleted member's sessions, never the caller's: an admin running the eraser or WP-CLI stays logged in.
+		\WP_Session_Tokens::get_instance( $user_id )->destroy_all();
 
 		// 2. Take their listings out of circulation.
 		$this->trash_listings( $user_id );

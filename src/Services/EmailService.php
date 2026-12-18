@@ -284,8 +284,9 @@ class EmailService {
 				break;
 
 			case ServiceOrder::STATUS_IN_PROGRESS:
-				// A paid digital product is handed over at once: a receipt and a new sale, not "started working".
-				if ( in_array( $old_status, array( ServiceOrder::STATUS_PENDING_PAYMENT, '' ), true ) && wpss_order_delivers_instantly( $order ) ) {
+				// Paid straight into work (a digital product, or a service with no requirements to collect): this is
+				// the new sale, so the buyer gets the receipt with its taxes and invoice and the vendor the new order.
+				if ( in_array( $old_status, array( ServiceOrder::STATUS_PENDING_PAYMENT, '' ), true ) ) {
 					$this->send_new_order( $order );
 					break;
 				}
@@ -439,6 +440,8 @@ class EmailService {
 		$title  = wpss_get_order_title( $order );
 		$total  = wpss_format_price( (float) $order->total, (string) $order->currency );
 		$sent   = false;
+		// A tip pays for work already done: nothing "starts" when it is paid (Basecamp 10589158634).
+		$is_tip = \WPSellServices\Models\ServiceOrder::SUB_ORDER_TYPE_TIP === (string) ( $order->platform ?? '' );
 
 		if ( $buyer ) {
 			$sent = $this->send(
@@ -452,10 +455,13 @@ class EmailService {
 				self::TYPE_OFFLINE_ORDER_PLACED,
 				array(
 					'recipient'     => $buyer,
-					'email_heading' => __( 'Your order is waiting for payment', 'wp-sell-services' ),
+					'email_heading' => $is_tip ? __( 'Your tip is waiting for payment', 'wp-sell-services' ) : __( 'Your order is waiting for payment', 'wp-sell-services' ),
 					'content'       => sprintf(
-						/* translators: 1: service title, 2: total */
-						__( 'We have your order for %1$s (%2$s). It starts as soon as your payment is confirmed. Pay using the details below.', 'wp-sell-services' ),
+						$is_tip
+							/* translators: 1: total, 2: service title */
+							? __( 'Your tip of %2$s on %1$s is waiting for your payment. The vendor is credited once it is confirmed. Pay using the details below.', 'wp-sell-services' )
+							/* translators: 1: service title, 2: total */
+							: __( 'We have your order for %1$s (%2$s). It starts as soon as your payment is confirmed. Pay using the details below.', 'wp-sell-services' ),
 						esc_html( $title ),
 						esc_html( $total )
 					) . ( new \WPSellServices\Integrations\Gateways\OfflineGateway() )->render_buyer_instructions( $order_id ),
@@ -467,8 +473,11 @@ class EmailService {
 		}
 
 		$note = sprintf(
-			/* translators: 1: order number, 2: service title, 3: total */
-			__( 'Order #%1$s for %2$s (%3$s) was placed with offline payment and is waiting for payment. It starts once the payment is marked as received.', 'wp-sell-services' ),
+			$is_tip
+				/* translators: 1: order number, 2: service title, 3: total */
+				? __( 'Tip #%1$s on %2$s (%3$s) was sent with offline payment and is waiting for payment. The vendor is credited once the payment is marked as received.', 'wp-sell-services' )
+				/* translators: 1: order number, 2: service title, 3: total */
+				: __( 'Order #%1$s for %2$s (%3$s) was placed with offline payment and is waiting for payment. It starts once the payment is marked as received.', 'wp-sell-services' ),
 			esc_html( $order->order_number ),
 			esc_html( $title ),
 			esc_html( $total )
@@ -485,7 +494,7 @@ class EmailService {
 			self::TYPE_OFFLINE_ORDER_PLACED,
 			array(
 				'recipient'     => get_user_by( 'email', $admin ) ?: null,
-				'email_heading' => __( 'An offline-payment order is waiting for payment', 'wp-sell-services' ),
+				'email_heading' => $is_tip ? __( 'An offline-payment tip is waiting for payment', 'wp-sell-services' ) : __( 'An offline-payment order is waiting for payment', 'wp-sell-services' ),
 				'content'       => $note,
 				'button_url'    => admin_url( 'admin.php?page=wpss-orders&action=view&order_id=' . $order_id ),
 				'button_text'   => __( 'Open the order', 'wp-sell-services' ),
@@ -506,8 +515,16 @@ class EmailService {
 				self::TYPE_OFFLINE_ORDER_PLACED,
 				array(
 					'recipient'     => $vendor,
-					'email_heading' => __( 'A new order is waiting for payment', 'wp-sell-services' ),
-					'content'       => $note . ' ' . __( 'You do not need to do anything yet; we will email you when work can start.', 'wp-sell-services' ),
+					'email_heading' => $is_tip ? __( 'A tip is waiting for payment', 'wp-sell-services' ) : __( 'A new order is waiting for payment', 'wp-sell-services' ),
+					'content'       => $is_tip
+						? sprintf(
+							/* translators: 1: order number, 2: service title, 3: total */
+							__( 'Tip #%1$s on %2$s (%3$s) was sent with offline payment and is waiting for payment. You do not need to do anything; we will email you when it is credited to you.', 'wp-sell-services' ),
+							esc_html( $order->order_number ),
+							esc_html( $title ),
+							esc_html( $total )
+						)
+						: $note . ' ' . __( 'You do not need to do anything yet; we will email you when work can start.', 'wp-sell-services' ),
 					'button_url'    => wpss_get_order_url( $order_id ),
 					'button_text'   => __( 'View order', 'wp-sell-services' ),
 					'order'         => $order,
@@ -2787,6 +2804,18 @@ class EmailService {
 		return $query;
 	}
 
+
+	/**
+	 * Is a transaction open on this request? A second START TRANSACTION would commit it implicitly, so a
+	 * writer that needs one joins it instead (InvoiceService::assign()).
+	 *
+	 * @since 2.1.0
+	 *
+	 * @return bool
+	 */
+	public static function in_transaction(): bool {
+		return self::$in_transaction;
+	}
 
 	/**
 	 * Send the mail held for a committed transaction.

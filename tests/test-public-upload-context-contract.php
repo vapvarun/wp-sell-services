@@ -71,7 +71,6 @@ try {
 
 	$media  = new \WPSellServices\API\MediaController();
 	$bucket = new ReflectionMethod( $media, 'get_rate_limit_action' );
-	$bucket->setAccessible( true );
 	$check( 'POST /media is charged to the file_upload limit', 'file_upload' === $bucket->invoke( $media, new WP_REST_Request( 'POST', '/wpss/v1/media' ) ) );
 
 	$src = (string) file_get_contents( WPSS_PLUGIN_DIR . 'src/API/MediaController.php' ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_get_contents_file_get_contents

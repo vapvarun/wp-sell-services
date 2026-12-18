@@ -48,6 +48,28 @@ function wpss_get_billing_fields(): array {
 	// choice - a tax plugin that genuinely needs the address can put it back.
 	$fields = wpss_filter_enabled_billing_fields( $fields );
 
+	// The tax follows the address (Wbcom Tax Standard section 4): once there are tax rules the country is asked,
+	// and the state where a rule names one, whatever the owner switched off. The state is required only for
+	// those countries (the checkout partial and checkout.js set it), so it is optional here.
+	// A seller in the EU reverse-charges a business buyer from another EU country, which needs the buyer's
+	// VAT number (optional), so the country and the tax number are asked then too.
+	$tax = wpss_tax_settings();
+	$eu  = ! empty( $tax['enabled'] ) && in_array( wpss_seller_country(), wpss_eu_countries(), true );
+	if ( ! empty( $tax['enabled'] ) && ( ! empty( $tax['rules'] ) || $eu ) ) {
+		$need   = array( 'billing_country' => true )
+			+ ( wpss_tax_state_rule_countries() ? array( 'billing_state' => true ) : array() )
+			+ ( $eu ? array( 'billing_gst' => true ) : array() );
+		$all    = $fields;
+		$fields = array();
+		foreach ( wpss_get_all_billing_field_definitions() as $key => $definition ) {
+			if ( isset( $all[ $key ] ) ) {
+				$fields[ $key ] = $all[ $key ];
+			} elseif ( isset( $need[ $key ] ) ) {
+				$fields[ $key ] = array( 'required' => 'billing_country' === $key ) + $definition;
+			}
+		}
+	}
+
 	/**
 	 * Filter the billing address fields.
 	 *
@@ -97,6 +119,13 @@ function wpss_get_all_billing_field_definitions(): array {
 			'type'         => 'text',
 			'autocomplete' => 'off',
 		),
+		// Country first, as WooCommerce asks it: it decides the state list and the tax.
+		'billing_country'    => array(
+			'label'        => __( 'Country', 'wp-sell-services' ),
+			'required'     => true,
+			'type'         => 'country',
+			'autocomplete' => 'country',
+		),
 		'billing_address_1'  => array(
 			'label'        => __( 'Street address', 'wp-sell-services' ),
 			'required'     => true,
@@ -126,12 +155,6 @@ function wpss_get_all_billing_field_definitions(): array {
 			'required'     => true,
 			'type'         => 'text',
 			'autocomplete' => 'postal-code',
-		),
-		'billing_country'    => array(
-			'label'        => __( 'Country', 'wp-sell-services' ),
-			'required'     => true,
-			'type'         => 'country',
-			'autocomplete' => 'country',
 		),
 		'billing_email'      => array(
 			'label'        => __( 'Email', 'wp-sell-services' ),
@@ -228,6 +251,65 @@ function wpss_get_digital_billing_field_preset(): array {
 		'billing_email',
 		'billing_country',
 	);
+}
+
+/**
+ * A country's states or provinces, code => name, for the state pickers (tax
+ * rules and billing). WooCommerce's list when Woo is active, so codes match an
+ * address Woo saved; otherwise the bundled list (data/states.php). Empty for a
+ * country with no list: the picker then takes a 1 to 3 character code.
+ *
+ * @since 2.1.0
+ *
+ * @param string $country Two-letter country code.
+ * @return array<string, string>
+ */
+function wpss_get_country_states( string $country ): array {
+	static $bundled = null;
+
+	$country = strtoupper( trim( $country ) );
+	if ( '' === $country ) {
+		return array();
+	}
+
+	$states = null;
+	if ( function_exists( 'WC' ) && WC() && isset( WC()->countries ) ) {
+		$woo    = WC()->countries->get_states( $country );
+		$states = is_array( $woo ) ? $woo : null;
+	}
+	if ( null === $states ) {
+		$bundled = $bundled ?? (array) require WPSS_PLUGIN_DIR . 'data/states.php';
+		$states  = (array) ( $bundled[ $country ] ?? array() );
+	}
+
+	/**
+	 * Filter a country's states for the state pickers.
+	 *
+	 * @since 2.1.0
+	 *
+	 * @param array<string, string> $states  Code => name.
+	 * @param string                $country Two-letter code.
+	 */
+	return array_map( 'strval', (array) apply_filters( 'wpss_country_states', $states, $country ) );
+}
+
+/**
+ * Every country the pickers know states for, with its states: sent once to the page.
+ *
+ * @since 2.1.0
+ *
+ * @return array<string, array<string, string>>
+ */
+function wpss_get_country_states_all(): array {
+	$all = array();
+	foreach ( array_keys( wpss_get_countries() ) as $code ) {
+		$states = wpss_get_country_states( (string) $code );
+		if ( $states ) {
+			$all[ (string) $code ] = $states;
+		}
+	}
+
+	return $all;
 }
 
 /**
@@ -585,6 +667,30 @@ function wpss_get_country_name( string $value ): string {
 }
 
 /**
+ * A buyer's billing details as an invoice prints them, frozen on the order when it is made, so a later
+ * profile edit never rewrites a past invoice (an admin revises one through "Edit billing details").
+ *
+ * @since 2.1.0
+ *
+ * @param int $user_id The buyer.
+ * @return array<string, string> Non-empty billing_* values, with the account's name and email as fallbacks.
+ */
+function wpss_billing_snapshot( int $user_id ): array {
+	if ( $user_id <= 0 ) {
+		return array();
+	}
+	$saved = array();
+	foreach ( array_keys( wpss_get_all_billing_field_definitions() ) as $key ) {
+		$value = trim( (string) get_user_meta( $user_id, $key, true ) );
+		if ( '' !== $value ) {
+			$saved[ $key ] = $value;
+		}
+	}
+
+	return $saved + array_filter( array_map( 'strval', wpss_get_billing_address( $user_id ) ) );
+}
+
+/**
  * Read a user's saved billing address.
  *
  * Reads the WooCommerce-compatible user meta, so on a Woo site this returns the
@@ -667,17 +773,28 @@ function wpss_get_billing_address( int $user_id = 0 ): array {
  *
  * @since 1.2.3
  *
- * @param int                   $user_id User ID.
- * @param array<string, string> $address Raw field values.
+ * @param int                   $user_id    User ID.
+ * @param array<string, string> $address    Raw field values.
+ * @param bool                  $all_fields Every known field, not only those checkout asks for (the profile screen).
  * @return bool True when something was written.
  */
-function wpss_save_billing_address( int $user_id, array $address ): bool {
+function wpss_save_billing_address( int $user_id, array $address, bool $all_fields = false ): bool {
 	if ( $user_id <= 0 ) {
 		return false;
 	}
 
-	$fields  = wpss_get_billing_fields();
+	$fields  = $all_fields ? wpss_get_all_billing_field_definitions() : wpss_get_billing_fields();
 	$written = false;
+
+	// A state that is not one of the country's known states (left from another country) is dropped:
+	// it would pick the wrong tax rule. The profile then offers the new country's list.
+	if ( isset( $address['billing_state'] ) && '' !== (string) $address['billing_state'] ) {
+		$country = (string) ( $address['billing_country'] ?? get_user_meta( $user_id, 'billing_country', true ) );
+		$states  = wpss_get_country_states( $country );
+		if ( $states && ! in_array( strtoupper( sanitize_text_field( (string) $address['billing_state'] ) ), array_map( 'strtoupper', array_keys( $states ) ), true ) ) {
+			$address['billing_state'] = '';
+		}
+	}
 
 	foreach ( $fields as $key => $definition ) {
 		if ( ! array_key_exists( $key, $address ) ) {
@@ -785,6 +902,11 @@ function wpss_is_billing_address_complete( $user_or_address = 0 ): bool {
 		if ( ! empty( $definition['required'] ) && empty( $address[ $key ] ) ) {
 			return false;
 		}
+	}
+
+	// A tax rule names a state for the buyer's country: without one the tax cannot be worked out.
+	if ( empty( $address['billing_state'] ) && in_array( strtoupper( (string) ( $address['billing_country'] ?? '' ) ), wpss_tax_state_rule_countries(), true ) ) {
+		return false;
 	}
 
 	return true;

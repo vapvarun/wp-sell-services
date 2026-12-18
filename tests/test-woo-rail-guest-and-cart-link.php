@@ -38,7 +38,6 @@ update_option( 'wpss_general', $before );
 
 $svc = wp_insert_post( array( 'post_type' => 'wpss_service', 'post_title' => 'QA guest return', 'post_status' => 'publish', 'post_author' => 1 ) );
 $m   = new ReflectionMethod( \WPSellServices\Frontend\AjaxHandlers::class, 'guest_return_url' );
-$m->setAccessible( true );
 $handler = ( new ReflectionClass( \WPSellServices\Frontend\AjaxHandlers::class ) )->newInstanceWithoutConstructor();
 $url     = (string) $m->invoke( $handler, $svc, 'http://example.test/checkout/?x=1' );
 if ( wpss_uses_standalone_payments() ) {

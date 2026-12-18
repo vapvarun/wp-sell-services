@@ -5847,6 +5847,60 @@
                 }
             }
         },
+        "/wpss/v1/orders/tax-report": {
+            "x-wpss-tier": "free",
+            "get": {
+                "tags": [
+                    "Orders"
+                ],
+                "operationId": "get_wpss_v1_orders_tax_report",
+                "security": [
+                    {
+                        "basicAuth": []
+                    },
+                    {
+                        "cookieAuth": [],
+                        "wpNonce": []
+                    }
+                ],
+                "parameters": [
+                    {
+                        "name": "first",
+                        "in": "query",
+                        "required": true,
+                        "schema": {
+                            "type": "string",
+                            "format": "date"
+                        },
+                        "description": "First day of the period, Y-m-d, in the site timezone."
+                    },
+                    {
+                        "name": "last",
+                        "in": "query",
+                        "required": true,
+                        "schema": {
+                            "type": "string",
+                            "format": "date"
+                        },
+                        "description": "Last day of the period, Y-m-d, included."
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Success"
+                    },
+                    "401": {
+                        "description": "Authentication required or invalid."
+                    },
+                    "403": {
+                        "description": "Not permitted."
+                    },
+                    "404": {
+                        "description": "Not found."
+                    }
+                }
+            }
+        },
         "/wpss/v1/orders/{id}": {
             "x-wpss-tier": "free",
             "get": {
@@ -6050,6 +6104,94 @@
                                     "status": {
                                         "type": "string",
                                         "description": "Order status"
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/wpss/v1/orders/{id}/billing": {
+            "x-wpss-tier": "free",
+            "patch": {
+                "tags": [
+                    "Orders"
+                ],
+                "operationId": "patch_wpss_v1_orders_id_billing",
+                "security": [
+                    {
+                        "basicAuth": []
+                    },
+                    {
+                        "cookieAuth": [],
+                        "wpNonce": []
+                    }
+                ],
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string"
+                        },
+                        "description": ""
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Success"
+                    },
+                    "401": {
+                        "description": "Authentication required or invalid."
+                    },
+                    "403": {
+                        "description": "Not permitted."
+                    },
+                    "404": {
+                        "description": "Not found."
+                    }
+                },
+                "requestBody": {
+                    "required": false,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "type": "object",
+                                "properties": {
+                                    "billing_first_name": {
+                                        "type": "string"
+                                    },
+                                    "billing_last_name": {
+                                        "type": "string"
+                                    },
+                                    "billing_company": {
+                                        "type": "string"
+                                    },
+                                    "billing_address_1": {
+                                        "type": "string"
+                                    },
+                                    "billing_address_2": {
+                                        "type": "string"
+                                    },
+                                    "billing_city": {
+                                        "type": "string"
+                                    },
+                                    "billing_state": {
+                                        "type": "string"
+                                    },
+                                    "billing_postcode": {
+                                        "type": "string"
+                                    },
+                                    "billing_country": {
+                                        "type": "string"
+                                    },
+                                    "billing_gst": {
+                                        "type": "string"
+                                    },
+                                    "billing_email": {
+                                        "type": "string"
                                     }
                                 }
                             }
@@ -6998,6 +7140,18 @@
                                     "reason": {
                                         "type": "string",
                                         "description": "Reason for action (required for reject, cancel, dispute)."
+                                    },
+                                    "message": {
+                                        "type": "string",
+                                        "description": "deliver only: the delivery note. A delivery needs a note or files."
+                                    },
+                                    "note": {
+                                        "type": "string",
+                                        "description": "cancel only: more detail for the other side."
+                                    },
+                                    "description": {
+                                        "type": "string",
+                                        "description": "dispute only: what happened. Defaults to the reason."
                                     },
                                     "amount": {
                                         "type": "number",
@@ -8140,6 +8294,48 @@
                 }
             }
         },
+        "/wpss/v1/payments/quote": {
+            "x-wpss-tier": "free",
+            "post": {
+                "tags": [
+                    "Payments"
+                ],
+                "operationId": "post_wpss_v1_payments_quote",
+                "security": [],
+                "responses": {
+                    "200": {
+                        "description": "Success"
+                    },
+                    "401": {
+                        "description": "Authentication required or invalid."
+                    },
+                    "403": {
+                        "description": "Not permitted."
+                    },
+                    "404": {
+                        "description": "Not found."
+                    }
+                },
+                "requestBody": {
+                    "required": false,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "type": "object",
+                                "properties": {
+                                    "billing_country": {
+                                        "type": "string"
+                                    },
+                                    "billing_state": {
+                                        "type": "string"
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        },
         "/wpss/v1/payments/razorpay/create-order": {
             "x-wpss-tier": "pro",
             "post": {
@@ -8796,6 +8992,71 @@
                     },
                     "404": {
                         "description": "Not found."
+                    }
+                }
+            }
+        },
+        "/wpss/v1/paypal-payouts/batches/{id}/resolve": {
+            "x-wpss-tier": "pro",
+            "post": {
+                "tags": [
+                    "Paypal-payouts"
+                ],
+                "operationId": "post_wpss_v1_paypal_payouts_batches_id_resolve",
+                "security": [
+                    {
+                        "basicAuth": []
+                    },
+                    {
+                        "cookieAuth": [],
+                        "wpNonce": []
+                    }
+                ],
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string"
+                        },
+                        "description": ""
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Success"
+                    },
+                    "401": {
+                        "description": "Authentication required or invalid."
+                    },
+                    "403": {
+                        "description": "Not permitted."
+                    },
+                    "404": {
+                        "description": "Not found."
+                    }
+                },
+                "requestBody": {
+                    "required": false,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "type": "object",
+                                "properties": {
+                                    "payout_batch_id": {
+                                        "type": "string",
+                                        "default": "",
+                                        "description": "The PayPal batch ID shown for this payout in PayPal. Leave empty with not_sent to release the batch."
+                                    },
+                                    "not_sent": {
+                                        "type": "boolean",
+                                        "default": false,
+                                        "description": "True when PayPal shows no payout for this batch: releases the reserved balances."
+                                    }
+                                }
+                            }
+                        }
                     }
                 }
             }
@@ -11553,6 +11814,13 @@
                                         },
                                         "description": "Category IDs or slugs."
                                     },
+                                    "packages": {
+                                        "type": "array",
+                                        "items": {
+                                            "type": "string"
+                                        },
+                                        "description": "Pricing packages: name, description, price, delivery_days, revisions."
+                                    },
                                     "tags": {
                                         "type": "array",
                                         "items": {
@@ -11789,6 +12057,13 @@
                                         },
                                         "description": "Category IDs or slugs."
                                     },
+                                    "packages": {
+                                        "type": "array",
+                                        "items": {
+                                            "type": "string"
+                                        },
+                                        "description": "Pricing packages: name, description, price, delivery_days, revisions."
+                                    },
                                     "tags": {
                                         "type": "array",
                                         "items": {
@@ -11892,6 +12167,13 @@
                                         },
                                         "description": "Category IDs or slugs."
                                     },
+                                    "packages": {
+                                        "type": "array",
+                                        "items": {
+                                            "type": "string"
+                                        },
+                                        "description": "Pricing packages: name, description, price, delivery_days, revisions."
+                                    },
                                     "tags": {
                                         "type": "array",
                                         "items": {
@@ -11994,6 +12276,13 @@
                                             "type": "integer"
                                         },
                                         "description": "Category IDs or slugs."
+                                    },
+                                    "packages": {
+                                        "type": "array",
+                                        "items": {
+                                            "type": "string"
+                                        },
+                                        "description": "Pricing packages: name, description, price, delivery_days, revisions."
                                     },
                                     "tags": {
                                         "type": "array",
@@ -13103,6 +13392,35 @@
         },
         "/wpss/v1/stripe-connect/settings": {
             "x-wpss-tier": "pro",
+            "get": {
+                "tags": [
+                    "Stripe-connect"
+                ],
+                "operationId": "get_wpss_v1_stripe_connect_settings",
+                "security": [
+                    {
+                        "basicAuth": []
+                    },
+                    {
+                        "cookieAuth": [],
+                        "wpNonce": []
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Success"
+                    },
+                    "401": {
+                        "description": "Authentication required or invalid."
+                    },
+                    "403": {
+                        "description": "Not permitted."
+                    },
+                    "404": {
+                        "description": "Not found."
+                    }
+                }
+            },
             "post": {
                 "tags": [
                     "Stripe-connect"
@@ -13426,6 +13744,70 @@
                                 ]
                             }
                         }
+                    }
+                }
+            }
+        },
+        "/wpss/v1/subscription-plans/billing-portal": {
+            "x-wpss-tier": "pro",
+            "post": {
+                "tags": [
+                    "Subscription-plans"
+                ],
+                "operationId": "post_wpss_v1_subscription_plans_billing_portal",
+                "security": [
+                    {
+                        "basicAuth": []
+                    },
+                    {
+                        "cookieAuth": [],
+                        "wpNonce": []
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Success"
+                    },
+                    "401": {
+                        "description": "Authentication required or invalid."
+                    },
+                    "403": {
+                        "description": "Not permitted."
+                    },
+                    "404": {
+                        "description": "Not found."
+                    }
+                }
+            }
+        },
+        "/wpss/v1/subscription-plans/keep": {
+            "x-wpss-tier": "pro",
+            "post": {
+                "tags": [
+                    "Subscription-plans"
+                ],
+                "operationId": "post_wpss_v1_subscription_plans_keep",
+                "security": [
+                    {
+                        "basicAuth": []
+                    },
+                    {
+                        "cookieAuth": [],
+                        "wpNonce": []
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Success"
+                    },
+                    "401": {
+                        "description": "Authentication required or invalid."
+                    },
+                    "403": {
+                        "description": "Not permitted."
+                    },
+                    "404": {
+                        "description": "Not found."
                     }
                 }
             }
@@ -14975,6 +15357,79 @@
                     },
                     "404": {
                         "description": "Not found."
+                    }
+                }
+            }
+        },
+        "/wpss/v1/vendors/{id}/status": {
+            "x-wpss-tier": "free",
+            "post": {
+                "tags": [
+                    "Vendors"
+                ],
+                "operationId": "post_wpss_v1_vendors_id_status",
+                "security": [
+                    {
+                        "basicAuth": []
+                    },
+                    {
+                        "cookieAuth": [],
+                        "wpNonce": []
+                    }
+                ],
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string"
+                        },
+                        "description": ""
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Success"
+                    },
+                    "401": {
+                        "description": "Authentication required or invalid."
+                    },
+                    "403": {
+                        "description": "Not permitted."
+                    },
+                    "404": {
+                        "description": "Not found."
+                    }
+                },
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "type": "object",
+                                "properties": {
+                                    "status": {
+                                        "type": "string",
+                                        "enum": [
+                                            "active",
+                                            "pending",
+                                            "suspended",
+                                            "rejected"
+                                        ],
+                                        "description": "The new account status."
+                                    },
+                                    "reason": {
+                                        "type": "string",
+                                        "maxLength": 500,
+                                        "description": "Why, for a rejection or suspension. Sent to the vendor and kept in the audit log."
+                                    }
+                                },
+                                "required": [
+                                    "status"
+                                ]
+                            }
+                        }
                     }
                 }
             }

@@ -73,6 +73,35 @@ class PersonalData {
 	public function register(): void {
 		add_filter( 'wp_privacy_personal_data_exporters', array( $this, 'register_exporter' ) );
 		add_filter( 'wp_privacy_personal_data_erasers', array( $this, 'register_eraser' ) );
+		add_action( 'admin_init', array( $this, 'add_policy_text' ) );
+	}
+
+	/**
+	 * Suggested privacy policy text, shown to the owner under Settings > Privacy to copy into their policy.
+	 *
+	 * It names every place the marketplace keeps member data or sends it, and what erasure keeps
+	 * (the erase() message), because a policy that says "everything is removed" would be false.
+	 *
+	 * @since 2.1.0
+	 * @return void
+	 */
+	public function add_policy_text(): void {
+		if ( ! function_exists( 'wp_add_privacy_policy_content' ) ) {
+			return;
+		}
+
+		$paragraphs = array(
+			__( 'When you buy or sell a service on this marketplace, we store the order and everything that belongs to it: the package and price, the requirements you answer, messages between buyer and seller, files and deliveries, revisions, disputes, reviews and tips.', 'wp-sell-services' ),
+			__( 'When you check out, we store your billing details on your account and a copy on the order: name, address, country and, if you give them, your company name and tax or VAT number. They are used to work out tax and to print your invoice.', 'wp-sell-services' ),
+			__( 'If you enter an EU VAT number, we send it with its country code to VIES, the European Commission\'s VAT number check, to confirm it is valid. The number and whether it was confirmed are kept on the order.', 'wp-sell-services' ),
+			__( 'Card and PayPal payments are taken by the payment provider the site uses (such as Stripe or PayPal): you enter your card or PayPal details with them, not with us. We send them the amount and the order reference and keep the payment reference they return, and for PayPal the payer email they report.', 'wp-sell-services' ),
+			__( 'If you sell on this marketplace, we also store your vendor profile, portfolio, earnings, withdrawals and the payout details you give us, such as a PayPal email or bank details.', 'wp-sell-services' ),
+			__( 'When you ask for your data to be erased, your billing details, vendor profile, portfolio, saved items and notifications are deleted. The files you uploaded as proof of an offline payment are deleted. Orders, deliveries, payment receipts, messages, disputes, reviews, proposals, earnings and withdrawals are kept with your name removed and their addresses, payment references, payout details and notes blanked, because they belong to the other party as well and the site owner needs them for accounting and tax records.', 'wp-sell-services' ),
+		);
+
+		$content = '<h2>' . esc_html__( 'Marketplace', 'wp-sell-services' ) . '</h2><p>' . implode( '</p><p>', array_map( 'esc_html', $paragraphs ) ) . '</p>';
+
+		wp_add_privacy_policy_content( 'WP Sell Services', $content );
 	}
 
 	/**
@@ -86,6 +115,13 @@ class PersonalData {
 			'exporter_friendly_name' => __( 'Marketplace activity', 'wp-sell-services' ),
 			'callback'               => array( $this, 'export' ),
 		);
+		// The billing details on the account belong to the person, not to one plugin: Learnomy,
+		// BuddyNext and ConnectPress read the same billing_* keys, so each registers this under the one
+		// shared id and WordPress runs it once (Wbcom Tax Standard section 12).
+		$exporters[ self::SHARED_BILLING_ID ] = array(
+			'exporter_friendly_name' => __( 'Billing details', 'wp-sell-services' ),
+			'callback'               => array( $this, 'export_billing_profile' ),
+		);
 
 		return $exporters;
 	}
@@ -97,12 +133,90 @@ class PersonalData {
 	 * @return array<string, array<string, mixed>>
 	 */
 	public function register_eraser( array $erasers ): array {
-		$erasers['wp-sell-services'] = array(
+		$erasers['wp-sell-services']        = array(
 			'eraser_friendly_name' => __( 'Marketplace activity', 'wp-sell-services' ),
 			'callback'             => array( $this, 'erase' ),
 		);
+		$erasers[ self::SHARED_BILLING_ID ] = array(
+			'eraser_friendly_name' => __( 'Billing details', 'wp-sell-services' ),
+			'callback'             => array( $this, 'erase_billing_profile' ),
+		);
 
 		return $erasers;
+	}
+
+	/** The shared id of the billing-details exporter and eraser. */
+	public const SHARED_BILLING_ID = 'wbcom-billing-profile';
+
+	/** The account keys the shared billing exporter and eraser cover. */
+	private const BILLING_KEYS = array( 'billing_first_name', 'billing_last_name', 'billing_company', 'billing_gst', 'billing_address_1', 'billing_address_2', 'billing_city', 'billing_state', 'billing_postcode', 'billing_country', 'billing_email', 'billing_phone', 'billing_tax_exempt' );
+
+	/**
+	 * Export the billing details kept on the account.
+	 *
+	 * @since 2.1.0
+	 *
+	 * @param string $email Email address being exported.
+	 * @param int    $page  1-indexed page number (one page).
+	 * @return array{data: array<int, array<string, mixed>>, done: bool}
+	 */
+	public function export_billing_profile( string $email, int $page = 1 ): array {
+		unset( $page );
+		$user   = get_user_by( 'email', $email );
+		$labels = wpss_get_all_billing_field_definitions();
+		$rows   = array();
+		if ( $user ) {
+			foreach ( self::BILLING_KEYS as $key ) {
+				$value = (string) get_user_meta( $user->ID, $key, true );
+				if ( '' === $value ) {
+					continue;
+				}
+				$rows[] = array(
+					'name'  => 'billing_tax_exempt' === $key ? __( 'Tax-exempt buyer', 'wp-sell-services' ) : (string) ( $labels[ $key ]['label'] ?? $key ),
+					'value' => 'billing_tax_exempt' === $key ? __( 'Yes', 'wp-sell-services' ) : $value,
+				);
+			}
+		}
+
+		return array(
+			'data' => $rows ? array(
+				array(
+					'group_id'    => self::SHARED_BILLING_ID,
+					'group_label' => __( 'Billing details', 'wp-sell-services' ),
+					'item_id'     => 'billing-details-' . $user->ID,
+					'data'        => $rows,
+				),
+			) : array(),
+			'done' => true,
+		);
+	}
+
+	/**
+	 * Erase the billing details kept on the account. Orders keep their own copy of the address and
+	 * tax, anonymised by the marketplace eraser.
+	 *
+	 * @since 2.1.0
+	 *
+	 * @param string $email Email address being erased.
+	 * @param int    $page  1-indexed page number (one page).
+	 * @return array{items_removed: bool, items_retained: bool, messages: string[], done: bool}
+	 */
+	public function erase_billing_profile( string $email, int $page = 1 ): array {
+		unset( $page );
+		$user    = get_user_by( 'email', $email );
+		$removed = false;
+		if ( $user ) {
+			foreach ( self::BILLING_KEYS as $key ) {
+				$removed = delete_user_meta( $user->ID, $key ) || $removed;
+			}
+		}
+
+		return array(
+			'items_removed'  => $removed,
+			'items_retained' => false,
+			'messages'       => array(),
+			'done'           => true,
+		);
 	}
 
 	/**
@@ -199,21 +313,14 @@ class PersonalData {
 		// on the member's own delete button. Erasing here would strand the
 		// person on the other side of those orders.
 		if ( ! empty( $obligations['blocked'] ) ) {
+			$count = (int) ( $obligations['order_count'] ?? 0 );
+			/* translators: %d: number of orders still in progress */
+			$kept = _n( 'Marketplace data was kept: %d order is still in progress or awaiting payout. Settle or cancel it, then run the erasure again.', 'Marketplace data was kept: %d orders are still in progress or awaiting payout. Settle or cancel them, then run the erasure again.', $count, 'wp-sell-services' );
+
 			return array(
 				'items_removed'  => false,
 				'items_retained' => true,
-				'messages'       => array(
-					sprintf(
-						/* translators: %d: number of orders still in progress */
-						_n(
-							'Marketplace data was kept: %d order is still in progress or awaiting payout. Settle or cancel it, then run the erasure again.',
-							'Marketplace data was kept: %d orders are still in progress or awaiting payout. Settle or cancel them, then run the erasure again.',
-							(int) ( $obligations['order_count'] ?? 0 ),
-							'wp-sell-services'
-						),
-						(int) ( $obligations['order_count'] ?? 0 )
-					),
-				),
+				'messages'       => array( sprintf( $kept, $count ) ),
 				'done'           => true,
 			);
 		}
@@ -233,8 +340,8 @@ class PersonalData {
 			'items_removed'  => true,
 			'items_retained' => true,
 			'messages'       => array(
-				__( 'Removed: the account, vendor profile, portfolio, saved items, notifications, devices, app passwords and sessions, and abuse reports filed by or about this member. Listings were taken down.', 'wp-sell-services' ),
-				__( 'Kept and anonymised: orders, deliveries, requirement answers, messages, disputes, reviews, proposals, the earnings ledger and withdrawals. The member is shown on them as a deleted user, and their billing address, reviewer name, vendor notes and payout details on those rows were blanked. They belong to the other party as well, and the marketplace owner needs them for accounting and tax records.', 'wp-sell-services' ),
+				__( 'Removed: the account, vendor profile, portfolio, saved items, notifications, devices, app passwords and sessions, the files uploaded as proof of payment, and abuse reports filed by or about this member. Listings were taken down.', 'wp-sell-services' ),
+				__( 'Kept and anonymised: orders, deliveries and their files, payment receipts (without their files), requirement answers, messages, disputes, reviews, proposals, the earnings ledger and withdrawals. The member is shown on them as a deleted user, and their billing address, payment reference, reviewer name, vendor notes and payout details on those rows were blanked. They belong to the other party as well, and the marketplace owner needs them for accounting and tax records.', 'wp-sell-services' ),
 			),
 			'done'           => true,
 		);
@@ -279,11 +386,25 @@ class PersonalData {
 				'sql'    => "SELECT * FROM {$p}deliveries WHERE vendor_id = %d ORDER BY id DESC",
 				'params' => 1,
 				'fields' => array(
-					'order_id'   => __( 'Order', 'wp-sell-services' ),
-					'message'    => __( 'Message', 'wp-sell-services' ),
-					'version'    => __( 'Version', 'wp-sell-services' ),
-					'status'     => __( 'Status', 'wp-sell-services' ),
-					'created_at' => __( 'Delivered', 'wp-sell-services' ),
+					'order_id'    => __( 'Order', 'wp-sell-services' ),
+					'message'     => __( 'Message', 'wp-sell-services' ),
+					'attachments' => array( __( 'Files', 'wp-sell-services' ), array( $this, 'file_names' ) ),
+					'version'     => __( 'Version', 'wp-sell-services' ),
+					'status'      => __( 'Status', 'wp-sell-services' ),
+					'created_at'  => __( 'Delivered', 'wp-sell-services' ),
+				),
+			),
+			// Proof of an offline payment: often a bank statement, the most personal file a buyer uploads.
+			'receipts'         => array(
+				'label'  => __( 'Marketplace payment receipts', 'wp-sell-services' ),
+				'sql'    => "SELECT * FROM {$p}payment_receipts WHERE uploaded_by = %d ORDER BY id DESC",
+				'params' => 1,
+				'fields' => array(
+					'order_id'    => __( 'Order', 'wp-sell-services' ),
+					'note'        => __( 'Payment reference', 'wp-sell-services' ),
+					'attachments' => array( __( 'Files', 'wp-sell-services' ), array( $this, 'file_names' ) ),
+					'status'      => __( 'Status', 'wp-sell-services' ),
+					'created_at'  => __( 'Uploaded', 'wp-sell-services' ),
 				),
 			),
 			'requirements'     => array(
@@ -293,6 +414,7 @@ class PersonalData {
 				'fields' => array(
 					'order_id'     => __( 'Order', 'wp-sell-services' ),
 					'field_data'   => array( __( 'Answers', 'wp-sell-services' ), $flatten ),
+					'attachments'  => array( __( 'Files', 'wp-sell-services' ), array( $this, 'file_names' ) ),
 					'submitted_at' => __( 'Submitted', 'wp-sell-services' ),
 				),
 			),
@@ -345,10 +467,12 @@ class PersonalData {
 			),
 			'billing'          => array(
 				'label'  => __( 'Marketplace billing addresses', 'wp-sell-services' ),
-				'sql'    => "SELECT id, order_number, billing_address FROM {$p}orders WHERE customer_id = %d AND billing_address IS NOT NULL AND billing_address <> '' ORDER BY id DESC",
+				'sql'    => 'SELECT id, order_number, ' . wpss_order_meta_sql( 'invoice_number' ) . " AS invoice_number, billing_address FROM {$p}orders WHERE customer_id = %d AND billing_address IS NOT NULL AND billing_address <> '' ORDER BY id DESC",
 				'params' => 1,
 				'fields' => array(
 					'order_number'    => __( 'Order number', 'wp-sell-services' ),
+					// The invoice these details are printed on; a tax record kept with the order.
+					'invoice_number'  => __( 'Invoice number', 'wp-sell-services' ),
 					'billing_address' => array( __( 'Billing address', 'wp-sell-services' ), $flatten ),
 				),
 			),
@@ -393,7 +517,7 @@ class PersonalData {
 				$value = (string) ( $row[ $column ] ?? '' );
 
 				if ( is_array( $label ) ) {
-					$value = (string) call_user_func( $label[1], $value );
+					$value = (string) call_user_func( $label[1], $value, $user_id );
 					$label = $label[0];
 				}
 
@@ -419,6 +543,24 @@ class PersonalData {
 	}
 
 	/**
+	 * The names of the files in a stored attachments list.
+	 *
+	 * @since 2.1.0
+	 *
+	 * Older requirement rows store bare media ids; they read through the one normaliser the order
+	 * screens use, so their files are named too (QA 10618432637).
+	 *
+	 * @param string $json    JSON list of file records or media ids.
+	 * @param int    $user_id The member being exported, who uploaded them.
+	 * @return string
+	 */
+	public function file_names( string $json, int $user_id = 0 ): string {
+		$files = json_decode( $json, true );
+
+		return is_array( $files ) ? implode( ', ', array_filter( wp_list_pluck( wpss_normalize_requirement_attachments( $files, $user_id ), 'name' ) ) ) : '';
+	}
+
+	/**
 	 * Render a stored JSON object as "key: value" lines.
 	 *
 	 * @param string $json Stored JSON, or plain text.
@@ -431,10 +573,12 @@ class PersonalData {
 			return $json;
 		}
 
-		$lines = array();
+		$lines  = array();
+		$labels = wp_list_pluck( wpss_get_all_billing_field_definitions(), 'label' );
 
 		foreach ( $decoded as $key => $value ) {
-			$lines[] = $key . ': ' . ( is_scalar( $value ) ? (string) $value : (string) wp_json_encode( $value ) );
+			// A billing copy reads with the words the checkout used ("First name"), not its keys.
+			$lines[] = ( $labels[ $key ] ?? $key ) . ': ' . ( is_scalar( $value ) ? (string) $value : (string) wp_json_encode( $value ) );
 		}
 
 		return implode( "\n", $lines );

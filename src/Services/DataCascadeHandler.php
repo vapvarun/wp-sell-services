@@ -270,6 +270,8 @@ class DataCascadeHandler {
 	 * @return void
 	 */
 	private function anonymise_user( int $user_id ): void {
+		$this->erase_receipt_files( $user_id );
+
 		$shared = array(
 			'orders'              => array(
 				'customer_id' => array( 'billing_address' ),
@@ -285,6 +287,10 @@ class DataCascadeHandler {
 			'withdrawals'         => array( 'vendor_id' => array( 'details' ) ),
 			'proposals'           => array( 'vendor_id' => array() ),
 			'deliveries'          => array( 'vendor_id' => array() ),
+			'payment_receipts'    => array(
+				'uploaded_by' => array( 'note' ),
+				'verified_by' => array(),
+			),
 			'messages'            => array( 'sender_id' => array() ),
 			'dispute_messages'    => array( 'sender_id' => array() ),
 			'disputes'            => array(
@@ -314,6 +320,45 @@ class DataCascadeHandler {
 	}
 
 	/**
+	 * Delete the proof-of-payment files a member uploaded; the receipt rows stay for the accounts.
+	 *
+	 * A bank statement screenshot is the most personal thing on the row, so erasure removes it
+	 * (owner decision, 2026-12-18) while the order, status and date remain the accounting record.
+	 *
+	 * @param int $user_id User ID.
+	 * @return void
+	 */
+	private function erase_receipt_files( int $user_id ): void {
+		$table = $this->prefix . 'payment_receipts';
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- Table name from $wpdb->prefix.
+		$rows = $this->wpdb->get_results( $this->wpdb->prepare( "SELECT id, order_id, attachment_id, attachments FROM {$table} WHERE uploaded_by = %d", $user_id ) );
+
+		foreach ( (array) $rows as $receipt ) {
+			foreach ( (array) json_decode( (string) $receipt->attachments, true ) as $record ) {
+				if ( is_array( $record ) ) {
+					wpss_discard_order_file( $record, (int) $receipt->order_id );
+				}
+			}
+
+			// A pre-1.7.1 receipt still in the media library.
+			if ( (int) $receipt->attachment_id > 0 && 'attachment' === get_post_type( (int) $receipt->attachment_id ) ) {
+				wp_delete_attachment( (int) $receipt->attachment_id, true );
+			}
+
+			$this->wpdb->update(
+				$table,
+				array(
+					'attachments'   => null,
+					'attachment_id' => 0,
+				),
+				array( 'id' => (int) $receipt->id ),
+				null,
+				array( '%d' )
+			);
+		}
+	}
+
+	/**
 	 * Delete all data related to an order.
 	 *
 	 * This is called as part of service or user cascade deletion.
@@ -337,6 +382,9 @@ class DataCascadeHandler {
 
 		// Delete deliveries.
 		$this->delete_where( 'deliveries', 'order_id', $order_id );
+
+		// Delete payment receipts; their files went with wpss_delete_order_files() above.
+		$this->delete_where( 'payment_receipts', 'order_id', $order_id );
 
 		// Delete extension requests.
 		$this->delete_where( 'extension_requests', 'order_id', $order_id );

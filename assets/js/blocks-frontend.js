@@ -81,17 +81,27 @@
 	 * Initialize carousel.
 	 */
 	WPSSBlocks.Carousel.prototype.init = function() {
-		if (this.slideCount <= this.slidesPerView) {
-			// No need for carousel if all slides fit.
-			return;
-		}
-
+		this.updateStatic();
 		this.buildDots();
+		// Bound even when every slide fits, so a later resize that needs scrolling still works.
 		this.bindEvents();
 
-		if (this.options.autoplay) {
+		if (this.options.autoplay && !this.isStatic()) {
 			this.startAutoplay();
 		}
+	};
+
+	/**
+	 * Every slide fits: no arrows or dots to offer (the stylesheet hides them on .is-static).
+	 *
+	 * @return {boolean}
+	 */
+	WPSSBlocks.Carousel.prototype.isStatic = function() {
+		return this.slideCount <= this.slidesPerView;
+	};
+
+	WPSSBlocks.Carousel.prototype.updateStatic = function() {
+		this.$container.toggleClass('is-static', this.isStatic());
 	};
 
 	/**
@@ -116,6 +126,7 @@
 	 * Build pagination dots.
 	 */
 	WPSSBlocks.Carousel.prototype.buildDots = function() {
+		this.$dotsContainer.empty();
 		if (!this.options.showDots || this.totalPages <= 1) {
 			return;
 		}
@@ -230,7 +241,9 @@
 		this.currentSlide = index;
 
 		const slideWidth = this.$slideItems.first().outerWidth(true);
-		const offset = -(index * this.slidesPerView * slideWidth);
+		// The last page stops at the last full view, so it shows the last N cards, not one and blanks.
+		const maxStep = Math.max(0, this.slideCount - this.slidesPerView);
+		const offset = -(Math.min(index * this.slidesPerView, maxStep) * slideWidth);
 
 		this.$slides.css('transform', 'translateX(' + offset + 'px)');
 
@@ -287,6 +300,7 @@
 		if (newSlidesPerView !== this.slidesPerView) {
 			this.slidesPerView = newSlidesPerView;
 			this.totalPages = Math.ceil(this.slideCount / this.slidesPerView);
+			this.updateStatic();
 			this.buildDots();
 			this.goToSlide(0);
 		}

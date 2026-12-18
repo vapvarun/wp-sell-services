@@ -62,6 +62,44 @@ class FavoritesService {
 	}
 
 	/**
+	 * One page of the user's favorites they can see: published services, in the order they saved them.
+	 *
+	 * The one query for the dashboard list, GET /favorites and count(). The stored list can still name a
+	 * service that was since unpublished or deleted, which none of them shows (QA 10618249818).
+	 *
+	 * @since 2.1.0
+	 *
+	 * @param int $user_id  User ID.
+	 * @param int $per_page Rows per page.
+	 * @param int $page     Page number, from 1.
+	 * @return \WP_Query found_posts is the total.
+	 */
+	public static function query( int $user_id, int $per_page, int $page = 1 ): \WP_Query {
+		return new \WP_Query(
+			array(
+				'post_type'      => 'wpss_service',
+				'post_status'    => 'publish',
+				'post__in'       => self::get_ids( $user_id ) ?: array( 0 ), // An empty post__in means every post.
+				'orderby'        => 'post__in',
+				'posts_per_page' => $per_page,
+				'paged'          => max( 1, $page ),
+			)
+		);
+	}
+
+	/**
+	 * How many of the user's favorites they can see, for the badge and the add/remove replies.
+	 *
+	 * @since 2.1.0
+	 *
+	 * @param int $user_id User ID.
+	 * @return int
+	 */
+	public static function count( int $user_id ): int {
+		return (int) self::query( $user_id, 1 )->found_posts;
+	}
+
+	/**
 	 * Whether a service is in the user's favorites.
 	 *
 	 * @param int $user_id    User ID.

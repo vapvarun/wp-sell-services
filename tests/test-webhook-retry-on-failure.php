@@ -54,7 +54,6 @@ if ( ! $gateway || ! method_exists( $gateway, 'settle_webhook_payment' ) ) {
 	return;
 }
 $settle = new ReflectionMethod( $gateway, 'settle_webhook_payment' );
-$settle->setAccessible( true );
 
 $f   = wpss_test_fixtures();
 $new = static fn( array $o = array() ): int => ( $f->order )( $o + array( 'status' => 'pending_payment', 'payment_status' => 'pending', 'paid_at' => null, 'total' => 40, 'subtotal' => 40 ) );

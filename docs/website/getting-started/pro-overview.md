@@ -25,7 +25,7 @@ See [Paying Your Vendors](../earnings-wallet/vendor-payouts.md) for the full flo
 ## Requirements
 
 - WP Sell Services (free) **1.3.0**, active.
-- PHP 8.1+, WordPress 6.4+.
+- PHP 8.1+, WordPress 6.9+.
 - A valid Pro license key for updates and support.
 
 ## Installing

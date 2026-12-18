@@ -48,7 +48,6 @@ $check( 'new approval: the notice still says application approved', in_array( 'V
 // 2. Approved and paid are different news.
 $earnings = new EarningsService();
 $notify   = new ReflectionMethod( $earnings, 'notify_withdrawal_processed' );
-$notify->setAccessible( true );
 $row = (object) array( 'vendor_id' => $vendor, 'amount' => 10 );
 $notify->invoke( $earnings, 999999, EarningsService::WITHDRAWAL_APPROVED, $row );
 $approved = $after();
@@ -73,8 +72,8 @@ $check( 'the become-a-vendor page does not offer registration to a suspended ven
 $check( 'the moderation badge and dashboard queue count nothing while moderation is off', str_contains( $src( 'src/Admin/Pages/ServiceModerationPage.php' ), 'ModerationService::is_enabled() ? wpss_count_pending_services() : 0' ) && str_contains( $src( 'src/Admin/Admin.php' ), 'ModerationService::is_enabled() ? wpss_count_pending_services() : 0' ) );
 $checkout = $src( 'src/Integrations/Standalone/StandaloneCheckoutProvider.php' );
 $check( 'an extension or tip pay page goes back to the order, not the service', str_contains( $checkout, '$is_pay_order && ( $service->id <= 0 || $is_sub_order )' ) );
-$check( 'the checkout sidebar is sticky only on a viewport tall enough to show it whole', (bool) preg_match( '/@media \(min-height: 1100px\)[^}]*co-aside[^}]*position: sticky/', $checkout ) && ! str_contains( $checkout, 'overscroll-behavior: contain' ) );
-$check( 'the order page looks for a not-yet-created conversation without a 404', str_contains( $src( 'src/API/ConversationsController.php' ), "get_param( 'soft' )" ) && str_contains( $src( 'templates/order/conversation.php' ), 'data: { soft: 1 }' ) );
+$check( 'the checkout sidebar is sticky only on a viewport tall enough to show it whole', (bool) preg_match( '/@media \(min-height: 1100px\)[^}]*co-aside[^}]*position: sticky/', $src( 'assets/css/checkout.css' ) ) && ! str_contains( $checkout . $src( 'assets/css/checkout.css' ), 'overscroll-behavior: contain' ) );
+$check( 'the order page looks for a not-yet-created conversation without a 404', str_contains( $src( 'src/API/ConversationsController.php' ), "get_param( 'soft' )" ) && str_contains( $src( 'assets/js/frontend.js' ), 'data: { soft: 1 }' ) );
 $check( 'upgrade and docs links come from one helper each', 0 === preg_match( '#https://(wpsellservices\.com|store\.wbcomdesigns\.com)#', $src( 'src/Admin/Settings.php' ) . $src( 'src/Frontend/ServiceWizard.php' ) . $src( 'src/Admin/Pages/UpgradePage.php' ) . $src( 'src/Admin/ProTeaser.php' ) ) && function_exists( 'wpss_pro_upgrade_url' ) && function_exists( 'wpss_docs_url' ) );
 $check( 'a review of a request order is titled with the project', str_contains( $src( 'templates/dashboard/sections/reviews.php' ), 'wpss_get_order_title' ) );
 $check( 'a request shows no delivery time the buyer never entered', ! str_contains( $src( 'templates/single-request.php' ), "'Expected delivery'" ) );

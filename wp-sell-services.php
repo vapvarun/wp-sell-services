@@ -13,8 +13,8 @@
  * Plugin Name:       WP Sell Services
  * Plugin URI:        https://wbcomdesigns.com/downloads/wp-sell-services/
  * Description:       A complete Fiverr-style service marketplace platform for WordPress. Create a service marketplace with built-in standalone checkout, order management, messaging, reviews, and more.
- * Version:           2.0.0
- * Requires at least: 6.4
+ * Version:           2.1.0
+ * Requires at least: 6.9
  * Requires PHP:      8.1
  * Author:            Wbcom Designs
  * Author URI:        https://wbcomdesigns.com
@@ -39,7 +39,7 @@ if ( ! defined( 'ABSPATH' ) ) {
  *
  * @var string
  */
-define( 'WPSS_VERSION', '2.0.0' );
+define( 'WPSS_VERSION', '2.1.0' );
 
 /**
  * Oldest Pro this Free can run beside. Pro 1.8.x implements contracts that
@@ -133,7 +133,7 @@ define( 'WPSS_MIN_PHP_VERSION', '8.1' );
  *
  * @var string
  */
-define( 'WPSS_MIN_WP_VERSION', '6.4' );
+define( 'WPSS_MIN_WP_VERSION', '6.9' );
 
 /**
  * Check PHP version requirement.

@@ -202,6 +202,8 @@ jobs:
           cp "$PLUGIN_DIR/tests/no-live-store.php" wp/wp-content/mu-plugins/wpss-no-live-store.php
           wp eval 'exit( defined( "WPSS_NO_LICENSE_PHONE_HOME" ) && is_wp_error( wp_remote_get( "https://updates.wbcomdesigns.com/" ) ) ? 0 : 1 );' --path=wp
           wp plugin activate wp-sell-services --path=wp
+          # Pretty permalinks, as on a real marketplace: /provider/{user}/ and /{checkout}/{id}/ are rewrite routes.
+          wp rewrite structure '/%postname%/' --path=wp
 
       # Three receipt-privacy assertions are HTTP round trips against the site's
       # own URL: whether a receipt link is refused without a session, whether a
@@ -215,7 +217,23 @@ jobs:
         run: |
           # As the runner user, not root: files the requests upload must be readable
           # and removable by the wp-cli scripts that check and clean them up.
-          php -S 127.0.0.1:8080 -t wp >/dev/null 2>&1 &
+          # A router, as Apache and nginx do: without one the CI runner's php -S answers 404
+          # for a missing path with an extension, such as the core sitemap /wp-sitemap-*.xml.
+          cat > ci-router.php <<'PHP'
+          <?php
+          $file = __DIR__ . '/wp' . parse_url( $_SERVER['REQUEST_URI'], PHP_URL_PATH );
+          if ( is_file( $file ) || is_file( rtrim( $file, '/' ) . '/index.php' ) ) {
+          	return false;
+          }
+          // A missing static file stays a 404, as nginx serves it; only other paths reach WordPress.
+          if ( preg_match( '#^/wp-(content|includes)/#', parse_url( $_SERVER['REQUEST_URI'], PHP_URL_PATH ) ) ) {
+          	http_response_code( 404 );
+          	return true;
+          }
+          $_SERVER['SCRIPT_NAME'] = '/index.php';
+          require __DIR__ . '/wp/index.php';
+          PHP
+          php -S 127.0.0.1:8080 -t wp ci-router.php >/dev/null 2>&1 &
           for i in $(seq 1 20); do
             curl -sf http://localhost:8080/ >/dev/null && break
             sleep 1

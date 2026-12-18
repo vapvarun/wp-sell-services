@@ -712,7 +712,11 @@ class NotificationService {
 						)
 						->block()
 						->field( __( 'Service:', 'wp-sell-services' ), $service_name )
-						->paragraph( __( 'The payment has been released to your account. Thank you for providing excellent service!', 'wp-sell-services' ) ),
+						->paragraph(
+							'' !== wpss_order_connect_destination( (int) $order->id )
+								? __( 'Your share was paid to your Stripe account when the buyer paid. Thank you for providing excellent service!', 'wp-sell-services' )
+								: __( 'The payment has been released to your account. Thank you for providing excellent service!', 'wp-sell-services' )
+						),
 					array(
 						'order_id'     => $order_id,
 						'order_number' => $order_number,

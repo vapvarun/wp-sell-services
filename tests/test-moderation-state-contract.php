@@ -29,7 +29,6 @@ $check = static function ( string $label, bool $ok ) use ( &$fails ) {
 $page   = new ServiceModerationPage();
 $counts = static function () use ( $page ): array {
 	$m = new ReflectionMethod( $page, 'get_status_counts' );
-	$m->setAccessible( true );
 	return $m->invoke( $page );
 };
 $queue  = static function ( string $state ): array {
@@ -50,7 +49,6 @@ $vendor = wp_insert_user( array( 'user_login' => 'dev_f1_mod_vendor', 'user_pass
 $editor = wp_insert_user( array( 'user_login' => 'dev_f1_mod_editor', 'user_pass' => wp_generate_password(), 'role' => 'editor', 'user_email' => 'dev_f1_mod_editor@example.test' ) );
 $made   = array();
 
-wpss_flush_pending_services_count();
 $before       = $counts();
 $badge_before = wpss_count_pending_services();
 
@@ -87,7 +85,6 @@ try {
 	$made[] = $back = wp_insert_post( array( 'post_type' => 'wpss_service', 'post_status' => 'draft', 'post_title' => 'dev_f1 taken back', 'post_author' => $vendor ) );
 	update_post_meta( $back, '_wpss_moderation_status', 'pending' );
 
-	wpss_flush_pending_services_count();
 	$after   = $counts();
 	$pending = $queue( 'pending' );
 
@@ -159,7 +156,6 @@ try {
 	if ( ! empty( $made_t ) ) {
 		wp_delete_term( $made_t, 'wpss_service_category' );
 	}
-	wpss_flush_pending_services_count();
 }
 
 echo $fails ? "\n{$fails} FAILED\n" : "\nall passed\n";

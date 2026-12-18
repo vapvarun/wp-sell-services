@@ -12,7 +12,7 @@
   "/dashboard/",
   "/dashboard/orders/",
   "/become-a-vendor/",
-  "/cart/",
+  "/service-cart/",
   "/buyer-request/",
   "/vendors/"
  ],
@@ -91,6 +91,22 @@
    {
     "id": "accepting-a-proposal-checks-both-standings",
     "run": "${WP_CLI:-wp} eval-file tests/test-accepting-a-proposal-checks-both-standings.php"
+   },
+   {
+    "id": "qa-catalog",
+    "run": "${WP_CLI:-wp} --require=bin/qa-catalog-admin.php eval-file bin/qa-catalog-check.php ."
+   },
+   {
+    "id": "shortcode-attrs-texturize-safe",
+    "run": "${WP_CLI:-wp} eval-file tests/test-shortcode-attrs-texturize-safe.php"
+   },
+   {
+    "id": "template-in-content-no-second-page",
+    "run": "${WP_CLI:-wp} eval-file tests/test-template-in-content-no-second-page.php"
+   },
+   {
+    "id": "favorites-count-visible",
+    "run": "${WP_CLI:-wp} eval-file tests/test-favorites-count-visible.php"
    },
    {
     "id": "account-standing",
@@ -1079,6 +1095,10 @@
    {
     "id": "button-copy-sentence-case",
     "run": "${WP_CLI:-wp} eval-file tests/test-button-copy-sentence-case.php"
+   },
+   {
+    "id": "gateway-base-keeps-older-addons-loading",
+    "run": "${WP_CLI:-wp} eval-file tests/test-gateway-base-keeps-older-addons-loading.php"
    }
   ]
  }

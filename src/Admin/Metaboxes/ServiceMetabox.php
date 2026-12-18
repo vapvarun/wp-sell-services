@@ -558,7 +558,7 @@ class ServiceMetabox {
 				<div class="wpss-stat-item">
 					<i data-lucide="star" class="wpss-icon wpss-stat-icon wpss-stat-icon--pending" aria-hidden="true"></i>
 					<div class="wpss-stat-data">
-						<span class="wpss-stat-value"><?php echo esc_html( number_format_i18n( (float) $average_rating, 1 ) ); ?></span>
+						<span class="wpss-stat-value"><?php echo esc_html( number_format_i18n( (float) $average_rating, 1 ) ); // not-money: a star rating ?></span>
 						<span class="wpss-stat-label"><?php esc_html_e( 'Rating', 'wp-sell-services' ); ?></span>
 					</div>
 				</div>
@@ -1545,7 +1545,7 @@ class ServiceMetabox {
 						<i data-lucide="star" class="wpss-icon wpss-stat-icon wpss-stat-icon--pending" aria-hidden="true"></i>
 						<div class="wpss-stat-data">
 							<?php if ( $review_count > 0 ) : ?>
-								<span class="wpss-stat-value"><?php echo esc_html( number_format_i18n( $average_rating, 1 ) ); ?></span>
+								<span class="wpss-stat-value"><?php echo esc_html( number_format_i18n( $average_rating, 1 ) ); // not-money: a star rating ?></span>
 								<span class="wpss-stat-label"><?php esc_html_e( 'Rating', 'wp-sell-services' ); ?></span>
 							<?php else : ?>
 								<span class="wpss-stat-label"><?php esc_html_e( 'No reviews yet', 'wp-sell-services' ); ?></span>
@@ -1625,6 +1625,7 @@ class ServiceMetabox {
 			<?php esc_html_e( 'Add package', 'wp-sell-services' ); ?>
 		</button>
 
+		<?php // gate-ok: a wp.template (Underscore) markup template, not executable script. ?>
 		<script type="text/html" id="tmpl-wpss-package-item">
 			<?php $this->render_package_template(); ?>
 		</script>
@@ -1695,6 +1696,7 @@ class ServiceMetabox {
 			<?php esc_html_e( 'Add add-on', 'wp-sell-services' ); ?>
 		</button>
 
+		<?php // gate-ok: a wp.template (Underscore) markup template, not executable script. ?>
 		<script type="text/html" id="tmpl-wpss-addon-item">
 			<?php $this->render_addon_template( $field_types, $price_types ); ?>
 		</script>
@@ -1725,6 +1727,7 @@ class ServiceMetabox {
 			<?php esc_html_e( 'Add requirement', 'wp-sell-services' ); ?>
 		</button>
 
+		<?php // gate-ok: a wp.template (Underscore) markup template, not executable script. ?>
 		<script type="text/html" id="tmpl-wpss-requirement-item">
 			<?php $this->render_requirement_template(); ?>
 		</script>
@@ -1769,6 +1772,7 @@ class ServiceMetabox {
 			<?php esc_html_e( 'Add FAQ', 'wp-sell-services' ); ?>
 		</button>
 
+		<?php // gate-ok: a wp.template (Underscore) markup template, not executable script. ?>
 		<script type="text/html" id="tmpl-wpss-faq-item">
 			<?php $this->render_faq_template(); ?>
 		</script>

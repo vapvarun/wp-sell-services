@@ -297,15 +297,16 @@ class AjaxHandlers {
 			wp_send_json_error( array( 'message' => __( 'You do not have permission to start work on this order.', 'wp-sell-services' ) ) );
 		}
 
-		// Check if order is in correct status to start work.
-		$allowed_statuses = array( 'accepted', 'requirements_submitted' );
-		if ( ! in_array( $order->status, $allowed_statuses, true ) ) {
+		// The same statuses and the same action as the REST start action.
+		if ( ! in_array( $order->status, OrderService::STARTABLE_STATUSES, true ) ) {
 			wp_send_json_error( array( 'message' => __( 'Order cannot be started in its current status.', 'wp-sell-services' ) ) );
 		}
 
 		$result = $order_service->start_work( $order_id );
 
 		if ( $result ) {
+			/** This action is documented in src/API/OrdersController.php */
+			do_action( 'wpss_order_started', $order_id );
 			wp_send_json_success( array( 'message' => __( 'Work started! Delivery deadline has been set.', 'wp-sell-services' ) ) );
 		} else {
 			wp_send_json_error( array( 'message' => __( 'Failed to start work on order.', 'wp-sell-services' ) ) );
@@ -603,21 +604,13 @@ class AjaxHandlers {
 		}
 
 		// Escalate to dispute.
-		$dispute_service = new DisputeService();
-		$dispute_result  = $dispute_service->open(
-			$order_id,
-			$user_id,
-			// A reason KEY, not a translated sentence - see OrdersController,
-			// which had the same mistake and was fixed first.
-			\WPSellServices\Models\Dispute::REASON_OTHER,
-			__( 'Vendor disputed the buyer cancellation request.', 'wp-sell-services' )
-		);
+		$disputed = $order_service->dispute_cancellation( $order_id, $user_id );
 
-		if ( $dispute_result ) {
+		if ( $disputed['success'] ) {
 			wp_send_json_success( array( 'message' => __( 'Cancellation disputed. The order has been escalated for admin review.', 'wp-sell-services' ) ) );
-		} else {
-			wp_send_json_error( array( 'message' => $dispute_service->last_error() ?: __( 'Failed to create dispute. Please try again.', 'wp-sell-services' ) ) );
 		}
+
+		wp_send_json_error( array( 'message' => $disputed['message'] ) );
 	}
 
 	/**
@@ -1789,12 +1782,12 @@ class AjaxHandlers {
 			wp_send_json_error( array( 'message' => __( 'Invalid request.', 'wp-sell-services' ) ) );
 		}
 
-		$favorites = \WPSellServices\Services\FavoritesService::add( $user_id, $service_id );
+		\WPSellServices\Services\FavoritesService::add( $user_id, $service_id );
 
 		wp_send_json_success(
 			array(
 				'message' => __( 'Added to favorites.', 'wp-sell-services' ),
-				'count'   => count( $favorites ),
+				'count'   => \WPSellServices\Services\FavoritesService::count( $user_id ),
 			)
 		);
 	}
@@ -1814,12 +1807,12 @@ class AjaxHandlers {
 			wp_send_json_error( array( 'message' => __( 'Invalid request.', 'wp-sell-services' ) ) );
 		}
 
-		$favorites = \WPSellServices\Services\FavoritesService::remove( $user_id, $service_id );
+		\WPSellServices\Services\FavoritesService::remove( $user_id, $service_id );
 
 		wp_send_json_success(
 			array(
 				'message' => __( 'Removed from favorites.', 'wp-sell-services' ),
-				'count'   => count( $favorites ),
+				'count'   => \WPSellServices\Services\FavoritesService::count( $user_id ),
 			)
 		);
 	}
@@ -2811,7 +2804,7 @@ class AjaxHandlers {
 		$output = fopen( 'php://output', 'w' );
 
 		if ( 'orders' === $type ) {
-			wpss_fputcsv( $output, array( 'Order ID', 'Service', 'Customer', 'Status', 'Total', 'Created' ) );
+			wpss_fputcsv( $output, array( 'Order ID', 'Service', 'Customer', 'Status', 'Total', 'Tax', 'Created' ) );
 
 			$orders_table = $wpdb->prefix . 'wpss_orders';
 
@@ -2836,6 +2829,7 @@ class AjaxHandlers {
 						self::sanitize_csv_cell( wpss_get_member_display_name( (int) $order->customer_id, 'N/A' ) ),
 						$order->status,
 						$order->total,
+						number_format( (float) wpss_get_order_tax( $order )['amount'], wpss_get_currency_decimals( (string) $order->currency ), '.', '' ),
 						$order->created_at,
 					)
 				);

@@ -8,7 +8,7 @@ what does not suit you.
 
 ## 1. Install
 
-- [ ] WordPress 6.4+, PHP 8.1+ -- [Installation](installation.md)
+- [ ] WordPress 6.9+, PHP 8.1+ -- [Installation](installation.md)
 - [ ] Free plugin installed and activated
 - [ ] Pro installed and **license activated** at **Sell Services > License** (if you bought Pro). Pro features do not load without it -- [License Activation](pro-license.md)
 - [ ] Run `wp wpss preflight` if you have WP-CLI. Every check should print PASS
@@ -94,7 +94,7 @@ Do not let a customer find the first bug.
 - **Withdrawals** need a human. Approve and pay them on a schedule your vendors can predict.
 - **Disputes** need answering quickly. A slow mediator loses both buyers and vendors.
 - **Moderation queue**, if enabled, blocks vendors from selling until you clear it.
-- **Renew Pro before it expires.** An expired license switches Pro features off.
+- **Keep Pro renewed** to receive updates and support. Pro features keep working if the licence lapses.
 
 ## Related
 

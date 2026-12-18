@@ -623,6 +623,55 @@ function wpss_get_sub_order_platforms(): array {
 }
 
 /**
+ * Whether an order is a test sale: paid with the Test gateway or in a gateway's test mode.
+ *
+ * Reports, invoices and the tax report leave these out; vendor earnings still count them, so an owner can walk
+ * a test checkout to a payout (owner, 2026-12-17). wpss_test_sale_sql() is the same rule for a query. Sample
+ * data is not a test sale: it keeps the analytics of a demo store alive (invoices skip it on their own rule).
+ *
+ * @since 2.1.0
+ *
+ * @param object $order Order row or model.
+ * @return bool
+ */
+function wpss_is_test_sale( object $order ): bool {
+	$meta = $order->meta ?? array();
+	$meta = is_string( $meta ) ? (array) json_decode( $meta, true ) : (array) $meta;
+
+	return 'test' === (string) ( $order->payment_method ?? '' ) || ! empty( $meta['test_mode'] );
+}
+
+/**
+ * SQL for one key of an order's meta JSON, as text: NULL when the key is absent or the meta is not JSON.
+ *
+ * Always read a meta key this way, never with LIKE on the text: MySQL's JSON_SET rewrites the whole
+ * document as "key": value (with a space), so a text match misses every row it has touched.
+ *
+ * @since 2.1.0
+ *
+ * @param string $key    Meta key (letters, digits, underscores).
+ * @param string $column Column holding the JSON, optionally table-qualified.
+ * @return string SQL expression.
+ */
+function wpss_order_meta_sql( string $key, string $column = 'meta' ): string {
+	$key    = (string) preg_replace( '/[^A-Za-z0-9_]/', '', $key );
+	$column = (string) preg_replace( '/[^A-Za-z0-9_.]/', '', $column );
+
+	return "JSON_UNQUOTE( JSON_EXTRACT( IF( JSON_VALID( {$column} ), {$column}, NULL ), '$.{$key}' ) )";
+}
+
+/**
+ * The SQL form of wpss_is_test_sale() on the orders table: true for a test sale.
+ *
+ * @since 2.1.0
+ *
+ * @return string SQL to AND (or AND NOT) into a WHERE clause on wpss_orders.
+ */
+function wpss_test_sale_sql(): string {
+	return "( COALESCE( payment_method, '' ) = 'test' OR COALESCE( " . wpss_order_meta_sql( 'test_mode' ) . ", '' ) IN ( 'true', '1' ) )";
+}
+
+/**
  * SQL predicate that keeps only real orders: no tips, extensions or milestones.
  *
  * Every "how many orders" count reads this one list, so the seller card, the
@@ -850,14 +899,7 @@ function wpss_capture_order_package_snapshot( int $order_id ): bool {
 
 	$meta['package_snapshot'] = $snapshot;
 
-	// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
-	return false !== $wpdb->update(
-		$table,
-		array( 'meta' => wp_json_encode( $meta ) ),
-		array( 'id' => $order_id ),
-		array( '%s' ),
-		array( '%d' )
-	);
+	return \WPSellServices\Services\OrderService::write_meta_keys( $order_id, array( 'package_snapshot' => $snapshot ) );
 }
 
 /**
@@ -1106,6 +1148,11 @@ function wpss_offline_payment_notice( object $order ): string {
 		return __( 'Payment proof received. We will confirm it shortly and let you know.', 'wp-sell-services' );
 	}
 
+	// A tip pays for work already done; nothing starts when it is confirmed (Basecamp 10589158634).
+	if ( \WPSellServices\Models\ServiceOrder::SUB_ORDER_TYPE_TIP === (string) ( $order->platform ?? '' ) ) {
+		return __( 'Tip submitted and waiting for your payment. The vendor is credited once it is confirmed.', 'wp-sell-services' );
+	}
+
 	// A digital product (not a tip or other sub-order on it) is downloaded, not worked on.
 	$digital = ! in_array( (string) ( $order->platform ?? '' ), wpss_get_sub_order_platforms(), true )
 		&& wpss_service_type_supports( (int) ( $order->service_id ?? 0 ), 'file' );
@@ -1182,7 +1229,7 @@ function wpss_get_reorder_plan( \WPSellServices\Models\ServiceOrder $order, int 
 	// Quantity is not stored on the order; it is whole multiples of the package price.
 	$unit     = (float) ( $snapshot['price'] ?? 0 );
 	$ratio    = $unit > 0 ? (float) $order->subtotal / $unit : 1.0;
-	$quantity = ( $ratio >= 1 && abs( $ratio - round( $ratio ) ) < 0.001 ) ? (int) round( $ratio ) : 1;
+	$quantity = ( $ratio >= 1 && abs( $ratio - round( $ratio ) ) < 0.001 ) ? (int) round( $ratio ) : 1; // not-money: a quantity
 
 	// A store rail sells one delivery per line: asking for more priced a quantity its cart then
 	// dropped to 1 (combo walk, 1.9.0). The standalone cart keeps the quantity.
@@ -1193,7 +1240,7 @@ function wpss_get_reorder_plan( \WPSellServices\Models\ServiceOrder $order, int 
 	}
 
 	$selection = wpss_normalize_addon_selection( $order->addons );
-	$line      = \WPSellServices\Checkout\CheckoutIntentService::price_service_line( $service_id, (int) $resolved['index'], $quantity, $selection );
+	$line      = \WPSellServices\Checkout\CheckoutIntentService::price_service_line( $service_id, (int) $resolved['index'], $quantity, $selection, $viewer_id );
 
 	if ( is_wp_error( $line ) ) {
 		return $line;

@@ -102,7 +102,7 @@ class PayPalGateway extends AbstractPaymentGateway {
 	 * @return bool
 	 */
 	public function is_enabled(): bool {
-		return ! empty( $this->settings['enabled'] ) && $this->has_required_credentials();
+		return ! empty( $this->settings['enabled'] ) && $this->has_required_credentials() && ! $this->keys_rejected( $this->settings );
 	}
 
 	/**
@@ -265,7 +265,7 @@ class PayPalGateway extends AbstractPaymentGateway {
 		$decimals = in_array( $currency, array( 'HUF', 'JPY', 'TWD' ), true ) ? 0 : wpss_get_currency_decimals( $currency );
 
 		// Rounding a HUF 1234.50 total to 1235 would charge a figure the order does not hold.
-		if ( 0 === $decimals && ! wpss_amounts_match( round( $amount ), $amount, $currency ) ) {
+		if ( 0 === $decimals && ! wpss_amounts_match( round( $amount ), $amount, $currency ) ) { // not-money: checks a 0-decimal amount is whole, changes nothing
 			return null;
 		}
 
@@ -1206,7 +1206,26 @@ class PayPalGateway extends AbstractPaymentGateway {
 			}
 		}
 
-		return $out;
+		return $this->check_keys(
+			$out,
+			(array) get_option( self::OPTION_NAME, array() ),
+			array(
+				'test' => array( 'sandbox_client_id', 'sandbox_client_secret' ),
+				'live' => array( 'live_client_id', 'live_client_secret' ),
+			),
+			static function ( array $s, string $mode ): ?bool {
+				$pre = 'test' === $mode ? 'sandbox' : 'live';
+				return self::probe_keys(
+					( 'test' === $mode ? self::SANDBOX_API_URL : self::LIVE_API_URL ) . '/v1/oauth2/token',
+					array(
+						'method'  => 'POST',
+						// phpcs:ignore WordPress.PHP.DiscouragedPHPFunctions.obfuscation_base64_encode -- HTTP Basic auth.
+						'headers' => array( 'Authorization' => 'Basic ' . base64_encode( $s[ $pre . '_client_id' ] . ':' . $s[ $pre . '_client_secret' ] ) ),
+						'body'    => array( 'grant_type' => 'client_credentials' ),
+					)
+				);
+			}
+		);
 	}
 
 	/**
@@ -1219,18 +1238,9 @@ class PayPalGateway extends AbstractPaymentGateway {
 	public function render_settings_fields(): void {
 		$fields = $this->get_settings_fields();
 		?>
+		<?php $this->render_key_status( $this->settings ); ?>
 		<table class="form-table">
-			<?php foreach ( $fields as $key => $field ) : ?>
-				<tr>
-					<th scope="row"><?php echo esc_html( $field['label'] ); ?></th>
-					<td>
-						<?php $this->render_field( $key, $field ); ?>
-						<?php if ( ! empty( $field['description'] ) ) : ?>
-							<p class="description"><?php echo esc_html( $field['description'] ); ?></p>
-						<?php endif; ?>
-					</td>
-				</tr>
-			<?php endforeach; ?>
+			<?php $this->render_settings_rows( self::OPTION_NAME, $this->settings, $fields ); ?>
 		</table>
 
 		<div class="wpss-gateway-setup-guide" style="margin-top: 20px; padding: 15px; background: #f0f6fc; border: 1px solid #c8d8e6; border-radius: 4px;">
@@ -1308,57 +1318,6 @@ class PayPalGateway extends AbstractPaymentGateway {
 	}
 
 	/**
-	 * Render a settings field.
-	 *
-	 * @param string $key   Field key.
-	 * @param array  $field Field config.
-	 * @return void
-	 */
-	private function render_field( string $key, array $field ): void {
-		$value   = $this->settings[ $key ] ?? ( $field['default'] ?? '' );
-		$name    = self::OPTION_NAME . "[{$key}]";
-		$step    = $field['step'] ?? '1';
-		$min_val = $field['min'] ?? '';
-		$max_val = $field['max'] ?? '';
-
-		switch ( $field['type'] ) {
-			case 'checkbox':
-				?>
-				<label>
-					<input type="checkbox" name="<?php echo esc_attr( $name ); ?>" value="1" <?php checked( $value, '1' ); ?>>
-					<?php echo esc_html( $field['label'] ); ?>
-				</label>
-				<?php
-				break;
-
-			case 'password':
-				// Masked secret field — never echoes the stored value into
-				// HTML; empty submission means "keep saved" (Basecamp
-				// #9985175367). Rendered by Settings::render_secret_field().
-				do_action(
-					'wpss_render_secret_field',
-					array(
-						'option_name' => self::OPTION_NAME,
-						'field'       => $key,
-						'label'       => $field['label'],
-					)
-				);
-				break;
-
-			case 'number':
-				?>
-				<input type="number" name="<?php echo esc_attr( $name ); ?>" value="<?php echo esc_attr( $value ); ?>" class="small-text" step="<?php echo esc_attr( $step ); ?>" <?php echo '' !== $min_val ? 'min="' . esc_attr( $min_val ) . '"' : ''; ?> <?php echo '' !== $max_val ? 'max="' . esc_attr( $max_val ) . '"' : ''; ?>>
-				<?php
-				break;
-
-			default:
-				?>
-				<input type="text" name="<?php echo esc_attr( $name ); ?>" value="<?php echo esc_attr( $value ); ?>" class="regular-text">
-				<?php
-		}
-	}
-
-	/**
 	 * Get gateway settings.
 	 *
 	 * @return array
@@ -1388,6 +1347,15 @@ class PayPalGateway extends AbstractPaymentGateway {
 	 */
 	private function is_sandbox_mode(): bool {
 		return ! empty( $this->settings['sandbox_mode'] );
+	}
+
+	/**
+	 * Sandbox payments are test payments.
+	 *
+	 * @return bool
+	 */
+	public function is_test_mode(): bool {
+		return $this->is_sandbox_mode();
 	}
 
 	/**

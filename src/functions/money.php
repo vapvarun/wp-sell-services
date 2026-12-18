@@ -361,7 +361,7 @@ function wpss_catalog_price_html( float $amount, string $context = '', string $c
 	// class stays for styling, which IS plugin-specific.
 	$html = sprintf(
 		'<span class="wpss-price wbcom-price" data-wbcom-amount="%s">%s</span>',
-		esc_attr( sprintf( '%.4F', $amount ) ),
+		esc_attr( sprintf( '%.4F', $amount ) ), // not-money: the shared data-wbcom-amount attribute; four decimals hold every currency exactly
 		wpss_format_price( $amount, $currency )
 	);
 
@@ -449,69 +449,105 @@ function wpss_get_currency_decimals( string $currency = '' ): int {
  *
  * @since 1.7.0
  *
- * @param float $base       Pre-tax amount (package price plus add-ons).
- * @param int   $vendor_id  Vendor user ID, for the rate filter.
- * @param int   $service_id Service post ID, for the rate filter.
- * @return array{rate: float, amount: float, base: float, total: float, net: float, included: bool, label: string, enabled: bool}
+ * @param float     $base       Pre-tax amount (package price plus add-ons).
+ * @param int       $vendor_id  Vendor user ID, for the rate filter.
+ * @param int       $service_id Service post ID, for the rate filter.
+ * @param int       $buyer_id   Who is buying, whose billing address picks the rate; 0 is the current user.
+ * @param bool|null $inclusive True when $base already includes the tax (an exact total), null for the setting.
+ * @return array{rate: float, amount: float, base: float, total: float, net: float, included: bool, label: string, enabled: bool, components: array<int, array<string, mixed>>, country: string, state: string, exemption: string, tax_number: string, vat_status: string, vat_checked_at: string}
  */
-function wpss_calculate_tax( float $base, int $vendor_id = 0, int $service_id = 0 ): array {
-	$settings = get_option( 'wpss_tax', array() );
-	$enabled  = ! empty( $settings['enable_tax'] );
-	$included = ! empty( $settings['tax_included'] );
-	$label    = trim( (string) ( $settings['tax_label'] ?? '' ) );
-	$label    = '' !== $label ? $label : __( 'Tax', 'wp-sell-services' );
-	$rate     = $enabled ? (float) ( $settings['tax_rate'] ?? 0 ) : 0.0;
-
-	/** This filter is documented in StandaloneOrderProvider::create_order() */
-	$rate = (float) apply_filters( 'wpss_checkout_tax_rate', $rate, $vendor_id, $service_id );
-
-	$amount = 0.0;
-
-	if ( $rate > 0 && $base > 0 ) {
-		$amount = $included
-			? $base - ( $base / ( 1 + $rate / 100 ) )
-			: $base * ( $rate / 100 );
-	}
+function wpss_calculate_tax( float $base, int $vendor_id = 0, int $service_id = 0, int $buyer_id = 0, ?bool $inclusive = null ): array {
+	// A thin caller of the one quote (src/functions/tax.php), kept for its callers' shape.
+	$settings = wpss_tax_settings();
+	$quote    = wpss_tax_quote(
+		$base,
+		'',
+		array(
+			'user_id'   => $buyer_id > 0 ? $buyer_id : get_current_user_id(),
+			'vendor_id' => $vendor_id,
+			'item_type' => 'service',
+			'item_id'   => $service_id,
+		),
+		null,
+		$inclusive
+	);
 
 	return array(
-		'enabled'  => $enabled,
-		'included' => $included,
-		'label'    => $label,
-		'rate'     => $rate,
-		'base'     => $base,
-		'amount'   => $amount,
+		'enabled'        => $settings['enabled'],
+		'included'       => $quote['inclusive'] || ( $settings['enabled'] && $settings['inclusive'] ),
+		'label'          => $quote['label'],
+		'rate'           => $quote['rate'],
+		'base'           => $base,
+		'amount'         => $quote['tax'],
 		// Inclusive: the tax is already inside the price, so the buyer pays the
 		// base. Exclusive: it is added on top.
-		'total'    => $included ? $base : $base + $amount,
+		'total'          => $quote['gross'],
 		// The price without tax, in both modes - what commission is taken on.
 		// Tax is held for someone else; the platform never takes a cut of it.
-		'net'      => $included ? $base - $amount : $base,
+		'net'            => $quote['net'],
+		'components'     => $quote['components'],
+		'country'        => $quote['country'],
+		'state'          => $quote['state'],
+		// Why no tax ('exempt', 'reverse_charge'), and the VAT number check (wpss_tax_decision()).
+		'exemption'      => $quote['exemption'],
+		'tax_number'     => $quote['tax_number'],
+		'vat_status'     => $quote['vat_status'],
+		'vat_checked_at' => $quote['vat_checked_at'],
 	);
 }
 
 /**
- * The tax keys an order stores in its meta, in one shape for every order creator.
+ * The tax terms an order freezes in its meta, in one shape for every order creator.
  *
- * The label is stored with the order so a later change to the Tax label setting
- * does not rename the line on orders already priced. `wpss_get_order_tax()` reads these keys.
+ * Everything the sale was taxed on is stored with it, so a later change to the
+ * settings, the buyer's address or the seller's details never rewrites a past
+ * sale (Wbcom Tax Standard section 13): the label, rate, each tax with its
+ * amount, the place, whether it was taxed at all (milestones, extensions and
+ * tips reuse these terms), and the seller as the invoice prints it.
+ * `wpss_get_order_tax()` reads these keys.
  *
  * @since 1.9.1
+ * @since 2.1.0 Freezes the taxes, the place, the treatment and the seller.
  *
- * @param float  $rate     Tax rate in percent.
- * @param float  $amount   Tax amount.
- * @param bool   $included Whether the price already includes the tax.
- * @param string $label    Tax label; empty uses the current setting.
- * @return array{tax_rate: float, tax_amount: float, tax_included: bool, tax_label: string}
+ * @param float                $rate     Tax rate in percent.
+ * @param float                $amount   Tax amount.
+ * @param bool                 $included Whether the price already includes the tax.
+ * @param string               $label    Tax label; empty uses the current setting.
+ * @param array<string, mixed> $terms    tax_components (each with its tax), tax_country, tax_state, and when
+ *                                       charged no tax tax_exemption, tax_number, vat_status, vat_checked_at.
+ * @return array<string, mixed>
  */
-function wpss_order_tax_meta( float $rate, float $amount, bool $included, string $label = '' ): array {
+function wpss_order_tax_meta( float $rate, float $amount, bool $included, string $label = '', array $terms = array() ): array {
 	$label = trim( $label );
-
-	return array(
-		'tax_rate'     => $rate,
-		'tax_amount'   => round( $amount, wpss_get_currency_decimals() ),
-		'tax_included' => $included,
-		'tax_label'    => '' !== $label ? $label : wpss_calculate_tax( 0.0 )['label'],
+	$meta  = array(
+		'tax_rate'      => $rate,
+		'tax_amount'    => round( $amount, wpss_get_currency_decimals() ),
+		'tax_included'  => $included,
+		'tax_label'     => '' !== $label ? $label : wpss_tax_settings()['label'],
+		// 'untaxed' when no tax applied (tax off, or a 0% place): its milestones and extensions stay untaxed too.
+		'tax_treatment' => $rate > 0 ? 'taxed' : 'untaxed',
+		'tax_country'   => strtoupper( (string) ( $terms['tax_country'] ?? '' ) ),
+		'tax_state'     => strtoupper( (string) ( $terms['tax_state'] ?? '' ) ),
 	);
+	if ( $rate > 0 && ! empty( $terms['tax_components'] ) ) {
+		$meta['tax_components'] = array_values( (array) $terms['tax_components'] );
+	}
+	// An exact total typed with the tax inside it: only that amount was gross, its phases are taxed the usual way.
+	if ( ! empty( $terms['tax_entered_gross'] ) ) {
+		$meta['tax_entered_gross'] = true;
+	}
+	// Why it was charged no tax (exempt, EU reverse charge) with the buyer's number, and the VAT check.
+	foreach ( array( 'tax_exemption', 'tax_number', 'vat_status', 'vat_checked_at' ) as $key ) {
+		if ( '' !== (string) ( $terms[ $key ] ?? '' ) ) {
+			$meta[ $key ] = (string) $terms[ $key ];
+		}
+	}
+	$seller = array_filter( array_diff_key( wpss_business_details(), array_flip( array( 'version', 'logo_id' ) ) ) );
+	if ( $seller ) {
+		$meta['seller'] = $seller;
+	}
+
+	return $meta;
 }
 
 /**
@@ -522,19 +558,200 @@ function wpss_order_tax_meta( float $rate, float $amount, bool $included, string
  *
  * @since 1.9.1
  *
+ * Orders from before 2.1.0 have no taxes list: their one tax is read as one
+ * component, and their treatment is '' (unknown), so a milestone or extension
+ * on one is taxed by the current settings, as it always was.
+ *
  * @param object $order Order row (JSON meta string) or ServiceOrder (decoded meta array).
- * @return array{amount: float, rate: float, label: string, included: bool}
+ * @return array{amount: float, rate: float, label: string, included: bool, entered_gross: bool, components: array<int, array<string, mixed>>, country: string, state: string, treatment: string, exemption: string, tax_number: string, vat_status: string, vat_checked_at: string, refunded: float}
  */
 function wpss_get_order_tax( object $order ): array {
-	$meta  = $order->meta ?? array();
-	$meta  = is_string( $meta ) ? (array) json_decode( $meta, true ) : (array) $meta;
-	$label = trim( (string) ( $meta['tax_label'] ?? '' ) );
+	$meta       = $order->meta ?? array();
+	$meta       = is_string( $meta ) ? (array) json_decode( $meta, true ) : (array) $meta;
+	$label      = trim( (string) ( $meta['tax_label'] ?? '' ) );
+	$label      = '' !== $label ? $label : wpss_tax_settings()['label'];
+	$rate       = (float) ( $meta['tax_rate'] ?? 0 );
+	$amount     = (float) ( $meta['tax_amount'] ?? 0 );
+	$components = array_values( array_filter( (array) ( $meta['tax_components'] ?? array() ), 'is_array' ) );
+	// An order frozen with a two-tax rule named after its first tax reads "GST + PST" (wpss_tax_rule_label()).
+	$label = count( $components ) > 1 ? wpss_tax_rule_label( $label, $components ) : $label;
+	if ( ! $components && $rate > 0 ) {
+		$components = array(
+			array(
+				'name'     => $label,
+				'rate'     => $rate,
+				'compound' => false,
+				'tax'      => $amount,
+			),
+		);
+	}
 
 	return array(
-		'amount'   => (float) ( $meta['tax_amount'] ?? 0 ),
-		'rate'     => (float) ( $meta['tax_rate'] ?? 0 ),
-		'label'    => '' !== $label ? $label : wpss_calculate_tax( 0.0 )['label'],
-		'included' => ! empty( $meta['tax_included'] ),
+		'amount'         => $amount,
+		'rate'           => $rate,
+		'label'          => $label,
+		'included'       => ! empty( $meta['tax_included'] ),
+		// The admin typed this total with the tax inside it; its phases do not inherit "included".
+		'entered_gross'  => ! empty( $meta['tax_entered_gross'] ),
+		'components'     => array_map(
+			static fn( array $c, int $i ): array => $c + array( 'refunded' => (float) ( $meta['tax_refunded_components'][ $i ] ?? 0 ) ),
+			$components,
+			array_keys( $components )
+		),
+		'country'        => (string) ( $meta['tax_country'] ?? '' ),
+		'state'          => (string) ( $meta['tax_state'] ?? '' ),
+		'treatment'      => in_array( $meta['tax_treatment'] ?? '', array( 'taxed', 'untaxed' ), true ) ? (string) $meta['tax_treatment'] : '',
+		// '', 'exempt' or 'reverse_charge', with the number and the VAT check; wpss_tax_exemption_note() words it.
+		'exemption'      => (string) ( $meta['tax_exemption'] ?? '' ),
+		'tax_number'     => (string) ( $meta['tax_number'] ?? '' ),
+		'vat_status'     => (string) ( $meta['vat_status'] ?? '' ),
+		'vat_checked_at' => (string) ( $meta['vat_checked_at'] ?? '' ),
+		// Tax handed back by refunds so far (each component carries its own 'refunded' too).
+		'refunded'       => (float) ( $meta['tax_refunded'] ?? 0 ),
+	);
+}
+
+/**
+ * A tax line's words: "VAT (20%)", "VAT (20%, included)", or with no rate "VAT" / "VAT (included)".
+ * One wording for checkout, the order, its emails and receipt.
+ *
+ * @since 2.1.0
+ *
+ * @param string     $label    The tax's name; '' reads "Tax".
+ * @param float|null $rate     Percent, or null to leave it out.
+ * @param bool       $included The price already includes it.
+ * @return string
+ */
+function wpss_tax_line_label( string $label, ?float $rate = null, bool $included = false ): string {
+	$label = '' !== trim( $label ) ? $label : __( 'Tax', 'wp-sell-services' );
+	if ( null === $rate ) {
+		/* translators: %s: tax label, e.g. VAT. */
+		return $included ? sprintf( __( '%s (included)', 'wp-sell-services' ), $label ) : $label;
+	}
+
+	return $included
+		/* translators: 1: tax label, e.g. VAT. 2: tax rate in percent. */
+		? sprintf( __( '%1$s (%2$s%%, included)', 'wp-sell-services' ), $label, $rate )
+		: sprintf( '%s (%s%%)', $label, $rate );
+}
+
+/**
+ * The tax rows an order shows on its page, emails, receipt and API: one per tax ("GST (5%)", "PST (7%)"),
+ * or, for a sale charged none, one zero row with why ("Reverse charge: ...", "Tax exempt.").
+ *
+ * @since 2.1.0
+ *
+ * @param object $order Order row or ServiceOrder.
+ * @return array<int, array{label: string, rate: float, amount: float, refunded: float, note: string}> Empty when the order has no tax to show.
+ */
+function wpss_order_tax_rows( object $order ): array {
+	$tax = wpss_get_order_tax( $order );
+	if ( $tax['amount'] <= 0 ) {
+		$note = '' !== $tax['exemption'] ? wpss_tax_exemption_note( $tax['exemption'], $tax['tax_number'], $tax['vat_status'] ) : '';
+
+		return '' === $note ? array() : array(
+			array(
+				'label'    => wpss_tax_line_label( '' ),
+				'rate'     => 0.0,
+				'amount'   => 0.0,
+				'refunded' => 0.0,
+				'note'     => $note,
+			),
+		);
+	}
+	$parts = count( $tax['components'] ) > 1 ? $tax['components'] : array(
+		array(
+			'name'     => $tax['label'],
+			'rate'     => $tax['rate'],
+			'tax'      => $tax['amount'],
+			'refunded' => $tax['refunded'],
+		),
+	);
+
+	return array_map(
+		static fn( array $c ): array => array(
+			'label'    => wpss_tax_line_label( (string) ( $c['name'] ?? '' ), (float) ( $c['rate'] ?? 0 ), $tax['included'] ),
+			'rate'     => (float) ( $c['rate'] ?? 0 ),
+			'amount'   => (float) ( $c['tax'] ?? 0 ),
+			'refunded' => (float) ( $c['refunded'] ?? 0 ),
+			'note'     => '',
+		),
+		array_values( $parts )
+	);
+}
+
+/**
+ * The tax a refund hands back, tax by tax, and the order's refunded tax after it.
+ *
+ * Each tax gives back the refund's share of what it collected, in the currency's smallest unit; the refund
+ * that takes the rest of the order gives back all each tax has left. So an order refunded in parts returns
+ * exactly the tax it collected, and the tax report can net refunds per tax.
+ *
+ * @since 2.1.0
+ *
+ * @param object $order The order before this refund (row or ServiceOrder).
+ * @param float  $delta Refunded now.
+ * @param bool   $rest  This refund takes the rest of the order.
+ * @return array{share: float, parts: array<int, float>, meta: array<string, mixed>} The tax in this refund, its share per component, and the order meta keys to save
+ *                                                          (tax_refunded, tax_refunded_components; empty with no tax).
+ */
+function wpss_refund_tax_share( object $order, float $delta, bool $rest ): array {
+	$tax      = wpss_get_order_tax( $order );
+	$currency = (string) ( $order->currency ?? '' );
+	$total    = wpss_amount_to_minor_units( (float) ( $order->total ?? 0 ), $currency );
+	$now      = wpss_amount_to_minor_units( $delta, $currency );
+	if ( $tax['amount'] <= 0 || ! $tax['components'] || $total <= 0 || $now <= 0 ) {
+		return array(
+			'share' => 0.0,
+			'parts' => array(),
+			'meta'  => array(),
+		);
+	}
+
+	$meta = $order->meta ?? array();
+	$meta = is_string( $meta ) ? (array) json_decode( $meta, true ) : (array) $meta;
+	$done = (array) ( $meta['tax_refunded_components'] ?? array() );
+	$left = array();
+	foreach ( $tax['components'] as $i => $component ) {
+		$left[ $i ] = max( 0, wpss_amount_to_minor_units( (float) ( $component['tax'] ?? 0 ), $currency ) - wpss_amount_to_minor_units( (float) ( $done[ $i ] ?? 0 ), $currency ) );
+	}
+	$all = array_sum( $left );
+	if ( $rest ) {
+		$share = $all;
+		$parts = $left;
+	} else {
+		// Integers, half up, on the currency's chargeable step (KWD: 10 fils), as wpss_percent_of_minor().
+		$step  = wpss_money_step_minor( $currency );
+		$units = intdiv( 2 * wpss_amount_to_minor_units( $tax['amount'], $currency ) * $now + $total * $step, 2 * $total * $step );
+		$units = min( intdiv( $all, $step ), $units );
+		$share = $units * $step;
+
+		// Share it over what each tax has left: whole steps first, the odd steps to the largest remainders.
+		$parts = array();
+		$rems  = array();
+		foreach ( $left as $i => $l ) {
+			$parts[ $i ] = $all > 0 ? intdiv( $units * $l, $all ) : 0;
+			$rems[ $i ]  = $all > 0 ? ( $units * $l ) % $all : 0;
+		}
+		arsort( $rems );
+		foreach ( array_slice( array_keys( $rems ), 0, $units - array_sum( $parts ) ) as $i ) {
+			++$parts[ $i ];
+		}
+		$parts = array_map( static fn( int $u ): int => $u * $step, $parts );
+	}
+	$after = array();
+	foreach ( $left as $i => $l ) {
+		$after[ $i ] = wpss_amount_from_minor_units( wpss_amount_to_minor_units( (float) ( $done[ $i ] ?? 0 ), $currency ) + $parts[ $i ], $currency );
+	}
+
+	return array(
+		'share' => wpss_amount_from_minor_units( $share, $currency ),
+		// This refund's part of each tax, in the order's component order (the tax report's per-tax refunds).
+		'parts' => array_map( static fn( int $u ): float => wpss_amount_from_minor_units( $u, $currency ), $parts ),
+		'meta'  => array(
+			'tax_refunded'            => wpss_amount_from_minor_units( wpss_amount_to_minor_units( (float) ( $meta['tax_refunded'] ?? 0 ), $currency ) + $share, $currency ),
+			'tax_refunded_components' => $after,
+		),
 	);
 }
 
@@ -1570,13 +1787,13 @@ function wpss_check_order_limits( float $total, string $context = '' ): ?\WP_Err
 
 	$error = null;
 
-	if ( $min > 0 && $total < $min ) {
+	if ( $min > 0 && wpss_amount_to_minor_units( $total ) < wpss_amount_to_minor_units( $min ) ) {
 		$error = new \WP_Error(
 			'wpss_below_minimum',
 			/* translators: %s: formatted minimum order amount */
 			sprintf( __( 'The minimum order amount is %s.', 'wp-sell-services' ), wpss_format_price( $min ) )
 		);
-	} elseif ( $max > 0 && $total > $max ) {
+	} elseif ( $max > 0 && wpss_amount_to_minor_units( $total ) > wpss_amount_to_minor_units( $max ) ) {
 		$error = new \WP_Error(
 			'wpss_above_maximum',
 			/* translators: %s: formatted maximum order amount */
@@ -1608,7 +1825,7 @@ function wpss_check_order_limits( float $total, string $context = '' ): ?\WP_Err
  * @return bool
  */
 function wpss_tips_are_taxed(): bool {
-	return ! empty( get_option( 'wpss_tax', array() )['tax_tips'] );
+	return wpss_tax_settings()['tips'];
 }
 
 

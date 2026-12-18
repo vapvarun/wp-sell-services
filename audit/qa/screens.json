@@ -1,0 +1,4057 @@
+{
+  "plugin": "wp-sell-services",
+  "rest_namespaces": [
+    "wpss/v1"
+  ],
+  "admin_slug_prefixes": [
+    "wp-sell-services",
+    "wpss-"
+  ],
+  "ignore_routes": [
+    {
+      "route": "/wpss/v1/auth/login",
+      "reason": "REST-only: mobile-app/API-client surface; no web consumer found in assets/js, templates or src (grep 2026-12-18); covered by journey 08 and wp wpss preflight (token login, devices, sessions)"
+    },
+    {
+      "route": "/wpss/v1/auth/register",
+      "reason": "REST-only: mobile-app/API-client surface; no web consumer found in assets/js, templates or src (grep 2026-12-18); covered by journey 08 and wp wpss preflight (token login, devices, sessions)"
+    },
+    {
+      "route": "/wpss/v1/auth/logout",
+      "reason": "REST-only: mobile-app/API-client surface; no web consumer found in assets/js, templates or src (grep 2026-12-18); covered by journey 08 and wp wpss preflight (token login, devices, sessions)"
+    },
+    {
+      "route": "/wpss/v1/auth/me",
+      "reason": "REST-only: mobile-app/API-client surface; no web consumer found in assets/js, templates or src (grep 2026-12-18); covered by journey 08 and wp wpss preflight (token login, devices, sessions)"
+    },
+    {
+      "route": "/wpss/v1/auth/forgot-password",
+      "reason": "REST-only: mobile-app/API-client surface; no web consumer found in assets/js, templates or src (grep 2026-12-18); covered by journey 08 and wp wpss preflight (token login, devices, sessions)"
+    },
+    {
+      "route": "/wpss/v1/auth/change-password",
+      "reason": "REST-only: mobile-app/API-client surface; no web consumer found in assets/js, templates or src (grep 2026-12-18); covered by journey 08 and wp wpss preflight (token login, devices, sessions)"
+    },
+    {
+      "route": "/wpss/v1/auth/devices",
+      "reason": "REST-only: mobile-app/API-client surface; no web consumer found in assets/js, templates or src (grep 2026-12-18); covered by journey 08 and wp wpss preflight (token login, devices, sessions)"
+    },
+    {
+      "route": "/wpss/v1/auth/devices/(?P<device_id>[a-zA-Z0-9_-]+)",
+      "reason": "REST-only: mobile-app/API-client surface; no web consumer found in assets/js, templates or src (grep 2026-12-18); covered by journey 08 and wp wpss preflight (token login, devices, sessions)"
+    },
+    {
+      "route": "/wpss/v1/auth/sessions",
+      "reason": "REST-only: mobile-app/API-client surface; no web consumer found in assets/js, templates or src (grep 2026-12-18); covered by journey 08 and wp wpss preflight (token login, devices, sessions)"
+    },
+    {
+      "route": "/wpss/v1/auth/sessions/(?P<uuid>[a-zA-Z0-9\\-]+)",
+      "reason": "REST-only: mobile-app/API-client surface; no web consumer found in assets/js, templates or src (grep 2026-12-18); covered by journey 08 and wp wpss preflight (token login, devices, sessions)"
+    },
+    {
+      "route": "/wpss/v1/batch",
+      "reason": "REST-only: mobile-app/API-client surface; no web consumer found in assets/js, templates or src (grep 2026-12-18); covered by journey 08 and wp wpss preflight (batched requests)"
+    },
+    {
+      "route": "/wpss/v1/blocks",
+      "reason": "REST-only: mobile-app/API-client surface; no web consumer found in assets/js, templates or src (grep 2026-12-18); covered by journey 08 and wp wpss preflight (member blocking, App Store 1.2); no web or admin UI exists, a three-entry-point gap"
+    },
+    {
+      "route": "/wpss/v1/blocks/(?P<user_id>[\\d]+)",
+      "reason": "REST-only: mobile-app/API-client surface; no web consumer found in assets/js, templates or src (grep 2026-12-18); covered by journey 08 and wp wpss preflight (member blocking, App Store 1.2); no web or admin UI exists, a three-entry-point gap"
+    },
+    {
+      "route": "/wpss/v1/dashboard",
+      "reason": "REST-only: mobile-app/API-client surface; no web consumer found in assets/js, templates or src (grep 2026-12-18); covered by journey 08 and wp wpss preflight (aggregate bootstrap)"
+    },
+    {
+      "route": "/wpss/v1/settings",
+      "reason": "REST-only: mobile-app/API-client surface; no web consumer found in assets/js, templates or src (grep 2026-12-18); covered by journey 08 and wp wpss preflight (public app bootstrap/config)"
+    },
+    {
+      "route": "/wpss/v1/search",
+      "reason": "REST-only: mobile-app/API-client surface; no web consumer found in assets/js, templates or src (grep 2026-12-18); covered by journey 08 and wp wpss preflight (cross-type search)"
+    },
+    {
+      "route": "/wpss/v1/categories",
+      "reason": "REST-only: mobile-app/API-client surface; no web consumer found in assets/js, templates or src (grep 2026-12-18); covered by journey 08 and wp wpss preflight (term list)"
+    },
+    {
+      "route": "/wpss/v1/tags",
+      "reason": "REST-only: mobile-app/API-client surface; no web consumer found in assets/js, templates or src (grep 2026-12-18); covered by journey 08 and wp wpss preflight (term list)"
+    },
+    {
+      "route": "/wpss/v1",
+      "reason": "WordPress core namespace index, not a plugin screen"
+    }
+  ],
+  "screens": [
+    {
+      "id": "admin.dashboard",
+      "area": "admin",
+      "title": "Sell Services > Dashboard",
+      "path": "admin.php?page=wp-sell-services",
+      "roles": [
+        "administrator"
+      ],
+      "routes": [],
+      "admin_pages": [
+        "wp-sell-services"
+      ],
+      "files": [
+        "src/Admin/Admin.php"
+      ],
+      "symbols": [
+        "WPSellServices\\Admin\\Admin::render_dashboard_page"
+      ],
+      "flows": [
+        "F13"
+      ],
+      "checks": [
+        "empty",
+        "error",
+        "denied",
+        "390",
+        "rtl",
+        "dark",
+        "a11y"
+      ],
+      "verified": {
+        "commit": "65504547",
+        "date": "2026-12-18"
+      },
+      "expects": [
+        "The owner sees what waits on them first (disputes, manual refunds) with counts that open the filtered list",
+        "A Pro licence that isn't activated says features keep working and only updates need it"
+      ]
+    },
+    {
+      "id": "admin.services.list",
+      "area": "admin",
+      "title": "Services list",
+      "path": "edit.php?post_type=wpss_service",
+      "roles": [
+        "administrator",
+        "wpss_vendor"
+      ],
+      "routes": [
+        "/wpss/v1/services"
+      ],
+      "admin_pages": [],
+      "files": [
+        "src/Admin/ServiceListScreen.php",
+        "src/PostTypes/ServicePostType.php"
+      ],
+      "symbols": [
+        "WPSellServices\\Admin\\ServiceListScreen",
+        "WPSellServices\\PostTypes\\ServicePostType"
+      ],
+      "flows": [
+        "F01",
+        "F09"
+      ],
+      "checks": [
+        "empty",
+        "error",
+        "denied",
+        "2000-rows",
+        "390",
+        "rtl",
+        "dark",
+        "a11y"
+      ],
+      "verified": {
+        "commit": "7ff9e810",
+        "date": "2026-12-18"
+      },
+      "expects": [
+        "Every service with its vendor and status; pending ones can be approved from the list"
+      ]
+    },
+    {
+      "id": "admin.services.edit",
+      "area": "admin",
+      "title": "Service editor (metabox)",
+      "path": "post.php?post=<id>&action=edit",
+      "roles": [
+        "administrator",
+        "wpss_vendor"
+      ],
+      "routes": [
+        "/wpss/v1/services/(?P<id>[\\d]+)",
+        "/wpss/v1/services/(?P<id>[\\d]+)/addons",
+        "/wpss/v1/services/(?P<id>[\\d]+)/file",
+        "/wpss/v1/services/(?P<id>[\\d]+)/addons/(?P<addon_id>[\\d]+)",
+        "/wpss/v1/media",
+        "/wpss/v1/media/(?P<id>[\\d]+)"
+      ],
+      "admin_pages": [],
+      "files": [
+        "src/Admin/Metaboxes/ServiceMetabox.php",
+        "assets/js/service-edit.js"
+      ],
+      "symbols": [
+        "WPSellServices\\Admin\\Metaboxes\\ServiceMetabox"
+      ],
+      "flows": [
+        "F01"
+      ],
+      "checks": [
+        "390",
+        "rtl",
+        "dark",
+        "a11y",
+        "denied",
+        "error"
+      ],
+      "verified": {
+        "commit": "73b82bef",
+        "date": "2026-12-18"
+      },
+      "expects": [
+        "Packages, gallery, requirements and FAQs edit in one screen, and saving keeps every package price"
+      ]
+    },
+    {
+      "id": "admin.categories",
+      "area": "admin",
+      "title": "Service categories",
+      "path": "edit-tags.php?taxonomy=wpss_service_category&post_type=wpss_service",
+      "roles": [
+        "administrator"
+      ],
+      "routes": [],
+      "admin_pages": [],
+      "files": [
+        "src/Taxonomies/ServiceCategoryTaxonomy.php"
+      ],
+      "symbols": [
+        "WPSellServices\\Taxonomies\\ServiceCategoryTaxonomy"
+      ],
+      "flows": [],
+      "checks": [
+        "empty",
+        "denied",
+        "390",
+        "rtl",
+        "dark",
+        "a11y"
+      ],
+      "verified": {
+        "commit": "7ff9e810",
+        "date": "2026-12-18"
+      }
+    },
+    {
+      "id": "admin.tags",
+      "area": "admin",
+      "title": "Service tags",
+      "path": "edit-tags.php?taxonomy=wpss_service_tag&post_type=wpss_service",
+      "roles": [
+        "administrator"
+      ],
+      "routes": [],
+      "admin_pages": [],
+      "files": [
+        "src/Taxonomies/ServiceTagTaxonomy.php"
+      ],
+      "symbols": [
+        "WPSellServices\\Taxonomies\\ServiceTagTaxonomy"
+      ],
+      "flows": [],
+      "checks": [
+        "empty",
+        "denied",
+        "390",
+        "rtl",
+        "dark",
+        "a11y"
+      ],
+      "verified": {
+        "commit": "7ff9e810",
+        "date": "2026-12-18"
+      }
+    },
+    {
+      "id": "admin.requests.list",
+      "area": "admin",
+      "title": "Buyer requests list",
+      "path": "edit.php?post_type=wpss_request",
+      "roles": [
+        "administrator"
+      ],
+      "routes": [],
+      "admin_pages": [],
+      "files": [
+        "src/Admin/RequestListScreen.php",
+        "src/Admin/Metaboxes/BuyerRequestMetabox.php",
+        "src/PostTypes/BuyerRequestPostType.php"
+      ],
+      "symbols": [
+        "WPSellServices\\Admin\\RequestListScreen",
+        "WPSellServices\\Admin\\Metaboxes\\BuyerRequestMetabox"
+      ],
+      "flows": [
+        "F08",
+        "F09"
+      ],
+      "checks": [
+        "empty",
+        "error",
+        "denied",
+        "2000-rows",
+        "390",
+        "rtl",
+        "dark",
+        "a11y"
+      ],
+      "verified": {
+        "commit": "7ff9e810",
+        "date": "2026-12-18"
+      }
+    },
+    {
+      "id": "admin.orders.list",
+      "area": "admin",
+      "title": "Orders",
+      "path": "admin.php?page=wpss-orders",
+      "roles": [
+        "administrator"
+      ],
+      "routes": [
+        "/wpss/v1/orders"
+      ],
+      "admin_pages": [
+        "wpss-orders"
+      ],
+      "files": [
+        "src/Admin/Tables/OrdersListTable.php",
+        "src/Admin/Admin.php"
+      ],
+      "symbols": [
+        "WPSellServices\\Admin\\Tables\\OrdersListTable",
+        "WPSellServices\\Admin\\Admin::render_orders_page"
+      ],
+      "flows": [
+        "F02",
+        "F04",
+        "F05"
+      ],
+      "checks": [
+        "empty",
+        "error",
+        "denied",
+        "2000-rows",
+        "390",
+        "rtl",
+        "dark",
+        "a11y"
+      ],
+      "verified": {
+        "commit": "73b82bef",
+        "date": "2026-12-18"
+      },
+      "expects": [
+        "Orders filter by status and search by number; each row shows buyer, vendor, total and status"
+      ]
+    },
+    {
+      "id": "admin.orders.detail",
+      "area": "admin",
+      "title": "Order detail",
+      "path": "admin.php?page=wpss-orders&action=view&order_id=<id>",
+      "roles": [
+        "administrator"
+      ],
+      "routes": [
+        "/wpss/v1/orders/(?P<id>[\\d]+)",
+        "/wpss/v1/orders/(?P<id>[\\d]+)/messages",
+        "/wpss/v1/orders/(?P<id>[\\d]+)/deliverables",
+        "/wpss/v1/orders/(?P<id>[\\d]+)/files/(?P<file_id>[A-Za-z0-9\\-]+)",
+        "/wpss/v1/orders/(?P<id>[\\d]+)/mark-paid",
+        "/wpss/v1/orders/(?P<id>[\\d]+)/(?P<action>start|deliver|complete|revision|cancel|dispute|hold|resume|accept-cancellation|reject-cancellation|retry-refund|assign-refund)",
+        "/wpss/v1/orders/(?P<id>[\\d]+)/requirements",
+        "/wpss/v1/orders/(?P<id>[\\d]+)/requirements/skip",
+        "/wpss/v1/orders/(?P<id>[\\d]+)/sub-orders",
+        "/wpss/v1/orders/(?P<id>[\\d]+)/receipts",
+        "/wpss/v1/orders/(?P<id>[\\d]+)/timeline",
+        "/wpss/v1/orders/(?P<id>[\\d]+)/reorder",
+        "/wpss/v1/orders/(?P<id>[\\d]+)/pay",
+        "/wpss/v1/orders/(?P<id>[\\d]+)/billing"
+      ],
+      "admin_pages": [
+        "wpss-orders"
+      ],
+      "files": [
+        "src/Admin/OrderScreen.php",
+        "src/Admin/BillingDetailsSection.php",
+        "assets/js/admin-order.js"
+      ],
+      "symbols": [
+        "WPSellServices\\Admin\\OrderScreen",
+        "WPSellServices\\Admin\\BillingDetailsSection"
+      ],
+      "flows": [
+        "F02",
+        "F04",
+        "F05"
+      ],
+      "checks": [
+        "error",
+        "denied",
+        "390",
+        "rtl",
+        "dark",
+        "a11y"
+      ],
+      "verified": {
+        "commit": "65504547",
+        "date": "2026-12-18"
+      },
+      "expects": [
+        "Mark as paid asks to confirm, takes an optional bank reference as the transaction id, and the order moves to In progress",
+        "The money box shows total, platform fee and vendor earnings for this order",
+        "An erased member's receipt says the file was deleted at their request [10618081308]"
+      ],
+      "agrees_with": [
+        {
+          "screen": "dashboard.orders",
+          "about": "order total"
+        },
+        {
+          "screen": "dashboard.sales",
+          "about": "order total, platform fee, vendor earnings"
+        },
+        {
+          "screen": "public.order-view",
+          "about": "order total and invoice number"
+        }
+      ]
+    },
+    {
+      "id": "admin.orders.create",
+      "area": "admin",
+      "title": "Create order (manual)",
+      "path": "admin.php?page=wpss-create-order",
+      "roles": [
+        "administrator"
+      ],
+      "routes": [],
+      "admin_pages": [
+        "wpss-create-order"
+      ],
+      "files": [
+        "src/Admin/Pages/ManualOrderPage.php",
+        "assets/js/admin-manual-order.js"
+      ],
+      "symbols": [
+        "WPSellServices\\Admin\\Pages\\ManualOrderPage"
+      ],
+      "flows": [
+        "F02"
+      ],
+      "checks": [
+        "error",
+        "denied",
+        "390",
+        "rtl",
+        "dark",
+        "a11y"
+      ],
+      "verified": {
+        "commit": "65504547",
+        "date": "2026-12-18"
+      },
+      "optional": true,
+      "expects": [
+        "The owner can create an order for a buyer and service; the total shown is the total charged"
+      ],
+      "agrees_with": [
+        {
+          "screen": "admin.orders.detail",
+          "about": "order total"
+        }
+      ]
+    },
+    {
+      "id": "admin.disputes",
+      "area": "admin",
+      "title": "Disputes",
+      "path": "admin.php?page=wpss-disputes",
+      "roles": [
+        "administrator"
+      ],
+      "routes": [
+        "/wpss/v1/disputes",
+        "/wpss/v1/orders/(?P<order_id>[\\d]+)/dispute",
+        "/wpss/v1/disputes/(?P<id>[\\d]+)",
+        "/wpss/v1/disputes/(?P<id>[\\d]+)/respond",
+        "/wpss/v1/disputes/(?P<id>[\\d]+)/evidence",
+        "/wpss/v1/disputes/(?P<id>[\\d]+)/timeline",
+        "/wpss/v1/disputes/(?P<id>[\\d]+)/escalate",
+        "/wpss/v1/disputes/(?P<id>[\\d]+)/cancel",
+        "/wpss/v1/disputes/(?P<id>[\\d]+)/resolve",
+        "/wpss/v1/disputes/(?P<id>[\\d]+)/assign",
+        "/wpss/v1/disputes/options"
+      ],
+      "admin_pages": [
+        "wpss-disputes"
+      ],
+      "files": [
+        "src/Admin/Tables/DisputesListTable.php",
+        "src/Admin/Admin.php",
+        "assets/js/dispute-thread.js"
+      ],
+      "symbols": [
+        "WPSellServices\\Admin\\Tables\\DisputesListTable",
+        "WPSellServices\\Admin\\Admin::render_disputes_page"
+      ],
+      "flows": [
+        "F05",
+        "F06"
+      ],
+      "checks": [
+        "empty",
+        "error",
+        "denied",
+        "2000-rows",
+        "390",
+        "rtl",
+        "dark",
+        "a11y"
+      ],
+      "verified": {
+        "commit": "65504547",
+        "date": "2026-12-18"
+      },
+      "expects": [
+        "The owner sees the amount at stake, both parties, the thread and Resolved vs Closed explained before ruling",
+        "A dispute opened by declining a cancellation shows the buyer's reason and details [10618432637]"
+      ]
+    },
+    {
+      "id": "admin.moderation",
+      "area": "admin",
+      "title": "Service moderation",
+      "path": "admin.php?page=wpss-moderation",
+      "roles": [
+        "administrator"
+      ],
+      "routes": [
+        "/wpss/v1/moderation/pending",
+        "/wpss/v1/moderation/count",
+        "/wpss/v1/moderation/(?P<service_id>[\\d]+)/approve",
+        "/wpss/v1/moderation/(?P<service_id>[\\d]+)/reject",
+        "/wpss/v1/moderation/(?P<service_id>[\\d]+)"
+      ],
+      "admin_pages": [
+        "wpss-moderation"
+      ],
+      "files": [
+        "src/Admin/Pages/ServiceModerationPage.php",
+        "assets/js/admin-moderation.js"
+      ],
+      "symbols": [
+        "WPSellServices\\Admin\\Pages\\ServiceModerationPage"
+      ],
+      "flows": [
+        "F01",
+        "F09"
+      ],
+      "checks": [
+        "empty",
+        "error",
+        "denied",
+        "2000-rows",
+        "390",
+        "rtl",
+        "dark",
+        "a11y"
+      ],
+      "verified": {
+        "commit": "7ff9e810",
+        "date": "2026-12-18"
+      }
+    },
+    {
+      "id": "admin.review-moderation",
+      "area": "admin",
+      "title": "Review moderation",
+      "path": "admin.php?page=wpss-review-moderation",
+      "roles": [
+        "administrator"
+      ],
+      "routes": [
+        "/wpss/v1/reviews/(?P<id>[\\d]+)"
+      ],
+      "admin_pages": [
+        "wpss-review-moderation"
+      ],
+      "files": [
+        "src/Admin/Pages/ReviewModerationPage.php"
+      ],
+      "symbols": [
+        "WPSellServices\\Admin\\Pages\\ReviewModerationPage"
+      ],
+      "flows": [
+        "F09"
+      ],
+      "checks": [
+        "empty",
+        "error",
+        "denied",
+        "2000-rows",
+        "390",
+        "rtl",
+        "dark",
+        "a11y"
+      ],
+      "verified": {
+        "commit": "7ff9e810",
+        "date": "2026-12-18"
+      }
+    },
+    {
+      "id": "admin.vendors",
+      "area": "admin",
+      "title": "Vendors",
+      "path": "admin.php?page=wpss-vendors",
+      "roles": [
+        "administrator"
+      ],
+      "routes": [
+        "/wpss/v1/vendors/(?P<id>[\\d]+)/balance/write-off",
+        "/wpss/v1/vendors/(?P<id>[\\d]+)/status"
+      ],
+      "admin_pages": [
+        "wpss-vendors"
+      ],
+      "files": [
+        "src/Admin/Pages/VendorsPage.php",
+        "assets/js/admin-vendors.js"
+      ],
+      "symbols": [
+        "WPSellServices\\Admin\\Pages\\VendorsPage"
+      ],
+      "flows": [
+        "F01",
+        "F09"
+      ],
+      "checks": [
+        "empty",
+        "error",
+        "denied",
+        "2000-rows",
+        "390",
+        "rtl",
+        "dark",
+        "a11y"
+      ],
+      "verified": {
+        "commit": "fc73aef8",
+        "date": "2026-12-18"
+      },
+      "expects": [
+        "Total vendors and total earned at the top; filters for active, pending and suspended",
+        "Each vendor row shows services, orders, rating, earned and status"
+      ],
+      "agrees_with": [
+        {
+          "screen": "dashboard.earnings",
+          "about": "vendor earned"
+        }
+      ]
+    },
+    {
+      "id": "admin.withdrawals",
+      "area": "admin",
+      "title": "Withdrawals",
+      "path": "admin.php?page=wpss-withdrawals",
+      "roles": [
+        "administrator"
+      ],
+      "routes": [
+        "/wpss/v1/withdrawals",
+        "/wpss/v1/withdrawals/(?P<id>[\\d]+)",
+        "/wpss/v1/paypal-payouts/batches",
+        "/wpss/v1/paypal-payouts/batches/(?P<id>[\\d]+)/sync",
+        "/wpss/v1/paypal-payouts/batches/(?P<id>[\\d]+)/resolve",
+        "/wpss/v1/paypal-payouts/batches/(?P<id>[\\d]+)",
+        "/wpss/v1/paypal-payouts/pending",
+        "/wpss/v1/paypal-payouts/profile",
+        "/wpss/v1/stripe-connect/accounts",
+        "/wpss/v1/stripe-connect/accounts/(?P<vendor_id>[\\d]+)"
+      ],
+      "admin_pages": [
+        "wpss-withdrawals"
+      ],
+      "files": [
+        "src/Admin/Pages/WithdrawalsPage.php",
+        "assets/js/admin-withdrawals.js"
+      ],
+      "symbols": [
+        "WPSellServices\\Admin\\Pages\\WithdrawalsPage"
+      ],
+      "flows": [
+        "F07"
+      ],
+      "checks": [
+        "empty",
+        "error",
+        "denied",
+        "2000-rows",
+        "390",
+        "rtl",
+        "dark",
+        "a11y"
+      ],
+      "verified": {
+        "commit": "fc73aef8",
+        "date": "2026-12-18"
+      },
+      "note": "PayPal batch and Connect-account routes are Pro; UI consumer for batches not confirmed in a screen of their own.",
+      "expects": [
+        "Each row shows who, how much, where the money goes and its status; emails never split mid-word at 1280 [10584965277]",
+        "Approve or Mark paid is the main button and Reject is a red outline beside it",
+        "Filters on the left, Export CSV on the right, as on Posts and Orders"
+      ],
+      "agrees_with": [
+        {
+          "screen": "dashboard.earnings",
+          "about": "withdrawal amount and status"
+        }
+      ]
+    },
+    {
+      "id": "admin.analytics",
+      "area": "admin",
+      "title": "Analytics (Pro)",
+      "path": "admin.php?page=wpss-analytics",
+      "roles": [
+        "administrator"
+      ],
+      "routes": [
+        "/wpss/v1/analytics/overview",
+        "/wpss/v1/analytics/revenue"
+      ],
+      "admin_pages": [
+        "wpss-analytics"
+      ],
+      "files": [
+        "../wp-sell-services-pro/src/Analytics/Dashboard.php"
+      ],
+      "symbols": [
+        "WPSellServicesPro\\Analytics\\Dashboard"
+      ],
+      "flows": [],
+      "checks": [
+        "empty",
+        "error",
+        "denied",
+        "2000-rows",
+        "390",
+        "rtl",
+        "dark",
+        "a11y"
+      ],
+      "verified": {
+        "commit": "7ff9e810",
+        "date": "2026-12-18"
+      },
+      "requires": "analytics module"
+    },
+    {
+      "id": "admin.audit-log",
+      "area": "admin",
+      "title": "Audit log",
+      "path": "admin.php?page=wpss-audit-log",
+      "roles": [
+        "administrator"
+      ],
+      "routes": [
+        "/wpss/v1/audit-log"
+      ],
+      "admin_pages": [
+        "wpss-audit-log"
+      ],
+      "files": [
+        "src/Admin/Pages/AuditLogPage.php"
+      ],
+      "symbols": [
+        "WPSellServices\\Admin\\Pages\\AuditLogPage"
+      ],
+      "flows": [
+        "F06"
+      ],
+      "checks": [
+        "empty",
+        "error",
+        "denied",
+        "2000-rows",
+        "390",
+        "rtl",
+        "dark",
+        "a11y"
+      ],
+      "verified": {
+        "commit": "7ff9e810",
+        "date": "2026-12-18"
+      },
+      "expects": [
+        "Who did what and when, newest first, filterable, so the owner can answer 'who changed this order'"
+      ]
+    },
+    {
+      "id": "admin.notifications",
+      "area": "admin",
+      "title": "My notifications (admin)",
+      "path": "admin.php?page=wpss-notifications",
+      "roles": [
+        "administrator"
+      ],
+      "routes": [],
+      "admin_pages": [
+        "wpss-notifications"
+      ],
+      "files": [
+        "src/Admin/Pages/NotificationsPage.php"
+      ],
+      "symbols": [
+        "WPSellServices\\Admin\\Pages\\NotificationsPage"
+      ],
+      "flows": [
+        "F14"
+      ],
+      "checks": [
+        "empty",
+        "error",
+        "denied",
+        "2000-rows",
+        "390",
+        "rtl",
+        "dark",
+        "a11y"
+      ],
+      "verified": {
+        "commit": "7ff9e810",
+        "date": "2026-12-18"
+      }
+    },
+    {
+      "id": "admin.reports",
+      "area": "admin",
+      "title": "Member reports",
+      "path": "admin.php?page=wpss-reports",
+      "roles": [
+        "administrator"
+      ],
+      "routes": [
+        "/wpss/v1/reports",
+        "/wpss/v1/reports/(?P<id>[\\d]+)/resolve"
+      ],
+      "admin_pages": [
+        "wpss-reports"
+      ],
+      "files": [
+        "src/Admin/Pages/ReportsPage.php",
+        "assets/js/admin-reports.js"
+      ],
+      "symbols": [
+        "WPSellServices\\Admin\\Pages\\ReportsPage"
+      ],
+      "flows": [
+        "F09"
+      ],
+      "checks": [
+        "empty",
+        "error",
+        "denied",
+        "2000-rows",
+        "390",
+        "rtl",
+        "dark",
+        "a11y"
+      ],
+      "verified": {
+        "commit": "7ff9e810",
+        "date": "2026-12-18"
+      }
+    },
+    {
+      "id": "admin.import-reviews",
+      "area": "admin",
+      "title": "Import reviews (Pro)",
+      "path": "admin.php?page=wpss-import-reviews",
+      "roles": [
+        "administrator"
+      ],
+      "routes": [
+        "/wpss/v1/reviews/import"
+      ],
+      "admin_pages": [
+        "wpss-import-reviews"
+      ],
+      "files": [
+        "../wp-sell-services-pro/src/Reviews/ReviewImportPage.php",
+        "../wp-sell-services-pro/assets/js/review-import.js"
+      ],
+      "symbols": [
+        "WPSellServicesPro\\Reviews\\ReviewImportPage"
+      ],
+      "flows": [],
+      "checks": [
+        "error",
+        "denied",
+        "390",
+        "rtl",
+        "dark",
+        "a11y"
+      ],
+      "verified": {
+        "commit": "7ff9e810",
+        "date": "2026-12-18"
+      }
+    },
+    {
+      "id": "admin.tax-report",
+      "area": "admin",
+      "title": "Tax report",
+      "path": "admin.php?page=wpss-tax-report",
+      "roles": [
+        "administrator"
+      ],
+      "routes": [
+        "/wpss/v1/orders/tax-report"
+      ],
+      "admin_pages": [
+        "wpss-tax-report"
+      ],
+      "files": [
+        "src/Admin/Pages/TaxReportPage.php",
+        "src/Services/TaxReportService.php"
+      ],
+      "symbols": [
+        "WPSellServices\\Admin\\Pages\\TaxReportPage"
+      ],
+      "flows": [
+        "F02"
+      ],
+      "checks": [
+        "empty",
+        "error",
+        "denied",
+        "2000-rows",
+        "390",
+        "rtl",
+        "dark",
+        "a11y"
+      ],
+      "verified": {
+        "commit": "65504547",
+        "date": "2026-12-18"
+      },
+      "expects": [
+        "Defaults to the current quarter; totals equal the sum of the invoiced orders in the period",
+        "Sample, test and $0 orders, and orders a shop collected, are left out and the page says so"
+      ],
+      "agrees_with": [
+        {
+          "screen": "public.order-view",
+          "about": "invoice exists for each counted sale"
+        }
+      ]
+    },
+    {
+      "id": "admin.license",
+      "area": "admin",
+      "title": "License (Pro)",
+      "path": "admin.php?page=wpss-license",
+      "roles": [
+        "administrator"
+      ],
+      "routes": [],
+      "admin_pages": [
+        "wpss-license"
+      ],
+      "files": [
+        "../wp-sell-services-pro/src/Core/Pro.php",
+        "../wp-sell-services-pro/src/License/Manager.php"
+      ],
+      "symbols": [
+        "WPSellServicesPro\\Core\\Pro::render_license_page",
+        "WPSellServicesPro\\License\\Manager"
+      ],
+      "flows": [],
+      "checks": [
+        "error",
+        "denied",
+        "390",
+        "rtl",
+        "dark",
+        "a11y"
+      ],
+      "verified": {
+        "commit": "7ff9e810",
+        "date": "2026-12-18"
+      }
+    },
+    {
+      "id": "admin.setup-wizard",
+      "area": "admin",
+      "title": "Setup wizard",
+      "path": "admin.php?page=wpss-setup-wizard",
+      "roles": [
+        "administrator"
+      ],
+      "routes": [],
+      "admin_pages": [
+        "wpss-setup-wizard"
+      ],
+      "files": [
+        "src/Admin/Pages/SetupWizardPage.php",
+        "assets/js/admin-wizard.js"
+      ],
+      "symbols": [
+        "WPSellServices\\Admin\\Pages\\SetupWizardPage"
+      ],
+      "flows": [
+        "F13"
+      ],
+      "checks": [
+        "error",
+        "denied",
+        "390",
+        "rtl",
+        "dark",
+        "a11y"
+      ],
+      "verified": {
+        "commit": "7ff9e810",
+        "date": "2026-12-18"
+      }
+    },
+    {
+      "id": "admin.welcome",
+      "area": "admin",
+      "title": "Welcome to Pro (hidden)",
+      "path": "admin.php?page=wpss-welcome",
+      "roles": [
+        "administrator"
+      ],
+      "routes": [],
+      "admin_pages": [
+        "wpss-welcome"
+      ],
+      "files": [
+        "../wp-sell-services-pro/src/Core/Pro.php"
+      ],
+      "symbols": [
+        "WPSellServicesPro\\Core\\Pro::render_welcome_page"
+      ],
+      "flows": [],
+      "checks": [
+        "denied",
+        "390",
+        "rtl",
+        "dark",
+        "a11y"
+      ],
+      "verified": {
+        "commit": "7ff9e810",
+        "date": "2026-12-18"
+      }
+    },
+    {
+      "id": "admin.upgrade",
+      "area": "admin",
+      "title": "Upgrade to Pro (Free-only)",
+      "path": "admin.php?page=wpss-upgrade",
+      "roles": [
+        "administrator"
+      ],
+      "routes": [],
+      "admin_pages": [],
+      "files": [
+        "src/Admin/Pages/UpgradePage.php"
+      ],
+      "symbols": [
+        "WPSellServices\\Admin\\Pages\\UpgradePage"
+      ],
+      "flows": [],
+      "checks": [
+        "denied",
+        "390",
+        "rtl",
+        "dark",
+        "a11y"
+      ],
+      "verified": {
+        "commit": "7ff9e810",
+        "date": "2026-12-18"
+      },
+      "optional": true,
+      "note": "Free only: ProTeaser returns early when WPSS_PRO_VERSION is defined, so with Pro active the page is not registered and nothing links to it."
+    },
+    {
+      "id": "admin.subscriptions",
+      "area": "admin",
+      "title": "Recurring subscriptions (Pro)",
+      "path": "admin.php?page=wpss-subscriptions",
+      "roles": [
+        "administrator"
+      ],
+      "routes": [],
+      "admin_pages": [
+        "wpss-subscriptions"
+      ],
+      "files": [
+        "../wp-sell-services-pro/src/RecurringServices/RecurringSubscriptionsPage.php"
+      ],
+      "symbols": [
+        "WPSellServicesPro\\RecurringServices\\RecurringSubscriptionsPage"
+      ],
+      "flows": [],
+      "checks": [
+        "empty",
+        "error",
+        "denied",
+        "2000-rows",
+        "390",
+        "rtl",
+        "dark",
+        "a11y"
+      ],
+      "verified": {
+        "commit": "7ff9e810",
+        "date": "2026-12-18"
+      },
+      "optional": true
+    },
+    {
+      "id": "admin.settings.general",
+      "area": "admin",
+      "title": "Settings > General",
+      "path": "admin.php?page=wpss-settings#general",
+      "roles": [
+        "administrator"
+      ],
+      "routes": [],
+      "admin_pages": [
+        "wpss-settings"
+      ],
+      "files": [
+        "src/Admin/Settings.php"
+      ],
+      "symbols": [
+        "WPSellServices\\Admin\\Settings"
+      ],
+      "flows": [
+        "F13"
+      ],
+      "checks": [
+        "error",
+        "denied",
+        "390",
+        "rtl",
+        "dark",
+        "a11y",
+        "hash-tab-walk"
+      ],
+      "verified": {
+        "commit": "73b82bef",
+        "date": "2026-12-18"
+      },
+      "expects": [
+        "Marketplace name, currency and basics; saving with no change keeps every value"
+      ]
+    },
+    {
+      "id": "admin.settings.checkout",
+      "area": "admin",
+      "title": "Settings > Checkout",
+      "path": "admin.php?page=wpss-settings#checkout",
+      "roles": [
+        "administrator"
+      ],
+      "routes": [],
+      "admin_pages": [
+        "wpss-settings"
+      ],
+      "files": [
+        "src/Admin/Settings.php"
+      ],
+      "symbols": [
+        "WPSellServices\\Admin\\Settings"
+      ],
+      "flows": [
+        "F02"
+      ],
+      "checks": [
+        "error",
+        "denied",
+        "390",
+        "rtl",
+        "dark",
+        "a11y",
+        "hash-tab-walk"
+      ],
+      "verified": {
+        "commit": "73b82bef",
+        "date": "2026-12-18"
+      },
+      "expects": [
+        "Choose the checkout (standalone or a shop) and what buyers must fill in"
+      ]
+    },
+    {
+      "id": "admin.settings.pages",
+      "area": "admin",
+      "title": "Settings > Pages",
+      "path": "admin.php?page=wpss-settings#pages",
+      "roles": [
+        "administrator"
+      ],
+      "routes": [],
+      "admin_pages": [
+        "wpss-settings"
+      ],
+      "files": [
+        "src/Admin/Settings.php"
+      ],
+      "symbols": [
+        "WPSellServices\\Admin\\Settings"
+      ],
+      "flows": [
+        "F13"
+      ],
+      "checks": [
+        "error",
+        "denied",
+        "390",
+        "rtl",
+        "dark",
+        "a11y",
+        "hash-tab-walk"
+      ],
+      "verified": {
+        "commit": "73b82bef",
+        "date": "2026-12-18"
+      },
+      "expects": [
+        "Each marketplace page is picked from the site's pages and links to view it; a missing page is offered to be created"
+      ]
+    },
+    {
+      "id": "admin.settings.features",
+      "area": "admin",
+      "title": "Settings > Features (modules)",
+      "path": "admin.php?page=wpss-settings#features",
+      "roles": [
+        "administrator"
+      ],
+      "routes": [
+        "/wpss/v1/modules"
+      ],
+      "admin_pages": [
+        "wpss-settings"
+      ],
+      "files": [
+        "src/Admin/Settings.php"
+      ],
+      "symbols": [
+        "WPSellServices\\Admin\\Settings"
+      ],
+      "flows": [
+        "F10"
+      ],
+      "checks": [
+        "error",
+        "denied",
+        "390",
+        "rtl",
+        "dark",
+        "a11y",
+        "hash-tab-walk"
+      ],
+      "verified": {
+        "commit": "73b82bef",
+        "date": "2026-12-18"
+      },
+      "expects": [
+        "Each feature switch says in plain words what turns on or off for members"
+      ]
+    },
+    {
+      "id": "admin.settings.payments",
+      "area": "admin",
+      "title": "Settings > Payment gateways",
+      "path": "admin.php?page=wpss-settings#payments",
+      "roles": [
+        "administrator"
+      ],
+      "routes": [
+        "/wpss/v1/payments/settings"
+      ],
+      "admin_pages": [
+        "wpss-settings"
+      ],
+      "files": [
+        "src/Admin/Settings.php"
+      ],
+      "symbols": [
+        "WPSellServices\\Admin\\Settings"
+      ],
+      "flows": [
+        "F03"
+      ],
+      "checks": [
+        "error",
+        "denied",
+        "390",
+        "rtl",
+        "dark",
+        "a11y",
+        "hash-tab-walk"
+      ],
+      "verified": {
+        "commit": "73b82bef",
+        "date": "2026-12-18"
+      },
+      "expects": [
+        "Each payment method shows whether it is ready to take money and what is missing"
+      ]
+    },
+    {
+      "id": "admin.settings.commission",
+      "area": "admin",
+      "title": "Settings > Commission & tax",
+      "path": "admin.php?page=wpss-settings#commission",
+      "roles": [
+        "administrator"
+      ],
+      "routes": [
+        "/wpss/v1/commission-rules",
+        "/wpss/v1/commission-rules/preview",
+        "/wpss/v1/commission-rules/(?P<id>[\\d]+)"
+      ],
+      "admin_pages": [
+        "wpss-settings"
+      ],
+      "files": [
+        "src/Admin/Settings.php"
+      ],
+      "symbols": [
+        "WPSellServices\\Admin\\Settings"
+      ],
+      "flows": [
+        "F02"
+      ],
+      "checks": [
+        "error",
+        "denied",
+        "390",
+        "rtl",
+        "dark",
+        "a11y",
+        "hash-tab-walk"
+      ],
+      "verified": {
+        "commit": "73b82bef",
+        "date": "2026-12-18"
+      },
+      "expects": [
+        "The commission rate and tax rules shown are the ones applied to the next order",
+        "Each tax rate row names its country and state in full, each tax on one line with the row total beside it [10618778464]",
+        "While tax is off, the rates table says its rates are not charged until Enable tax is ticked [10618778464]"
+      ],
+      "agrees_with": [
+        {
+          "screen": "admin.orders.detail",
+          "about": "platform fee"
+        }
+      ]
+    },
+    {
+      "id": "admin.settings.payouts",
+      "area": "admin",
+      "title": "Settings > Payouts",
+      "path": "admin.php?page=wpss-settings#payouts",
+      "roles": [
+        "administrator"
+      ],
+      "routes": [],
+      "admin_pages": [
+        "wpss-settings"
+      ],
+      "files": [
+        "src/Admin/Settings.php"
+      ],
+      "symbols": [
+        "WPSellServices\\Admin\\Settings"
+      ],
+      "flows": [
+        "F07"
+      ],
+      "checks": [
+        "error",
+        "denied",
+        "390",
+        "rtl",
+        "dark",
+        "a11y",
+        "hash-tab-walk"
+      ],
+      "verified": {
+        "commit": "73b82bef",
+        "date": "2026-12-18"
+      },
+      "expects": [
+        "Minimum withdrawal, clearing days and payout methods; vendors see the same numbers on Earnings"
+      ],
+      "agrees_with": [
+        {
+          "screen": "dashboard.earnings",
+          "about": "minimum withdrawal and clearing period"
+        }
+      ]
+    },
+    {
+      "id": "admin.settings.vendor",
+      "area": "admin",
+      "title": "Settings > Vendor settings",
+      "path": "admin.php?page=wpss-settings#vendor",
+      "roles": [
+        "administrator"
+      ],
+      "routes": [
+        "/wpss/v1/subscription-plans",
+        "/wpss/v1/subscription-plans/(?P<id>[\\d]+)"
+      ],
+      "admin_pages": [
+        "wpss-settings"
+      ],
+      "files": [
+        "src/Admin/Settings.php"
+      ],
+      "symbols": [
+        "WPSellServices\\Admin\\Settings"
+      ],
+      "flows": [
+        "F01"
+      ],
+      "checks": [
+        "error",
+        "denied",
+        "390",
+        "rtl",
+        "dark",
+        "a11y",
+        "hash-tab-walk"
+      ],
+      "verified": {
+        "commit": "73b82bef",
+        "date": "2026-12-18"
+      },
+      "expects": [
+        "The vacation hint says services leave this marketplace's listings and search but stay on search engines [10618431983]"
+      ]
+    },
+    {
+      "id": "admin.settings.orders",
+      "area": "admin",
+      "title": "Settings > Orders & disputes",
+      "path": "admin.php?page=wpss-settings#orders",
+      "roles": [
+        "administrator"
+      ],
+      "routes": [],
+      "admin_pages": [
+        "wpss-settings"
+      ],
+      "files": [
+        "src/Admin/Settings.php"
+      ],
+      "symbols": [
+        "WPSellServices\\Admin\\Settings"
+      ],
+      "flows": [
+        "F04"
+      ],
+      "checks": [
+        "error",
+        "denied",
+        "390",
+        "rtl",
+        "dark",
+        "a11y",
+        "hash-tab-walk"
+      ],
+      "verified": {
+        "commit": "73b82bef",
+        "date": "2026-12-18"
+      },
+      "expects": [
+        "Delivery, revision, cancellation and dispute windows in days, the same windows members are told"
+      ]
+    },
+    {
+      "id": "admin.settings.emails",
+      "area": "admin",
+      "title": "Settings > Emails",
+      "path": "admin.php?page=wpss-settings#emails",
+      "roles": [
+        "administrator"
+      ],
+      "routes": [],
+      "admin_pages": [
+        "wpss-settings"
+      ],
+      "files": [
+        "src/Admin/Settings.php"
+      ],
+      "symbols": [
+        "WPSellServices\\Admin\\Settings"
+      ],
+      "flows": [
+        "F14"
+      ],
+      "checks": [
+        "error",
+        "denied",
+        "390",
+        "rtl",
+        "dark",
+        "a11y",
+        "hash-tab-walk"
+      ],
+      "verified": {
+        "commit": "73b82bef",
+        "date": "2026-12-18"
+      },
+      "expects": [
+        "Every email the marketplace sends is listed with an on/off switch and who receives it"
+      ]
+    },
+    {
+      "id": "admin.settings.integrations",
+      "area": "admin",
+      "title": "Settings > Integrations",
+      "path": "admin.php?page=wpss-settings#integrations",
+      "roles": [
+        "administrator"
+      ],
+      "routes": [],
+      "admin_pages": [
+        "wpss-settings"
+      ],
+      "files": [
+        "src/Admin/Settings.php"
+      ],
+      "symbols": [
+        "WPSellServices\\Admin\\Settings"
+      ],
+      "flows": [
+        "F13"
+      ],
+      "checks": [
+        "error",
+        "denied",
+        "390",
+        "rtl",
+        "dark",
+        "a11y",
+        "hash-tab-walk"
+      ],
+      "verified": {
+        "commit": "73b82bef",
+        "date": "2026-12-18"
+      },
+      "expects": [
+        "The delivery provider choice explains what happens once a provider is chosen"
+      ]
+    },
+    {
+      "id": "admin.settings.advanced",
+      "area": "admin",
+      "title": "Settings > System",
+      "path": "admin.php?page=wpss-settings#advanced",
+      "roles": [
+        "administrator"
+      ],
+      "routes": [],
+      "admin_pages": [
+        "wpss-settings"
+      ],
+      "files": [
+        "src/Admin/Settings.php"
+      ],
+      "symbols": [
+        "WPSellServices\\Admin\\Settings"
+      ],
+      "flows": [
+        "F11"
+      ],
+      "checks": [
+        "error",
+        "denied",
+        "390",
+        "rtl",
+        "dark",
+        "a11y",
+        "hash-tab-walk"
+      ],
+      "verified": {
+        "commit": "73b82bef",
+        "date": "2026-12-18"
+      },
+      "expects": [
+        "The System tab shows status and tools; nothing here deletes data without asking"
+      ]
+    },
+    {
+      "id": "admin.settings.branding",
+      "area": "admin",
+      "title": "Settings > Branding (Pro)",
+      "path": "admin.php?page=wpss-settings#branding",
+      "roles": [
+        "administrator"
+      ],
+      "routes": [
+        "/wpss/v1/white-label"
+      ],
+      "admin_pages": [
+        "wpss-settings"
+      ],
+      "files": [
+        "../wp-sell-services-pro/src/WhiteLabel/WhiteLabelSettingsRenderer.php"
+      ],
+      "symbols": [
+        "WPSellServicesPro\\WhiteLabel\\WhiteLabelSettingsRenderer"
+      ],
+      "flows": [],
+      "checks": [
+        "error",
+        "denied",
+        "390",
+        "rtl",
+        "dark",
+        "a11y",
+        "hash-tab-walk"
+      ],
+      "verified": {
+        "commit": "99936a0b",
+        "date": "2026-12-18"
+      },
+      "requires": "white_label module",
+      "expects": [
+        "Saving with no change keeps every setting's meaning (the old default colour reads as no colour)"
+      ]
+    },
+    {
+      "id": "dashboard.orders",
+      "area": "member",
+      "title": "Dashboard > My orders (buyer)",
+      "path": "/dashboard/orders/",
+      "roles": [
+        "subscriber",
+        "wpss_vendor"
+      ],
+      "routes": [
+        "/wpss/v1/downloads",
+        "/wpss/v1/orders"
+      ],
+      "admin_pages": [],
+      "files": [
+        "templates/dashboard/sections/orders.php",
+        "src/Frontend/UnifiedDashboard.php"
+      ],
+      "symbols": [
+        "WPSellServices\\Frontend\\UnifiedDashboard"
+      ],
+      "flows": [
+        "F02",
+        "F04"
+      ],
+      "checks": [
+        "empty",
+        "error",
+        "denied",
+        "2000-rows",
+        "390",
+        "rtl",
+        "dark",
+        "a11y"
+      ],
+      "verified": {
+        "commit": "e6a3e78b",
+        "date": "2026-12-18"
+      },
+      "expects": [
+        "The buyer can request cancellation with a reason; choosing Other makes the details required [10618432637]",
+        "The order page links the invoice by its number",
+        "Each dashboard tab is named for its section, with or without an SEO plugin [10618644975]"
+      ],
+      "agrees_with": [
+        {
+          "screen": "admin.orders.detail",
+          "about": "order total"
+        }
+      ]
+    },
+    {
+      "id": "dashboard.downloads",
+      "area": "member",
+      "title": "Dashboard > Downloads",
+      "path": "/dashboard/downloads/",
+      "roles": [
+        "subscriber"
+      ],
+      "routes": [
+        "/wpss/v1/downloads"
+      ],
+      "admin_pages": [],
+      "files": [
+        "templates/dashboard/sections/downloads.php"
+      ],
+      "symbols": [
+        "WPSellServices\\Frontend\\UnifiedDashboard"
+      ],
+      "flows": [
+        "F04"
+      ],
+      "checks": [
+        "empty",
+        "error",
+        "denied",
+        "2000-rows",
+        "390",
+        "rtl",
+        "dark",
+        "a11y"
+      ],
+      "verified": {
+        "commit": "7ff9e810",
+        "date": "2026-12-18"
+      }
+    },
+    {
+      "id": "dashboard.favorites",
+      "area": "member",
+      "title": "Dashboard > Favorites",
+      "path": "/dashboard/favorites/",
+      "roles": [
+        "subscriber"
+      ],
+      "routes": [
+        "/wpss/v1/favorites",
+        "/wpss/v1/favorites/(?P<service_id>[\\d]+)"
+      ],
+      "admin_pages": [],
+      "files": [
+        "templates/dashboard/sections/favorites.php"
+      ],
+      "symbols": [
+        "WPSellServices\\Frontend\\UnifiedDashboard"
+      ],
+      "flows": [],
+      "checks": [
+        "empty",
+        "error",
+        "denied",
+        "2000-rows",
+        "390",
+        "rtl",
+        "dark",
+        "a11y"
+      ],
+      "verified": {
+        "commit": "fc73aef8",
+        "date": "2026-12-18"
+      },
+      "expects": [
+        "The list, its count and the app show the same published services [10618249818]"
+      ]
+    },
+    {
+      "id": "dashboard.requests",
+      "area": "member",
+      "title": "Dashboard > Buyer requests (mine)",
+      "path": "/dashboard/requests/",
+      "roles": [
+        "subscriber"
+      ],
+      "routes": [
+        "/wpss/v1/buyer-requests",
+        "/wpss/v1/buyer-requests/mine",
+        "/wpss/v1/buyer-requests/(?P<id>[\\d]+)",
+        "/wpss/v1/buyer-requests/(?P<id>[\\d]+)/proposals",
+        "/wpss/v1/buyer-requests/(?P<id>[\\d]+)/proposals/(?P<proposal_id>[\\d]+)/accept",
+        "/wpss/v1/buyer-requests/(?P<id>[\\d]+)/proposals/(?P<proposal_id>[\\d]+)/reject"
+      ],
+      "admin_pages": [],
+      "files": [
+        "templates/dashboard/sections/requests.php",
+        "src/Services/BuyerRequestService.php"
+      ],
+      "symbols": [
+        "WPSellServices\\Frontend\\UnifiedDashboard",
+        "WPSellServices\\Services\\BuyerRequestService"
+      ],
+      "flows": [
+        "F08"
+      ],
+      "checks": [
+        "empty",
+        "error",
+        "denied",
+        "2000-rows",
+        "390",
+        "rtl",
+        "dark",
+        "a11y"
+      ],
+      "verified": {
+        "commit": "7ff9e810",
+        "date": "2026-12-18"
+      },
+      "expects": [
+        "A buyer sees their requests with proposal counts and can post a new one"
+      ]
+    },
+    {
+      "id": "dashboard.create-request",
+      "area": "member",
+      "title": "Dashboard > Post a request",
+      "path": "/dashboard/create-request/",
+      "roles": [
+        "subscriber"
+      ],
+      "routes": [],
+      "admin_pages": [],
+      "files": [
+        "templates/dashboard/sections/create-request.php"
+      ],
+      "symbols": [
+        "WPSellServices\\Frontend\\UnifiedDashboard"
+      ],
+      "flows": [
+        "F08"
+      ],
+      "checks": [
+        "empty",
+        "error",
+        "denied",
+        "2000-rows",
+        "390",
+        "rtl",
+        "dark",
+        "a11y"
+      ],
+      "verified": {
+        "commit": "73b82bef",
+        "date": "2026-12-18"
+      },
+      "expects": [
+        "A buyer can attach files, remove one before posting, and the posted request keeps only the files left; the page says the request is live and links to My requests"
+      ]
+    },
+    {
+      "id": "dashboard.edit-request",
+      "area": "member",
+      "title": "Dashboard > Edit request",
+      "path": "/dashboard/edit-request/",
+      "roles": [
+        "subscriber"
+      ],
+      "routes": [],
+      "admin_pages": [],
+      "files": [
+        "templates/dashboard/sections/edit-request.php"
+      ],
+      "symbols": [
+        "WPSellServices\\Frontend\\UnifiedDashboard"
+      ],
+      "flows": [
+        "F08"
+      ],
+      "checks": [
+        "empty",
+        "error",
+        "denied",
+        "2000-rows",
+        "390",
+        "rtl",
+        "dark",
+        "a11y"
+      ],
+      "verified": {
+        "commit": "73b82bef",
+        "date": "2026-12-18"
+      },
+      "expects": [
+        "Saving waits while an attachment is still uploading and says so; once it finishes, the new title and every kept file are saved"
+      ]
+    },
+    {
+      "id": "dashboard.services",
+      "area": "member",
+      "title": "Dashboard > My services (vendor)",
+      "path": "/dashboard/services/",
+      "roles": [
+        "wpss_vendor"
+      ],
+      "routes": [
+        "/wpss/v1/services",
+        "/wpss/v1/services/limits",
+        "/wpss/v1/services/(?P<id>[\\d]+)"
+      ],
+      "admin_pages": [],
+      "files": [
+        "templates/dashboard/sections/services.php",
+        "src/Services/ServiceManager.php"
+      ],
+      "symbols": [
+        "WPSellServices\\Frontend\\UnifiedDashboard",
+        "WPSellServices\\Services\\ServiceManager"
+      ],
+      "flows": [
+        "F01"
+      ],
+      "checks": [
+        "empty",
+        "error",
+        "denied",
+        "2000-rows",
+        "390",
+        "rtl",
+        "dark",
+        "a11y"
+      ],
+      "verified": {
+        "commit": "7ff9e810",
+        "date": "2026-12-18"
+      }
+    },
+    {
+      "id": "dashboard.create",
+      "area": "member",
+      "title": "Dashboard > Create / edit service (wizard)",
+      "path": "/dashboard/create/",
+      "roles": [
+        "wpss_vendor",
+        "administrator"
+      ],
+      "routes": [
+        "/wpss/v1/services",
+        "/wpss/v1/services/limits",
+        "/wpss/v1/services/(?P<id>[\\d]+)",
+        "/wpss/v1/services/(?P<id>[\\d]+)/addons",
+        "/wpss/v1/services/(?P<id>[\\d]+)/file",
+        "/wpss/v1/services/(?P<id>[\\d]+)/addons/(?P<addon_id>[\\d]+)",
+        "/wpss/v1/media",
+        "/wpss/v1/media/(?P<id>[\\d]+)"
+      ],
+      "admin_pages": [],
+      "files": [
+        "templates/dashboard/sections/create.php",
+        "src/Frontend/ServiceWizard.php",
+        "assets/js/service-wizard.js"
+      ],
+      "symbols": [
+        "WPSellServices\\Frontend\\ServiceWizard"
+      ],
+      "flows": [
+        "F01"
+      ],
+      "checks": [
+        "empty",
+        "error",
+        "denied",
+        "2000-rows",
+        "390",
+        "rtl",
+        "dark",
+        "a11y"
+      ],
+      "verified": {
+        "commit": "73b82bef",
+        "date": "2026-12-18"
+      },
+      "expects": [
+        "A vendor creates a service step by step (basic info, pricing, gallery, requirements, extras, review); a buyer is sent to their own dashboard"
+      ]
+    },
+    {
+      "id": "dashboard.sales",
+      "area": "member",
+      "title": "Dashboard > Sales orders (vendor)",
+      "path": "/dashboard/sales/",
+      "roles": [
+        "wpss_vendor"
+      ],
+      "routes": [
+        "/wpss/v1/orders"
+      ],
+      "admin_pages": [],
+      "files": [
+        "templates/dashboard/sections/sales.php"
+      ],
+      "symbols": [
+        "WPSellServices\\Frontend\\UnifiedDashboard"
+      ],
+      "flows": [
+        "F04"
+      ],
+      "checks": [
+        "empty",
+        "error",
+        "denied",
+        "2000-rows",
+        "390",
+        "rtl",
+        "dark",
+        "a11y"
+      ],
+      "verified": {
+        "commit": "7ff9e810",
+        "date": "2026-12-18"
+      },
+      "expects": [
+        "The vendor sees the buyer's cancellation reason and details, and can accept or dispute it",
+        "Total, platform fee and your earnings are shown for the order"
+      ],
+      "agrees_with": [
+        {
+          "screen": "admin.orders.detail",
+          "about": "platform fee and vendor earnings"
+        },
+        {
+          "screen": "dashboard.earnings",
+          "about": "earning credited when the order completes"
+        }
+      ]
+    },
+    {
+      "id": "dashboard.proposals",
+      "area": "member",
+      "title": "Dashboard > Proposals (vendor)",
+      "path": "/dashboard/proposals/",
+      "roles": [
+        "wpss_vendor"
+      ],
+      "routes": [
+        "/wpss/v1/proposals",
+        "/wpss/v1/proposals/(?P<id>[\\d]+)",
+        "/wpss/v1/proposals/(?P<id>[\\d]+)/withdraw",
+        "/wpss/v1/proposals/stats"
+      ],
+      "admin_pages": [],
+      "files": [
+        "templates/dashboard/sections/proposals.php",
+        "src/Services/ProposalService.php"
+      ],
+      "symbols": [
+        "WPSellServices\\Frontend\\UnifiedDashboard",
+        "WPSellServices\\Services\\ProposalService"
+      ],
+      "flows": [
+        "F08"
+      ],
+      "checks": [
+        "empty",
+        "error",
+        "denied",
+        "2000-rows",
+        "390",
+        "rtl",
+        "dark",
+        "a11y"
+      ],
+      "verified": {
+        "commit": "7ff9e810",
+        "date": "2026-12-18"
+      },
+      "expects": [
+        "A vendor sees every proposal they sent with its state: pending, accepted, not selected"
+      ]
+    },
+    {
+      "id": "dashboard.reviews",
+      "area": "member",
+      "title": "Dashboard > Reviews",
+      "path": "/dashboard/reviews/",
+      "roles": [
+        "wpss_vendor"
+      ],
+      "routes": [
+        "/wpss/v1/reviews",
+        "/wpss/v1/reviews/(?P<id>[\\d]+)",
+        "/wpss/v1/reviews/(?P<id>[\\d]+)/reply"
+      ],
+      "admin_pages": [],
+      "files": [
+        "templates/dashboard/sections/reviews.php",
+        "src/Services/ReviewService.php"
+      ],
+      "symbols": [
+        "WPSellServices\\Frontend\\UnifiedDashboard",
+        "WPSellServices\\Services\\ReviewService"
+      ],
+      "flows": [
+        "F04"
+      ],
+      "checks": [
+        "empty",
+        "error",
+        "denied",
+        "2000-rows",
+        "390",
+        "rtl",
+        "dark",
+        "a11y"
+      ],
+      "verified": {
+        "commit": "7ff9e810",
+        "date": "2026-12-18"
+      },
+      "expects": [
+        "A vendor sees their reviews and average rating, the same rating shown on their profile"
+      ],
+      "agrees_with": [
+        {
+          "screen": "public.vendor-profile",
+          "about": "rating and review count"
+        }
+      ]
+    },
+    {
+      "id": "dashboard.earnings",
+      "area": "member",
+      "title": "Dashboard > Earnings & payouts",
+      "path": "/dashboard/earnings/",
+      "roles": [
+        "wpss_vendor"
+      ],
+      "routes": [
+        "/wpss/v1/earnings/summary",
+        "/wpss/v1/earnings/history",
+        "/wpss/v1/wallet/transactions",
+        "/wpss/v1/withdrawals",
+        "/wpss/v1/withdrawals/(?P<id>[\\d]+)",
+        "/wpss/v1/withdrawals/profile",
+        "/wpss/v1/withdrawals/methods",
+        "/wpss/v1/wallet/balance",
+        "/wpss/v1/wallet/withdraw",
+        "/wpss/v1/wallet/withdrawals",
+        "/wpss/v1/wallet/providers",
+        "/wpss/v1/stripe-connect/onboard",
+        "/wpss/v1/stripe-connect/status",
+        "/wpss/v1/stripe-connect/disconnect",
+        "/wpss/v1/stripe-connect/settings"
+      ],
+      "admin_pages": [],
+      "files": [
+        "templates/dashboard/sections/earnings.php",
+        "src/Services/EarningsService.php",
+        "assets/js/unified-dashboard.js"
+      ],
+      "symbols": [
+        "WPSellServices\\Frontend\\UnifiedDashboard",
+        "WPSellServices\\Services\\EarningsService"
+      ],
+      "flows": [
+        "F07"
+      ],
+      "checks": [
+        "empty",
+        "error",
+        "denied",
+        "2000-rows",
+        "390",
+        "rtl",
+        "dark",
+        "a11y"
+      ],
+      "verified": {
+        "commit": "73b82bef",
+        "date": "2026-12-18"
+      },
+      "expects": [
+        "Available to withdraw equals the last running balance in the Export CSV",
+        "Clearing from open orders is the same figure the app gets from REST [10618432898]",
+        "A withdrawal is recorded to the cent the screen shows [10618431846]",
+        "On a phone the page title in the top bar is readable in full; a long title wraps, it is never cut [10618792483]"
+      ],
+      "agrees_with": [
+        {
+          "screen": "admin.withdrawals",
+          "about": "withdrawal amount and status"
+        },
+        {
+          "screen": "dashboard.sales",
+          "about": "earning per completed order"
+        }
+      ]
+    },
+    {
+      "id": "dashboard.portfolio",
+      "area": "member",
+      "title": "Dashboard > Portfolio",
+      "path": "/dashboard/portfolio/",
+      "roles": [
+        "wpss_vendor"
+      ],
+      "routes": [
+        "/wpss/v1/vendors/(?P<vendor_id>[\\d]+)/portfolio",
+        "/wpss/v1/portfolio/(?P<id>[\\d]+)",
+        "/wpss/v1/portfolio",
+        "/wpss/v1/portfolio/(?P<id>[\\d]+)/featured",
+        "/wpss/v1/portfolio/reorder"
+      ],
+      "admin_pages": [],
+      "files": [
+        "templates/dashboard/sections/portfolio.php",
+        "templates/partials/portfolio-dialog.php",
+        "src/Services/PortfolioService.php",
+        "assets/js/portfolio-dialog.js"
+      ],
+      "symbols": [
+        "WPSellServices\\Frontend\\UnifiedDashboard",
+        "WPSellServices\\Services\\PortfolioService"
+      ],
+      "flows": [],
+      "checks": [
+        "empty",
+        "error",
+        "denied",
+        "2000-rows",
+        "390",
+        "rtl",
+        "dark",
+        "a11y"
+      ],
+      "verified": {
+        "commit": "fc73aef8",
+        "date": "2026-12-18"
+      },
+      "expects": [
+        "Opening a project previews exactly what buyers see: every image, the text, tags and link, no arrows [10585860681]",
+        "The preview opens with Enter or Space on the title and fits a 390 screen"
+      ],
+      "agrees_with": [
+        {
+          "screen": "public.vendor-profile",
+          "about": "portfolio preview"
+        }
+      ]
+    },
+    {
+      "id": "dashboard.messages",
+      "area": "member",
+      "title": "Dashboard > Messages",
+      "path": "/dashboard/messages/",
+      "roles": [
+        "subscriber",
+        "wpss_vendor"
+      ],
+      "routes": [
+        "/wpss/v1/conversations",
+        "/wpss/v1/conversations/(?P<id>[\\d]+)",
+        "/wpss/v1/orders/(?P<order_id>[\\d]+)/conversation",
+        "/wpss/v1/orders/(?P<order_id>[\\d]+)/conversation/messages",
+        "/wpss/v1/conversations/(?P<id>[\\d]+)/messages",
+        "/wpss/v1/conversations/(?P<id>[\\d]+)/offers",
+        "/wpss/v1/conversations/(?P<id>[\\d]+)/read",
+        "/wpss/v1/conversations/unread-count",
+        "/wpss/v1/realtime/auth"
+      ],
+      "admin_pages": [],
+      "files": [
+        "templates/dashboard/sections/messages.php",
+        "src/Services/ConversationService.php",
+        "assets/js/wpss-realtime.js"
+      ],
+      "symbols": [
+        "WPSellServices\\Frontend\\UnifiedDashboard",
+        "WPSellServices\\Services\\ConversationService"
+      ],
+      "flows": [
+        "F14"
+      ],
+      "checks": [
+        "empty",
+        "error",
+        "denied",
+        "2000-rows",
+        "390",
+        "rtl",
+        "dark",
+        "a11y"
+      ],
+      "verified": {
+        "commit": "73b82bef",
+        "date": "2026-12-18"
+      },
+      "expects": [
+        "The Messages menu item shows the unread count, hidden at 0, styled like Notifications [10585226767]"
+      ],
+      "agrees_with": [
+        {
+          "screen": "dashboard.notifications",
+          "about": "badge style"
+        }
+      ]
+    },
+    {
+      "id": "dashboard.notifications",
+      "area": "member",
+      "title": "Dashboard > Notifications",
+      "path": "/dashboard/notifications/",
+      "roles": [
+        "subscriber",
+        "wpss_vendor"
+      ],
+      "routes": [
+        "/wpss/v1/notifications",
+        "/wpss/v1/notifications/unread-count",
+        "/wpss/v1/notifications/(?P<id>[\\d]+)/read",
+        "/wpss/v1/notifications/read-all",
+        "/wpss/v1/notifications/(?P<id>[\\d]+)"
+      ],
+      "admin_pages": [],
+      "files": [
+        "templates/dashboard/sections/notifications.php",
+        "src/Services/NotificationService.php"
+      ],
+      "symbols": [
+        "WPSellServices\\Frontend\\UnifiedDashboard",
+        "WPSellServices\\Services\\NotificationService"
+      ],
+      "flows": [
+        "F14"
+      ],
+      "checks": [
+        "empty",
+        "error",
+        "denied",
+        "2000-rows",
+        "390",
+        "rtl",
+        "dark",
+        "a11y"
+      ],
+      "verified": {
+        "commit": "7ff9e810",
+        "date": "2026-12-18"
+      },
+      "expects": [
+        "Notifications filter by unread and type; Mark all as read clears the menu badge"
+      ]
+    },
+    {
+      "id": "dashboard.disputes",
+      "area": "member",
+      "title": "Dashboard > Disputes",
+      "path": "/dashboard/disputes/",
+      "roles": [
+        "subscriber",
+        "wpss_vendor"
+      ],
+      "routes": [
+        "/wpss/v1/disputes",
+        "/wpss/v1/orders/(?P<order_id>[\\d]+)/dispute",
+        "/wpss/v1/disputes/(?P<id>[\\d]+)",
+        "/wpss/v1/disputes/(?P<id>[\\d]+)/respond",
+        "/wpss/v1/disputes/(?P<id>[\\d]+)/evidence",
+        "/wpss/v1/disputes/(?P<id>[\\d]+)/timeline",
+        "/wpss/v1/disputes/(?P<id>[\\d]+)/escalate",
+        "/wpss/v1/disputes/(?P<id>[\\d]+)/cancel",
+        "/wpss/v1/disputes/(?P<id>[\\d]+)/resolve",
+        "/wpss/v1/disputes/(?P<id>[\\d]+)/assign",
+        "/wpss/v1/disputes/options"
+      ],
+      "admin_pages": [],
+      "files": [
+        "templates/dashboard/sections/disputes.php",
+        "src/Services/DisputeService.php",
+        "assets/js/dispute-thread.js"
+      ],
+      "symbols": [
+        "WPSellServices\\Frontend\\UnifiedDashboard",
+        "WPSellServices\\Services\\DisputeService"
+      ],
+      "flows": [
+        "F05",
+        "F06"
+      ],
+      "checks": [
+        "empty",
+        "error",
+        "denied",
+        "2000-rows",
+        "390",
+        "rtl",
+        "dark",
+        "a11y"
+      ],
+      "verified": {
+        "commit": "7ff9e810",
+        "date": "2026-12-18"
+      },
+      "expects": [
+        "Each dispute shows order, reason, status and when it was opened, with counts per status"
+      ]
+    },
+    {
+      "id": "dashboard.profile",
+      "area": "member",
+      "title": "Dashboard > Profile / vendor profile",
+      "path": "/dashboard/profile/",
+      "roles": [
+        "subscriber",
+        "wpss_vendor"
+      ],
+      "routes": [
+        "/wpss/v1/vendors/me",
+        "/wpss/v1/vendors/me/vacation",
+        "/wpss/v1/vendors/register",
+        "/wpss/v1/seller-levels",
+        "/wpss/v1/seller-levels/(?P<level>[a-z_]+)",
+        "/wpss/v1/vendors/me/level",
+        "/wpss/v1/me"
+      ],
+      "admin_pages": [],
+      "files": [
+        "templates/dashboard/sections/profile.php",
+        "src/Services/VendorService.php"
+      ],
+      "symbols": [
+        "WPSellServices\\Frontend\\UnifiedDashboard",
+        "WPSellServices\\Services\\VendorService"
+      ],
+      "flows": [
+        "F01",
+        "F11"
+      ],
+      "checks": [
+        "empty",
+        "error",
+        "denied",
+        "2000-rows",
+        "390",
+        "rtl",
+        "dark",
+        "a11y"
+      ],
+      "verified": {
+        "commit": "fc73aef8",
+        "date": "2026-12-18"
+      },
+      "expects": [
+        "Vacation mode hides services from this marketplace and blocks new orders, and the page says so in those words"
+      ]
+    },
+    {
+      "id": "dashboard.analytics",
+      "area": "member",
+      "title": "Dashboard > Analytics (Pro)",
+      "path": "/dashboard/analytics/",
+      "roles": [
+        "wpss_vendor"
+      ],
+      "routes": [
+        "/wpss/v1/analytics/vendor/overview",
+        "/wpss/v1/analytics/vendor/revenue",
+        "/wpss/v1/analytics/vendor/orders",
+        "/wpss/v1/analytics/vendor/services",
+        "/wpss/v1/analytics/export"
+      ],
+      "admin_pages": [],
+      "files": [
+        "../wp-sell-services-pro/templates/dashboard/sections/analytics.php",
+        "../wp-sell-services-pro/src/API/VendorAnalyticsController.php"
+      ],
+      "symbols": [
+        "WPSellServicesPro\\API\\VendorAnalyticsController"
+      ],
+      "flows": [],
+      "checks": [
+        "empty",
+        "error",
+        "denied",
+        "2000-rows",
+        "390",
+        "rtl",
+        "dark",
+        "a11y"
+      ],
+      "verified": {
+        "commit": "7ff9e810",
+        "date": "2026-12-18"
+      },
+      "requires": "analytics module"
+    },
+    {
+      "id": "dashboard.subscription",
+      "area": "member",
+      "title": "Dashboard > Vendor plan (Pro)",
+      "path": "/dashboard/subscription/",
+      "roles": [
+        "wpss_vendor"
+      ],
+      "routes": [
+        "/wpss/v1/subscription-plans/my-subscription",
+        "/wpss/v1/subscription-plans/subscribe",
+        "/wpss/v1/subscription-plans/keep",
+        "/wpss/v1/subscription-plans/billing-portal"
+      ],
+      "admin_pages": [],
+      "files": [
+        "../wp-sell-services-pro/templates/dashboard/sections/subscription.php",
+        "../wp-sell-services-pro/src/VendorSubscriptions/SubscriptionManager.php"
+      ],
+      "symbols": [
+        "WPSellServicesPro\\VendorSubscriptions\\SubscriptionManager"
+      ],
+      "flows": [
+        "F10"
+      ],
+      "checks": [
+        "empty",
+        "error",
+        "denied",
+        "2000-rows",
+        "390",
+        "rtl",
+        "dark",
+        "a11y"
+      ],
+      "verified": {
+        "commit": "7ff9e810",
+        "date": "2026-12-18"
+      },
+      "requires": "vendor_subscriptions module"
+    },
+    {
+      "id": "dashboard.subscriptions",
+      "area": "member",
+      "title": "Dashboard > Recurring subscriptions (Pro)",
+      "path": "/dashboard/subscriptions/",
+      "roles": [
+        "subscriber",
+        "wpss_vendor"
+      ],
+      "routes": [
+        "/wpss/v1/recurring-services/my-subscriptions",
+        "/wpss/v1/recurring-services/vendor-subscriptions",
+        "/wpss/v1/recurring-services",
+        "/wpss/v1/recurring-services/(?P<id>[\\d]+)",
+        "/wpss/v1/recurring-services/(?P<id>[\\d]+)/cancel",
+        "/wpss/v1/recurring-services/(?P<id>[\\d]+)/pause",
+        "/wpss/v1/recurring-services/(?P<id>[\\d]+)/resume"
+      ],
+      "admin_pages": [],
+      "files": [
+        "../wp-sell-services-pro/templates/dashboard/sections/subscriptions.php",
+        "../wp-sell-services-pro/src/RecurringServices/RecurringServiceManager.php"
+      ],
+      "symbols": [
+        "WPSellServicesPro\\RecurringServices\\RecurringServiceManager"
+      ],
+      "flows": [],
+      "checks": [
+        "empty",
+        "error",
+        "denied",
+        "2000-rows",
+        "390",
+        "rtl",
+        "dark",
+        "a11y"
+      ],
+      "verified": {
+        "commit": "7ff9e810",
+        "date": "2026-12-18"
+      },
+      "optional": true
+    },
+    {
+      "id": "member.tour",
+      "area": "member",
+      "title": "Product tour",
+      "path": "/dashboard/ (overlay)",
+      "roles": [
+        "subscriber",
+        "wpss_vendor"
+      ],
+      "routes": [
+        "/wpss/v1/tour/complete"
+      ],
+      "admin_pages": [],
+      "files": [
+        "src/Frontend/Tour.php",
+        "assets/js/wpss-tour.js"
+      ],
+      "symbols": [
+        "WPSellServices\\Frontend\\Tour"
+      ],
+      "flows": [],
+      "checks": [
+        "390",
+        "rtl",
+        "dark",
+        "a11y"
+      ],
+      "verified": {
+        "commit": "7ff9e810",
+        "date": "2026-12-18"
+      }
+    },
+    {
+      "id": "public.services-archive",
+      "area": "public",
+      "title": "Services archive",
+      "path": "/services/ (page wpss_pages[services_page])",
+      "roles": [
+        "(logged out)",
+        "subscriber"
+      ],
+      "routes": [],
+      "admin_pages": [],
+      "files": [
+        "src/Frontend/ServiceArchiveView.php",
+        "templates/archive-service.php",
+        "templates/content-service-card.php",
+        "templates/content-no-services.php"
+      ],
+      "symbols": [
+        "WPSellServices\\Frontend\\ServiceArchiveView"
+      ],
+      "flows": [
+        "F02"
+      ],
+      "checks": [
+        "empty",
+        "error",
+        "denied",
+        "2000-rows",
+        "390",
+        "rtl",
+        "dark",
+        "a11y"
+      ],
+      "verified": {
+        "commit": "7ff9e810",
+        "date": "2026-12-18"
+      },
+      "expects": [
+        "Visitors browse, sort and filter services; each card shows vendor, level badge, price from and rating"
+      ],
+      "agrees_with": [
+        {
+          "screen": "public.service-single",
+          "about": "starting price"
+        }
+      ]
+    },
+    {
+      "id": "public.service-single",
+      "area": "public",
+      "title": "Service single",
+      "path": "/service/<slug>/",
+      "roles": [
+        "(logged out)",
+        "subscriber"
+      ],
+      "routes": [
+        "/wpss/v1/services/(?P<id>[\\d]+)/packages",
+        "/wpss/v1/services/(?P<id>[\\d]+)/quote",
+        "/wpss/v1/services/(?P<id>[\\d]+)/faqs",
+        "/wpss/v1/services/(?P<id>[\\d]+)/reviews",
+        "/wpss/v1/services/(?P<id>[\\d]+)/addons",
+        "/wpss/v1/services/(?P<service_id>[\\d]+)/reviews/summary",
+        "/wpss/v1/favorites/(?P<service_id>[\\d]+)",
+        "/wpss/v1/services/(?P<service_id>[\\d]+)/favorited",
+        "/wpss/v1/reports"
+      ],
+      "admin_pages": [],
+      "files": [
+        "src/Frontend/SingleServiceView.php",
+        "templates/single-service.php",
+        "assets/js/single-service.js"
+      ],
+      "symbols": [
+        "WPSellServices\\Frontend\\SingleServiceView"
+      ],
+      "flows": [
+        "F02"
+      ],
+      "checks": [
+        "empty",
+        "error",
+        "390",
+        "rtl",
+        "dark",
+        "a11y"
+      ],
+      "verified": {
+        "commit": "73b82bef",
+        "date": "2026-12-18"
+      },
+      "expects": [
+        "A vendor on vacation: the page stays indexed, says the vendor is away, and has no buy button [10618431983]",
+        "A suspended or blocked seller's page is noindex and not buyable"
+      ],
+      "agrees_with": [
+        {
+          "screen": "public.vendor-profile",
+          "about": "seller level badge"
+        }
+      ]
+    },
+    {
+      "id": "public.vendors-directory",
+      "area": "public",
+      "title": "Vendors directory",
+      "path": "/vendors-2/ (page wpss_pages[vendors_page])",
+      "roles": [
+        "(logged out)",
+        "subscriber"
+      ],
+      "routes": [
+        "/wpss/v1/vendors",
+        "/wpss/v1/seller-levels"
+      ],
+      "admin_pages": [],
+      "files": [
+        "src/Frontend/Shortcodes.php",
+        "templates/partials/vendor-card.php"
+      ],
+      "symbols": [
+        "WPSellServices\\Frontend\\Shortcodes::vendors_grid"
+      ],
+      "flows": [],
+      "checks": [
+        "empty",
+        "error",
+        "denied",
+        "2000-rows",
+        "390",
+        "rtl",
+        "dark",
+        "a11y"
+      ],
+      "verified": {
+        "commit": "73b82bef",
+        "date": "2026-12-18"
+      },
+      "expects": [
+        "Each vendor card shows the same level badge as their profile"
+      ]
+    },
+    {
+      "id": "public.vendor-profile",
+      "area": "public",
+      "title": "Vendor profile",
+      "path": "/vendors-2/?vendor=<user_nicename> (also /provider/<slug>/)",
+      "roles": [
+        "(logged out)",
+        "subscriber"
+      ],
+      "routes": [
+        "/wpss/v1/vendors/(?P<vendor_id>[\\d]+)/reviews/summary",
+        "/wpss/v1/vendors/(?P<id>[\\d]+)",
+        "/wpss/v1/vendors/(?P<id>[\\d]+)/services",
+        "/wpss/v1/vendors/(?P<id>[\\d]+)/reviews",
+        "/wpss/v1/vendors/(?P<id>[\\d]+)/stats",
+        "/wpss/v1/vendors/(?P<vendor_id>[\\d]+)/tips",
+        "/wpss/v1/vendors/(?P<vendor_id>[\\d]+)/tips/total",
+        "/wpss/v1/seller-levels/(?P<level>[a-z_]+)",
+        "/wpss/v1/vendors/(?P<vendor_id>[\\d]+)/level"
+      ],
+      "admin_pages": [],
+      "files": [
+        "templates/vendor/profile.php",
+        "templates/vendor/profile-content.php",
+        "templates/partials/vendor-portfolio.php",
+        "templates/partials/portfolio-dialog.php",
+        "assets/js/portfolio-dialog.js",
+        "src/Frontend/Shortcodes.php"
+      ],
+      "symbols": [
+        "WPSellServices\\Frontend\\Shortcodes::vendor_profile"
+      ],
+      "flows": [
+        "F01"
+      ],
+      "checks": [
+        "390",
+        "rtl",
+        "dark",
+        "a11y",
+        "empty",
+        "error",
+        "a11y"
+      ],
+      "verified": {
+        "commit": "73b82bef",
+        "date": "2026-12-18"
+      },
+      "expects": [
+        "One page with one header and footer, on Reign and a block theme [10618363608]",
+        "The seller's level badge matches the service and vendor cards"
+      ],
+      "agrees_with": [
+        {
+          "screen": "public.vendors-directory",
+          "about": "seller level badge"
+        },
+        {
+          "screen": "dashboard.portfolio",
+          "about": "portfolio preview"
+        }
+      ]
+    },
+    {
+      "id": "public.buyer-requests",
+      "area": "public",
+      "title": "Buyer requests archive/single",
+      "path": "/buyer-request/ and /buyer-request/<slug>/",
+      "roles": [
+        "(logged out)",
+        "subscriber",
+        "wpss_vendor"
+      ],
+      "routes": [],
+      "admin_pages": [],
+      "files": [
+        "src/Frontend/BuyerRequestArchiveView.php",
+        "templates/archive-request.php",
+        "templates/single-request.php",
+        "templates/content-request-card.php"
+      ],
+      "symbols": [
+        "WPSellServices\\Frontend\\BuyerRequestArchiveView"
+      ],
+      "flows": [
+        "F08"
+      ],
+      "checks": [
+        "empty",
+        "error",
+        "denied",
+        "2000-rows",
+        "390",
+        "rtl",
+        "dark",
+        "a11y"
+      ],
+      "verified": {
+        "commit": "7ff9e810",
+        "date": "2026-12-18"
+      },
+      "expects": [
+        "Budget and details readable at 1280 and 390; the proposal form shows only to a vendor while the request is open",
+        "A hired request says it no longer takes proposals; a visitor is asked to sign in to see attachments"
+      ]
+    },
+    {
+      "id": "public.cart",
+      "area": "public",
+      "title": "Service cart",
+      "path": "/service-cart/ (page wpss_pages[cart])",
+      "roles": [
+        "subscriber"
+      ],
+      "routes": [
+        "/wpss/v1/cart/add",
+        "/wpss/v1/cart",
+        "/wpss/v1/cart/(?P<item_key>[a-z0-9]+)",
+        "/wpss/v1/cart/checkout"
+      ],
+      "admin_pages": [],
+      "files": [
+        "templates/cart/cart.php",
+        "src/Checkout/ServiceCart.php"
+      ],
+      "symbols": [
+        "WPSellServices\\Checkout\\ServiceCart"
+      ],
+      "flows": [
+        "F02"
+      ],
+      "checks": [
+        "empty",
+        "error",
+        "denied",
+        "390",
+        "rtl",
+        "dark",
+        "a11y"
+      ],
+      "verified": {
+        "commit": "2949579d",
+        "date": "2026-12-18"
+      },
+      "expects": [
+        "Removing a service takes it out of the cart at once; with two or more services the checkout lists each one, and on a phone the order summary sits under the items",
+        "Removing one service updates the Order summary count and total at once, without a reload [10619259609]"
+      ]
+    },
+    {
+      "id": "public.checkout",
+      "area": "public",
+      "title": "Checkout",
+      "path": "/service-checkout/<service_id>/ and /service-checkout/pay/<order_id>/",
+      "roles": [
+        "subscriber"
+      ],
+      "routes": [
+        "/wpss/v1/payments/quote",
+        "/wpss/v1/payments/confirm",
+        "/wpss/v1/payments/methods",
+        "/wpss/v1/payments/create-intent",
+        "/wpss/v1/payments/stripe/confirm",
+        "/wpss/v1/payments/paypal/capture",
+        "/wpss/v1/payments/razorpay/verify",
+        "/wpss/v1/payments/(?P<order_id>[\\d]+)/status",
+        "/wpss/v1/payments/stripe/create-intent",
+        "/wpss/v1/payments/paypal/create-order",
+        "/wpss/v1/payments/razorpay/create-order",
+        "/wpss/v1/payments/offline/submit"
+      ],
+      "admin_pages": [],
+      "files": [
+        "templates/checkout/summary.php",
+        "templates/checkout/payment-methods.php",
+        "src/Integrations/Standalone/StandaloneCheckoutProvider.php",
+        "src/Checkout/CheckoutIntentService.php",
+        "assets/js/checkout.js"
+      ],
+      "symbols": [
+        "WPSellServices\\Integrations\\Standalone\\StandaloneCheckoutProvider",
+        "WPSellServices\\Checkout\\CheckoutIntentService"
+      ],
+      "flows": [
+        "F02",
+        "F03"
+      ],
+      "checks": [
+        "error",
+        "denied",
+        "390",
+        "rtl",
+        "dark",
+        "a11y"
+      ],
+      "verified": {
+        "commit": "2949579d",
+        "date": "2026-12-18"
+      },
+      "expects": [
+        "A service whose vendor is away cannot be ordered and says why",
+        "The browser tab names the checkout, never a blog post [10584751929]",
+        "The terms line under Place order is small muted text (13px) on Reign and on a block theme such as TT5 [10619259646]"
+      ]
+    },
+    {
+      "id": "public.order-view",
+      "area": "public",
+      "title": "Order view",
+      "path": "/dashboard/orders/<id>/ and /service-order/<id>/",
+      "roles": [
+        "subscriber",
+        "wpss_vendor"
+      ],
+      "routes": [
+        "/wpss/v1/orders/(?P<id>[\\d]+)",
+        "/wpss/v1/orders/(?P<id>[\\d]+)/messages",
+        "/wpss/v1/orders/(?P<id>[\\d]+)/deliverables",
+        "/wpss/v1/orders/(?P<id>[\\d]+)/files/(?P<file_id>[A-Za-z0-9\\-]+)",
+        "/wpss/v1/orders/(?P<id>[\\d]+)/(?P<action>start|deliver|complete|revision|cancel|dispute|hold|resume|accept-cancellation|reject-cancellation|retry-refund|assign-refund)",
+        "/wpss/v1/orders/(?P<id>[\\d]+)/sub-orders",
+        "/wpss/v1/orders/(?P<id>[\\d]+)/receipts",
+        "/wpss/v1/orders/(?P<id>[\\d]+)/timeline",
+        "/wpss/v1/orders/(?P<id>[\\d]+)/reorder",
+        "/wpss/v1/orders/(?P<id>[\\d]+)/pay",
+        "/wpss/v1/orders/(?P<id>[\\d]+)/billing",
+        "/wpss/v1/orders/(?P<order_id>[\\d]+)/review"
+      ],
+      "admin_pages": [],
+      "files": [
+        "templates/order/order-view.php",
+        "templates/order/deliveries.php",
+        "templates/order/cancellation.php",
+        "templates/order/timeline.php",
+        "templates/order/payment.php",
+        "src/Services/OrderService.php",
+        "templates/order/invoice.php",
+        "assets/css/invoice.css"
+      ],
+      "symbols": [
+        "WPSellServices\\Services\\OrderService"
+      ],
+      "flows": [
+        "F04",
+        "F05"
+      ],
+      "checks": [
+        "error",
+        "denied",
+        "2000-rows",
+        "390",
+        "rtl",
+        "dark",
+        "a11y"
+      ],
+      "verified": {
+        "commit": "2949579d",
+        "date": "2026-12-18"
+      },
+      "expects": [
+        "The invoice has a gap-free number with the prefix and the seller's tax number; a visitor cannot open it",
+        "Printed or saved as PDF in any colour scheme, every invoice label is dark on white [10618961899]",
+        "If the order is deleted while the page is open, the chat stops asking for messages after one refusal [10619259690]"
+      ],
+      "agrees_with": [
+        {
+          "screen": "admin.orders.detail",
+          "about": "order total and invoice number"
+        }
+      ]
+    },
+    {
+      "id": "public.order-requirements",
+      "area": "public",
+      "title": "Order requirements form",
+      "path": "/dashboard/orders/<id>/ (requirements step)",
+      "roles": [
+        "subscriber"
+      ],
+      "routes": [
+        "/wpss/v1/orders/(?P<id>[\\d]+)/requirements",
+        "/wpss/v1/orders/(?P<id>[\\d]+)/requirements/skip",
+        "/wpss/v1/orders/(?P<id>[\\d]+)/requirements/files/(?P<file_id>[\\d]+)"
+      ],
+      "admin_pages": [],
+      "files": [
+        "templates/order/requirements-form.php",
+        "assets/js/requirements-form.js",
+        "src/Services/RequirementsService.php"
+      ],
+      "symbols": [
+        "WPSellServices\\Services\\RequirementsService"
+      ],
+      "flows": [
+        "F04"
+      ],
+      "checks": [
+        "error",
+        "denied",
+        "390",
+        "rtl",
+        "dark",
+        "a11y"
+      ],
+      "verified": {
+        "commit": "73b82bef",
+        "date": "2026-12-18"
+      },
+      "expects": [
+        "The progress bar counts the answered questions (0, 1, 2 of 2); submitting saves the answers and the order moves to In progress"
+      ]
+    },
+    {
+      "id": "public.order-extras",
+      "area": "public",
+      "title": "Order milestones, extensions, tips",
+      "path": "/dashboard/orders/<id>/ (panels)",
+      "roles": [
+        "subscriber",
+        "wpss_vendor"
+      ],
+      "routes": [
+        "/wpss/v1/orders/(?P<order_id>[\\d]+)/extensions",
+        "/wpss/v1/orders/(?P<order_id>[\\d]+)/extension",
+        "/wpss/v1/extensions/(?P<id>[\\d]+)/decline",
+        "/wpss/v1/orders/(?P<order_id>[\\d]+)/milestones",
+        "/wpss/v1/milestones/(?P<id>[\\d]+)/pay",
+        "/wpss/v1/milestones/(?P<id>[\\d]+)/submit",
+        "/wpss/v1/milestones/(?P<id>[\\d]+)/approve",
+        "/wpss/v1/milestones/(?P<id>[\\d]+)/request-revision",
+        "/wpss/v1/milestones/(?P<id>[\\d]+)/decline",
+        "/wpss/v1/milestones/(?P<id>[\\d]+)",
+        "/wpss/v1/orders/(?P<order_id>[\\d]+)/tip"
+      ],
+      "admin_pages": [],
+      "files": [
+        "templates/order/milestone-view.php",
+        "templates/order/extension-view.php",
+        "templates/order/tip-view.php",
+        "src/Services/MilestoneService.php",
+        "src/Services/TippingService.php"
+      ],
+      "symbols": [
+        "WPSellServices\\Services\\MilestoneService",
+        "WPSellServices\\Services\\TippingService"
+      ],
+      "flows": [
+        "F12",
+        "F04"
+      ],
+      "checks": [
+        "error",
+        "denied",
+        "390",
+        "rtl",
+        "dark",
+        "a11y"
+      ],
+      "verified": {
+        "commit": "73b82bef",
+        "date": "2026-12-18"
+      },
+      "expects": [
+        "Order panels (deliveries, revisions, extras, timeline) show only what applies to that order and its role"
+      ]
+    },
+    {
+      "id": "public.account-pages",
+      "area": "public",
+      "title": "Login / register / become a vendor",
+      "path": "/login/, /create-account/, /become-a-vendor/",
+      "roles": [
+        "(logged out)"
+      ],
+      "routes": [],
+      "admin_pages": [],
+      "files": [
+        "src/Frontend/Shortcodes.php",
+        "src/Frontend/PublicSignup.php"
+      ],
+      "symbols": [
+        "WPSellServices\\Frontend\\PublicSignup",
+        "WPSellServices\\Frontend\\Shortcodes::login_form"
+      ],
+      "flows": [
+        "F01"
+      ],
+      "checks": [
+        "error",
+        "390",
+        "rtl",
+        "dark",
+        "a11y"
+      ],
+      "verified": {
+        "commit": "73b82bef",
+        "date": "2026-12-18"
+      },
+      "expects": [
+        "Sign in, create account and become a vendor each explain what the member gets and work at 390"
+      ]
+    },
+    {
+      "id": "block.service-grid",
+      "area": "block",
+      "title": "Block wpss/service-grid",
+      "path": "block editor / frontend render",
+      "roles": [
+        "editor",
+        "(logged out)"
+      ],
+      "routes": [
+        "/wpss/v1/services/grid"
+      ],
+      "admin_pages": [],
+      "files": [
+        "src/Blocks/ServiceGrid.php"
+      ],
+      "symbols": [
+        "WPSellServices\\Blocks\\ServiceGrid"
+      ],
+      "flows": [],
+      "checks": [
+        "empty",
+        "390",
+        "rtl",
+        "dark",
+        "a11y"
+      ],
+      "verified": {
+        "commit": "7ff9e810",
+        "date": "2026-12-18"
+      }
+    },
+    {
+      "id": "block.service-search",
+      "area": "block",
+      "title": "Block wpss/service-search",
+      "path": "block editor / frontend render",
+      "roles": [
+        "editor",
+        "(logged out)"
+      ],
+      "routes": [],
+      "admin_pages": [],
+      "files": [
+        "src/Blocks/ServiceSearch.php"
+      ],
+      "symbols": [
+        "WPSellServices\\Blocks\\ServiceSearch"
+      ],
+      "flows": [],
+      "checks": [
+        "empty",
+        "390",
+        "rtl",
+        "dark",
+        "a11y"
+      ],
+      "verified": {
+        "commit": "7ff9e810",
+        "date": "2026-12-18"
+      }
+    },
+    {
+      "id": "block.service-categories",
+      "area": "block",
+      "title": "Block wpss/service-categories",
+      "path": "block editor / frontend render",
+      "roles": [
+        "editor",
+        "(logged out)"
+      ],
+      "routes": [],
+      "admin_pages": [],
+      "files": [
+        "src/Blocks/ServiceCategories.php"
+      ],
+      "symbols": [
+        "WPSellServices\\Blocks\\ServiceCategories"
+      ],
+      "flows": [],
+      "checks": [
+        "empty",
+        "390",
+        "rtl",
+        "dark",
+        "a11y"
+      ],
+      "verified": {
+        "commit": "73b82bef",
+        "date": "2026-12-18"
+      },
+      "expects": [
+        "Each category shows its name and service count and opens that category's services",
+        "An empty category list shows a plain message, not a blank box"
+      ]
+    },
+    {
+      "id": "block.featured-services",
+      "area": "block",
+      "title": "Block wpss/featured-services",
+      "path": "block editor / frontend render",
+      "roles": [
+        "editor",
+        "(logged out)"
+      ],
+      "routes": [],
+      "admin_pages": [],
+      "files": [
+        "src/Blocks/FeaturedServices.php"
+      ],
+      "symbols": [
+        "WPSellServices\\Blocks\\FeaturedServices"
+      ],
+      "flows": [],
+      "checks": [
+        "empty",
+        "390",
+        "rtl",
+        "dark",
+        "a11y"
+      ],
+      "verified": {
+        "commit": "73b82bef",
+        "date": "2026-12-18"
+      },
+      "expects": [
+        "Shows the featured services as cards; with none featured it shows a clear empty note"
+      ]
+    },
+    {
+      "id": "block.seller-card",
+      "area": "block",
+      "title": "Block wpss/seller-card",
+      "path": "block editor / frontend render",
+      "roles": [
+        "editor",
+        "(logged out)"
+      ],
+      "routes": [],
+      "admin_pages": [],
+      "files": [
+        "src/Blocks/SellerCard.php"
+      ],
+      "symbols": [
+        "WPSellServices\\Blocks\\SellerCard"
+      ],
+      "flows": [],
+      "checks": [
+        "empty",
+        "390",
+        "rtl",
+        "dark",
+        "a11y"
+      ],
+      "verified": {
+        "commit": "7ff9e810",
+        "date": "2026-12-18"
+      },
+      "expects": [
+        "Shows the chosen vendor's avatar, bio, rating and services count, matching their profile"
+      ],
+      "agrees_with": [
+        {
+          "screen": "public.vendor-profile",
+          "about": "rating and services count"
+        }
+      ]
+    },
+    {
+      "id": "block.buyer-requests",
+      "area": "block",
+      "title": "Block wpss/buyer-requests",
+      "path": "block editor / frontend render",
+      "roles": [
+        "editor",
+        "(logged out)"
+      ],
+      "routes": [],
+      "admin_pages": [],
+      "files": [
+        "src/Blocks/BuyerRequests.php"
+      ],
+      "symbols": [
+        "WPSellServices\\Blocks\\BuyerRequests"
+      ],
+      "flows": [],
+      "checks": [
+        "empty",
+        "390",
+        "rtl",
+        "dark",
+        "a11y"
+      ],
+      "verified": {
+        "commit": "73b82bef",
+        "date": "2026-12-18"
+      },
+      "expects": [
+        "Open buyer requests list title, budget and deadline, newest first",
+        "A vendor can open a request and send an offer; a visitor is asked to log in"
+      ]
+    },
+    {
+      "id": "shortcode.wpss_services",
+      "area": "shortcode",
+      "title": "[wpss_services]",
+      "path": "any page",
+      "roles": [
+        "(logged out)",
+        "subscriber"
+      ],
+      "routes": [],
+      "admin_pages": [],
+      "files": [
+        "src/Frontend/Shortcodes.php"
+      ],
+      "symbols": [
+        "WPSellServices\\Frontend\\Shortcodes::services_grid"
+      ],
+      "flows": [],
+      "checks": [
+        "empty",
+        "390",
+        "rtl",
+        "dark",
+        "a11y"
+      ],
+      "verified": {
+        "commit": "73b82bef",
+        "date": "2026-12-18"
+      },
+      "expects": [
+        "Prints the service grid with the same cards as the Services page"
+      ]
+    },
+    {
+      "id": "shortcode.wpss_service_search",
+      "area": "shortcode",
+      "title": "[wpss_service_search]",
+      "path": "any page",
+      "roles": [
+        "(logged out)",
+        "subscriber"
+      ],
+      "routes": [],
+      "admin_pages": [],
+      "files": [
+        "src/Frontend/Shortcodes.php"
+      ],
+      "symbols": [
+        "WPSellServices\\Frontend\\Shortcodes::service_search"
+      ],
+      "flows": [],
+      "checks": [
+        "empty",
+        "390",
+        "rtl",
+        "dark",
+        "a11y"
+      ],
+      "verified": {
+        "commit": "73b82bef",
+        "date": "2026-12-18"
+      },
+      "expects": [
+        "A search box with a category filter that opens the Services page with the results"
+      ]
+    },
+    {
+      "id": "shortcode.wpss_featured_services",
+      "area": "shortcode",
+      "title": "[wpss_featured_services]",
+      "path": "any page",
+      "roles": [
+        "(logged out)",
+        "subscriber"
+      ],
+      "routes": [],
+      "admin_pages": [],
+      "files": [
+        "src/Frontend/Shortcodes.php"
+      ],
+      "symbols": [
+        "WPSellServices\\Frontend\\Shortcodes::featured_services"
+      ],
+      "flows": [],
+      "checks": [
+        "empty",
+        "390",
+        "rtl",
+        "dark",
+        "a11y"
+      ],
+      "verified": {
+        "commit": "73b82bef",
+        "date": "2026-12-18"
+      },
+      "expects": [
+        "Prints the featured services, the same as the block"
+      ]
+    },
+    {
+      "id": "shortcode.wpss_service_categories",
+      "area": "shortcode",
+      "title": "[wpss_service_categories]",
+      "path": "any page",
+      "roles": [
+        "(logged out)",
+        "subscriber"
+      ],
+      "routes": [],
+      "admin_pages": [],
+      "files": [
+        "src/Frontend/Shortcodes.php"
+      ],
+      "symbols": [
+        "WPSellServices\\Frontend\\Shortcodes::service_categories"
+      ],
+      "flows": [],
+      "checks": [
+        "empty",
+        "390",
+        "rtl",
+        "dark",
+        "a11y"
+      ],
+      "verified": {
+        "commit": "73b82bef",
+        "date": "2026-12-18"
+      },
+      "expects": [
+        "Lists categories with their service counts, each linking to its services"
+      ]
+    },
+    {
+      "id": "shortcode.wpss_vendors",
+      "area": "shortcode",
+      "title": "[wpss_vendors]",
+      "path": "any page",
+      "roles": [
+        "(logged out)",
+        "subscriber"
+      ],
+      "routes": [],
+      "admin_pages": [],
+      "files": [
+        "src/Frontend/Shortcodes.php"
+      ],
+      "symbols": [
+        "WPSellServices\\Frontend\\Shortcodes::vendors_grid"
+      ],
+      "flows": [],
+      "checks": [
+        "empty",
+        "390",
+        "rtl",
+        "dark",
+        "a11y"
+      ],
+      "verified": {
+        "commit": "73b82bef",
+        "date": "2026-12-18"
+      },
+      "expects": [
+        "Prints the vendors directory with sort and filters, the same as the Vendors page"
+      ]
+    },
+    {
+      "id": "shortcode.wpss_vendor_profile",
+      "area": "shortcode",
+      "title": "[wpss_vendor_profile]",
+      "path": "any page",
+      "roles": [
+        "(logged out)",
+        "subscriber"
+      ],
+      "routes": [],
+      "admin_pages": [],
+      "files": [
+        "src/Frontend/Shortcodes.php"
+      ],
+      "symbols": [
+        "WPSellServices\\Frontend\\Shortcodes::vendor_profile"
+      ],
+      "flows": [],
+      "checks": [
+        "empty",
+        "390",
+        "rtl",
+        "dark",
+        "a11y"
+      ],
+      "verified": {
+        "commit": "73b82bef",
+        "date": "2026-12-18"
+      },
+      "expects": [
+        "Inside a page it shows the profile body only: one document, the page's own header [10618432637]"
+      ]
+    },
+    {
+      "id": "shortcode.wpss_top_vendors",
+      "area": "shortcode",
+      "title": "[wpss_top_vendors]",
+      "path": "any page",
+      "roles": [
+        "(logged out)",
+        "subscriber"
+      ],
+      "routes": [],
+      "admin_pages": [],
+      "files": [
+        "src/Frontend/Shortcodes.php"
+      ],
+      "symbols": [
+        "WPSellServices\\Frontend\\Shortcodes::top_vendors"
+      ],
+      "flows": [],
+      "checks": [
+        "empty",
+        "390",
+        "rtl",
+        "dark",
+        "a11y"
+      ],
+      "verified": {
+        "commit": "73b82bef",
+        "date": "2026-12-18"
+      },
+      "expects": [
+        "Lists top vendors with rating and orders, each linking to their profile"
+      ]
+    },
+    {
+      "id": "shortcode.wpss_seller_card",
+      "area": "shortcode",
+      "title": "[wpss_seller_card]",
+      "path": "any page",
+      "roles": [
+        "(logged out)",
+        "subscriber"
+      ],
+      "routes": [],
+      "admin_pages": [],
+      "files": [
+        "src/Frontend/Shortcodes.php"
+      ],
+      "symbols": [
+        "WPSellServices\\Frontend\\Shortcodes::seller_card"
+      ],
+      "flows": [],
+      "checks": [
+        "empty",
+        "390",
+        "rtl",
+        "dark",
+        "a11y"
+      ],
+      "verified": {
+        "commit": "73b82bef",
+        "date": "2026-12-18"
+      },
+      "expects": [
+        "user_id picks the vendor; with no id it shows the author or signed-in member, and prints nothing for a visitor"
+      ]
+    },
+    {
+      "id": "shortcode.wpss_buyer_requests",
+      "area": "shortcode",
+      "title": "[wpss_buyer_requests]",
+      "path": "any page",
+      "roles": [
+        "(logged out)",
+        "subscriber"
+      ],
+      "routes": [],
+      "admin_pages": [],
+      "files": [
+        "src/Frontend/Shortcodes.php"
+      ],
+      "symbols": [
+        "WPSellServices\\Frontend\\Shortcodes::buyer_requests"
+      ],
+      "flows": [],
+      "checks": [
+        "empty",
+        "390",
+        "rtl",
+        "dark",
+        "a11y"
+      ],
+      "verified": {
+        "commit": "73b82bef",
+        "date": "2026-12-18"
+      },
+      "expects": [
+        "Lists open buyer requests with budget and age; each opens the request"
+      ]
+    },
+    {
+      "id": "shortcode.wpss_post_request",
+      "area": "shortcode",
+      "title": "[wpss_post_request]",
+      "path": "any page",
+      "roles": [
+        "(logged out)",
+        "subscriber"
+      ],
+      "routes": [],
+      "admin_pages": [],
+      "files": [
+        "src/Frontend/Shortcodes.php"
+      ],
+      "symbols": [
+        "WPSellServices\\Frontend\\Shortcodes::post_request_form"
+      ],
+      "flows": [],
+      "checks": [
+        "empty",
+        "390",
+        "rtl",
+        "dark",
+        "a11y"
+      ],
+      "verified": {
+        "commit": "73b82bef",
+        "date": "2026-12-18"
+      },
+      "expects": [
+        "The page keeps its own title; the form posts a request for a signed-in buyer and asks a visitor to sign in [10618706824]"
+      ]
+    },
+    {
+      "id": "shortcode.wpss_my_orders",
+      "area": "shortcode",
+      "title": "[wpss_my_orders]",
+      "path": "any page",
+      "roles": [
+        "(logged out)",
+        "subscriber"
+      ],
+      "routes": [],
+      "admin_pages": [],
+      "files": [
+        "src/Frontend/Shortcodes.php"
+      ],
+      "symbols": [
+        "WPSellServices\\Frontend\\Shortcodes::my_orders"
+      ],
+      "flows": [],
+      "checks": [
+        "empty",
+        "390",
+        "rtl",
+        "dark",
+        "a11y"
+      ],
+      "verified": {
+        "commit": "73b82bef",
+        "date": "2026-12-18"
+      },
+      "expects": [
+        "A buyer's orders table, or 'No orders yet' with what to do next; a visitor is asked to sign in"
+      ]
+    },
+    {
+      "id": "shortcode.wpss_order_details",
+      "area": "shortcode",
+      "title": "[wpss_order_details]",
+      "path": "any page",
+      "roles": [
+        "(logged out)",
+        "subscriber"
+      ],
+      "routes": [],
+      "admin_pages": [],
+      "files": [
+        "src/Frontend/Shortcodes.php"
+      ],
+      "symbols": [
+        "WPSellServices\\Frontend\\Shortcodes::order_details"
+      ],
+      "flows": [],
+      "checks": [
+        "empty",
+        "390",
+        "rtl",
+        "dark",
+        "a11y"
+      ],
+      "verified": {
+        "commit": "73b82bef",
+        "date": "2026-12-18"
+      },
+      "expects": [
+        "No order, an unknown order or someone else's order each say so and offer View your orders [10618345336, 10618432637]"
+      ]
+    },
+    {
+      "id": "shortcode.wpss_vendor_registration",
+      "area": "shortcode",
+      "title": "[wpss_vendor_registration]",
+      "path": "any page",
+      "roles": [
+        "(logged out)",
+        "subscriber"
+      ],
+      "routes": [],
+      "admin_pages": [],
+      "files": [
+        "src/Frontend/Shortcodes.php"
+      ],
+      "symbols": [
+        "WPSellServices\\Frontend\\Shortcodes::vendor_registration"
+      ],
+      "flows": [],
+      "checks": [
+        "empty",
+        "390",
+        "rtl",
+        "dark",
+        "a11y"
+      ],
+      "verified": {
+        "commit": "73b82bef",
+        "date": "2026-12-18"
+      },
+      "expects": [
+        "A visitor or buyer sees how to start selling; an existing vendor is told they're already a vendor and pointed to their dashboard"
+      ]
+    },
+    {
+      "id": "shortcode.wpss_login",
+      "area": "shortcode",
+      "title": "[wpss_login]",
+      "path": "any page",
+      "roles": [
+        "(logged out)",
+        "subscriber"
+      ],
+      "routes": [],
+      "admin_pages": [],
+      "files": [
+        "src/Frontend/Shortcodes.php"
+      ],
+      "symbols": [
+        "WPSellServices\\Frontend\\Shortcodes::login_form"
+      ],
+      "flows": [],
+      "checks": [
+        "empty",
+        "390",
+        "rtl",
+        "dark",
+        "a11y"
+      ],
+      "verified": {
+        "commit": "73b82bef",
+        "date": "2026-12-18"
+      },
+      "expects": [
+        "The sign-in form; a signed-in member is told so and offered the dashboard"
+      ]
+    },
+    {
+      "id": "shortcode.wpss_register",
+      "area": "shortcode",
+      "title": "[wpss_register]",
+      "path": "any page",
+      "roles": [
+        "(logged out)",
+        "subscriber"
+      ],
+      "routes": [],
+      "admin_pages": [],
+      "files": [
+        "src/Frontend/Shortcodes.php"
+      ],
+      "symbols": [
+        "WPSellServices\\Frontend\\Shortcodes::register_form"
+      ],
+      "flows": [],
+      "checks": [
+        "empty",
+        "390",
+        "rtl",
+        "dark",
+        "a11y"
+      ],
+      "verified": {
+        "commit": "73b82bef",
+        "date": "2026-12-18"
+      },
+      "expects": [
+        "The create-account form; a signed-in member is told so and offered the dashboard"
+      ]
+    },
+    {
+      "id": "shortcode.wpss_cart",
+      "area": "shortcode",
+      "title": "[wpss_cart]",
+      "path": "any page",
+      "roles": [
+        "(logged out)",
+        "subscriber"
+      ],
+      "routes": [],
+      "admin_pages": [],
+      "files": [
+        "src/Frontend/Shortcodes.php"
+      ],
+      "symbols": [
+        "WPSellServices\\Frontend\\Shortcodes::cart_page"
+      ],
+      "flows": [],
+      "checks": [
+        "empty",
+        "390",
+        "rtl",
+        "dark",
+        "a11y"
+      ],
+      "verified": {
+        "commit": "73b82bef",
+        "date": "2026-12-18"
+      },
+      "expects": [
+        "The buyer's cart with each service and vendor; a visitor is asked to sign in and told the cart is saved to their account"
+      ]
+    },
+    {
+      "id": "shortcode.wpss_service_wizard",
+      "area": "shortcode",
+      "title": "[wpss_service_wizard]",
+      "path": "any page",
+      "roles": [
+        "(logged out)",
+        "subscriber"
+      ],
+      "routes": [],
+      "admin_pages": [],
+      "files": [
+        "src/Frontend/ServiceWizard.php"
+      ],
+      "symbols": [
+        "WPSellServices\\Frontend\\ServiceWizard::render_wizard"
+      ],
+      "flows": [],
+      "checks": [
+        "empty",
+        "390",
+        "rtl",
+        "dark",
+        "a11y"
+      ],
+      "verified": {
+        "commit": "73b82bef",
+        "date": "2026-12-18"
+      },
+      "expects": [
+        "On a block theme the title and description checks tick and the error box shows and hides [10618363608]"
+      ]
+    },
+    {
+      "id": "shortcode.wpss_dashboard",
+      "area": "shortcode",
+      "title": "[wpss_dashboard]",
+      "path": "any page",
+      "roles": [
+        "(logged out)",
+        "subscriber"
+      ],
+      "routes": [],
+      "admin_pages": [],
+      "files": [
+        "src/Frontend/UnifiedDashboard.php"
+      ],
+      "symbols": [
+        "WPSellServices\\Frontend\\UnifiedDashboard::render"
+      ],
+      "flows": [],
+      "checks": [
+        "empty",
+        "390",
+        "rtl",
+        "dark",
+        "a11y"
+      ],
+      "verified": {
+        "commit": "e6a3e78b",
+        "date": "2026-12-18"
+      },
+      "expects": [
+        "Renders the member dashboard inside the page, tab named for the section"
+      ]
+    },
+    {
+      "id": "shortcode.wpss_checkout",
+      "area": "shortcode",
+      "title": "[wpss_checkout]",
+      "path": "any page",
+      "roles": [
+        "(logged out)",
+        "subscriber"
+      ],
+      "routes": [],
+      "admin_pages": [],
+      "files": [
+        "src/Integrations/Standalone/StandaloneCheckoutProvider.php"
+      ],
+      "symbols": [
+        "WPSellServices\\Integrations\\Standalone\\StandaloneCheckoutProvider::render_checkout_shortcode"
+      ],
+      "flows": [],
+      "checks": [
+        "empty",
+        "390",
+        "rtl",
+        "dark",
+        "a11y"
+      ],
+      "verified": {
+        "commit": "73b82bef",
+        "date": "2026-12-18"
+      },
+      "expects": [
+        "The browser tab and a shared link show the owner's checkout page title, never a blog post's [10584751929]",
+        "One Checkout heading, the service with its seller, and a total that equals what the buyer is charged",
+        "A package the service does not have says Invalid package, with no order form",
+        "Search engines are told noindex: a checkout is not a landing page"
+      ],
+      "agrees_with": [
+        {
+          "screen": "public.checkout",
+          "about": "the same checkout, reached by /service-checkout/{id}/"
+        },
+        {
+          "screen": "public.service-single",
+          "about": "package price and service title"
+        }
+      ]
+    },
+    {
+      "id": "shortcode.wpss_account",
+      "area": "shortcode",
+      "title": "[wpss_account]",
+      "path": "any page",
+      "roles": [
+        "(logged out)",
+        "subscriber"
+      ],
+      "routes": [],
+      "admin_pages": [],
+      "files": [
+        "src/Integrations/Standalone/StandaloneAccountProvider.php"
+      ],
+      "symbols": [
+        "WPSellServices\\Integrations\\Standalone\\StandaloneAccountProvider::render_account_shortcode"
+      ],
+      "flows": [],
+      "checks": [
+        "empty",
+        "390",
+        "rtl",
+        "dark",
+        "a11y"
+      ],
+      "verified": {
+        "commit": "7ff9e810",
+        "date": "2026-12-18"
+      }
+    },
+    {
+      "id": "shortcode.wpss_currency_switcher",
+      "area": "shortcode",
+      "title": "[wpss_currency_switcher] (Pro)",
+      "path": "any page",
+      "roles": [
+        "(logged out)",
+        "subscriber"
+      ],
+      "routes": [],
+      "admin_pages": [],
+      "files": [
+        "../wp-sell-services-pro/src/Currency/DisplayCurrencyManager.php"
+      ],
+      "symbols": [
+        "WPSellServicesPro\\Currency\\DisplayCurrencyManager::render_switcher"
+      ],
+      "flows": [],
+      "checks": [
+        "390",
+        "rtl",
+        "dark",
+        "a11y"
+      ],
+      "verified": {
+        "commit": "7ff9e810",
+        "date": "2026-12-18"
+      },
+      "requires": "display_currency module"
+    }
+  ]
+}

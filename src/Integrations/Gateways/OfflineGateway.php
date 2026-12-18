@@ -48,6 +48,13 @@ class OfflineGateway extends AbstractPaymentGateway {
 	public const GENERATED_MULTI_PREFIX = 'offline_multi_';
 
 	/**
+	 * Transaction id of an order paid by an approved payment proof: this prefix and the receipt id.
+	 *
+	 * @since 2.1.0
+	 */
+	public const RECEIPT_TRANSACTION_PREFIX = 'offline-receipt-';
+
+	/**
 	 * Whether a transaction ID was made up by the plugin rather than typed by the owner.
 	 *
 	 * The buyer only ever sees an ID someone entered; every reader asks here.
@@ -60,7 +67,7 @@ class OfflineGateway extends AbstractPaymentGateway {
 	public static function is_generated_transaction_id( string $transaction_id ): bool {
 		// Offline's own ids, and the references the EDD and FluentCart rails and the test gateway stamp
 		// when no gateway has issued anything: none of them is a payment reference a buyer can quote.
-		foreach ( array( self::GENERATED_TRANSACTION_PREFIX, self::GENERATED_MULTI_PREFIX, 'edd_', 'fluentcart_', 'test_' ) as $prefix ) {
+		foreach ( array( self::GENERATED_TRANSACTION_PREFIX, self::GENERATED_MULTI_PREFIX, self::RECEIPT_TRANSACTION_PREFIX, 'edd_', 'fluentcart_', 'test_' ) as $prefix ) {
 			if ( 0 === strpos( $transaction_id, $prefix ) ) {
 				return true;
 			}
@@ -69,6 +76,33 @@ class OfflineGateway extends AbstractPaymentGateway {
 		return false;
 	}
 
+	/**
+	 * The payment reference to show a buyer or an owner for an order, or '' when there is none worth quoting.
+	 *
+	 * An order paid by an approved payment proof shows the reference the buyer typed with it (the one on
+	 * their bank statement), not our internal receipt id (Basecamp 10617926774). The transaction id itself
+	 * stays internal: refund and chargeback lookups match on it, so it never takes a buyer-typed value.
+	 *
+	 * @since 2.1.0
+	 *
+	 * @param object $order Order.
+	 * @return string
+	 */
+	public static function payment_reference( object $order ): string {
+		$id = (string) ( $order->transaction_id ?? '' );
+
+		if ( str_starts_with( $id, self::RECEIPT_TRANSACTION_PREFIX ) ) {
+			$receipt_id = (int) substr( $id, strlen( self::RECEIPT_TRANSACTION_PREFIX ) );
+			foreach ( ( new \WPSellServices\Services\PaymentReceiptService() )->get_for_order( (int) $order->id ) as $receipt ) {
+				if ( (int) $receipt->id === $receipt_id ) {
+					return trim( (string) ( $receipt->note ?? '' ) );
+				}
+			}
+			return '';
+		}
+
+		return '' === $id || self::is_generated_transaction_id( $id ) ? '' : $id;
+	}
 
 	/**
 	 * Gateway ID.
@@ -308,14 +342,7 @@ class OfflineGateway extends AbstractPaymentGateway {
 				'instructions' => $method['instructions'],
 			);
 
-			global $wpdb;
-
-			// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
-			$wpdb->update(
-				$wpdb->prefix . 'wpss_orders',
-				array( 'meta' => wp_json_encode( $meta ) ),
-				array( 'id' => $order_id )
-			);
+			\WPSellServices\Services\OrderService::write_meta_keys( $order_id, array( 'offline_method' => $meta['offline_method'] ) );
 
 			return;
 		}
@@ -671,7 +698,7 @@ class OfflineGateway extends AbstractPaymentGateway {
 		// Multi-service checkout: create one order per cart item. An existing order (pay_order) comes first.
 		if ( ! $request['pay_order'] && $request['is_multi_checkout'] ) {
 			$customer_id = get_current_user_id();
-			$order_ids   = $this->open_pending_cart_orders( $customer_id );
+			$order_ids   = $this->open_pending_cart_orders( $customer_id, $request['expected_total'] );
 
 			if ( is_wp_error( $order_ids ) ) {
 				wp_send_json_error( array( 'message' => $order_ids->get_error_message() ) );
@@ -896,7 +923,11 @@ class OfflineGateway extends AbstractPaymentGateway {
 						<p><?php esc_html_e( 'Paid by bank transfer or another offline method? Upload your receipt and we will confirm your order once it is checked.', 'wp-sell-services' ); ?></p>
 					<?php endif; ?>
 
-					<form id="wpss-receipt-form" enctype="multipart/form-data">
+					<?php self::enqueue_receipt_script(); ?>
+					<form id="wpss-receipt-form" enctype="multipart/form-data"
+						data-rest-url="<?php echo esc_url( rest_url( 'wpss/v1/orders/' ) ); ?>"
+						data-nonce="<?php echo esc_attr( wp_create_nonce( 'wp_rest' ) ); ?>"
+						data-error="<?php esc_attr_e( 'Could not send that receipt.', 'wp-sell-services' ); ?>">
 						<?php wp_nonce_field( 'wpss_submit_receipt', 'wpss_receipt_nonce' ); ?>
 						<input type="hidden" name="order_id" value="<?php echo esc_attr( (string) $order->id ); ?>">
 						<div class="wpss-form-group">
@@ -910,29 +941,6 @@ class OfflineGateway extends AbstractPaymentGateway {
 						<button type="submit" class="wpss-btn wpss-btn--primary"><?php esc_html_e( 'Send receipt', 'wp-sell-services' ); ?></button>
 					</form>
 
-					<script>
-					jQuery(function($){
-						$('#wpss-receipt-form').on('submit', function(e){
-							e.preventDefault();
-							var $f = $(this), $b = $f.find('button[type="submit"]');
-							$b.prop('disabled', true);
-							$.ajax({
-								url: '<?php echo esc_url_raw( rest_url( 'wpss/v1/orders/' ) ); ?>' + $f.find('[name="order_id"]').val() + '/receipts',
-								method: 'POST',
-								data: new FormData(this),
-								processData: false,
-								contentType: false,
-								beforeSend: function(xhr){ xhr.setRequestHeader('X-WP-Nonce', '<?php echo esc_js( wp_create_nonce( 'wp_rest' ) ); ?>'); },
-								success: function(){ location.reload(); },
-								error: function(xhr){
-									var m = (xhr.responseJSON && xhr.responseJSON.message) || '<?php echo esc_js( __( 'Could not send that receipt.', 'wp-sell-services' ) ); ?>';
-									if (window.wpssToast) { wpssToast(m, 'error'); } else { alert(m); }
-									$b.prop('disabled', false);
-								}
-							});
-						});
-					});
-					</script>
 				<?php endif; ?>
 			</div>
 		</section>
@@ -997,6 +1005,10 @@ class OfflineGateway extends AbstractPaymentGateway {
 		} else {
 			$paid_ts = $paid_on ? (int) strtotime( (string) $paid_on ) : 0;
 		}
+		// Print-only rules and the Print button handler.
+		wpss_register_design_system();
+		wpss_enqueue_style( 'wpss-offline-receipt', 'assets/css/offline-receipt.css' );
+		self::enqueue_receipt_script();
 		?>
 		<section class="wpss-order-section wpss-payment-receipt" id="wpss-payment-receipt">
 			<div class="wpss-order-section__header">
@@ -1009,34 +1021,35 @@ class OfflineGateway extends AbstractPaymentGateway {
 				</button>
 			</div>
 			<div class="wpss-order-section__body">
-				<table class="wpss-receipt-table" style="width:100%;border-collapse:collapse;">
+				<table class="wpss-receipt-table">
 					<tbody>
 						<tr>
-							<th style="text-align:left;padding:6px 0;"><?php esc_html_e( 'Receipt for', 'wp-sell-services' ); ?></th>
-							<td style="text-align:right;"><?php echo esc_html( wpss_get_platform_name() ); ?></td>
+							<th><?php esc_html_e( 'Receipt for', 'wp-sell-services' ); ?></th>
+							<td><?php echo esc_html( wpss_get_platform_name() ); ?></td>
 						</tr>
 						<tr>
-							<th style="text-align:left;padding:6px 0;"><?php esc_html_e( 'Order', 'wp-sell-services' ); ?></th>
-							<td style="text-align:right;">#<?php echo esc_html( (string) $order->order_number ); ?></td>
+							<th><?php esc_html_e( 'Order', 'wp-sell-services' ); ?></th>
+							<td>#<?php echo esc_html( (string) $order->order_number ); ?></td>
 						</tr>
 						<tr>
-							<th style="text-align:left;padding:6px 0;"><?php esc_html_e( 'Amount paid', 'wp-sell-services' ); ?></th>
-							<td style="text-align:right;"><?php echo esc_html( wpss_format_price( (float) $order->total, (string) $order->currency ) ); ?></td>
+							<th><?php esc_html_e( 'Amount paid', 'wp-sell-services' ); ?></th>
+							<td><?php echo esc_html( wpss_format_price( (float) $order->total, (string) $order->currency ) ); ?></td>
 						</tr>
 						<tr>
-							<th style="text-align:left;padding:6px 0;"><?php esc_html_e( 'Method', 'wp-sell-services' ); ?></th>
-							<td style="text-align:right;"><?php esc_html_e( 'Offline payment', 'wp-sell-services' ); ?></td>
+							<th><?php esc_html_e( 'Method', 'wp-sell-services' ); ?></th>
+							<td><?php esc_html_e( 'Offline payment', 'wp-sell-services' ); ?></td>
 						</tr>
-						<?php if ( ! empty( $order->transaction_id ) && ! self::is_generated_transaction_id( (string) $order->transaction_id ) ) : ?>
+						<?php $wpss_reference = self::payment_reference( $order ); ?>
+						<?php if ( '' !== $wpss_reference ) : ?>
 							<tr>
-								<th style="text-align:left;padding:6px 0;"><?php esc_html_e( 'Reference', 'wp-sell-services' ); ?></th>
-								<td style="text-align:right;"><?php echo esc_html( (string) $order->transaction_id ); ?></td>
+								<th><?php esc_html_e( 'Payment reference', 'wp-sell-services' ); ?></th>
+								<td><?php echo esc_html( $wpss_reference ); ?></td>
 							</tr>
 						<?php endif; ?>
 						<?php if ( $paid_ts ) : ?>
 							<tr>
-								<th style="text-align:left;padding:6px 0;"><?php esc_html_e( 'Paid on', 'wp-sell-services' ); ?></th>
-								<td style="text-align:right;"><?php echo esc_html( wpss_date_label( $paid_ts ) ); ?></td>
+								<th><?php esc_html_e( 'Paid on', 'wp-sell-services' ); ?></th>
+								<td><?php echo esc_html( wpss_date_label( $paid_ts ) ); ?></td>
 							</tr>
 						<?php endif; ?>
 						<?php
@@ -1049,8 +1062,8 @@ class OfflineGateway extends AbstractPaymentGateway {
 						?>
 						<?php if ( $verified_ts ) : ?>
 							<tr>
-								<th style="text-align:left;padding:6px 0;"><?php esc_html_e( 'Verified on', 'wp-sell-services' ); ?></th>
-								<td style="text-align:right;"><?php echo esc_html( wpss_date_label( $verified_ts ) ); ?></td>
+								<th><?php esc_html_e( 'Verified on', 'wp-sell-services' ); ?></th>
+								<td><?php echo esc_html( wpss_date_label( $verified_ts ) ); ?></td>
 							</tr>
 						<?php endif; ?>
 					</tbody>
@@ -1058,20 +1071,21 @@ class OfflineGateway extends AbstractPaymentGateway {
 			</div>
 		</section>
 
-		<style>
-		@media print {
-			body * { visibility: hidden; }
-			#wpss-payment-receipt, #wpss-payment-receipt * { visibility: visible; }
-			#wpss-payment-receipt { position: absolute; left: 0; top: 0; width: 100%; }
-			.wpss-receipt-print { display: none !important; }
-		}
-		</style>
-		<script>
-		jQuery(function($){
-			$('.wpss-receipt-print').on('click', function(){ window.print(); });
-		});
-		</script>
 		<?php
+	}
+
+	/**
+	 * Enqueue the receipt script (proof-of-payment upload and the Print button).
+	 *
+	 * Called by each renderer, so it loads only where that markup renders.
+	 *
+	 * @since 2.1.0
+	 *
+	 * @return void
+	 */
+	private static function enqueue_receipt_script(): void {
+		\WPSellServices\Assets\ScriptRegistry::register_ui();
+		\WPSellServices\Assets\ScriptRegistry::enqueue( 'wpss-offline-receipt', 'assets/js/offline-receipt.js', array( 'jquery', \WPSellServices\Assets\ScriptRegistry::HANDLE_UI ) );
 	}
 
 	/**
@@ -1196,17 +1210,7 @@ class OfflineGateway extends AbstractPaymentGateway {
 		$fields = $this->get_settings_fields();
 		?>
 		<table class="form-table">
-			<?php foreach ( $fields as $key => $field ) : ?>
-				<tr>
-					<th scope="row"><?php echo esc_html( $field['label'] ); ?></th>
-					<td>
-						<?php $this->render_field( $key, $field ); ?>
-						<?php if ( ! empty( $field['description'] ) ) : ?>
-							<p class="description"><?php echo esc_html( $field['description'] ); ?></p>
-						<?php endif; ?>
-					</td>
-				</tr>
-			<?php endforeach; ?>
+			<?php $this->render_settings_rows( self::OPTION_NAME, $this->settings, $fields ); ?>
 		</table>
 
 		<?php $this->render_methods_editor(); ?>
@@ -1314,62 +1318,6 @@ class OfflineGateway extends AbstractPaymentGateway {
 			<?php endfor; ?>
 		</table>
 		<?php
-	}
-
-	/**
-	 * Render a settings field.
-	 *
-	 * @param string $key   Field key.
-	 * @param array  $field Field config.
-	 * @return void
-	 */
-	private function render_field( string $key, array $field ): void {
-		$value   = $this->settings[ $key ] ?? ( $field['default'] ?? '' );
-		$name    = self::OPTION_NAME . "[{$key}]";
-		$min_val = $field['min'] ?? '';
-		$max_val = $field['max'] ?? '';
-
-		switch ( $field['type'] ) {
-			case 'checkbox':
-				?>
-				<label>
-					<input type="checkbox" name="<?php echo esc_attr( $name ); ?>" value="1" <?php checked( $value, '1' ); ?>>
-					<?php echo esc_html( $field['label'] ); ?>
-				</label>
-				<?php
-				break;
-
-			case 'textarea':
-				?>
-				<textarea name="<?php echo esc_attr( $name ); ?>" rows="3" class="large-text"><?php echo esc_textarea( $value ); ?></textarea>
-				<?php
-				break;
-
-			case 'editor':
-				wp_editor(
-					$value,
-					'wpss_offline_instructions',
-					array(
-						'textarea_name' => $name,
-						'textarea_rows' => 8,
-						'media_buttons' => false,
-						'teeny'         => true,
-						'quicktags'     => true,
-					)
-				);
-				break;
-
-			case 'number':
-				?>
-				<input type="number" name="<?php echo esc_attr( $name ); ?>" value="<?php echo esc_attr( $value ); ?>" class="small-text" <?php echo '' !== $min_val ? 'min="' . esc_attr( $min_val ) . '"' : ''; ?> <?php echo '' !== $max_val ? 'max="' . esc_attr( $max_val ) . '"' : ''; ?>>
-				<?php
-				break;
-
-			default:
-				?>
-				<input type="text" name="<?php echo esc_attr( $name ); ?>" value="<?php echo esc_attr( $value ); ?>" class="regular-text">
-				<?php
-		}
 	}
 
 	/**

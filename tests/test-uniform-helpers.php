@@ -33,8 +33,8 @@ $source = (string) file_get_contents( WPSS_PLUGIN_DIR . 'src/Admin/Admin.php' );
 $check( 'no wpss_get_option() call double-prefixes its group', 0 === preg_match( "/wpss_get_option\(\s*'wpss_/", $source ) );
 
 // 10504407233: closing an unpaid sub-order drops the cached order counts.
-set_transient( 'wpss_order_aggregates', array( 'stale' => 1 ), 300 );
+wp_cache_set( 'order_aggregates', array( 'stale' => 1 ), 'wpss', 300 );
 do_action( 'wpss_unpaid_sub_order_closed', 0 );
-$check( 'closing an unpaid sub-order flushes the cached order aggregates', false === get_transient( 'wpss_order_aggregates' ) );
+$check( 'closing an unpaid sub-order flushes the cached order aggregates', false === wp_cache_get( 'order_aggregates', 'wpss' ) );
 
 echo $fails ? "{$fails} FAILED\n" : "All passed\n";

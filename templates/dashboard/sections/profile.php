@@ -7,7 +7,7 @@
  *
  * @package WPSellServices\Templates
  * @since   1.1.0
- * @version 2.0.0
+ * @version 2.1.0
  *
  * @var int            $user_id        Current user ID.
  * @var VendorService  $vendor_service Vendor service instance.
@@ -247,7 +247,7 @@ do_action( 'wpss_dashboard_section_before', 'profile', $user );
 						<input type="checkbox" name="vacation_mode" value="1" <?php checked( ! empty( $vendor_profile->vacation_mode ) ); ?>>
 						<span class="wpss-toggle__label"><?php esc_html_e( 'Vacation mode', 'wp-sell-services' ); ?></span>
 					</label>
-					<p class="wpss-form-hint"><?php esc_html_e( 'When enabled, your services will be hidden from search and buyers cannot place new orders.', 'wp-sell-services' ); ?></p>
+					<p class="wpss-form-hint"><?php esc_html_e( 'When enabled, your services are hidden from this marketplace\'s listings and search, and buyers cannot place new orders. Your pages stay listed on search engines.', 'wp-sell-services' ); ?></p>
 				</div>
 
 				<div class="wpss-form-row">

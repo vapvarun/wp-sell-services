@@ -51,12 +51,26 @@ $spy  = static function ( $sql ) use ( &$sums ) {
 	return $sql;
 };
 
-$run = static function ( array $rule ) use ( $repo, $order, $spy, &$sums ) {
-	$id = $repo->create( $rule );
-	$sums = 0;
+// The rules are stored switched off, so a real checkout on this shared site never meets them; this
+// request alone reads the one under test as active.
+$see = static function ( int $id ): callable {
+	$filter = static fn( string $sql ): string => false !== strpos( $sql, 'wpss_pro_commission_rules' ) ? str_replace( 'WHERE is_active = 1', 'WHERE ( is_active = 1 OR id = ' . $id . ' )', $sql ) : $sql;
+	add_filter( 'query', $filter );
+	wp_cache_set_last_changed( \WPSellServicesPro\TieredCommission\CommissionRuleRepository::CACHE_GROUP );
+	return static function () use ( $filter ): void {
+		remove_filter( 'query', $filter );
+		wp_cache_set_last_changed( \WPSellServicesPro\TieredCommission\CommissionRuleRepository::CACHE_GROUP );
+	};
+};
+
+$run = static function ( array $rule ) use ( $repo, $order, $spy, $see, &$sums ) {
+	$id     = $repo->create( $rule );
+	$unsee  = $see( (int) $id );
+	$sums   = 0;
 	add_filter( 'query', $spy );
 	$breakdown = CommissionService::compute_breakdown( 100.0, $order() );
 	remove_filter( 'query', $spy );
+	$unsee();
 	$repo->delete( $id );
 	return array( $breakdown, $sums, $id );
 };
@@ -64,7 +78,7 @@ $run = static function ( array $rule ) use ( $repo, $order, $spy, &$sums ) {
 $base = array(
 	'rule_type'  => 'volume',
 	'priority'   => -1000,
-	'is_active'  => 1,
+	'is_active'  => 0,
 	'conditions' => array( 'min_earnings' => 0.01 ),
 );
 
@@ -79,12 +93,14 @@ $check( 'its earnings were summed once too', 1 === $pct_sums, "{$pct_sums} queri
 
 // A second computation for the same order object matches afresh, not from a leftover.
 $id    = $repo->create( $base + array( 'name' => 'QA-TIER again', 'rate_type' => 'flat', 'rate' => 5 ) );
+$unsee = $see( (int) $id );
 $same  = $order();
 CommissionService::compute_breakdown( 100.0, $same );
 $sums = 0;
 add_filter( 'query', $spy );
 $again = CommissionService::compute_breakdown( 100.0, $same );
 remove_filter( 'query', $spy );
+$unsee();
 $repo->delete( $id );
 $check( 'a repeat computation re-checks the rules', 1 === $sums && abs( (float) $again['platform_fee'] - 5.0 ) < 0.001, "{$sums} queries, fee {$again['platform_fee']}" );
 

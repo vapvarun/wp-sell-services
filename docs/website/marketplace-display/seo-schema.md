@@ -42,6 +42,10 @@ Vendor profile pages include structured data with:
 - Job title or tagline
 - Average rating and review count
 
+Each vendor profile is its own page in search: its canonical link, social-share URL and title are the vendor's own, with or without Yoast SEO, Rank Math or All in One SEO. Your theme and page builder treat a profile as your Vendors page, so the header and footer you set there apply.
+
+The checkout of a single service (`/service-checkout/{id}/`) is your Service checkout page showing that service, so the browser tab, share preview, theme and SEO plugin all read that page. It is kept out of search (noindex), as a checkout is not a landing page. If you choose a different checkout or Vendors page, or set one of them as your front page, these addresses keep working without a Permalinks save.
+
 ### Category Pages
 
 Category archive pages include structured data that lists the services within them, helping Google understand the relationship between your categories and service listings.
@@ -86,7 +90,7 @@ You do not need to configure anything special -- the integration is automatic.
 
 ## XML Sitemap
 
-All published, active services are automatically included in the WordPress XML sitemap. This helps search engines discover and index your service listings. Paused or unpublished services are excluded.
+All published, active services are automatically included in the WordPress XML sitemap. This helps search engines discover and index your service listings. Paused or unpublished services are excluded, and so are the services of a vendor you have suspended, banned or rejected. Those service pages also ask search engines not to index them (noindex, follow) until the service or vendor is active again. The same rule applies through Yoast SEO and Rank Math. A vendor on vacation keeps their pages indexed and in the sitemap, so a short break costs no search ranking; buyers can read the page, but the order button stays off until the vendor is back.
 
 ---
 

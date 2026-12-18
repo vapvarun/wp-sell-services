@@ -247,11 +247,16 @@ function wpss_get_active_vendor_ids( int $limit = 0, int $offset = 0 ): array {
  * account, or while their member standing is suspended or banned. Buying is
  * refused for the same sellers by wpss_service_unavailable_reason().
  *
- * @since 1.9.1
+ * Search engines ask without the away sellers: a vacation hides the listing and
+ * the buy button, never the indexed page (owner, Basecamp 10618431983).
  *
+ * @since 1.9.1
+ * @since 2.1.0 $include_away.
+ *
+ * @param bool $include_away Include sellers on vacation. False for robots and sitemaps.
  * @return array<int> Vendor user IDs.
  */
-function wpss_get_unlisted_seller_ids(): array {
+function wpss_get_unlisted_seller_ids( bool $include_away = true ): array {
 	$repo  = new \WPSellServices\Database\Repositories\VendorProfileRepository();
 	$moved = get_users(
 		array(
@@ -261,7 +266,9 @@ function wpss_get_unlisted_seller_ids(): array {
 		)
 	);
 
-	return array_values( array_unique( array_merge( $repo->get_on_vacation_user_ids(), $repo->get_blocked_user_ids(), array_map( 'intval', $moved ) ) ) );
+	$away = $include_away ? $repo->get_on_vacation_user_ids() : array();
+
+	return array_values( array_unique( array_merge( $away, $repo->get_blocked_user_ids(), array_map( 'intval', $moved ) ) ) );
 }
 
 /**
@@ -1117,7 +1124,7 @@ function wpss_seller_level_note( int $vendor_id, string $tier, bool $with_next =
 		$missing  = array();
 		foreach ( (array) ( $progress['progress'] ?? array() ) as $key => $row ) {
 			if ( empty( $row['met'] ) && isset( $labels[ $key ] ) ) {
-				$required  = 'rating' === $key ? number_format_i18n( (float) $row['required'], 1 ) : (string) $row['required'];
+				$required  = 'rating' === $key ? number_format_i18n( (float) $row['required'], 1 ) : (string) $row['required']; // not-money: a star rating
 				$missing[] = $required . ( str_starts_with( $labels[ $key ], '%' ) ? '' : ' ' ) . $labels[ $key ];
 			}
 		}
@@ -1348,7 +1355,7 @@ function wpss_send_email_verification( int $user_id ): bool {
 	return wp_mail(
 		$user->user_email,
 		/* translators: %s: site name. */
-		sprintf( __( 'Confirm your email on %s', 'wp-sell-services' ), wp_specialchars_decode( get_bloginfo( 'name' ), ENT_QUOTES ) ),
+		sprintf( __( 'Confirm your email on %s', 'wp-sell-services' ), wp_specialchars_decode( get_bloginfo( 'name' ), ENT_QUOTES ) ), // decode-ok: plain-text email subject.
 		/* translators: 1: link. */
 		sprintf( __( "Please confirm your email address to start selling:\n\n%s\n\nIf you did not sign up, ignore this message.", 'wp-sell-services' ), $url )
 	);

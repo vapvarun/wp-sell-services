@@ -159,6 +159,9 @@ rather than hard-coding these numbers.
 | GET | `/orders/(?P<id>[\d]+)/receipts` |
 | GET | `/orders/(?P<id>[\d]+)/timeline` |
 | POST | `/orders/(?P<id>[\d]+)/pay` |
+| POST | `/orders/(?P<id>[\d]+)/reorder` |
+| PATCH | `/orders/(?P<id>[\d]+)/billing` |
+| GET | `/orders/tax-report` |
 
 Order transitions all go through **one** action route rather than a verb per
 transition. `(?P<action>…)` accepts exactly:
@@ -166,6 +169,7 @@ transition. `(?P<action>…)` accepts exactly:
 ```
 start | deliver | complete | revision | cancel | dispute
 hold | resume | accept-cancellation | reject-cancellation
+retry-refund | assign-refund
 ```
 
 > **Changed in 1.4.0:** `accept` and `reject` were removed. They had no
@@ -189,6 +193,33 @@ event history for one order -- status transitions, deliveries, revisions,
 milestone and extension events, and payment events -- as a single list. It is
 what an order-detail screen renders instead of stitching four endpoints
 together.
+
+Every order carries `tax`:
+- `amount`, `amount_minor`, `rate`, `label` and `included`: the tax inside `total`.
+- `lines`: what the order page shows. That is one row per tax (`GST (5%)`, `PST (7%)`), or for a sale charged no tax one zero row whose `note` says why ("Reverse charge: ...", "Tax exempt."). Each row has `label`, `rate`, `amount`, `amount_minor`, `refunded` and `note`.
+- `country` and `state`: where the sale was taxed.
+- `exemption`: `''`, `exempt` or `reverse_charge`.
+- `tax_number`: the buyer's tax number.
+- `refunded`: the tax handed back by refunds.
+- Administrators also get `vat_status` (`valid`, `invalid` or `not_verified`) and `vat_checked_at`: the EU VIES answer behind a reverse charge.
+
+### Invoices and the tax report (new in 2.1.0)
+
+**`PATCH /orders/{id}/billing`** corrects the buyer's details on an issued
+invoice: any of `billing_first_name`, `billing_last_name`, `billing_company`,
+`billing_address_1`, `billing_address_2`, `billing_city`, `billing_state`,
+`billing_postcode`, `billing_country`, `billing_gst` (tax number) and
+`billing_email`. The invoice is marked "Revised" with the date and the change is
+audit-logged. The amount, the tax and the status never change. Needs
+`manage_options` or `wpss_manage_orders`.
+
+**`GET /orders/tax-report?first=2026-10-01&last=2026-12-31`** returns the same
+figures as Sell Services > Tax report, for the days given in the site's
+timezone, both included. Administrators only, because it lists buyers' tax
+numbers. Totals are per currency, each as an amount and as an integer in minor
+units (`tax_minor`, `net_minor`, `refunded_tax_minor`, ...). Test sales
+(the Test gateway or a gateway's test mode) and sample orders are left out,
+as on invoices. A bad date answers 400.
 
 ### Paying an order or a phase
 
@@ -308,6 +339,7 @@ is `pending_approval`.
 | GET | `/vendors/(?P<id>[\d]+)/stats` |
 | POST | `/vendors/register` |
 | POST | `/vendors/(?P<id>[\d]+)/balance/write-off` |
+| POST | `/vendors/(?P<id>[\d]+)/status` (admin: `status` active, pending, suspended or rejected; optional `reason`) |
 
 ### Vendor levels
 
@@ -413,7 +445,10 @@ array says, new IDs are added, and `DELETE /media/{id}` on such a file answers
 | GET | `/payments/methods` |
 | POST | `/payments/create-intent` |
 | POST | `/payments/confirm` |
+| POST | `/payments/quote` (the checkout total for a billing `billing_country` / `billing_state`, with the tax line, the Pay labels and the country's state list; saves nothing; public, as checkout is) |
 | GET, POST | `/payments/settings` (admin only) |
+
+A payment request may send `expected_total`, the total the buyer was shown. When the server's price differs (the address or a rate changed) it refuses with `wpss_price_changed` (409) and the new total, before any money moves.
 
 These are the **standalone checkout** payment routes shipped in free. They serve
 every gateway, Pro's Razorpay included: pass `gateway` (`stripe`, `paypal`,
@@ -672,6 +707,10 @@ without persisting anything -- use it to explain a rate in your own UI.
 | GET, POST/PUT/PATCH, DELETE | `/subscription-plans/(?P<id>[\d]+)` |
 | GET | `/subscription-plans/my-subscription` |
 | POST, DELETE | `/subscription-plans/subscribe` |
+| POST | `/subscription-plans/keep` |
+| POST | `/subscription-plans/billing-portal` |
+
+A subscription in a response carries `next_plan_id`: the plan it becomes at `current_period_end`, or `0`. `POST /subscription-plans/subscribe` with a free plan while a Stripe-billed plan is live schedules that downgrade (Stripe `cancel_at_period_end`) and answers `200` with the subscription; it answers `502 wpss_downgrade_failed` if Stripe refuses, and nothing changes. `POST /subscription-plans/keep` takes back a cancel or a scheduled downgrade before the period ends: Stripe is told to keep billing (`cancel_at_period_end=false`), then `cancelled_at` and `next_plan_id` are cleared. It answers `400 wpss_keep_failed` when the plan is not ending and `502` if Stripe refuses, and nothing changes.
 
 ### Recurring services
 

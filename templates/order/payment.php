@@ -11,7 +11,7 @@
  *
  * @package WPSellServices
  * @since   1.8.0
- * @version 1.9.1
+ * @version 2.1.0
  *
  * @var \WPSellServices\Models\ServiceOrder $wpss_order The order.
  */
@@ -41,10 +41,11 @@ if ( $wpss_by_phase ) {
 		<span class="wpss-order-detail-item__value"><?php echo esc_html( wpss_datetime_label( $wpss_order->paid_at->getTimestamp() ) ); ?></span>
 	</div>
 <?php endif; ?>
-<?php // A reference the plugin made up when the owner typed none is not a transaction ID worth showing. ?>
-<?php if ( '' !== (string) $wpss_order->transaction_id && ! \WPSellServices\Integrations\Gateways\OfflineGateway::is_generated_transaction_id( (string) $wpss_order->transaction_id ) ) : ?>
+<?php // The buyer's own reference for a payment proof; an id the plugin made up is not worth showing. ?>
+<?php $wpss_reference = \WPSellServices\Integrations\Gateways\OfflineGateway::payment_reference( $wpss_order ); ?>
+<?php if ( '' !== $wpss_reference ) : ?>
 	<div class="wpss-order-detail-item">
-		<span class="wpss-order-detail-item__label"><?php esc_html_e( 'Transaction ID', 'wp-sell-services' ); ?></span>
-		<span class="wpss-order-detail-item__value wpss-order-detail-item__value--id"><?php echo esc_html( (string) $wpss_order->transaction_id ); ?></span>
+		<span class="wpss-order-detail-item__label"><?php esc_html_e( 'Payment reference', 'wp-sell-services' ); ?></span>
+		<span class="wpss-order-detail-item__value wpss-order-detail-item__value--id"><?php echo esc_html( $wpss_reference ); ?></span>
 	</div>
 <?php endif; ?>

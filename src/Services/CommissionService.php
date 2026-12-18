@@ -55,7 +55,7 @@ class CommissionService {
 		// partial refund before completion still credits the netted figure.
 		// Rows from before 1.2.2 have no rate and are computed as before.
 		if ( null !== $order->commission_rate && null !== $order->vendor_earnings ) {
-			return self::net_locked_breakdown( $order, $commission_base );
+			return self::net_locked_breakdown( $order );
 		}
 
 		return self::compute_breakdown( $commission_base, $order );
@@ -66,22 +66,40 @@ class CommissionService {
 	 *
 	 * @since 1.7.1
 	 *
+	 * The base is the stored fee + earnings, not a fresh pre-tax base: a site that filters
+	 * wpss_commission_base_amount locked a different base at payment (Basecamp 10618431846).
+	 *
 	 * @param object $order Order exposing commission_rate, platform_fee,
 	 *                      vendor_earnings, total, refunded_amount, currency.
-	 * @param float  $base  Pre-tax base (subtotal + addons).
 	 * @return array{order_total: float, commission_rate: float, platform_fee: float, vendor_earnings: float}
 	 */
-	private static function net_locked_breakdown( object $order, float $base ): array {
+	private static function net_locked_breakdown( object $order ): array {
 		$decimals = wpss_get_currency_decimals( (string) ( $order->currency ?? '' ) );
 		$total    = (float) ( $order->total ?? 0 );
 		$refunded = (float) ( $order->refunded_amount ?? 0 );
 		$kept     = ( $refunded > 0 && $total > 0 ) ? 1 - ( min( $refunded, $total ) / $total ) : 1.0;
+		$base     = (float) ( $order->platform_fee ?? 0 ) + (float) $order->vendor_earnings;
+
+		if ( $kept >= 1.0 ) {
+			return array(
+				'order_total'     => round( $base, $decimals ),
+				'commission_rate' => (float) $order->commission_rate,
+				'platform_fee'    => round( (float) ( $order->platform_fee ?? 0 ), $decimals ),
+				'vendor_earnings' => round( (float) $order->vendor_earnings, $decimals ),
+			);
+		}
+
+		// After a refund, round the kept base and the fee once and give the vendor the rest, as
+		// compute_breakdown() does, so fee + earnings is exactly the base the row names.
+		$currency = (string) ( $order->currency ?? '' );
+		$base_m   = wpss_amount_to_minor_units( $base * $kept, $currency );
+		$fee_m    = min( $base_m, wpss_amount_to_minor_units( (float) ( $order->platform_fee ?? 0 ) * $kept, $currency ) );
 
 		return array(
-			'order_total'     => round( $base * $kept, $decimals ),
+			'order_total'     => wpss_amount_from_minor_units( $base_m, $currency ),
 			'commission_rate' => (float) $order->commission_rate,
-			'platform_fee'    => round( (float) ( $order->platform_fee ?? 0 ) * $kept, $decimals ),
-			'vendor_earnings' => round( (float) $order->vendor_earnings * $kept, $decimals ),
+			'platform_fee'    => wpss_amount_from_minor_units( $fee_m, $currency ),
+			'vendor_earnings' => wpss_amount_from_minor_units( $base_m - $fee_m, $currency ),
 		);
 	}
 
@@ -257,12 +275,15 @@ class CommissionService {
 		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.InterpolatedNotPrepared
 		$existing = $wpdb->get_var(
 			$wpdb->prepare(
-				"SELECT id FROM {$transactions_table} WHERE reference_id = %d AND reference_type = 'order' AND type = 'order_earning'",
+				"SELECT amount FROM {$transactions_table} WHERE reference_id = %d AND reference_type = 'order' AND type = 'order_earning'",
 				$order_id
 			)
 		);
 
-		if ( $existing ) {
+		if ( null !== $existing ) {
+			// Already credited: make sure a split order is offset too, so an offset whose write failed heals here.
+			self::offset_connect_split( $order_id, array( 'vendor_earnings' => (float) $existing ), (int) $order->vendor_id );
+
 			return true;
 		}
 
@@ -297,6 +318,18 @@ class CommissionService {
 		// A credit that did not land is not "recorded": the hook would let Pro's Connect debit a
 		// credit that never existed and push the vendor negative (Basecamp 10551463043).
 		if ( ! $this->create_earnings_transaction( $order_id, (int) $order->vendor_id, $commission, (string) ( $order->currency ?? '' ) ) ) {
+			// Put the split back: the columns hold the netted figure only once the vendor is credited (readers
+			// scale an uncredited row by the share kept), so a netted split on an uncredited row was netted twice.
+			$wpdb->update(
+				$orders_table,
+				array(
+					'commission_rate' => $order->commission_rate,
+					'platform_fee'    => $order->platform_fee,
+					'vendor_earnings' => $order->vendor_earnings,
+				),
+				array( 'id' => $order_id )
+			);
+
 			// A deadlock or a dropped connection passes; try again shortly, three times at most.
 			if ( $attempt < 3 ) {
 				Scheduler::schedule_single( 'wpss_retry_commission', time() + 5 * MINUTE_IN_SECONDS, array( $order_id, $attempt + 1 ) );
@@ -310,13 +343,9 @@ class CommissionService {
 		/**
 		 * Fires when commission is recorded for an order.
 		 *
-		 * Extension point for payout rails that settle the vendor OUTSIDE this
-		 * wallet — Pro's Stripe Connect hooks this to write an offsetting debit,
-		 * because with a split payment the vendor was already paid directly at
-		 * charge time and the credit above would pay them a second time.
-		 *
-		 * Free has no such rail: it pays vendors manually (wallet credit →
-		 * withdrawal request → admin marks paid), so nothing offsets here.
+		 * Extension point for payout rails that settle the vendor outside this
+		 * wallet. Stripe Connect's offset listens here in Free itself
+		 * (offset_connect_split()), so it holds whether or not Pro is loaded.
 		 *
 		 * @param int   $order_id   Order ID.
 		 * @param array $commission Commission breakdown.
@@ -325,6 +354,68 @@ class CommissionService {
 		do_action( 'wpss_commission_recorded', $order_id, $commission, $order->vendor_id );
 
 		return true;
+	}
+
+	/**
+	 * Offset the wallet credit of an order Stripe already split to the vendor.
+	 *
+	 * With a Stripe Connect split the vendor's share reached their Stripe account at charge time, recorded in
+	 * the order's connect_transfer_id (written by Pro from the PaymentIntent itself). The credit above would pay
+	 * them a second time, so a matching connect_transfer debit nets the order to zero. Free writes it, not Pro:
+	 * the column outlives Pro, and with Pro off or failing the credit stood alone and the vendor could withdraw
+	 * the share twice (Basecamp 10615768108). The ledger's unique (reference_type, reference_id, type) index
+	 * makes a replay a no-op and matches the rows Pro wrote before 2.1.0.
+	 *
+	 * Listens on wpss_commission_recorded (Plugin.php), which every credit path fires: the service order, a
+	 * tip, an extension and a milestone phase. Stripe splits those too, so offsetting only the service order
+	 * paid a split tip twice.
+	 *
+	 * @since 2.1.0
+	 *
+	 * @param int                  $order_id   Order (or sub-order) ID.
+	 * @param array<string, mixed> $commission Commission breakdown; vendor_earnings is what was credited.
+	 * @param int                  $vendor_id  Vendor credited.
+	 * @return void
+	 */
+	public static function offset_connect_split( int $order_id, array $commission, int $vendor_id ): void {
+		global $wpdb;
+
+		$destination = wpss_order_connect_destination( $order_id );
+		$amount      = (float) ( $commission['vendor_earnings'] ?? 0 );
+		$order       = '' !== $destination && $amount > 0 ? wpss_get_order( $order_id ) : null;
+
+		if ( ! $order || $vendor_id <= 0 ) {
+			return;
+		}
+
+		$wpdb->query( 'START TRANSACTION' ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery
+
+		$balance  = (float) wpss_get_ledger_balance( $vendor_id, true );
+		$inserted = wpss_insert_ledger_row(
+			array(
+				'user_id'        => $vendor_id,
+				'type'           => 'connect_transfer',
+				'amount'         => $amount,
+				'balance_after'  => $balance - $amount,
+				'currency'       => (string) ( $order->currency ?? wpss_get_currency() ),
+				'description'    => sprintf(
+					/* translators: 1: order number, 2: Stripe connected account ID */
+					__( 'Paid directly to your Stripe account for order #%1$s (%2$s)', 'wp-sell-services' ),
+					(string) ( $order->order_number ?? '' ) ?: (string) $order->id,
+					$destination
+				),
+				'reference_type' => 'connect_transfer',
+				'reference_id'   => (int) $order->id,
+			)
+		);
+
+		if ( ! $inserted ) {
+			$wpdb->query( 'ROLLBACK' ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery
+			wpss_log( sprintf( 'Connect: failed to offset order %d; vendor %d may be credited twice.', (int) $order->id, $vendor_id ), 'error' );
+			return;
+		}
+
+		$wpdb->query( 'COMMIT' ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery
 	}
 
 	/**
@@ -424,9 +515,9 @@ class CommissionService {
 				'balance_after'  => $current_balance + $commission['vendor_earnings'],
 				'currency'       => $currency,
 				'description'    => sprintf(
-					/* translators: 1: order ID, 2: order total, 3: commission rate */
-					__( 'Earning from order #%1$d (Total: %2$s, Commission: %3$s%%)', 'wp-sell-services' ),
-					$order_id,
+					/* translators: 1: order number, 2: amount the commission was taken from (before tax, after refunds), 3: commission rate */
+					__( 'Earning from order #%1$s (%3$s%% commission on %2$s)', 'wp-sell-services' ),
+					(string) ( wpss_get_order( $order_id )->order_number ?? '' ) ?: (string) $order_id,
 					wpss_format_price( $commission['order_total'], $currency ),
 					$commission['commission_rate']
 				),
@@ -482,14 +573,22 @@ class CommissionService {
 	public function get_vendor_summary( int $vendor_id ): array {
 		// The one revenue definition: paid orders net of refunds, commission
 		// and earnings scaled by what was not refunded (wpss_get_revenue()).
-		$revenue = wpss_get_revenue( array( 'vendor_id' => $vendor_id ) )[0] ?? null;
+		// Test sales included, as in the vendor's earnings (EarningsService) this summary must agree with.
+		$revenue = wpss_get_revenue(
+			array(
+				'vendor_id'    => $vendor_id,
+				'include_test' => true,
+			)
+		)[0] ?? null;
 
 		return array(
 			'total_orders'        => (int) ( $revenue->orders ?? 0 ),
 			'total_revenue'       => (float) ( $revenue->revenue ?? 0 ),
 			'total_commission'    => (float) ( $revenue->commission ?? 0 ),
 			'net_earnings'        => (float) ( $revenue->vendor_earnings ?? 0 ),
-			'avg_commission_rate' => ! empty( $revenue->revenue ) ? round( $revenue->commission / $revenue->revenue * 100, 2 ) : 0.0,
+			// Commission over the base it was taken on (fee + earnings, pre-tax): revenue includes tax, so dividing
+			// by it understated the rate (19.05% on a 20% order with 5% tax). A rate, not money: two decimals.
+			'avg_commission_rate' => ( (float) ( $revenue->commission ?? 0 ) + (float) ( $revenue->vendor_earnings ?? 0 ) ) > 0 ? round( $revenue->commission / ( $revenue->commission + $revenue->vendor_earnings ) * 100, 2 ) : 0.0, // not-money: a percentage.
 		);
 	}
 

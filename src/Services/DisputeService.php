@@ -101,6 +101,13 @@ class DisputeService {
 	private string $last_error = '';
 
 	/**
+	 * The refund the last ruling actually moved, as the refund engine reported it.
+	 *
+	 * @var float
+	 */
+	private float $ruled_refund = 0.0;
+
+	/**
 	 * Database table name.
 	 *
 	 * @var string
@@ -377,14 +384,7 @@ class DisputeService {
 		$order_meta                          = is_string( $order->meta ?? null ) ? ( json_decode( $order->meta, true ) ?: array() ) : ( (array) ( $order->meta ?? array() ) );
 		$order_meta['status_before_dispute'] = $order->status;
 
-		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
-		$wpdb->update(
-			$wpdb->prefix . 'wpss_orders',
-			array( 'meta' => wp_json_encode( $order_meta ) ),
-			array( 'id' => $order_id ),
-			array( '%s' ),
-			array( '%d' )
-		);
+		OrderService::write_meta_keys( $order_id, array( 'status_before_dispute' => $order_meta['status_before_dispute'] ) );
 
 		// Via OrderService so the order hooks (notifications, emails) fire.
 		if ( ! $this->order_service->update_status( $order_id, ServiceOrder::STATUS_DISPUTED ) ) {
@@ -915,7 +915,7 @@ class DisputeService {
 		}
 
 		$order = wpss_get_order( $order_id );
-		$total = $order ? round( (float) $order->total, 2 ) : null;
+		$total = $order ? (float) $order->total : null;
 		/* translators: %s: where the refund came from, e.g. stripe or admin. */
 		$notes = sprintf( __( 'Order refunded in full (%s). No further money was moved.', 'wp-sell-services' ), $source );
 
@@ -986,19 +986,21 @@ class DisputeService {
 		// as 0.0, which it read as "refund everything" (Basecamp 10240143362).
 		// Validated here, once, for the admin form and REST alike.
 		if ( self::RESOLUTION_PARTIAL_REFUND === $resolution ) {
-			$order = $this->order_service->get( (int) $dispute->order_id );
-			$total = $order ? (float) $order->total : 0.0;
+			$order    = $this->order_service->get( (int) $dispute->order_id );
+			$currency = (string) ( $order->currency ?? '' );
+			// What can still go back: the total less earlier refunds, in minor units.
+			$left_m = $order ? wpss_amount_to_minor_units( (float) $order->total, $currency ) - wpss_amount_to_minor_units( wpss_get_order_refunded_amount( $order ), $currency ) : 0;
 
 			if ( $refund_amount <= 0 ) {
 				$this->last_error = __( 'Enter the amount to refund. A partial refund needs a number greater than zero.', 'wp-sell-services' );
 				return false;
 			}
 
-			if ( $total > 0 && $refund_amount >= $total ) {
+			if ( $left_m > 0 && wpss_amount_to_minor_units( $refund_amount, $currency ) >= $left_m ) {
 				$this->last_error = sprintf(
-					/* translators: %s: formatted order total. */
-					__( 'A partial refund must be less than the %s order total. Choose Full Refund to return all of it.', 'wp-sell-services' ),
-					wpss_format_price( $total, $order->currency ?? '' )
+					/* translators: %s: formatted amount the order can still refund. */
+					__( 'A partial refund must be less than the %s still refundable on this order. Choose Full Refund to return all of it.', 'wp-sell-services' ),
+					wpss_format_price( wpss_amount_from_minor_units( $left_m, $currency ), $currency )
 				);
 				return false;
 			}
@@ -1063,7 +1065,9 @@ class DisputeService {
 				'fields' => array(
 					'resolution'       => $resolution,
 					'resolution_notes' => sanitize_textarea_field( $notes ),
-					'refund_amount'    => $refund_amount > 0 ? round( $refund_amount, 2 ) : null,
+					// What the refund engine actually moved (a full ruling returns what was left), so every
+					// surface that shows the ruling shows the money that went back.
+					'refund_amount'    => $this->ruled_refund > 0 ? $this->ruled_refund : null,
 					'resolved_by'      => $resolved_by,
 					'resolved_at'      => current_time( 'mysql', true ),
 					'evidence'         => wp_json_encode( $evidence ),
@@ -1103,7 +1107,8 @@ class DisputeService {
 	 * @return bool True when the order moved.
 	 */
 	private function handle_resolution( object $dispute, string $resolution, float $refund_amount ): bool {
-		$order_id = (int) $dispute->order_id;
+		$order_id           = (int) $dispute->order_id;
+		$this->ruled_refund = 0.0;
 
 		switch ( $resolution ) {
 			case self::RESOLUTION_REFUND:
@@ -1143,6 +1148,10 @@ class DisputeService {
 							$refund['message']
 						)
 						: $refund['message'];
+				}
+
+				if ( $refund['ok'] ) {
+					$this->ruled_refund = (float) $refund['amount'];
 				}
 
 				return $refund['ok'];

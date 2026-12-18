@@ -291,7 +291,7 @@ class ServiceListScreen {
 						sprintf(
 							/* translators: 1: average rating out of 5, 2: number of reviews */
 							_n( '%1$s from %2$s review', '%1$s from %2$s reviews', $reviews, 'wp-sell-services' ),
-							number_format_i18n( (float) get_post_meta( $post_id, '_wpss_rating_average', true ), 1 ),
+							number_format_i18n( (float) get_post_meta( $post_id, '_wpss_rating_average', true ), 1 ), // not-money: a star rating
 							number_format_i18n( $reviews )
 						)
 					);

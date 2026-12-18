@@ -232,6 +232,8 @@ if ( $vendor_user && $vendors_page ) {
 	$_GET['vendor']       = $vendor_user->user_nicename;
 	$GLOBALS['wp_query']  = new WP_Query( array( 'page_id' => $vendors_page ) );
 	$GLOBALS['wp_query']->the_post();
+	// A real request runs both: the route's identity (and title) on `wp`, then the template.
+	( new \WPSellServices\SEO\SEO() )->align_route_identity();
 	$template = ( new TemplateLoader() )->template_include( 'page.php' );
 	$check( '?vendor= on the directory page renders the profile route', str_ends_with( $template, 'vendor/profile.php' ) );
 	$check( '  document title names the vendor', str_contains( wp_get_document_title(), wpss_get_member_display_name( $vendor_id ) ) );
@@ -247,7 +249,8 @@ if ( $vendor_user && $vendors_page ) {
 } else {
 	$check( '?vendor= route (no vendor or no directory page on this site to test with)', false );
 }
-$check( 'profile template has a single h1', 1 === substr_count( (string) file_get_contents( WPSS_PLUGIN_DIR . 'templates/vendor/profile.php' ), '<h1' ) );
+// The route prints vendor/profile.php around vendor/profile-content.php; the page as a whole has one h1.
+$check( 'profile template has a single h1', 1 === substr_count( (string) file_get_contents( WPSS_PLUGIN_DIR . 'templates/vendor/profile.php' ) . (string) file_get_contents( WPSS_PLUGIN_DIR . 'templates/vendor/profile-content.php' ), '<h1' ) );
 
 // --- 5. checkout route names the tab after the checkout page ------------------------
 $check( 'standalone checkout route filters the document title', str_contains( (string) file_get_contents( WPSS_PLUGIN_DIR . 'src/Integrations/Standalone/StandaloneAdapter.php' ), "'document_title_parts'" ) );

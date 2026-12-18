@@ -10,7 +10,7 @@
  *
  * @package WPSellServices\Templates
  * @since   1.0.0
- * @version 2.0.0
+ * @version 2.1.0
  *
  * @var int    $order_id     Order ID.
  * @var object $order        Order object.
@@ -115,7 +115,14 @@ if ( ! $can_message && ! $wpss_has_words ) {
 do_action( 'wpss_before_conversation', $order );
 ?>
 
-<div class="wpss-messaging wpss-messaging--order" data-order-id="<?php echo esc_attr( $order_id ); ?>" data-conversation-id="<?php echo esc_attr( $conversation ? (string) $conversation->id : '' ); ?>">
+<?php // Read by WPSS.initMessages() in assets/js/frontend.js. ?>
+<div class="wpss-messaging wpss-messaging--order"
+	data-order-id="<?php echo esc_attr( $order_id ); ?>"
+	data-conversation-id="<?php echo esc_attr( $conversation ? (string) $conversation->id : '' ); ?>"
+	data-reading-older="<?php echo $before_msg ? '1' : ''; ?>"
+	data-order-closed="<?php echo in_array( $order->status, array( 'completed', 'cancelled', 'refunded' ), true ) ? '1' : ''; ?>"
+	data-i18n-remove-attachment="<?php esc_attr_e( 'Remove attachment', 'wp-sell-services' ); ?>"
+	data-i18n-send-failed="<?php esc_attr_e( 'Failed to send message.', 'wp-sell-services' ); ?>">
 	<!-- Conversation Header -->
 	<div class="wpss-messaging__header">
 		<div class="wpss-messaging__header-info">
@@ -379,240 +386,3 @@ do_action( 'wpss_before_conversation', $order );
  */
 do_action( 'wpss_after_conversation', $order );
 ?>
-
-<script>
-document.addEventListener('DOMContentLoaded', function() {
-(function($) {
-	'use strict';
-
-	var $conversation = $('.wpss-messaging--order');
-	var $messagesContainer = $('#wpss-messages-container');
-	var $messageForm = $('#wpss-message-form');
-	var $messageInput = $('#wpss-message-input');
-	var $fileInput = $('#wpss-file-input');
-	var $attachmentsPreview = $('#wpss-attachments-preview');
-	var $sendBtn = $('#wpss-send-btn');
-	var selectedFiles = [];
-
-	// Scroll to bottom on load.
-	function scrollToBottom() {
-		$messagesContainer.scrollTop($messagesContainer[0].scrollHeight);
-	}
-	scrollToBottom();
-	// Images load after this runs and push the newest message back down, so re-pin on each load.
-	$messagesContainer.find('img').each(function() {
-		if (!this.complete) this.addEventListener('load', scrollToBottom, { once: true });
-	});
-
-	// Auto-resize textarea.
-	$messageInput.on('input', function() {
-		this.style.height = 'auto';
-		this.style.height = Math.min(this.scrollHeight, 120) + 'px';
-	});
-
-	// Handle Enter key.
-	$messageInput.on('keydown', function(e) {
-		if (e.key === 'Enter' && !e.shiftKey) {
-			e.preventDefault();
-			$messageForm.submit();
-		}
-	});
-
-	// File selection.
-	$fileInput.on('change', function() {
-		var files = Array.from(this.files);
-		selectedFiles = selectedFiles.concat(files);
-		updateAttachmentsPreview();
-	});
-
-	function updateAttachmentsPreview() {
-		$attachmentsPreview.empty();
-		selectedFiles.forEach(function(file, index) {
-			var $preview = $('<div class="wpss-messaging__composer-attachment">')
-				.append($('<span class="wpss-messaging__composer-attachment-name">').text(file.name))
-				.append('<button type="button" class="wpss-messaging__composer-attachment-remove" data-index="' + index + '" aria-label="' + <?php echo wp_json_encode( esc_attr__( 'Remove attachment', 'wp-sell-services' ) ); ?> + '"><i data-lucide="x" class="wpss-icon wpss-icon--sm" aria-hidden="true"></i></button>');
-			$attachmentsPreview.append($preview);
-		});
-		// The icons are inserted after Lucide's one-time swap at load, so hydrate them here.
-		if (window.lucide && typeof window.lucide.createIcons === 'function') {
-			window.lucide.createIcons();
-		}
-	}
-
-	// Remove attachment.
-	$attachmentsPreview.on('click', '.wpss-messaging__composer-attachment-remove', function() {
-		var index = $(this).data('index');
-		selectedFiles.splice(index, 1);
-		updateAttachmentsPreview();
-	});
-
-	// Handle send button click.
-	$sendBtn.on('click', function(e) {
-		e.preventDefault();
-		submitMessage();
-	});
-
-	// Handle form submit (Enter key).
-	// stopImmediatePropagation prevents the duplicate handler in frontend.js from also firing.
-	$messageForm.on('submit', function(e) {
-		e.preventDefault();
-		e.stopImmediatePropagation();
-		submitMessage();
-	});
-
-	// Submit message function.
-	// Conversation id is known once a conversation exists (always, after the
-	// first message). The order-scoped send endpoint creates it on first send
-	// and echoes the id back so polling can begin.
-	var conversationId = $conversation.data('conversation-id') || 0;
-	var restBase = wpss.restUrl; // e.g. http://site/wp-json/wpss/v1/
-
-	function hydrateIcons() {
-		if (window.lucide && typeof window.lucide.createIcons === 'function') {
-			window.lucide.createIcons();
-		}
-	}
-
-	function submitMessage() {
-
-		var message = $messageInput.val().trim();
-		if (!message && selectedFiles.length === 0) {
-			return;
-		}
-
-		// REST: POST /orders/{order_id}/conversation/messages (creates the
-		// conversation on first send). Multipart for file attachments.
-		var formData = new FormData();
-		formData.append('content', message);
-		selectedFiles.forEach(function(file) {
-			formData.append('attachments[]', file);
-		});
-
-		$sendBtn.prop('disabled', true);
-
-		$.ajax({
-			url: restBase + 'orders/' + $conversation.data('order-id') + '/conversation/messages',
-			method: 'POST',
-			data: formData,
-			processData: false,
-			contentType: false,
-			beforeSend: function(xhr) {
-				xhr.setRequestHeader('X-WP-Nonce', wpss.restNonce);
-			},
-			success: function(response) {
-				// Add message to container.
-				$messagesContainer.find('.wpss-messaging__empty').remove();
-				$messagesContainer.append(response.html);
-				hydrateIcons();
-				scrollToBottom();
-
-				// Track ids so polling does not re-append this message.
-				if (response.conversation_id) {
-					conversationId = response.conversation_id;
-				}
-				if (response.data && response.data.id && response.data.id > lastMessageId) {
-					lastMessageId = response.data.id;
-				}
-
-				// Files the site refused come back as warnings; say so instead of dropping them.
-				if (response.warnings && response.warnings.length) {
-					wpssToast(response.warnings.join(' | '), 'error');
-				}
-
-				// Clear form.
-				$messageInput.val('').css('height', 'auto');
-				selectedFiles = [];
-				updateAttachmentsPreview();
-				$fileInput.val('');
-			},
-			error: function(xhr) {
-				var msg = (xhr.responseJSON && xhr.responseJSON.message)
-					|| <?php echo wp_json_encode( __( 'Failed to send message.', 'wp-sell-services' ), JSON_HEX_TAG ); ?>;
-				wpssToast(msg, 'error');
-			},
-			complete: function() {
-				$sendBtn.prop('disabled', false);
-				$messageInput.focus();
-			}
-		});
-	}
-
-	// Poll for new messages (simple polling, can be replaced with WebSockets).
-	// System rows count too: they carry an id, and reading only chat bubbles
-	// made the first poll re-append every status note already on the page.
-	var lastMessageId = $messagesContainer.find('[data-message-id]:last').data('message-id') || 0;
-
-	// The conversation row is created by the first message, so a page opened before that has no id. Look it up
-	// (soft: id 0 until it exists) instead of staying silent for the rest of the visit.
-	var discoverTicks = 0;
-
-	function discoverConversation() {
-		$.ajax({
-			url: restBase + 'orders/' + $conversation.data('order-id') + '/conversation',
-			method: 'GET',
-			data: { soft: 1 },
-			beforeSend: function(xhr) {
-				xhr.setRequestHeader('X-WP-Nonce', wpss.restNonce);
-			},
-			success: function(conversation) {
-				if (conversation && conversation.id) {
-					conversationId = conversation.id;
-					pollMessages();
-				}
-			}
-		});
-	}
-
-	function pollMessages() {
-		// Only while the tab is on screen: a background tab polling every 10 seconds is pure server load.
-		if (!$conversation.length || $conversation.is(':hidden') || document.visibilityState !== 'visible' || <?php echo $before_msg ? 'true' : 'false'; ?>) {
-			return; // Also idle while reading an older page: new messages belong at the end of the latest page.
-		}
-
-		if (!conversationId) {
-			// A 404 per lookup shows in the console, so look every third tick (30 seconds), not every one.
-			// A closed order can never gain a conversation, so there is nothing to find. An unpaid one still can once
-			// payment clears while the tab stays open, so it keeps looking.
-			if (<?php echo in_array( $order->status, array( 'completed', 'cancelled', 'refunded' ), true ) ? 'false' : 'true'; ?> && discoverTicks++ % 3 === 0) {
-				discoverConversation();
-			}
-			return;
-		}
-
-		// REST: GET /conversations/{id}/messages?after_id=N - only new messages.
-		$.ajax({
-			url: restBase + 'conversations/' + conversationId + '/messages',
-			method: 'GET',
-			data: { after_id: lastMessageId, per_page: 50 },
-			beforeSend: function(xhr) {
-				xhr.setRequestHeader('X-WP-Nonce', wpss.restNonce);
-			},
-			success: function(messages) {
-				if (!Array.isArray(messages) || !messages.length) {
-					return;
-				}
-				messages.forEach(function(msg) {
-					// Skip our own just-sent message (already appended) and
-					// anything at/under the high-water mark.
-					if (msg.id > lastMessageId) {
-						$messagesContainer.find('.wpss-messaging__empty').remove();
-						$messagesContainer.append(msg.html);
-						lastMessageId = msg.id;
-					}
-				});
-				hydrateIcons();
-				scrollToBottom();
-			}
-		});
-	}
-
-	// Poll every 10 seconds.
-	if ($conversation.length) {
-		setInterval(pollMessages, 10000);
-		// Catch up the moment the buyer or seller comes back to the tab.
-		document.addEventListener('visibilitychange', pollMessages);
-	}
-
-})(jQuery);
-});
-</script>

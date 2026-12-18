@@ -8,7 +8,7 @@ Before you install, make sure your hosting meets these minimums:
 
 | Requirement | Minimum |
 |-------------|---------|
-| WordPress | 6.4 or higher |
+| WordPress | 6.9 or higher |
 | PHP | 8.1 or higher |
 
 Most modern WordPress hosts already meet these requirements. If you are unsure, check with your hosting provider.

@@ -9,7 +9,7 @@
  *
  * @package WPSellServices\Templates
  * @since   1.0.0
- * @version 2.0.0
+ * @version 2.1.0
  *
  * @var int    $vendor_id         Vendor user ID.
  * @var object $vendor            Vendor WP_User object.
@@ -100,7 +100,7 @@ do_action( 'wpss_before_vendor_card', $vendor_id );
 			<div class="wpss-stat">
 				<span class="wpss-stat-value">
 					<i data-lucide="star" class="wpss-icon wpss-star filled" aria-hidden="true"></i>
-					<?php echo esc_html( number_format_i18n( $rating_avg, 1 ) ); ?>
+					<?php echo esc_html( number_format_i18n( $rating_avg, 1 ) ); // not-money: a star rating ?>
 					<span class="wpss-stat-count">(<?php echo esc_html( $rating_count ); ?>)</span>
 				</span>
 			</div>

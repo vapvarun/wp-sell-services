@@ -115,8 +115,6 @@ class SellerCard extends AbstractBlock {
 	public function render( array $attributes, string $content = '' ): string {
 		wpss_enqueue_frontend_assets();
 
-		$this->start_render();
-
 		$defaults = array(
 			'userId'       => 0,
 			'showBio'      => true,
@@ -141,6 +139,9 @@ class SellerCard extends AbstractBlock {
 		if ( ! $user ) {
 			return '';
 		}
+
+		// Buffer only once there is a card to render: the early returns above left a buffer open, swallowing the rest of the page.
+		$this->start_render();
 
 		// Canonical vendor data lives in the wpss_vendor_profiles table (1.2.0
 		// migration) — the old wpss_seller_title / wpss_avg_response_time /
@@ -175,7 +176,7 @@ class SellerCard extends AbstractBlock {
 						<?php if ( $attributes['showRating'] && $stats['rating'] ) : ?>
 							<div class="wpss-seller-rating">
 								<i data-lucide="star" class="wpss-icon wpss-star filled" aria-hidden="true"></i>
-								<span class="wpss-rating-value"><?php echo esc_html( number_format_i18n( $stats['rating'], 1 ) ); ?></span>
+								<span class="wpss-rating-value"><?php echo esc_html( number_format_i18n( $stats['rating'], 1 ) ); // not-money: a star rating ?></span>
 								<span class="wpss-review-count">(<?php echo esc_html( $stats['reviews'] ); ?>)</span>
 							</div>
 						<?php endif; ?>
@@ -219,9 +220,11 @@ class SellerCard extends AbstractBlock {
 						<a href="<?php echo esc_url( wpss_get_vendor_url( $user_id ) ); ?>" class="wpss-btn wpss-btn--primary">
 							<?php esc_html_e( 'View profile', 'wp-sell-services' ); ?>
 						</a>
-						<a href="<?php echo esc_url( add_query_arg( 'contact', $user_id, wpss_get_vendor_url( $user_id ) ) ); ?>" class="wpss-btn wpss-btn--secondary">
-							<?php esc_html_e( 'Contact', 'wp-sell-services' ); ?>
-						</a>
+						<?php if ( get_current_user_id() !== (int) $user_id && ! wpss_vendor_status_block( (int) $user_id ) ) : ?>
+							<a href="<?php echo esc_url( add_query_arg( 'contact', $user_id, wpss_get_vendor_url( $user_id ) ) ); ?>" class="wpss-btn wpss-btn--secondary">
+								<?php esc_html_e( 'Contact', 'wp-sell-services' ); ?>
+							</a>
+						<?php endif; ?>
 					</div>
 				<?php endif; ?>
 			</div>

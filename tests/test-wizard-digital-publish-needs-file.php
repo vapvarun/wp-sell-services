@@ -24,7 +24,6 @@ $f        = wpss_test_fixtures();
 $draft    = ( $f->service )( 'draft' );
 $wizard   = new \WPSellServices\Frontend\ServiceWizard();
 $validate = new ReflectionMethod( $wizard, 'validate_service_data' );
-$validate->setAccessible( true );
 $needs    = __( 'Please upload the file buyers download.', 'wp-sell-services' );
 $errors   = static fn( string $type ) => (array) $validate->invoke(
 	$wizard,

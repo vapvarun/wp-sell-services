@@ -71,7 +71,6 @@ $has_pro && $check( 'Razorpay verify AJAX is hooked on every route', (bool) preg
 // Live: pretend a shop plugin took over payment, then rebuild the REST server.
 $manager = wpss()->get_integration_manager();
 $prop    = new ReflectionProperty( $manager, 'active_adapter' );
-$prop->setAccessible( true );
 $was     = $prop->getValue( $manager );
 $shop    = new class() extends \WPSellServices\Integrations\Standalone\StandaloneAdapter {
 	public function get_id(): string {

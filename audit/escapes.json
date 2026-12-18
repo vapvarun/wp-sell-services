@@ -85,7 +85,7 @@
    "guard": "static:pro-rest-partial-update",
    "added": "2026-10-18",
    "fails_on": "pre-fix Pro controllers (13 + 3 FAIL)",
-   "check": "wp-sell-services-pro/tests/test-rest-partial-update.php",
+   "check": "tests/pro/test-rest-partial-update.php",
    "note": "none; also fixed the same defect on PUT /stripe-connect/settings (fee alone switched Connect off)"
   },
   {
@@ -156,7 +156,7 @@
    "guard": "static:pro-seams-subscriptions-carrier",
    "added": "2026-10-18",
    "fails_on": "pre-fix Free and Pro (guest return, cart-link default, carrier query, max_featured filter, subscribe duplicate key)",
-   "check": "wp-sell-services-pro/tests/test-seams-subscriptions-carrier.php",
+   "check": "tests/pro/test-seams-subscriptions-carrier.php",
    "note": "none; woocommerce.css loses its OS-preference dark block and every hard-coded grey"
   },
   {
@@ -199,7 +199,7 @@
    "guard": "static:pro-form-state-js",
    "added": "2026-10-18",
    "fails_on": "pre-fix Free (fatal on the missing order notice) and pre-fix Pro (5 FAIL)",
-   "check": "wp-sell-services-pro/tests/test-form-state-js.php"
+   "check": "tests/pro/test-form-state-js.php"
   },
   {
    "card": "10411923530,10408376355,10407727864,10403937289,10403453238,10403452847,10399464603,10399043338,10407788033,10402964464",
@@ -268,7 +268,7 @@
    "guard": "static:pro-woo-cart-session-price",
    "added": "2026-10-18",
    "fails_on": "pre-fix Pro WCCheckoutProvider (price set only in before_calculate_totals)",
-   "check": "wp-sell-services-pro/tests/test-woo-cart-session-price.php",
+   "check": "tests/pro/test-woo-cart-session-price.php",
    "note": "none; set_cart_item_prices and the session filter share one private pricer"
   },
   {

@@ -99,7 +99,7 @@ function wpss_star_rating( float $rating, string $label = '' ): string {
 
 	if ( '' === $label ) {
 		/* translators: %s: rating out of five, e.g. 4.5 */
-		$label = sprintf( __( '%s out of 5', 'wp-sell-services' ), number_format_i18n( $rating, 1 ) );
+		$label = sprintf( __( '%s out of 5', 'wp-sell-services' ), number_format_i18n( $rating, 1 ) ); // not-money: a star rating
 	}
 
 	$html = '<span class="wpss-stars">';
@@ -276,9 +276,8 @@ function wpss_get_header(): void {
 	// Core prints the script-module import map in <head> for block themes because its canvas renders
 	// the template first. Here the header part renders after wp_head(), so its modules (the navigation
 	// block's) would miss the map and fail. Print them in the footer, as core does for classic rendering.
-	// wp_script_modules() arrived in WP 6.5; on 6.4 there are no modules to move.
-	$modules = function_exists( 'wp_script_modules' ) ? wp_script_modules() : null;
-	foreach ( $modules ? array( 'print_import_map', 'print_script_module_preloads', 'print_head_enqueued_script_modules' ) : array() as $method ) {
+	$modules = wp_script_modules();
+	foreach ( array( 'print_import_map', 'print_script_module_preloads', 'print_head_enqueued_script_modules' ) as $method ) {
 		if ( false !== has_action( 'wp_head', array( $modules, $method ) ) ) {
 			remove_action( 'wp_head', array( $modules, $method ) );
 			if ( 'print_head_enqueued_script_modules' !== $method ) {
@@ -1022,6 +1021,41 @@ function wpss_readable_shade( string $hex, string $bg, string $toward ): string 
 function wpss_enqueue_order_view_style(): void {
 	wpss_register_design_system();
 	wpss_enqueue_style( 'wpss-order-view', 'assets/css/order-view.css' );
+}
+
+/**
+ * Enqueue the milestone actions script (assets/js/milestone-actions.js).
+ *
+ * One script wires the milestone buttons and modals on both the order view's
+ * milestone timeline and the milestone sub-order view.
+ *
+ * @since 2.1.0
+ *
+ * @return void
+ */
+function wpss_enqueue_milestone_actions_script(): void {
+	if ( wp_script_is( 'wpss-milestone-actions', 'enqueued' ) ) {
+		return;
+	}
+
+	\WPSellServices\Assets\ScriptRegistry::enqueue( 'wpss-milestone-actions', 'assets/js/milestone-actions.js' );
+	wp_localize_script(
+		'wpss-milestone-actions',
+		'wpssMilestones',
+		array(
+			'ajaxUrl' => admin_url( 'admin-ajax.php' ),
+			'nonce'   => wp_create_nonce( 'wpss_milestone_action' ),
+			'i18n'    => array(
+				'approveConfirm' => __( 'Approve delivery of this phase? This marks it as complete and cannot be undone.', 'wp-sell-services' ),
+				'declineConfirm' => __( 'Decline this phase? Your vendor can propose a revised one.', 'wp-sell-services' ),
+				'deleteConfirm'  => __( 'Cancel this phase proposal? This removes it and cannot be undone.', 'wp-sell-services' ),
+				'sent'           => __( 'Sent', 'wp-sell-services' ),
+				'done'           => __( 'Done', 'wp-sell-services' ),
+				'error'          => __( 'Error', 'wp-sell-services' ),
+				'networkError'   => __( 'Network error.', 'wp-sell-services' ),
+			),
+		)
+	);
 }
 
 /**

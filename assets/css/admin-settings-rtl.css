@@ -270,6 +270,8 @@
 }
 
 .wpss-gateway-badge--needs_setup,
+.wpss-gateway-badge--keys_refused,
+.wpss-gateway-badge--keys_unchecked,
 .wpss-gateway-badge--currency {
 	background: rgba(219, 166, 23, 0.12);
 	color: var(--wpss-warning-dark, #8a5a00);
@@ -645,7 +647,6 @@
 }
 
 .wpss-visibility-role__state--hidden {
-	background: #fcf3dc;
 	background: color-mix(in srgb, var(--wpss-admin-warning) 18%, var(--wpss-admin-white));
 	color: var(--wpss-admin-text);
 }
@@ -751,5 +752,136 @@
 		display: block;
 		font-size: 12px;
 		color: var(--wpss-admin-text-light);
+	}
+}
+
+/*
+ * A settings field that needs the whole row (the tax rates table): label above, field below. A table row
+ * cannot span both columns, so the table holding one lays its rows out on a grid with the same two columns.
+ */
+.form-table:has(> tbody > tr.wpss-field--wide),
+.form-table:has(> tbody > tr.wpss-field--wide) > tbody {
+	display: block;
+}
+
+.form-table:has(> tbody > tr.wpss-field--wide) > tbody > tr {
+	display: grid;
+	grid-template-columns: 200px minmax(0, 1fr);
+}
+
+.form-table:has(> tbody > tr.wpss-field--wide) > tbody > tr > th,
+.form-table:has(> tbody > tr.wpss-field--wide) > tbody > tr > td {
+	display: block;
+	width: auto;
+}
+
+.form-table:has(> tbody > tr.wpss-field--wide) > tbody > tr.wpss-field--wide {
+	grid-template-columns: minmax(0, 1fr);
+}
+
+.form-table tr.wpss-field--wide > th {
+	padding-block-end: 0;
+}
+
+.wpss-settings-content .wpss-card .form-table tr.wpss-field--wide > td {
+	padding-inline: 0;
+}
+
+@media (max-width: 782px) {
+	.form-table:has(> tbody > tr.wpss-field--wide) > tbody > tr {
+		grid-template-columns: minmax(0, 1fr);
+	}
+}
+
+/* Tax: rates by country and state (Settings > Commission & tax). Stacks by its own width, not the screen's. */
+.wpss-tax-rules {
+	container-type: inline-size;
+}
+
+.wpss-tax-rules__table {
+	max-width: 960px;
+	table-layout: fixed;
+}
+
+.wpss-tax-rules__table th:nth-child(1) { width: 17%; }
+.wpss-tax-rules__table th:nth-child(2) { width: 20%; }
+.wpss-tax-rules__table th:nth-child(4) { width: 7%; }
+.wpss-tax-rules__table th:nth-child(5) { width: 48px; }
+
+.wpss-tax-rules__table td {
+	vertical-align: top;
+}
+
+.wpss-tax-rules__table select,
+.wpss-settings-content .wpss-tax-rules__table input.small-text[data-wpss-tax-state] {
+	width: 100%;
+	max-width: none; /* Core caps .small-text at 4.375em under 782px. */
+}
+
+.wpss-tax-part {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 6px;
+	margin-block-end: 6px;
+}
+
+.wpss-tax-part__name {
+	flex: 1 1 4em;
+	min-width: 0;
+}
+
+.wpss-settings-content .wpss-tax-part input.small-text[type="number"] {
+	width: 5em;
+	min-width: 0;
+}
+
+.wpss-tax-part__compound {
+	color: var(--wpss-admin-text-light);
+}
+
+.wpss-tax-rules__total {
+	font-variant-numeric: tabular-nums;
+	white-space: nowrap;
+	line-height: 30px; /* Level with the first tax's inputs it sums. */
+}
+
+.wpss-tax-rules button.button-link-delete {
+	min-width: 40px;
+	min-height: 40px;
+}
+
+@container (max-width: 600px) {
+	.wpss-tax-rules__table thead {
+		display: none;
+	}
+
+	.wpss-tax-rules__table,
+	.wpss-tax-rules__table tbody,
+	.wpss-tax-rules__table tr,
+	.wpss-tax-rules__table td {
+		display: block;
+		width: 100%;
+		box-sizing: border-box;
+	}
+
+	.wpss-tax-rules__table tr {
+		border-block-end: 1px solid var(--wpss-admin-border);
+		padding-block: 8px;
+	}
+
+	.wpss-settings-content .wpss-card .wpss-tax-rules__table td {
+		padding: 4px 10px;
+	}
+
+	.wpss-tax-rules__table td[data-label]::before {
+		content: attr(data-label);
+		display: block;
+		font-weight: 600;
+		color: var(--wpss-admin-text);
+	}
+
+	.wpss-tax-rules__table th:nth-child(n) {
+		width: auto;
 	}
 }

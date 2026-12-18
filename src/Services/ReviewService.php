@@ -277,45 +277,27 @@ class ReviewService {
 	}
 
 	/**
-	 * Get review for order.
+	 * The buyer's review of an order.
+	 *
+	 * A vendor's review of the buyer on the same order is another row (unique key: order_id + review_type).
 	 *
 	 * @param int $order_id Order ID.
 	 * @return Review|null
 	 */
 	public function get_by_order( int $order_id ): ?Review {
-		global $wpdb;
-		$table = $wpdb->prefix . 'wpss_reviews';
-
-		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
-		$row = $wpdb->get_row(
-			$wpdb->prepare(
-				"SELECT * FROM {$table} WHERE order_id = %d",
-				$order_id
-			)
-		);
+		$row = ( new ReviewRepository() )->get_by_order( $order_id );
 
 		return $row ? Review::from_db( $row ) : null;
 	}
 
 	/**
-	 * Check if order has review.
+	 * Has the buyer reviewed this order?
 	 *
 	 * @param int $order_id Order ID.
 	 * @return bool
 	 */
 	public function has_review( int $order_id ): bool {
-		global $wpdb;
-		$table = $wpdb->prefix . 'wpss_reviews';
-
-		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
-		$count = (int) $wpdb->get_var(
-			$wpdb->prepare(
-				"SELECT COUNT(*) FROM {$table} WHERE order_id = %d",
-				$order_id
-			)
-		);
-
-		return $count > 0;
+		return ( new ReviewRepository() )->order_has_review( $order_id );
 	}
 
 	/**

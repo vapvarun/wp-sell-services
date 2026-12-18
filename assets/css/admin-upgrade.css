@@ -24,7 +24,7 @@
 	height: auto !important;
 	background: var(--wpss-vendor-green) !important;
 	border-color: var(--wpss-vendor-green) !important;
-	color: #fff !important;
+	color: var(--wpss-admin-white, #fff) !important;
 }
 
 .wpss-upgrade-cta:hover,

@@ -20,7 +20,6 @@ $check = static function ( string $label, bool $ok ) use ( &$fails ) {
 };
 
 $method = new ReflectionMethod( NotificationService::class, 'is_email_service_handling' );
-$method->setAccessible( true );
 $service = new NotificationService();
 
 // Every type notify_order_status() writes for an order whose lifecycle email EmailService sends.

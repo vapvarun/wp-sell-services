@@ -568,10 +568,13 @@ class Activator {
 				continue;
 			}
 
-			// Skip if already mapped to a valid published page.
+			// A mapped page is the owner's. On an update it is kept in any status
+			// but the bin: a Draft or Private mapping is how an owner keeps the
+			// marketplace hidden, and replacing it with a new published page
+			// made it public (Basecamp 10578215758).
 			if ( ! empty( $saved_pages[ $key ] ) ) {
-				$existing = get_post( $saved_pages[ $key ] );
-				if ( $existing && 'publish' === $existing->post_status ) {
+				$existing = get_post( (int) $saved_pages[ $key ] );
+				if ( $existing && 'page' === $existing->post_type && ( 'publish' === $existing->post_status || ( ! $fresh_install && 'trash' !== $existing->post_status ) ) ) {
 					continue;
 				}
 			}
@@ -591,14 +594,16 @@ class Activator {
 				continue;
 			}
 
-			// Create the page. The marker goes only on pages WE publish, never
+			// Create the page. The marker goes only on pages WE create, never
 			// on the adopted ones above: wpss_pages is a mix of both, and
 			// without something telling them apart no release can ever offer to
 			// clean up its own pages without risking a page the owner wrote.
+			// An update never publishes anything: a page it adds is a Draft, and
+			// setup health tells the owner it is unpublished.
 			$new_page = array(
 				'post_title'   => $page_data['title'],
 				'post_content' => $page_data['shortcode'],
-				'post_status'  => 'publish',
+				'post_status'  => $fresh_install ? 'publish' : 'draft',
 				'post_type'    => 'page',
 				'meta_input'   => array( '_wpss_created_page' => $key ),
 			);

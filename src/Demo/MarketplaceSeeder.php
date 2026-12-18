@@ -443,7 +443,7 @@ class MarketplaceSeeder {
 		}
 
 		$children = $this->child_category_names[ $parent_name ];
-		$child    = $children[ intdiv( $index, 3 ) % count( $children ) ];
+		$child    = $children[ intdiv( $index, 3 ) % count( $children ) ]; // not-money: a category index
 
 		return (int) ( $category_ids[ $child ] ?? 0 );
 	}
@@ -799,7 +799,7 @@ class MarketplaceSeeder {
 		$service_n = count( $services );
 		$status_n  = count( $statuses );
 
-		for ( $i = 0; $i < $total; $i++ ) {
+		for ( $i = 0; $i < $total; $i++ ) { // not-money: a row count
 			$status   = $statuses[ $i % $status_n ];
 			$service  = $services[ $i % $service_n ];
 			$customer = $buyers[ $i % $buyer_n ];
@@ -1158,7 +1158,7 @@ class MarketplaceSeeder {
 				ProposalService::STATUS_WITHDRAWN,
 			);
 
-			for ( $p = 0; $p < $proposal_total; $p++ ) {
+			for ( $p = 0; $p < $proposal_total; $p++ ) { // not-money: a proposal count
 				$vendor = $vendors[ ( $r_index + $p ) % count( $vendors ) ];
 				$status = $proposal_statuses[ ( $r_index + $p ) % count( $proposal_statuses ) ];
 
@@ -1289,7 +1289,7 @@ class MarketplaceSeeder {
 		// phpcs:disable WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- table name from $wpdb->prefix; placeholders are %d built from a count; ids passed to prepare().
 		$rows = $wpdb->get_results(
 			$wpdb->prepare(
-				"SELECT id, vendor_id, vendor_earnings, currency, completed_at FROM {$orders_table} WHERE id IN ( {$placeholders} ) ORDER BY completed_at ASC, id ASC",
+				"SELECT id, order_number, vendor_id, vendor_earnings, currency, completed_at FROM {$orders_table} WHERE id IN ( {$placeholders} ) ORDER BY completed_at ASC, id ASC",
 				...$order_ids
 			)
 		);
@@ -1314,17 +1314,17 @@ class MarketplaceSeeder {
 
 		foreach ( (array) $rows as $row ) {
 			$vendor_id = (int) $row->vendor_id;
-			$earnings  = round( (float) $row->vendor_earnings, 2 );
+			$earnings  = round( (float) $row->vendor_earnings, wpss_get_currency_decimals() );
 			if ( $earnings <= 0 ) {
 				continue;
 			}
 
-			$balances[ $vendor_id ] = round( ( $balances[ $vendor_id ] ?? 0 ) + $earnings, 2 );
+			$balances[ $vendor_id ] = round( ( $balances[ $vendor_id ] ?? 0 ) + $earnings, wpss_get_currency_decimals() );
 			$created_at             = $row->completed_at ? $row->completed_at : current_time( 'mysql', true );
 
 			// Only credits OLDER than the clearance window count as withdrawable.
 			if ( PHP_INT_MAX === $clearance_cut || strtotime( $created_at ) <= $clearance_cut ) {
-				$withdrawable[ $vendor_id ] = round( ( $withdrawable[ $vendor_id ] ?? 0 ) + $earnings, 2 );
+				$withdrawable[ $vendor_id ] = round( ( $withdrawable[ $vendor_id ] ?? 0 ) + $earnings, wpss_get_currency_decimals() );
 			}
 
 			// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
@@ -1336,8 +1336,8 @@ class MarketplaceSeeder {
 					'amount'         => $earnings,
 					'balance_after'  => $balances[ $vendor_id ],
 					'currency'       => $row->currency ? $row->currency : wpss_get_currency(),
-					/* translators: %d: order ID */
-					'description'    => sprintf( __( 'Earning from order #%d', 'wp-sell-services' ), (int) $row->id ),
+					/* translators: %s: order number */
+					'description'    => sprintf( __( 'Earning from order #%s', 'wp-sell-services' ), (string) $row->order_number ?: (string) $row->id ),
 					'reference_type' => 'order',
 					'reference_id'   => (int) $row->id,
 					'status'         => 'completed',
@@ -1376,7 +1376,7 @@ class MarketplaceSeeder {
 			}
 
 			$vendor_id = (int) $vendor['user_id'];
-			$balance   = round( (float) ( $available[ $vendor_id ] ?? 0 ), 2 );
+			$balance   = round( (float) ( $available[ $vendor_id ] ?? 0 ), wpss_get_currency_decimals() );
 
 			// A withdrawal must be funded by real ledger earnings, or the
 			// Earnings screen reserves against nothing and shows a phantom
@@ -1385,7 +1385,7 @@ class MarketplaceSeeder {
 			if ( $balance < 20 ) {
 				continue;
 			}
-			$amount = round( min( $balance * 0.6, $balance - 10 ), 2 );
+			$amount = round( min( $balance * 0.6, $balance - 10 ), wpss_get_currency_decimals() );
 			if ( $amount < 10 ) {
 				continue;
 			}
@@ -1428,7 +1428,7 @@ class MarketplaceSeeder {
 				continue;
 			}
 
-			$balance = round( $balance - $amount, 2 );
+			$balance = round( $balance - $amount, wpss_get_currency_decimals() );
 			// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
 			$wpdb->insert(
 				$ledger_table,

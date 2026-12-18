@@ -323,8 +323,13 @@ function wpss_demo_payments_enabled(): bool {
 		return false;
 	}
 
+	// 'live' (not the owner's 'no') so a later release can tell the automatic latch from the owner's choice.
+	if ( 'live' === get_option( 'wpss_demo_payments', '' ) ) {
+		return false;
+	}
+
 	if ( wpss_store_is_live() ) {
-		update_option( 'wpss_demo_payments', 'no' );
+		update_option( 'wpss_demo_payments', 'live' );
 		return false;
 	}
 
@@ -349,12 +354,63 @@ function wpss_store_is_live(): bool {
 		}
 	}
 
+	return wpss_store_has_real_order();
+}
+
+/**
+ * Whether an order exists that was paid some other way than the Test gateway and is not sample data.
+ *
+ * @since 2.1.0
+ *
+ * @return bool
+ */
+function wpss_store_has_real_order(): bool {
 	global $wpdb;
 
 	// An order with no payment method yet (demo-seeded or an unpaid checkout) proves nothing: only one paid some other way than Test does.
+	// Sample orders do not count, whatever method they carry. Sample data made before 2.0.0 recorded 'standalone', so a
+	// site updated with sample orders looked live, latched demo payments off and checkout offered nothing (Basecamp
+	// 10560538394). A sample order is marked on the order itself: our sample data pays with a demo_txn_ transaction id
+	// (since 1.2.0) and the Wbcom Demo Installer with demo-<id>. No gateway issues ids like these, so an order a real
+	// gateway took always counts.
 	// shortcut: unindexed on payment_method, but LIMIT 1 stops at the first real order and the answer latches; index it if demo stores grow huge.
 	// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
-	return (bool) $wpdb->get_var( "SELECT 1 FROM {$wpdb->prefix}wpss_orders WHERE payment_method <> 'test' LIMIT 1" );
+	return (bool) $wpdb->get_var(
+		"SELECT 1 FROM {$wpdb->prefix}wpss_orders
+		WHERE payment_method <> 'test' AND " . wpss_not_sample_order_sql() . '
+		LIMIT 1'
+	);
+}
+
+/**
+ * SQL predicate that is true for an order that is not sample data, by its transaction id.
+ *
+ * @since 2.1.0
+ *
+ * @return string Predicate to AND into a WHERE clause on wpss_orders.
+ */
+function wpss_not_sample_order_sql(): string {
+	return "( transaction_id IS NULL OR ( transaction_id NOT LIKE 'demo\\_txn\\_%' AND transaction_id NOT LIKE 'demo-%' ) )";
+}
+
+/**
+ * Whether sample orders exist that 2.0.0 counted as real money (any method but 'test').
+ *
+ * These are the rows that made 2.0.0 latch demo payments off; the 2.1.0 upgrade repair runs only where they exist.
+ *
+ * @since 2.1.0
+ *
+ * @return bool
+ */
+function wpss_has_legacy_demo_orders(): bool {
+	global $wpdb;
+
+	// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
+	return (bool) $wpdb->get_var(
+		"SELECT 1 FROM {$wpdb->prefix}wpss_orders
+		WHERE payment_method <> 'test' AND NOT " . wpss_not_sample_order_sql() . '
+		LIMIT 1'
+	);
 }
 
 /**
@@ -882,12 +938,14 @@ function wpss_sort_payment_methods( array $gateways ): array {
 function wpss_payment_method_rows(): array {
 	$currency = wpss_get_currency();
 	$labels   = array(
-		'off'         => __( 'Off', 'wp-sell-services' ),
-		'needs_setup' => __( 'Needs setup', 'wp-sell-services' ),
+		'off'            => __( 'Off', 'wp-sell-services' ),
+		'needs_setup'    => __( 'Needs setup', 'wp-sell-services' ),
+		'keys_refused'   => __( 'Keys refused', 'wp-sell-services' ),
+		'keys_unchecked' => __( 'Keys not checked, save again', 'wp-sell-services' ),
 		/* translators: %s: currency code */
-		'currency'    => sprintf( __( 'Does not take %s', 'wp-sell-services' ), $currency ),
-		'test'        => __( 'Test mode', 'wp-sell-services' ),
-		'live'        => __( 'Ready', 'wp-sell-services' ),
+		'currency'       => sprintf( __( 'Does not take %s', 'wp-sell-services' ), $currency ),
+		'test'           => __( 'Test mode', 'wp-sell-services' ),
+		'live'           => __( 'Ready', 'wp-sell-services' ),
 	);
 	$rows     = array();
 
@@ -898,9 +956,13 @@ function wpss_payment_method_rows(): array {
 		}
 
 		// The saved switch, not is_enabled(): Stripe and PayPal also need their keys to count as on.
-		$on     = ! empty( ( (array) get_option( $card['option_group'], array() ) )['enabled'] );
+		$saved  = (array) get_option( $card['option_group'], array() );
+		$on     = ! empty( $saved['enabled'] );
+		$keys   = (string) ( $saved[ 'verified_' . ( empty( $card['test_mode'] ) ? 'live' : 'test' ) ] ?? '' ); // Flag written by the gateway's key check.
 		$status = match ( true ) {
 			! $on                                      => 'off',
+			'0' === $keys                              => 'keys_refused',
+			'unchecked' === $keys                      => 'keys_unchecked',
 			! $gateway->is_enabled()                   => 'needs_setup',
 			! $gateway->supports_currency( $currency ) => 'currency',
 			! empty( $card['test_mode'] )              => 'test',
@@ -960,4 +1022,30 @@ function wpss_save_payment_methods( array $order, array $enabled = array() ) {
 	}
 
 	return true;
+}
+
+/**
+ * The Stripe connected account an order's charge was split to, or '' when it was not.
+ *
+ * With a Stripe Connect split the vendor's share reaches their Stripe account at charge time. Pro writes the
+ * destination to connect_transfer_id from the PaymentIntent; the ServiceOrder model does not carry that column, so
+ * this reads the raw row. SELECT * also works on a site that never ran Pro. The one reader for the wallet offset
+ * and the vendor wording (Basecamp 10615768108).
+ *
+ * @since 2.1.0
+ *
+ * @param int $order_id Order ID.
+ * @return string Connected account id, or ''.
+ */
+function wpss_order_connect_destination( int $order_id ): string {
+	global $wpdb;
+
+	if ( $order_id <= 0 ) {
+		return '';
+	}
+
+	// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
+	$row = $wpdb->get_row( $wpdb->prepare( "SELECT * FROM {$wpdb->prefix}wpss_orders WHERE id = %d", $order_id ) );
+
+	return (string) ( $row->connect_transfer_id ?? '' );
 }

@@ -44,7 +44,6 @@ $check( 'Dashboard > Profile: the Bio field holds that bio', (bool) preg_match( 
 wp_set_current_user( (int) get_users( array( 'role' => 'administrator', 'number' => 1, 'fields' => 'ID' ) )[0] );
 $page   = new \WPSellServices\Admin\Pages\VendorsPage();
 $method = new ReflectionMethod( $page, 'render_tab_overview' );
-$method->setAccessible( true );
 ob_start();
 $method->invoke( $page, $f->vendor );
 $admin = (string) ob_get_clean();

@@ -286,7 +286,7 @@ class DisputesListTable extends \WP_List_Table {
 	public function column_age( $item ): string {
 		$opened = strtotime( (string) $item->created_at );
 		$until  = ! empty( $item->resolved_at ) ? strtotime( (string) $item->resolved_at ) : strtotime( current_time( 'mysql', true ) );
-		$days   = max( 0, (int) floor( ( $until - $opened ) / DAY_IN_SECONDS ) );
+		$days   = max( 0, (int) floor( ( $until - $opened ) / DAY_IN_SECONDS ) ); // not-money: a time count
 
 		return sprintf(
 			'<time datetime="%s" title="%s">%s</time>',
@@ -517,7 +517,7 @@ class DisputesListTable extends \WP_List_Table {
 			array(
 				'total_items' => (int) $total_items,
 				'per_page'    => $per_page,
-				'total_pages' => ceil( (int) $total_items / $per_page ),
+				'total_pages' => ceil( (int) $total_items / $per_page ), // not-money: a page count
 			)
 		);
 

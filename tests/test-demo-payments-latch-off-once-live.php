@@ -25,23 +25,20 @@ global $wpdb;
 
 $plugin = wpss();
 $prop   = new ReflectionProperty( $plugin, 'payment_gateways' );
-$prop->setAccessible( true );
 $all    = $prop->getValue( $plugin );
 $saved  = get_option( 'wpss_demo_payments', null );
+// The real-order lookup (wpss_store_has_real_order) is swapped for a fixed set of rows.
+$orders = static fn( string $rows ): callable => static function ( string $q ) use ( $wpdb, $rows ): string {
+	return preg_match( '/wpss_orders\s+WHERE payment_method/', $q )
+		? str_replace( "{$wpdb->prefix}wpss_orders", "({$rows}) AS fixture_orders", $q )
+		: $q;
+};
 // A fresh install: no order rows yet.
-$no_orders = static fn( string $q ): string => str_contains( $q, 'wpss_orders WHERE payment_method' ) ? 'SELECT NULL' : $q;
-// A store holding only what Import demo data seeds: paid orders on Test, unpaid ones with no method yet.
-$demo_only = static function ( string $q ) use ( $wpdb ): string {
-	return str_contains( $q, 'wpss_orders WHERE payment_method' )
-		? str_replace( "{$wpdb->prefix}wpss_orders", "(SELECT 'test' AS payment_method UNION ALL SELECT NULL) AS demo_orders", $q )
-		: $q;
-};
-// A store that has taken one real payment (the demo seed alone has none).
-$real_order = static function ( string $q ) use ( $wpdb ): string {
-	return str_contains( $q, 'wpss_orders WHERE payment_method' )
-		? str_replace( "{$wpdb->prefix}wpss_orders", "(SELECT 'stripe' AS payment_method) AS real_orders", $q )
-		: $q;
-};
+$no_orders = $orders( 'SELECT NULL AS payment_method, NULL AS transaction_id FROM DUAL WHERE 0' );
+// A store holding only what Import demo data seeds: Test-paid, sample-paid (demo_txn_) and unpaid orders.
+$demo_only = $orders( "SELECT 'test' AS payment_method, NULL AS transaction_id UNION ALL SELECT 'standalone', 'demo_txn_1' UNION ALL SELECT NULL, NULL" );
+// A store that has taken one real payment.
+$real_order = $orders( "SELECT 'stripe' AS payment_method, 'pi_QA' AS transaction_id" );
 
 try {
 	if ( ! function_exists( 'wpss_store_is_live' ) ) {
@@ -70,7 +67,7 @@ try {
 	// 3. The store has real orders: latched off, and it stays off with every method switched off.
 	add_filter( 'query', $real_order );
 	$check( 'Store with a real order: demo off', ! wpss_demo_payments_enabled() );
-	$check( '  and latched (wpss_demo_payments = no)', 'no' === get_option( 'wpss_demo_payments' ) );
+	$check( '  and latched (wpss_demo_payments = live, the automatic latch, not the owner\'s no)', 'live' === get_option( 'wpss_demo_payments' ) );
 	remove_filter( 'query', $real_order );
 	add_filter( 'query', $no_orders );
 	$check( '  still off later with no method enabled (Stripe off to rotate keys)', ! wpss_demo_payments_enabled() );

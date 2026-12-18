@@ -88,29 +88,27 @@
 	color: var(--wpss-block-star);
 }
 
-/* Grid Columns */
-.wpss-grid-cols-2 .wpss-services-grid,
-.wpss-grid-cols-2 .wpss-categories-list,
-.wpss-grid-cols-2 .wpss-featured-slides {
-	grid-template-columns: repeat(2, minmax(0, 1fr));
+/* Grid Columns: the block's Columns is the most a row holds; each column keeps at least 220px
+   of the block's own width (same rule as .wpss-columns-N in frontend.css). */
+.wpss-grid-cols-2 {
+	--wpss-cols: 2;
 }
 
-.wpss-grid-cols-3 .wpss-services-grid,
-.wpss-grid-cols-3 .wpss-categories-list,
-.wpss-grid-cols-3 .wpss-featured-slides {
-	grid-template-columns: repeat(3, minmax(0, 1fr));
+.wpss-grid-cols-3 {
+	--wpss-cols: 3;
 }
 
-.wpss-grid-cols-4 .wpss-services-grid,
-.wpss-grid-cols-4 .wpss-categories-list,
-.wpss-grid-cols-4 .wpss-featured-slides {
-	grid-template-columns: repeat(4, minmax(0, 1fr));
+.wpss-grid-cols-4 {
+	--wpss-cols: 4;
 }
 
-.wpss-grid-cols-5 .wpss-services-grid,
-.wpss-grid-cols-5 .wpss-categories-list,
-.wpss-grid-cols-5 .wpss-featured-slides {
-	grid-template-columns: repeat(5, minmax(0, 1fr));
+.wpss-grid-cols-5 {
+	--wpss-cols: 5;
+}
+
+[class*="wpss-grid-cols-"] .wpss-services-grid,
+[class*="wpss-grid-cols-"] .wpss-categories-list {
+	grid-template-columns: repeat(auto-fill, minmax(max(min(220px, 100%), calc((100% - (var(--wpss-cols) - 1) * 1.5rem) / var(--wpss-cols))), 1fr));
 }
 
 /* Pagination */
@@ -450,7 +448,7 @@
 .wpss-category-content {
 	flex: 1;
 	min-width: 0;
-	overflow-wrap: anywhere;
+	overflow-wrap: break-word;
 }
 
 .wpss-category-name {
@@ -506,6 +504,9 @@
 .wpss-featured-track {
 	overflow: hidden;
 	flex: 1;
+	min-width: 0;
+	/* Slides size from the block's own width, not the viewport: a narrow content column gets fewer, wider cards. */
+	container-type: inline-size;
 }
 
 .wpss-featured-slides {
@@ -513,9 +514,31 @@
 	transition: transform 0.3s ease;
 }
 
+/* Grid: at most the block's Columns, each at least 240px; auto-fit lets fewer services fill the row. */
+.wpss-featured-grid {
+	--wpss-featured-cols: 4;
+}
+
+.wpss-featured-grid.wpss-grid-cols-2 {
+	--wpss-featured-cols: 2;
+}
+
+.wpss-featured-grid.wpss-grid-cols-3 {
+	--wpss-featured-cols: 3;
+}
+
+.wpss-featured-grid.wpss-grid-cols-5 {
+	--wpss-featured-cols: 5;
+}
+
 .wpss-featured-grid .wpss-featured-slides {
 	display: grid;
 	gap: 1.5rem;
+	grid-template-columns: repeat(auto-fit, minmax(max(min(240px, 100%), calc((100% - (var(--wpss-featured-cols) - 1) * 1.5rem) / var(--wpss-featured-cols))), 1fr));
+}
+
+.wpss-featured-grid .wpss-featured-slide {
+	padding: 0;
 }
 
 .wpss-featured-slide {
@@ -523,6 +546,12 @@
 	min-width: 0; /* honour the column width; a card's content must not widen it */
 	box-sizing: border-box; /* the padding sits inside the width on content-box themes (TT5) */
 	padding: 0 0.75rem;
+	display: flex; /* the shared card fills the slide, so a row of cards ends level */
+}
+
+.wpss-featured-slide > .wpss-service-card {
+	flex: 1;
+	min-width: 0;
 }
 
 /* Carousel: the block's Columns sets how many slides show (blocks-frontend.js measures this). */
@@ -538,92 +567,42 @@
 	flex-basis: 20%;
 }
 
-.wpss-featured-card {
-	background: var(--wpss-block-surface);
-	border: 1px solid var(--wpss-block-border);
-	border-radius: var(--wpss-block-radius);
-	overflow: hidden;
-	transition: all 0.2s ease;
+/* Fewer slides per view as the block narrows, so a card never drops below about 240px. */
+@container (max-width: 1199px) {
+	.wpss-grid-cols-5 .wpss-featured-slide {
+		flex-basis: 25%;
+	}
 }
 
-.wpss-featured-card:hover {
-	border-color: var(--wpss-block-primary);
-	box-shadow: var(--wpss-block-shadow);
+@container (max-width: 959px) {
+	.wpss-grid-cols-4 .wpss-featured-slide,
+	.wpss-grid-cols-5 .wpss-featured-slide {
+		flex-basis: 33.333%;
+	}
 }
 
-.wpss-featured-card-link {
-	display: block;
-	text-decoration: none;
-	color: inherit;
+@container (max-width: 719px) {
+	.wpss-grid-cols-3 .wpss-featured-slide,
+	.wpss-grid-cols-4 .wpss-featured-slide,
+	.wpss-grid-cols-5 .wpss-featured-slide {
+		flex-basis: 50%;
+	}
 }
 
-.wpss-featured-thumbnail {
-	position: relative;
-	aspect-ratio: 16 / 10;
-	overflow: hidden;
+@container (max-width: 479px) {
+	.wpss-featured-carousel .wpss-featured-slide { /* as specific as the column rules above, so it wins */
+		flex-basis: 100%;
+	}
 }
 
-.wpss-featured-thumbnail img {
-	width: 100%;
-	height: 100%;
-	object-fit: cover;
+/* Everything fits: the cards share the row, and there is nothing to page through. */
+.wpss-featured-carousel.is-static .wpss-featured-slide {
+	flex-grow: 1;
 }
 
-.wpss-featured-badge {
-	position: absolute;
-	top: 0.75rem;
-	right: 0.75rem;
-	padding: 0.25rem 0.75rem;
-	background: var(--wpss-block-primary);
-	color: var(--wpss-block-white);
-	font-size: 0.6875rem;
-	font-weight: 600;
-	border-radius: var(--wpss-block-radius);
-}
-
-.wpss-featured-content {
-	padding: 1rem;
-}
-
-.wpss-featured-seller {
-	display: flex;
-	align-items: center;
-	gap: 0.5rem;
-	margin-bottom: 0.5rem;
-	font-size: 0.8125rem;
-	color: var(--wpss-block-text-light);
-}
-
-.wpss-featured-seller img {
-	border-radius: 50%;
-}
-
-/* A long display name wraps inside the card instead of being cut at its edge. */
-.wpss-featured-seller span {
-	min-width: 0;
-	overflow-wrap: anywhere;
-}
-
-.wpss-featured-service-title {
-	margin: 0 0 0.5rem;
-	font-size: 0.9375rem;
-	font-weight: 600;
-	line-height: 1.4;
-	color: var(--wpss-block-text);
-}
-
-.wpss-featured-rating {
-	display: flex;
-	align-items: center;
-	gap: 0.25rem;
-	font-size: 0.875rem;
-}
-
-.wpss-featured-footer {
-	display: flex;
-	justify-content: space-between;
-	padding: 0.75rem 1rem;
-	border-top: 1px solid var(--wpss-block-border);
+.wpss-featured-carousel.is-static .wpss-carousel-arrow,
+.wpss-featured-carousel.is-static .wpss-carousel-dots {
+	display: none;
 }
 
 /* Carousel controls */
@@ -1105,37 +1084,7 @@
    Responsive Styles
    ========================================================================== */
 
-@media screen and (max-width: 1024px) {
-	.wpss-grid-cols-5 .wpss-services-grid,
-	.wpss-grid-cols-5 .wpss-categories-list {
-		grid-template-columns: repeat(4, minmax(0, 1fr));
-	}
-
-	.wpss-grid-cols-4 .wpss-featured-slide,
-	.wpss-grid-cols-5 .wpss-featured-slide {
-		flex-basis: 33.333%;
-	}
-}
-
 @media screen and (max-width: 768px) {
-	.wpss-grid-cols-4 .wpss-services-grid,
-	.wpss-grid-cols-4 .wpss-categories-list,
-	.wpss-grid-cols-5 .wpss-services-grid,
-	.wpss-grid-cols-5 .wpss-categories-list {
-		grid-template-columns: repeat(2, minmax(0, 1fr));
-	}
-
-	.wpss-grid-cols-3 .wpss-services-grid,
-	.wpss-grid-cols-3 .wpss-categories-list {
-		grid-template-columns: repeat(2, minmax(0, 1fr));
-	}
-
-	.wpss-grid-cols-3 .wpss-featured-slide,
-	.wpss-grid-cols-4 .wpss-featured-slide,
-	.wpss-grid-cols-5 .wpss-featured-slide {
-		flex-basis: 50%;
-	}
-
 	.wpss-search-fields {
 		flex-direction: column;
 	}
@@ -1170,24 +1119,6 @@
 }
 
 @media screen and (max-width: 480px) {
-	.wpss-grid-cols-2 .wpss-services-grid,
-	.wpss-grid-cols-3 .wpss-services-grid,
-	.wpss-grid-cols-4 .wpss-services-grid,
-	.wpss-grid-cols-5 .wpss-services-grid,
-	.wpss-grid-cols-2 .wpss-categories-list,
-	.wpss-grid-cols-3 .wpss-categories-list,
-	.wpss-grid-cols-4 .wpss-categories-list,
-	.wpss-grid-cols-5 .wpss-categories-list {
-		grid-template-columns: minmax(0, 1fr);
-	}
-
-	.wpss-grid-cols-2 .wpss-featured-slide,
-	.wpss-grid-cols-3 .wpss-featured-slide,
-	.wpss-grid-cols-4 .wpss-featured-slide,
-	.wpss-grid-cols-5 .wpss-featured-slide {
-		flex-basis: 100%;
-	}
-
 	.wpss-carousel-arrow {
 		display: none;
 	}

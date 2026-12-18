@@ -411,16 +411,8 @@ class ReviewsController extends RestController {
 			);
 		}
 
-		// Check if already reviewed.
-		$reviews_table = $wpdb->prefix . 'wpss_reviews';
-		$existing      = $wpdb->get_var(
-			$wpdb->prepare(
-				"SELECT id FROM {$reviews_table} WHERE order_id = %d",
-				$order_id
-			)
-		);
-
-		if ( $existing ) {
+		// The buyer's own review only: the vendor reviewing the buyer does not use up the buyer's.
+		if ( ( new ReviewRepository() )->order_has_review( $order_id ) ) {
 			return new WP_Error(
 				'rest_already_reviewed',
 				__( 'You have already reviewed this order.', 'wp-sell-services' ),
@@ -676,60 +668,25 @@ class ReviewsController extends RestController {
 	 * @return WP_REST_Response|WP_Error
 	 */
 	public function get_service_summary( $request ) {
-		global $wpdb;
-
 		$service_id = (int) $request->get_param( 'service_id' );
-		$table      = $wpdb->prefix . 'wpss_reviews';
 
 		if ( ! wpss_can_view_service( $service_id ) ) {
 			return new WP_Error( 'not_found', __( 'Service not found.', 'wp-sell-services' ), array( 'status' => 404 ) );
 		}
 
-		// Get aggregate data.
-		$stats = $wpdb->get_row(
-			$wpdb->prepare(
-				"SELECT
-					COUNT(*) as total,
-					AVG(rating) as average,
-					SUM(CASE WHEN rating = 5 THEN 1 ELSE 0 END) as five_star,
-					SUM(CASE WHEN rating = 4 THEN 1 ELSE 0 END) as four_star,
-					SUM(CASE WHEN rating = 3 THEN 1 ELSE 0 END) as three_star,
-					SUM(CASE WHEN rating = 2 THEN 1 ELSE 0 END) as two_star,
-					SUM(CASE WHEN rating = 1 THEN 1 ELSE 0 END) as one_star
-				FROM {$table}
-				WHERE service_id = %d AND status = 'approved'",
-				$service_id
-			)
-		);
-
-		$total   = (int) $stats->total;
-		$average = $total > 0 ? round( (float) $stats->average, 1 ) : 0;
+		$repo      = new ReviewRepository();
+		$stats     = $repo->rating_stats( 'service_id', $service_id );
+		$breakdown = $repo->rating_breakdown( 'service_id', $service_id );
+		$total     = $stats['count'];
+		$average   = $total > 0 ? round( $stats['average'], 1 ) : 0;
 
 		return new WP_REST_Response(
 			array(
 				'service_id'     => $service_id,
 				'total_reviews'  => $total,
 				'average_rating' => $average,
-				'breakdown'      => array(
-					5 => (int) $stats->five_star,
-					4 => (int) $stats->four_star,
-					3 => (int) $stats->three_star,
-					2 => (int) $stats->two_star,
-					1 => (int) $stats->one_star,
-				),
-				'percentages'    => $total > 0 ? array(
-					5 => round( ( (int) $stats->five_star / $total ) * 100, 1 ),
-					4 => round( ( (int) $stats->four_star / $total ) * 100, 1 ),
-					3 => round( ( (int) $stats->three_star / $total ) * 100, 1 ),
-					2 => round( ( (int) $stats->two_star / $total ) * 100, 1 ),
-					1 => round( ( (int) $stats->one_star / $total ) * 100, 1 ),
-				) : array(
-					5 => 0,
-					4 => 0,
-					3 => 0,
-					2 => 0,
-					1 => 0,
-				),
+				'breakdown'      => $breakdown,
+				'percentages'    => array_map( static fn( int $n ): float => $total > 0 ? round( $n / $total * 100, 1 ) : 0, $breakdown ),
 			)
 		);
 	}
@@ -746,26 +703,17 @@ class ReviewsController extends RestController {
 		$vendor_id = (int) $request->get_param( 'vendor_id' );
 		$table     = $wpdb->prefix . 'wpss_reviews';
 
-		// Get aggregate data.
-		$stats = $wpdb->get_row(
+		$repo          = new ReviewRepository();
+		$stats         = $repo->rating_stats( 'vendor_id', $vendor_id );
+		$breakdown     = $repo->rating_breakdown( 'vendor_id', $vendor_id );
+		$total         = $stats['count'];
+		$average       = $total > 0 ? round( $stats['average'], 1 ) : 0;
+		$order_reviews = (int) $wpdb->get_var(
 			$wpdb->prepare(
-				"SELECT
-					COUNT(*) as total,
-					AVG(rating) as average,
-					SUM(CASE WHEN order_id IS NOT NULL THEN 1 ELSE 0 END) as order_reviews,
-					SUM(CASE WHEN rating = 5 THEN 1 ELSE 0 END) as five_star,
-					SUM(CASE WHEN rating = 4 THEN 1 ELSE 0 END) as four_star,
-					SUM(CASE WHEN rating = 3 THEN 1 ELSE 0 END) as three_star,
-					SUM(CASE WHEN rating = 2 THEN 1 ELSE 0 END) as two_star,
-					SUM(CASE WHEN rating = 1 THEN 1 ELSE 0 END) as one_star
-				FROM {$table}
-				WHERE vendor_id = %d AND status = 'approved' AND review_type = 'customer_to_vendor'",
+				"SELECT COUNT(*) FROM {$table} WHERE vendor_id = %d AND status = 'approved' AND review_type = 'customer_to_vendor' AND order_id IS NOT NULL", // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- $table from $wpdb->prefix.
 				$vendor_id
 			)
 		);
-
-		$total   = (int) $stats->total;
-		$average = $total > 0 ? round( (float) $stats->average, 1 ) : 0;
 
 		// Get total completed orders for response rate.
 		$orders_table     = $wpdb->prefix . 'wpss_orders';
@@ -778,7 +726,7 @@ class ReviewsController extends RestController {
 
 		// Share of completed orders that left a review. Reviews without an order
 		// (imported, marketplace) are not part of it, and it never passes 100.
-		$response_rate = $completed_orders > 0 ? min( 100, round( ( (int) $stats->order_reviews / $completed_orders ) * 100, 1 ) ) : 0;
+		$response_rate = $completed_orders > 0 ? min( 100, round( ( $order_reviews / $completed_orders ) * 100, 1 ) ) : 0;
 
 		return new WP_REST_Response(
 			array(
@@ -787,13 +735,7 @@ class ReviewsController extends RestController {
 				'average_rating'   => $average,
 				'completed_orders' => $completed_orders,
 				'response_rate'    => $response_rate,
-				'breakdown'        => array(
-					5 => (int) $stats->five_star,
-					4 => (int) $stats->four_star,
-					3 => (int) $stats->three_star,
-					2 => (int) $stats->two_star,
-					1 => (int) $stats->one_star,
-				),
+				'breakdown'        => $breakdown,
 			)
 		);
 	}

@@ -60,6 +60,7 @@ add_filter(
 	static fn ( $o ) => array_merge(
 		(array) $o,
 		array(
+			'own_rates'    => 1,
 			'enable_tax'   => true,
 			'tax_rate'     => 10,
 			'tax_included' => false,

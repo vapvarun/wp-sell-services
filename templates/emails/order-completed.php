@@ -8,7 +8,7 @@
  *
  * @package WPSellServices\Templates\Emails
  * @since   1.0.0
- * @version 2.0.0
+ * @version 2.1.0
  *
  * @var WPSellServices\Models\ServiceOrder $order Service order object.
  * @var WP_User $recipient     Recipient user object.
@@ -88,6 +88,7 @@ do_action( 'wpss_email_content_before', 'order_completed', $order, $recipient );
 			<td style="padding: 12px; border-bottom: 1px solid #e5e5e5;"><?php echo esc_html( $customer_name ); ?></td>
 		</tr>
 		<?php endif; ?>
+		<?php wpss_get_template_part( 'emails/tax-rows', '', array( 'wpss_order' => $order ) ); ?>
 		<tr>
 			<th style="padding: 12px; text-align: left; border-bottom: 1px solid #e5e5e5; font-weight: 600;"><?php esc_html_e( 'Total', 'wp-sell-services' ); ?></th>
 			<td style="padding: 12px; border-bottom: 1px solid #e5e5e5;"><?php echo wp_kses_post( wpss_format_price( (float) $order->total, (string) $order->currency ) ); ?></td>
@@ -118,7 +119,13 @@ do_action( 'wpss_email_content_before', 'order_completed', $order, $recipient );
 	<?php if ( $wpss_release > 0 || $wpss_phased ) : ?>
 <p style="margin: 0 0 20px 0; font-size: 16px; color: #3c3c3c; line-height: 1.6;">
 		<?php
-		if ( $wpss_release > 0 ) {
+		if ( $wpss_release > 0 && '' !== wpss_order_connect_destination( (int) $order->id ) ) {
+			printf(
+				/* translators: %s: formatted price */
+				esc_html__( 'Your share of %s was paid to your Stripe account when the buyer paid.', 'wp-sell-services' ),
+				wp_kses_post( wpss_format_price( $wpss_release, (string) $order->currency ) )
+			);
+		} elseif ( $wpss_release > 0 ) {
 			printf(
 				/* translators: %s: formatted price */
 				esc_html__( 'Payment of %s will be released to your earnings.', 'wp-sell-services' ),

@@ -57,11 +57,11 @@
    --wpss-category-color on the card, so a theme can pick it up anywhere; here
    it tints the icon and gives a featured card an accent edge. Falls back to the
    design-system border when a term has no colour set. */
-.wpss-category-card { border-inline-start: 3px solid transparent; }
 .wpss-category-card .wpss-category-icon,
 .wpss-category-card .wpss-category-icon .wpss-icon,
 .wpss-category-card .wpss-category-icon .dashicons { color: var(--wpss-category-color, var(--wpss-primary-accent)); }
-.wpss-category-card--featured { border-inline-start-color: var(--wpss-category-color, var(--wpss-primary-accent)); }
+/* Only a featured card gets the accent edge; every other card keeps its own border on all four sides. */
+.wpss-category-card.wpss-category-card--featured { border-inline-start: 3px solid var(--wpss-category-color, var(--wpss-primary-accent)); }
 
 /* Seller-tier badges in dark mode.
    This file defines the tier palette but carried no dark block, so a badge kept
@@ -228,6 +228,9 @@ article.wpss-service-card {
 	border-radius: var(--wpss-radius-lg);
 	overflow: hidden;
 	transition: all var(--wpss-transition);
+	/* A column, so in a row of equal-height cards the price footer sits at the bottom of each. */
+	display: flex;
+	flex-direction: column;
 }
 
 .wpss-services-grid .wpss-service-card:hover,
@@ -379,7 +382,9 @@ article.wpss-service-card:hover {
    ========================================================================== */
 
 .wpss-service-card__link {
-	display: block;
+	display: flex;
+	flex: 1;
+	flex-direction: column;
 	text-decoration: none;
 	color: inherit;
 }
@@ -400,6 +405,35 @@ article.wpss-service-card:hover {
 
 .wpss-service-card:hover .wpss-service-card__image {
 	transform: scale(1.05);
+}
+
+/* The chip row: the Featured label and the category wrap here instead of stacking on one spot.
+   It stops short of the favourite button in the other corner. A theme's own card template without the
+   row keeps the category's absolute placement below. */
+.wpss-service-card__chips {
+	position: absolute;
+	inset-block-start: 10px;
+	inset-inline-start: 10px;
+	z-index: 2;
+	display: flex;
+	flex-wrap: wrap;
+	gap: var(--wpss-space-1);
+	max-width: calc(100% - 64px);
+}
+
+.wpss-service-card__chips .wpss-service-card__category {
+	position: static;
+	max-width: 100%;
+}
+
+.wpss-service-card__badge--featured {
+	padding: 4px 10px;
+	background: var(--wpss-primary);
+	color: var(--wpss-on-primary);
+	font-size: 11px;
+	font-weight: 600;
+	line-height: 1.4;
+	border-radius: var(--wpss-radius);
 }
 
 .wpss-service-card__placeholder {
@@ -574,8 +608,9 @@ article.wpss-service-card:hover {
 
 .wpss-service-card__rating {
 	display: flex;
+	flex-wrap: wrap; /* a narrow card (a carousel slide, a sidebar column) wraps the delivery time instead of cutting it */
 	align-items: center;
-	gap: 4px;
+	gap: 2px 4px;
 	font-size: 13px;
 }
 
@@ -612,6 +647,7 @@ article.wpss-service-card:hover {
 }
 
 .wpss-service-card__footer {
+	margin-block-start: auto;
 	padding: 12px 16px;
 	border-top: 1px solid var(--wpss-border);
 	display: flex;
@@ -3783,17 +3819,7 @@ a.wpss-back-link:focus {
    container query needed, and it reacts to the CONTAINER rather than the
    viewport - which is the whole problem here, since the viewport is 1280 while
    the grid only has 870. */
-.wpss-vendors-grid.wpss-columns-2 {
-	grid-template-columns: repeat(auto-fill, minmax(max(220px, calc((100% - 1 * var(--wpss-space-5, 24px)) / 2)), 1fr));
-}
-
-.wpss-vendors-grid.wpss-columns-3 {
-	grid-template-columns: repeat(auto-fill, minmax(max(220px, calc((100% - 2 * var(--wpss-space-5, 24px)) / 3)), 1fr));
-}
-
-.wpss-vendors-grid.wpss-columns-4 {
-	grid-template-columns: repeat(auto-fill, minmax(max(220px, calc((100% - 3 * var(--wpss-space-5, 24px)) / 4)), 1fr));
-}
+/* The columned rule itself is shared with the service and category grids: see .wpss-columns-N below. */
 
 .wpss-vendors-grid .wpss-vendor-card {
 	display: flex;
@@ -3803,6 +3829,7 @@ a.wpss-back-link:focus {
 	   dense block. */
 	gap: var(--wpss-space-4, 16px);
 	height: 100%;
+	box-sizing: border-box; /* the padding sits inside the row on content-box themes (TT5), not 42px over the next card */
 	padding: var(--wpss-space-5, 20px);
 	border: 1px solid var(--wpss-border, #e5e7eb);
 	border-radius: var(--wpss-radius-lg, 12px);
@@ -4017,19 +4044,13 @@ a.wpss-back-link:focus {
 }
 
 @media (max-width: 782px) {
-	.wpss-vendors-grid,
-	.wpss-vendors-grid.wpss-columns-2,
-	.wpss-vendors-grid.wpss-columns-3,
-	.wpss-vendors-grid.wpss-columns-4 {
+	.wpss-vendors-grid:not([class*="wpss-columns-"]) {
 		grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
 	}
 }
 
 @media (max-width: 480px) {
-	.wpss-vendors-grid,
-	.wpss-vendors-grid.wpss-columns-2,
-	.wpss-vendors-grid.wpss-columns-3,
-	.wpss-vendors-grid.wpss-columns-4 {
+	.wpss-vendors-grid:not([class*="wpss-columns-"]) {
 		grid-template-columns: minmax(0, 1fr);
 	}
 }
@@ -4072,41 +4093,29 @@ a.wpss-back-link:focus {
 	align-items: stretch;
 }
 
-.wpss-services-grid.wpss-columns-2,
-.wpss-categories-grid.wpss-columns-2 { grid-template-columns: repeat(2, 1fr); }
-.wpss-services-grid.wpss-columns-3,
-.wpss-categories-grid.wpss-columns-3 { grid-template-columns: repeat(3, 1fr); }
-.wpss-services-grid.wpss-columns-4,
-.wpss-categories-grid.wpss-columns-4 { grid-template-columns: repeat(4, 1fr); }
-.wpss-services-grid.wpss-columns-5,
-.wpss-categories-grid.wpss-columns-5 { grid-template-columns: repeat(5, 1fr); }
+/* columns="" is the most a row holds; each column keeps at least 220px of the grid's OWN width,
+   so a narrow content column or sidebar gets fewer, readable cards at any viewport. */
+.wpss-columns-2 { --wpss-cols: 2; }
+.wpss-columns-3 { --wpss-cols: 3; }
+.wpss-columns-4 { --wpss-cols: 4; }
+.wpss-columns-5 { --wpss-cols: 5; }
+
+.wpss-services-grid[class*="wpss-columns-"],
+.wpss-categories-grid[class*="wpss-columns-"],
+.wpss-vendors-grid[class*="wpss-columns-"] {
+	grid-template-columns: repeat(auto-fill, minmax(max(min(220px, 100%), calc((100% - (var(--wpss-cols) - 1) * 1.5rem) / var(--wpss-cols))), 1fr));
+}
 
 @media (max-width: 782px) {
-	.wpss-services-grid,
-	.wpss-services-grid.wpss-columns-2,
-	.wpss-services-grid.wpss-columns-3,
-	.wpss-services-grid.wpss-columns-4,
-	.wpss-services-grid.wpss-columns-5,
-	.wpss-categories-grid,
-	.wpss-categories-grid.wpss-columns-2,
-	.wpss-categories-grid.wpss-columns-3,
-	.wpss-categories-grid.wpss-columns-4,
-	.wpss-categories-grid.wpss-columns-5 {
+	.wpss-services-grid:not([class*="wpss-columns-"]),
+	.wpss-categories-grid:not([class*="wpss-columns-"]) {
 		grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
 	}
 }
 
 @media (max-width: 480px) {
-	.wpss-services-grid,
-	.wpss-services-grid.wpss-columns-2,
-	.wpss-services-grid.wpss-columns-3,
-	.wpss-services-grid.wpss-columns-4,
-	.wpss-services-grid.wpss-columns-5,
-	.wpss-categories-grid,
-	.wpss-categories-grid.wpss-columns-2,
-	.wpss-categories-grid.wpss-columns-3,
-	.wpss-categories-grid.wpss-columns-4,
-	.wpss-categories-grid.wpss-columns-5 {
+	.wpss-services-grid:not([class*="wpss-columns-"]),
+	.wpss-categories-grid:not([class*="wpss-columns-"]) {
 		grid-template-columns: minmax(0, 1fr);
 	}
 }
@@ -4511,4 +4520,39 @@ a.wpss-order-filter.is-active:focus {
 		max-width: none;
 		margin: 0;
 	}
+}
+
+/* Portfolio project dialog (templates/partials/portfolio-dialog.php): the vendor profile and the
+   vendor's own dashboard preview. */
+.wpss-portfolio-public__dialog {
+	width: min( 720px, calc( 100vw - 32px ) );
+	max-height: calc( 100vh - 32px );
+	padding: var( --wpss-space-5, 20px );
+	border: 1px solid var( --wpss-border, #e5e7eb );
+	border-radius: var( --wpss-radius, 8px );
+	background: var( --wpss-surface, #fff );
+	color: var( --wpss-text, #111827 );
+}
+
+.wpss-portfolio-public__dialog::backdrop {
+	background: rgba( 15, 10, 40, .6 );
+}
+
+.wpss-portfolio-public__dialog-images img {
+	display: block;
+	width: 100%;
+	height: auto;
+	margin-bottom: var( --wpss-space-3, 12px );
+	border-radius: var( --wpss-radius-sm, 6px );
+}
+
+.wpss-portfolio-public__dialog-text {
+	white-space: pre-line;
+	line-height: 1.6;
+}
+
+.wpss-portfolio-public__dialog-close {
+	float: inline-end;
+	min-height: 40px;
+	min-width: 40px;
 }

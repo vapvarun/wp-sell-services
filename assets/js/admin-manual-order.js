@@ -415,6 +415,9 @@
 		updatePricingSummary();
 	});
 
+	// The buyer's billing address picks the tax, so choosing the buyer re-prices the preview.
+	$('#wpss-customer-id').on('change', updatePricingSummary);
+
 	// Vendor override change → update commission.
 	$('#wpss-vendor-id').on('change', function () {
 		loadVendorCommissionRate($(this).val());

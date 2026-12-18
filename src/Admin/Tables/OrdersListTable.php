@@ -414,7 +414,7 @@ class OrdersListTable extends \WP_List_Table {
 			// The tab counts describe the rows the type filter shows.
 			$vendor_where .= $this->order_type_sql();
 
-			// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.InterpolatedNotPrepared
+			// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- gate-ok: $vendor_where is built with prepare() above.
 			$rows   = $wpdb->get_results( "SELECT status, COUNT(*) AS count FROM {$table}{$vendor_where} GROUP BY status" );
 			$counts = array();
 			foreach ( (array) $rows as $row ) {
@@ -651,9 +651,18 @@ class OrdersListTable extends \WP_List_Table {
 
 		$type = $this->selected_type();
 
-		// Service orders only: the same definition the dashboard counts with.
 		if ( 'main' === $type ) {
-			return ' AND ' . wpss_order_rows_sql();
+			// A search for an order number finds it whatever its type: a TIP-… number found nothing (Basecamp 10589163896).
+			// phpcs:ignore WordPress.Security.NonceVerification.Recommended -- read-only list filter.
+			if ( ! empty( $_GET['s'] ) ) {
+				return '';
+			}
+
+			// Service orders, plus any tip, extension or milestone still awaiting payment: an offline one waits on
+			// the admin to mark it paid, and the default list was the only place it could be found.
+			$awaiting = wpss_resolve_order_status_group( 'awaiting' );
+
+			return $wpdb->prepare( ' AND ( ' . wpss_order_rows_sql() . ' OR status IN ( ' . implode( ', ', array_fill( 0, count( $awaiting ), '%s' ) ) . ' ) )', ...$awaiting ); // phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared
 		}
 
 		// Restricted to canonical sub-order types so an arbitrary platform value is never injected.
@@ -764,7 +773,7 @@ class OrdersListTable extends \WP_List_Table {
 			$total_items = $wpdb->get_var( $wpdb->prepare( "SELECT COUNT(*) FROM {$table} WHERE {$where}", $params ) );
 		} else {
 			// No bound values, but $where may still carry a filter (Service orders only).
-			// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.InterpolatedNotPrepared
+			// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- gate-ok: no params means $where holds only constant or prepared fragments from get_filter_sql().
 			$total_items = $wpdb->get_var( "SELECT COUNT(*) FROM {$table} WHERE {$where}" );
 		}
 
@@ -808,7 +817,7 @@ class OrdersListTable extends \WP_List_Table {
 			[
 				'total_items' => (int) $total_items,
 				'per_page'    => $per_page,
-				'total_pages' => ceil( (int) $total_items / $per_page ),
+				'total_pages' => ceil( (int) $total_items / $per_page ), // not-money: a page count
 			]
 		);
 

@@ -43,7 +43,7 @@
  *
  * @package WPSellServices\Templates
  * @since   1.0.0
- * @version 2.0.0
+ * @version 2.1.0
  */
 
 defined( 'ABSPATH' ) || exit;
@@ -317,7 +317,7 @@ do_action( 'wpss_before_single_request', $request_id );
 														<?php if ( $vendor_rating > 0 ) : ?>
 															<span class="wpss-vendor-rating">
 																<i data-lucide="star" class="wpss-icon wpss-star filled" aria-hidden="true"></i>
-																<?php echo esc_html( number_format_i18n( $vendor_rating, 1 ) ); ?>
+																<?php echo esc_html( number_format_i18n( $vendor_rating, 1 ) ); // not-money: a star rating ?>
 															</span>
 														<?php endif; ?>
 														<span class="wpss-vendor-orders">

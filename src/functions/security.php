@@ -630,3 +630,35 @@ foreach ( array_keys( wpss_secret_constants() ) as $wpss_secret_option ) {
 	);
 }
 unset( $wpss_secret_option, $wpss_secret_reader );
+
+/**
+ * Clear the saved secrets the owner ticked "Remove" on (Settings::render_secret_field()).
+ *
+ * Runs after every sanitizer, whose "a blank field keeps the saved value" rule would otherwise put the
+ * secret back. Only for our own options, on a settings form post whose nonce checks out, by someone who may
+ * manage options.
+ *
+ * @since 2.1.0
+ *
+ * @param mixed  $value  The value about to be saved.
+ * @param string $option Option name.
+ * @return mixed
+ */
+function wpss_remove_ticked_secrets( $value, string $option ) {
+	if ( ! str_starts_with( $option, 'wpss_' ) || ! is_array( $value ) || ! isset( $_POST['option_page'], $_POST['_wpnonce'], $_POST['wpss_remove_secret'][ $option ] ) ) {
+		return $value;
+	}
+	$page = sanitize_key( wp_unslash( $_POST['option_page'] ) );
+	if ( ! wp_verify_nonce( sanitize_key( wp_unslash( $_POST['_wpnonce'] ) ), $page . '-options' ) || ! current_user_can( 'manage_options' ) ) {
+		return $value;
+	}
+	$ticked = array_map( 'sanitize_key', (array) wp_unslash( $_POST['wpss_remove_secret'][ $option ] ) );
+	foreach ( $ticked as $field ) {
+		if ( array_key_exists( $field, $value ) ) {
+			$value[ $field ] = '';
+		}
+	}
+
+	return $value;
+}
+add_filter( 'pre_update_option', 'wpss_remove_ticked_secrets', 20, 2 );

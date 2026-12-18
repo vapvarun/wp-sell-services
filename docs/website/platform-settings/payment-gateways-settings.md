@@ -40,8 +40,11 @@ The table at the top of the tab lists every payment method in one place:
 - **On / off switch** per method. It saves at once; the method's other settings
   are kept.
 - **Status** says whether buyers can actually use it: *Ready*, *Test Mode*,
-  *Needs setup* (switched on but its keys are missing), *Does not take USD*
-  (the method cannot take your store currency), or *Off*.
+  *Needs setup* (switched on but its keys are missing), *Keys refused* (the
+  processor refused the keys you saved), *Keys not checked, save again* (the
+  processor did not answer when you saved), *Does not take USD* (the method
+  cannot take your store currency), or *Off*. A refused or unchecked save also
+  says so in the message after Save, and the method's card opens on the reason.
 - **Order.** Drag a row by its handle, or use the up and down buttons, to set
   the order buyers see the methods in at checkout. It saves at once.
 - **Manage** opens that method's card below, where its keys and options live.

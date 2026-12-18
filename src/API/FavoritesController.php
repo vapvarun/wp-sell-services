@@ -112,31 +112,9 @@ class FavoritesController extends RestController {
 	public function get_items( $request ) {
 		$user_id    = get_current_user_id();
 		$pagination = $this->get_pagination_args( $request );
-		$favorites  = FavoritesService::get_ids( $user_id );
-
-		if ( empty( $favorites ) ) {
-			return $this->paginated_response( array(), 0, $pagination['page'], $pagination['per_page'] );
-		}
-
-		// Count what the client will actually receive, not what the meta holds.
-		// The stored ID list can name services that were since deleted or
-		// unpublished, while the body is filtered to published ones — so the
-		// total described a different set than the items, and a single
-		// orphaned ID produced a "Favorites (1)" badge over an empty list.
-		// One paged query: the page of rows plus SQL_CALC_FOUND_ROWS, never the
-		// whole list.
-		$query    = new \WP_Query(
-			array(
-				'post_type'      => 'wpss_service',
-				'post_status'    => 'publish',
-				'post__in'       => array_map( 'intval', $favorites ),
-				'posts_per_page' => $pagination['per_page'],
-				'paged'          => $pagination['page'],
-				'orderby'        => 'post__in',
-			)
-		);
-		$services = $query->posts;
-		$total    = (int) $query->found_posts;
+		$query      = FavoritesService::query( $user_id, $pagination['per_page'], $pagination['page'] );
+		$services   = $query->posts;
+		$total      = (int) $query->found_posts;
 
 		if ( empty( $services ) ) {
 			return $this->paginated_response( array(), $total, $pagination['page'], $pagination['per_page'] );
@@ -217,14 +195,14 @@ class FavoritesController extends RestController {
 			return new WP_Error( 'not_found', __( 'Service not found.', 'wp-sell-services' ), array( 'status' => 404 ) );
 		}
 
-		$favorites = FavoritesService::add( $user_id, $service_id );
+		FavoritesService::add( $user_id, $service_id );
 
 		return new WP_REST_Response(
 			array(
 				'success'    => true,
 				'favorited'  => true,
 				'service_id' => $service_id,
-				'count'      => count( $favorites ),
+				'count'      => FavoritesService::count( $user_id ),
 			),
 			201
 		);
@@ -239,14 +217,14 @@ class FavoritesController extends RestController {
 	public function remove_favorite( WP_REST_Request $request ): WP_REST_Response {
 		$service_id = (int) $request->get_param( 'service_id' );
 		$user_id    = get_current_user_id();
-		$favorites  = FavoritesService::remove( $user_id, $service_id );
+		FavoritesService::remove( $user_id, $service_id );
 
 		return new WP_REST_Response(
 			array(
 				'success'    => true,
 				'favorited'  => false,
 				'service_id' => $service_id,
-				'count'      => count( $favorites ),
+				'count'      => FavoritesService::count( $user_id ),
 			)
 		);
 	}

@@ -11,7 +11,7 @@
  *
  * @package WPSellServices\Templates\Emails
  * @since   1.1.0
- * @version 1.9.3
+ * @version 2.1.0
  *
  * @var \WPSellServices\Models\ServiceOrder $milestone
  * @var \WP_User                            $recipient Vendor.
@@ -30,7 +30,13 @@ $format = static function ( float $amt ) use ( $currency ): string {
 	return wpss_format_price( $amt, $currency );
 };
 
-$platform_fee = max( 0.0, $gross_amount - $net_amount );
+// The tax inside what the buyer paid is held for the tax office, not a platform fee.
+$wpss_tax = isset( $milestone ) ? wpss_get_order_tax( $milestone ) : array(
+	'amount' => 0.0,
+	'label'  => '',
+);
+// The fee recorded when the commission was split, not re-derived here.
+$platform_fee = isset( $milestone->platform_fee ) ? (float) $milestone->platform_fee : max( 0.0, $gross_amount - (float) $wpss_tax['amount'] - $net_amount ); // not-money: fallback for an order with no recorded split.
 $dashboard    = wpss_get_dashboard_url() ?: wpss_get_page_url( 'dashboard' );
 $order_url    = add_query_arg(
 	array(
@@ -63,6 +69,9 @@ do_action( 'wpss_email_content_before', 'milestone_paid', $milestone, $recipient
 	<tr>
 		<td style="padding: 16px 20px; background: #f0fdf4; border-radius: 6px; border-left: 3px solid #22c55e; font-size: 14px; color: #3c3c3c; line-height: 1.6;">
 			<div style="margin-bottom: 8px;"><strong><?php esc_html_e( 'Buyer paid:', 'wp-sell-services' ); ?></strong> <?php echo esc_html( $format( $gross_amount ) ); ?></div>
+			<?php if ( $wpss_tax['amount'] > 0 ) : ?>
+				<div style="margin-bottom: 8px; color: #666;"><strong><?php echo esc_html( wpss_tax_line_label( (string) $wpss_tax['label'] ) ); ?>:</strong> &minus;<?php echo esc_html( $format( (float) $wpss_tax['amount'] ) ); ?></div>
+			<?php endif; ?>
 			<?php if ( $platform_fee > 0 ) : ?>
 				<div style="margin-bottom: 8px; color: #666;"><strong><?php esc_html_e( 'Platform fee:', 'wp-sell-services' ); ?></strong> &minus;<?php echo esc_html( $format( $platform_fee ) ); ?></div>
 			<?php endif; ?>

@@ -132,7 +132,6 @@ try {
 
 		$widget = new \WPSellServicesPro\Analytics\Widgets\OrdersWidget();
 		$m      = new ReflectionMethod( $widget, 'organize_by_status' );
-		$m->setAccessible( true );
 		$groups = $m->invoke( $widget, $data['orders']['by_status'] );
 		$check( sprintf( '3. the Orders Breakdown adds up to Total Orders (%d = %d)', array_sum( array_column( $groups, 'count' ) ), $data['orders']['total'] ), array_sum( array_column( $groups, 'count' ) ) === (int) $data['orders']['total'] && 7 === (int) $data['orders']['total'] );
 	} else {

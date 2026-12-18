@@ -7,7 +7,7 @@
  *
  * @package WPSellServices\Templates
  * @since   1.1.0
- * @version 2.0.0
+ * @version 2.1.0
  *
  * @var int            $user_id        Current user ID.
  * @var VendorService  $vendor_service Vendor service instance.
@@ -34,7 +34,7 @@ $earnings         = $earnings_service->get_summary( $user_id );
 $withdrawals_page = isset( $_GET['withdrawals_page'] ) ? max( 1, (int) $_GET['withdrawals_page'] ) : 1; // (int), not absint(): -3 is page 1, not page 3.
 $withdrawals_per  = 10;
 $withdrawals_all  = $earnings_service->count_withdrawals( $user_id );
-$withdrawals_last = max( 1, (int) ceil( $withdrawals_all / $withdrawals_per ) );
+$withdrawals_last = max( 1, (int) ceil( $withdrawals_all / $withdrawals_per ) ); // not-money: a page count
 $withdrawals_page = min( $withdrawals_page, $withdrawals_last );
 $withdrawals      = $earnings_service->get_withdrawals(
 	$user_id,
@@ -91,7 +91,7 @@ if ( $available_balance < 0 ) {
 	// In debt. Prompting about payouts here competes with the explanation of
 	// what they owe, which is the only thing that matters to them right now.
 	$payout_banner_state = 'none';
-} elseif ( $available_balance >= (float) $min_withdrawal ) {
+} elseif ( wpss_amount_to_minor_units( $available_balance ) >= wpss_amount_to_minor_units( (float) $min_withdrawal ) ) {
 	$payout_banner_state = 'ready';
 } elseif ( $available_balance > 0 || $pending_clearance > 0 ) {
 	$payout_banner_state = 'coming';
@@ -291,7 +291,7 @@ $show_payout_banner = empty( $payout_method ) && 'none' !== $payout_banner_state
 		<h3><?php esc_html_e( 'Request withdrawal', 'wp-sell-services' ); ?></h3>
 
 		<?php // One withdrawal at a time: say so up front instead of offering a form the service refuses after submit. ?>
-		<?php if ( $earnings['available_balance'] >= $min_withdrawal && (float) $earnings['pending_withdrawal'] <= 0 ) : ?>
+		<?php if ( wpss_amount_to_minor_units( (float) $earnings['available_balance'] ) >= wpss_amount_to_minor_units( (float) $min_withdrawal ) && (float) $earnings['pending_withdrawal'] <= 0 ) : ?>
 			<form id="wpss-withdrawal-form" class="wpss-form">
 				<?php wp_nonce_field( 'wpss_request_withdrawal', 'wpss_withdrawal_nonce' ); ?>
 
@@ -368,7 +368,7 @@ $show_payout_banner = empty( $payout_method ) && 'none' !== $payout_banner_state
 
 				<div id="wpss-withdrawal-message" class="wpss-notice" role="status" style="display: none;"></div>
 			</form>
-		<?php elseif ( $earnings['available_balance'] >= $min_withdrawal ) : ?>
+		<?php elseif ( wpss_amount_to_minor_units( (float) $earnings['available_balance'] ) >= wpss_amount_to_minor_units( (float) $min_withdrawal ) ) : ?>
 			<p class="wpss-notice wpss-notice--info" role="status"><?php esc_html_e( 'You already have a withdrawal in progress. You can request another once it is paid.', 'wp-sell-services' ); ?></p>
 		<?php elseif ( $available_balance < 0 && (float) $earnings['ledger_balance'] >= 0 ) : ?>
 			<?php // Over-committed by a withdrawal in progress, not in debt: the notice above says so. ?>

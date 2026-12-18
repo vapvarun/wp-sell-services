@@ -34,7 +34,7 @@ register_shutdown_function(
 		foreach ( $made as $id ) {
 			$wpdb->delete( $orders, array( 'id' => $id ) ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery
 		}
-		delete_transient( 'wpss_order_aggregates' );
+		wpss_flush_order_aggregates();
 	}
 );
 

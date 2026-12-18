@@ -379,7 +379,7 @@ function wpss_addon_price_label( array $addon ): string {
 
 	if ( 'percentage' === ( $addon['price_type'] ?? 'flat' ) ) {
 		/* translators: %s: percentage number */
-		return sprintf( __( '+%s%%', 'wp-sell-services' ), number_format_i18n( $amount, floor( $amount ) === $amount ? 0 : 2 ) );
+		return sprintf( __( '+%s%%', 'wp-sell-services' ), number_format_i18n( $amount, floor( $amount ) === $amount ? 0 : 2 ) ); // not-money: a percentage
 	}
 
 	$money = wp_strip_all_tags( wpss_format_price( $amount ) );

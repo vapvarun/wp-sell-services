@@ -35,7 +35,7 @@ class SchemaManager {
 	 *
 	 * @var string
 	 */
-	const DB_VERSION = '2.0.0';
+	const DB_VERSION = '2.1.0';
 
 	/**
 	 * Option name for storing DB version.
@@ -591,6 +591,58 @@ class SchemaManager {
 		$this->backfill_revisions_included();
 		$this->migrate_receipt_files();
 		$this->retire_requirement_and_addon_tables();
+		$this->seed_shared_tax_rules();
+	}
+
+	/**
+	 * Adopt the site's shared tax rules (`wbcom_tax_rules`, Wbcom Tax Standard section 12) with no
+	 * change to any live charge.
+	 *
+	 * No shared rules yet: seed them from WPSS's own `wpss_tax`, so the next Wbcom plugin to arrive
+	 * compares against WPSS's figures. Shared rules that say exactly what WPSS says: read them from
+	 * now on. Anything different, including WPSS tax off while the shared copy is on: WPSS keeps its
+	 * own rates (`own_rates`) and the Tax settings ask the owner to review (`rules_review`). WPSS
+	 * never starts or stops taxing because a sibling plugin is active. Options only, safe to run twice:
+	 * once `own_rates` is written, the reader (wpss_tax_own_rates()) has its answer.
+	 *
+	 * @since 2.1.0
+	 */
+	private function seed_shared_tax_rules(): void {
+		$tax = get_option( 'wpss_tax', array() );
+		$tax = is_array( $tax ) ? $tax : array();
+		if ( array_key_exists( 'own_rates', $tax ) ) {
+			return;
+		}
+		$ours = wpss_tax_rules_from_option( $tax );
+		$site = get_option( WPSS_SHARED_TAX_RULES_OPTION, null );
+
+		if ( ! is_array( $site ) ) {
+			add_option( WPSS_SHARED_TAX_RULES_OPTION, $ours );
+			$tax['own_rates'] = 0;
+		} elseif ( self::same_tax_rules( wpss_shared_tax_rules_clean( $site ), $ours ) ) {
+			$tax['own_rates'] = 0;
+		} else {
+			$tax['own_rates']    = 1;
+			$tax['rules_review'] = 1;
+		}
+		update_option( 'wpss_tax', $tax );
+	}
+
+	/**
+	 * Two rule sets say the same thing, the order of their rules aside.
+	 *
+	 * @since 2.1.0
+	 *
+	 * @param array<string, mixed> $a wpss_shared_tax_rules_clean() shape.
+	 * @param array<string, mixed> $b Same.
+	 */
+	public static function same_tax_rules( array $a, array $b ): bool {
+		foreach ( array( 'a', 'b' ) as $side ) {
+			usort( ${$side}['rules'], static fn( array $x, array $y ): int => array( $x['country'], $x['state'] ) <=> array( $y['country'], $y['state'] ) );
+			unset( ${$side}['version'] );
+		}
+
+		return wp_json_encode( $a ) === wp_json_encode( $b );
 	}
 
 	/**

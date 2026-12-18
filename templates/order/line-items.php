@@ -11,7 +11,7 @@
  *
  * @package WPSellServices
  * @since   1.8.0
- * @version 1.9.2
+ * @version 2.1.0
  *
  * @var \WPSellServices\Models\ServiceOrder $wpss_order The order.
  */
@@ -22,15 +22,15 @@ if ( empty( $wpss_order ) ) {
 	return;
 }
 
-$wpss_items     = $wpss_order->get_items();
-$wpss_currency  = (string) $wpss_order->currency;
-$wpss_tax       = (float) ( $wpss_order->meta['tax_amount'] ?? 0 );
-$wpss_included  = ! empty( $wpss_order->meta['tax_included'] );
-$wpss_tax_label = wpss_get_order_tax( $wpss_order )['label'];
-// What the lines add up to, against what was charged. A coupon (Pro stores it as meta.discount) or a custom price
-// moves the Total away from the lines, and the page used to say nothing about it.
-$wpss_lines_sum = array_sum( array_column( $wpss_items, 'total' ) ) + ( $wpss_included ? 0 : $wpss_tax );
-$wpss_gap       = round( (float) $wpss_order->total - $wpss_lines_sum, 2 );
+$wpss_items    = $wpss_order->get_items();
+$wpss_currency = (string) $wpss_order->currency;
+$wpss_tax_info = wpss_get_order_tax( $wpss_order );
+$wpss_tax      = $wpss_tax_info['amount'];
+$wpss_included = $wpss_tax_info['included'];
+// One row per tax (GST, PST), or a zero row saying why none was charged (reverse charge, exempt).
+$wpss_tax_rows = wpss_order_tax_rows( $wpss_order );
+// A coupon or a custom price moves the Total away from the lines: the same row the invoice and the emails show.
+$wpss_gap = $wpss_order->get_price_adjustment();
 // One query per order page; a tip or extension has none of its own, so it returns nothing there.
 $wpss_extras = ( new \WPSellServices\Database\Repositories\OrderRepository() )->get_paid_extras( (int) $wpss_order->id );
 ?>
@@ -51,27 +51,47 @@ $wpss_extras = ( new \WPSellServices\Database\Repositories\OrderRepository() )->
 				<td class="wpss-line-items__amount"><?php echo esc_html( wpss_format_price( (float) $wpss_item['total'], $wpss_currency ) ); ?></td>
 			</tr>
 		<?php endforeach; ?>
-		<?php if ( $wpss_tax > 0 ) : ?>
-			<tr class="wpss-line-items__tax">
-				<th scope="row" class="wpss-line-items__name">
-					<?php
-					echo esc_html(
-						$wpss_included
-							/* translators: %s: tax label, e.g. VAT */
-							? sprintf( __( '%s (included)', 'wp-sell-services' ), $wpss_tax_label )
-							: $wpss_tax_label
-					);
-					?>
-				</th>
-				<td class="wpss-line-items__amount"><?php echo esc_html( wpss_format_price( $wpss_tax, $wpss_currency ) ); ?></td>
-			</tr>
-		<?php endif; ?>
-		<?php if ( abs( $wpss_gap ) >= 0.01 && (float) $wpss_order->total > 0 ) : ?>
+		<?php // Before the tax: tax is charged on the discounted price, as on the invoice and in the emails. ?>
+		<?php if ( 0.0 !== $wpss_gap ) : ?>
 			<tr class="wpss-line-items__tax wpss-line-items__adjust">
 				<th scope="row" class="wpss-line-items__name">
 					<?php echo $wpss_gap < 0 ? esc_html__( 'Discount', 'wp-sell-services' ) : esc_html__( 'Price adjustment', 'wp-sell-services' ); ?>
 				</th>
 				<td class="wpss-line-items__amount"><?php echo esc_html( ( $wpss_gap < 0 ? '-' : '' ) . wpss_format_price( abs( $wpss_gap ), $wpss_currency ) ); ?></td>
+			</tr>
+		<?php endif; ?>
+		<?php foreach ( $wpss_tax_rows as $wpss_tax_row ) : ?>
+			<tr class="wpss-line-items__tax">
+				<th scope="row" class="wpss-line-items__name">
+					<?php echo esc_html( $wpss_tax_row['label'] ); ?>
+					<?php if ( '' !== $wpss_tax_row['note'] ) : ?>
+						<span class="wpss-line-items__detail"><?php echo esc_html( $wpss_tax_row['note'] ); ?></span>
+					<?php endif; ?>
+				</th>
+				<td class="wpss-line-items__amount"><?php echo esc_html( wpss_format_price( $wpss_tax_row['amount'], $wpss_currency ) ); ?></td>
+			</tr>
+		<?php endforeach; ?>
+		<?php if ( '' !== $wpss_tax_info['tax_number'] && '' !== $wpss_tax_info['vat_status'] && current_user_can( 'manage_options' ) ) : ?>
+			<?php // The owner sees what VIES answered for the buyer's number, and when: the evidence for a reverse charge. ?>
+			<tr class="wpss-line-items__tax wpss-line-items__vat-check">
+				<th scope="row" class="wpss-line-items__name">
+					<?php
+					printf(
+						/* translators: 1: the buyer's VAT number, 2: valid, not valid or not verified, 3: date and time */
+						esc_html__( 'VAT number %1$s: %2$s (EU VIES, %3$s)', 'wp-sell-services' ),
+						esc_html( $wpss_tax_info['tax_number'] ),
+						esc_html(
+							match ( $wpss_tax_info['vat_status'] ) {
+								'valid'   => __( 'valid', 'wp-sell-services' ),
+								'invalid' => __( 'not valid', 'wp-sell-services' ),
+								default   => __( 'not verified', 'wp-sell-services' ),
+							}
+						),
+						esc_html( wpss_date_label( $wpss_tax_info['vat_checked_at'] ) )
+					);
+					?>
+				</th>
+				<td class="wpss-line-items__amount"></td>
 			</tr>
 		<?php endif; ?>
 	</tbody>
@@ -93,3 +113,14 @@ $wpss_extras = ( new \WPSellServices\Database\Repositories\OrderRepository() )->
 		?>
 	</tfoot>
 </table>
+<?php $wpss_invoice_url = \WPSellServices\Services\InvoiceService::url( $wpss_order ); ?>
+<?php if ( '' !== $wpss_invoice_url ) : ?>
+	<p class="wpss-line-items__invoice">
+		<a href="<?php echo esc_url( $wpss_invoice_url ); ?>" target="_blank" rel="noopener">
+			<?php
+			/* translators: %s: invoice number */
+			echo esc_html( sprintf( __( 'View invoice %s', 'wp-sell-services' ), \WPSellServices\Services\InvoiceService::label( $wpss_order ) ) );
+			?>
+		</a>
+	</p>
+<?php endif; ?>

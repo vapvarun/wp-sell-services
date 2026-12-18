@@ -4,7 +4,7 @@
 **Rail:** standalone, woo
 **Status:** rewritten 2026-10-18; walk pending (see .qa-results/walks.json)
 
-Guards card 10208183009.
+Guards cards 10208183009, 10584751929.
 
 ## Why this one matters
 
@@ -67,6 +67,16 @@ spot-checking two of them after any change to that resolver.
 From the profile, open one of their services.
 
 **Expect** the single-service page, with that vendor attributed.
+
+### 7a. A vendor's profile is the vendor in search and in shares (card:10584751929)
+With an SEO plugin active (Yoast or Rank Math; remove it and its options after), open the profile both ways:
+`{vendors page}?vendor={nicename}` and `/provider/{nicename}/`.
+
+**Expect** what the vendor and the owner expect when the link is shared or found:
+- Both addresses give the same title (the vendor's name), the same canonical (the `?vendor=` link the site emits)
+  and the same JSON-LD graph. No blog post (Article, "Hello world!") anywhere in it.
+- The body class is the Vendors page's `page-id-{n}`: the theme treats the profile as that page.
+- An unknown `/provider/{slug}/` is a 404; an unknown `?vendor=` shows the directory and is `noindex`.
 
 
 # Part 2 - a service page that has a video (was journey 07)

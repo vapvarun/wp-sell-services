@@ -294,3 +294,25 @@ function wpss_validate_registry( $items, string $contract, string $filter ): arr
 function wpss_admin_menu_title( string $title, int $count ): string {
 	return $count > 0 ? sprintf( '%s <span class="awaiting-mod">%s</span>', $title, esc_html( number_format_i18n( $count ) ) ) : $title;
 }
+
+/**
+ * Set a one-day "already counted" cookie for a view counter, from the browser.
+ *
+ * The service and vendor-profile view counters decide after output has started,
+ * so PHP setcookie() cannot be used; the cookie is written by a tiny inline
+ * script on a source-less handle instead.
+ *
+ * @since 2.1.0
+ *
+ * @param string $name Cookie name, e.g. wpss_viewed_123.
+ * @return void
+ */
+function wpss_set_view_cookie( string $name ): void {
+	$path   = defined( 'COOKIEPATH' ) ? COOKIEPATH : '/';
+	$domain = defined( 'COOKIE_DOMAIN' ) ? COOKIE_DOMAIN : '';
+	$cookie = $name . '=1; expires=' . gmdate( 'D, d M Y H:i:s T', time() + DAY_IN_SECONDS ) . '; path=' . $path . ( $domain ? '; domain=' . $domain : '' );
+
+	wp_register_script( 'wpss-view-cookie', false, array(), WPSS_VERSION, true );
+	wp_enqueue_script( 'wpss-view-cookie' );
+	wp_add_inline_script( 'wpss-view-cookie', 'document.cookie=' . wp_json_encode( $cookie ) . ';' );
+}

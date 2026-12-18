@@ -281,21 +281,33 @@ class OrdersController extends RestController {
 					'callback'            => array( $this, 'perform_action' ),
 					'permission_callback' => array( $this, 'check_action_permissions' ),
 					'args'                => array(
-						'id'     => array(
+						'id'          => array(
 							'description' => __( 'Order ID.', 'wp-sell-services' ),
 							'type'        => 'integer',
 							'required'    => true,
 						),
-						'action' => array(
+						'action'      => array(
 							'description' => __( 'Action to perform.', 'wp-sell-services' ),
 							'type'        => 'string',
 							'required'    => true,
 						),
-						'reason' => array(
+						'reason'      => array(
 							'description' => __( 'Reason for action (required for reject, cancel, dispute).', 'wp-sell-services' ),
 							'type'        => 'string',
 						),
-						'amount' => array(
+						'message'     => array(
+							'description' => __( 'deliver only: the delivery note. A delivery needs a note or files.', 'wp-sell-services' ),
+							'type'        => 'string',
+						),
+						'note'        => array(
+							'description' => __( 'cancel only: more detail for the other side.', 'wp-sell-services' ),
+							'type'        => 'string',
+						),
+						'description' => array(
+							'description' => __( 'dispute only: what happened. Defaults to the reason.', 'wp-sell-services' ),
+							'type'        => 'string',
+						),
+						'amount'      => array(
 							'description' => __( 'assign-refund only: part of the waiting refund to assign to this order.', 'wp-sell-services' ),
 							'type'        => 'number',
 						),
@@ -464,6 +476,53 @@ class OrdersController extends RestController {
 			)
 		);
 
+		// The tax report (owner only: it lists buyers' tax numbers). Same numbers as Sell Services > Tax report.
+		register_rest_route(
+			$this->namespace,
+			'/' . $this->rest_base . '/tax-report',
+			array(
+				array(
+					'methods'             => WP_REST_Server::READABLE,
+					'callback'            => array( $this, 'get_tax_report' ),
+					'permission_callback' => 'wpss_rest_require_admin',
+					'args'                => array(
+						'first' => array(
+							'description' => __( 'First day of the period, Y-m-d, in the site timezone.', 'wp-sell-services' ),
+							'type'        => 'string',
+							'format'      => 'date',
+							'required'    => true,
+						),
+						'last'  => array(
+							'description' => __( 'Last day of the period, Y-m-d, included.', 'wp-sell-services' ),
+							'type'        => 'string',
+							'format'      => 'date',
+							'required'    => true,
+						),
+					),
+				),
+			)
+		);
+
+		// The owner corrects the buyer's details on an issued invoice; amounts never change.
+		register_rest_route(
+			$this->namespace,
+			'/' . $this->rest_base . '/(?P<id>[\d]+)/billing',
+			array(
+				array(
+					'methods'             => 'PATCH',
+					'callback'            => array( $this, 'revise_billing' ),
+					'permission_callback' => static fn() => current_user_can( 'manage_options' ) || current_user_can( 'wpss_manage_orders' ),
+					'args'                => array_fill_keys(
+						\WPSellServices\Services\InvoiceService::REVISABLE,
+						array(
+							'type'              => 'string',
+							'sanitize_callback' => 'sanitize_text_field',
+						)
+					),
+				),
+			)
+		);
+
 		// Remove requirement file.
 		register_rest_route(
 			$this->namespace,
@@ -486,6 +545,103 @@ class OrdersController extends RestController {
 						),
 					),
 				),
+			)
+		);
+	}
+
+	/**
+	 * GET /orders/tax-report: the tax charged in a period, per currency, place and tax (TaxReportService).
+	 *
+	 * @since 2.1.0
+	 *
+	 * @param WP_REST_Request $request Request object.
+	 * @return WP_REST_Response|WP_Error
+	 */
+	public function get_tax_report( WP_REST_Request $request ) {
+		$bounds = \WPSellServices\Services\TaxReportService::period( (string) $request->get_param( 'first' ), (string) $request->get_param( 'last' ) );
+		if ( is_wp_error( $bounds ) ) {
+			return $bounds;
+		}
+		$report = array();
+		foreach ( \WPSellServices\Services\TaxReportService::report( $bounds[0], $bounds[1] ) as $currency => $data ) {
+			$amount   = static fn( int $minor ): float => wpss_amount_from_minor_units( $minor, (string) $currency );
+			$report[] = array(
+				'currency' => $currency,
+				'totals'   => array(
+					'sales'              => $data['totals']['sales'],
+					'refunds'            => $data['totals']['refunds'],
+					'net'                => $amount( $data['totals']['net'] ),
+					'tax'                => $amount( $data['totals']['tax'] ),
+					'refunded_tax'       => $amount( $data['totals']['refunded_tax'] ),
+					'net_minor'          => $data['totals']['net'],
+					'tax_minor'          => $data['totals']['tax'],
+					'refunded_tax_minor' => $data['totals']['refunded_tax'],
+				),
+				'taxes'    => array_values(
+					array_map(
+						static fn( array $r ): array => array(
+							'country'            => $r['country'],
+							'state'              => $r['state'],
+							'name'               => $r['name'],
+							'rate'               => $r['rate'],
+							'sales'              => $r['count'],
+							'taxable'            => $amount( $r['taxable'] ),
+							'tax'                => $amount( $r['tax'] ),
+							'refunded_tax'       => $amount( $r['refunded'] ),
+							'tax_due'            => $amount( $r['tax'] - $r['refunded'] ),
+							// The exact figures: floats can print as 4.3300000000000001 on some hosts.
+							'taxable_minor'      => $r['taxable'],
+							'tax_minor'          => $r['tax'],
+							'refunded_tax_minor' => $r['refunded'],
+							'tax_due_minor'      => $r['tax'] - $r['refunded'],
+						),
+						$data['rows']
+					)
+				),
+				'untaxed'  => array_values(
+					array_map(
+						static fn( string $why, array $b ): array => array(
+							'treatment' => $why,
+							'sales'     => $b['count'],
+							'net'       => $amount( $b['net'] ),
+							'net_minor' => $b['net'],
+						),
+						array_keys( $data['untaxed'] ),
+						$data['untaxed']
+					)
+				),
+			);
+		}
+
+		return rest_ensure_response(
+			array(
+				'first'      => (string) $request->get_param( 'first' ),
+				'last'       => (string) $request->get_param( 'last' ),
+				'currencies' => $report,
+			)
+		);
+	}
+
+	/**
+	 * PATCH /orders/{id}/billing: revise the buyer block of an issued invoice.
+	 *
+	 * @since 2.1.0
+	 *
+	 * @param WP_REST_Request $request Request object.
+	 * @return WP_REST_Response|WP_Error
+	 */
+	public function revise_billing( WP_REST_Request $request ) {
+		$fields = array_intersect_key( $request->get_params(), array_flip( \WPSellServices\Services\InvoiceService::REVISABLE ) );
+		$buyer  = \WPSellServices\Services\InvoiceService::revise_buyer( (int) $request->get_param( 'id' ), $fields, get_current_user_id() );
+		if ( is_wp_error( $buyer ) ) {
+			return $buyer;
+		}
+		$order = wpss_get_order( (int) $request->get_param( 'id' ) );
+
+		return rest_ensure_response(
+			array(
+				'buyer'      => $buyer,
+				'revised_at' => $order ? \WPSellServices\Services\InvoiceService::revised_at( $order ) : '',
 			)
 		);
 	}
@@ -1066,11 +1222,19 @@ class OrdersController extends RestController {
 			case 'start':
 				if ( ! $is_vendor && ! $is_admin ) {
 					$error = __( 'Only the vendor can start work.', 'wp-sell-services' );
-				} elseif ( ! in_array( $order->status, array( 'accepted', 'requirements_submitted', 'pending_requirements' ), true ) ) {
+				} elseif ( ! in_array( $order->status, OrderService::STARTABLE_STATUSES, true ) ) {
 					$error = __( 'Order cannot be started in current status.', 'wp-sell-services' );
 				} else {
 					$result = $order_service->start_work( $order_id );
 					if ( $result ) {
+						/**
+						 * Fires when the vendor starts work on an order through the start action (REST or the
+						 * legacy wpss_start_work AJAX wrapper).
+						 *
+						 * @since 1.0.0
+						 *
+						 * @param int $order_id Order ID.
+						 */
 						do_action( 'wpss_order_started', $order_id );
 					}
 				}
@@ -1307,25 +1471,10 @@ class OrdersController extends RestController {
 					}
 				} else {
 					// Vendor disputes the cancellation — escalate to dispute.
-					//
-					// The vendor's sentence is the DESCRIPTION; the reason column
-					// holds a key from wpss_get_dispute_reasons(). This passed the
-					// sentence as both, so the dispute screen printed a whole
-					// translated string where the reason category belongs - the
-					// same mistake the late-delivery cron made before it was
-					// fixed. open() now coerces an unknown key, but a caller
-					// should not be relying on that.
-					$dispute_service = new \WPSellServices\Services\DisputeService();
-					$dispute_note    = ! empty( $reason ) ? $reason : __( 'Vendor disputed buyer cancellation request.', 'wp-sell-services' );
-					$dispute_reason  = \WPSellServices\Models\Dispute::REASON_OTHER;
-					$dispute_id      = $dispute_service->open( $order_id, $user_id, $dispute_reason, $dispute_note );
-
-					if ( $dispute_id ) {
-						// DisputeService::open() already sets status to disputed.
-						$result = true;
-						do_action( 'wpss_order_disputed', $order_id, 'vendor', $dispute_note );
-					} else {
-						$error = $dispute_service->last_error() ?: __( 'Failed to open dispute. A dispute may already exist for this order.', 'wp-sell-services' );
+					$disputed = $order_service->dispute_cancellation( $order_id, $user_id, (string) $reason );
+					$result   = $disputed['success'];
+					if ( ! $result ) {
+						$error = $disputed['message'];
 					}
 				}
 				break;
@@ -1646,6 +1795,9 @@ class OrdersController extends RestController {
 		}
 
 		$data = array();
+		// One query for the list: the earnings reader asks which orders were credited.
+		wpss_get_credited_order_ids( array_map( 'intval', wp_list_pluck( $rows ?: array(), 'id' ) ) );
+
 		foreach ( $rows ?: array() as $row ) {
 			// `meta` is a nullable column. The old guard tested `$row->meta ??
 			// ''` for is_string but then compared the RAW value to '', so a
@@ -1657,9 +1809,11 @@ class OrdersController extends RestController {
 			// One currency for the whole row, so the minor units are added
 			// alongside the floats rather than through wpss_rest_money() -
 			// that would repeat the shared 'currency' key three times.
-			$row_currency    = (string) $row->currency;
-			$vendor_earnings = isset( $row->vendor_earnings ) ? (float) $row->vendor_earnings : null;
-			$platform_fee    = isset( $row->platform_fee ) ? (float) $row->platform_fee : null;
+			$row_currency = (string) $row->currency;
+			// The one earnings reader (refunds take their share off); null while no split is recorded.
+			$money           = wpss_get_order_revenue( $row );
+			$vendor_earnings = isset( $row->vendor_earnings ) ? (float) $money->vendor_earnings : null;
+			$platform_fee    = isset( $row->platform_fee ) ? (float) $money->commission : null;
 
 			$item = array(
 				'id'                    => (int) $row->id,
@@ -1801,7 +1955,7 @@ class OrdersController extends RestController {
 		$response = new WP_REST_Response( array_slice( $events, $pagination['offset'], $pagination['per_page'] ) );
 
 		$response->header( 'X-WP-Total', (string) $total );
-		$response->header( 'X-WP-TotalPages', (string) (int) ceil( $total / $pagination['per_page'] ) );
+		$response->header( 'X-WP-TotalPages', (string) (int) ceil( $total / $pagination['per_page'] ) ); // not-money: a page count
 
 		return $response;
 	}
@@ -2206,19 +2360,39 @@ class OrdersController extends RestController {
 	 *
 	 * @since 1.9.1
 	 *
+	 * @since 2.1.0 Adds the rows the order page shows (one per tax, or why none), the place, the buyer's tax
+	 *              number, the refunded tax, and for admins the VIES result.
+	 *
 	 * @param object $order Order.
-	 * @return array{amount: float, amount_minor: int, rate: float, label: string, included: bool}
+	 * @return array<string, mixed>
 	 */
 	private function get_tax_payload( object $order ): array {
-		$tax = wpss_get_order_tax( $order );
-
-		return array(
+		$tax      = wpss_get_order_tax( $order );
+		$currency = (string) $order->currency;
+		$payload  = array(
 			'amount'       => $tax['amount'],
-			'amount_minor' => wpss_amount_to_minor_units( $tax['amount'], (string) $order->currency ),
+			'amount_minor' => wpss_amount_to_minor_units( $tax['amount'], $currency ),
 			'rate'         => $tax['rate'],
 			'label'        => $tax['label'],
 			'included'     => $tax['included'],
+			// What the order page, emails and receipt show, in the same words (wpss_order_tax_rows()).
+			'lines'        => array_map(
+				static fn( array $row ): array => $row + array( 'amount_minor' => wpss_amount_to_minor_units( $row['amount'], $currency ) ),
+				wpss_order_tax_rows( $order )
+			),
+			'country'      => $tax['country'],
+			'state'        => $tax['state'],
+			'exemption'    => $tax['exemption'],
+			'tax_number'   => $tax['tax_number'],
+			'refunded'     => $tax['refunded'],
 		);
+		// The VIES answer is the owner's evidence for a reverse charge.
+		if ( current_user_can( 'manage_options' ) ) {
+			$payload['vat_status']     = $tax['vat_status'];
+			$payload['vat_checked_at'] = $tax['vat_checked_at'];
+		}
+
+		return $payload;
 	}
 
 	/**
@@ -2276,6 +2450,12 @@ class OrdersController extends RestController {
 			// The tax inside `total`, from the same reader as the pay page and the
 			// emails. amount is 0 when the order carries none.
 			'tax'                 => $this->get_tax_payload( $order ),
+			// The invoice: its number (or the order number for an order paid before 2.1.0) and print page.
+			// Empty for an unpaid order and for one a shop (WooCommerce, EDD, FluentCart) took the money for.
+			'invoice'             => array(
+				'number' => \WPSellServices\Services\InvoiceService::has_invoice( $order ) ? \WPSellServices\Services\InvoiceService::label( $order ) : '',
+				'url'    => \WPSellServices\Services\InvoiceService::url( $order ),
+			),
 			// Revisions. Both numbers were already ON the order row and simply
 			// never exposed, so a client could not tell a buyer how many
 			// revisions were left before requesting one -- nor a vendor before
@@ -2625,7 +2805,13 @@ class OrdersController extends RestController {
 						'readonly'    => true,
 					),
 					'tax'          => array(
-						'description' => __( 'Tax included in the total: amount, amount_minor, rate, label and whether the price already included it.', 'wp-sell-services' ),
+						'description' => __( 'Tax included in the total: amount, amount_minor, rate, label, whether the price already included it, the rows the order shows (one per tax, or why none was charged), the place, the buyer\'s tax number and the refunded tax.', 'wp-sell-services' ),
+						'type'        => 'object',
+						'context'     => array( 'view', 'edit' ),
+						'readonly'    => true,
+					),
+					'invoice'      => array(
+						'description' => __( 'The invoice: number and print page url. Empty for an unpaid order and one a shop took the money for.', 'wp-sell-services' ),
 						'type'        => 'object',
 						'context'     => array( 'view', 'edit' ),
 						'readonly'    => true,

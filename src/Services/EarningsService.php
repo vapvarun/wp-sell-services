@@ -126,8 +126,9 @@ class EarningsService {
 		// 10336467813).
 		$pending = (float) ( wpss_get_revenue(
 			array(
-				'vendor_id'  => $vendor_id,
-				'uncredited' => true,
+				'vendor_id'    => $vendor_id,
+				'uncredited'   => true,
+				'include_test' => true, // Earnings count test sales, so a test checkout walks to a payout.
 			)
 		)[0]->vendor_earnings ?? 0 );
 
@@ -230,15 +231,15 @@ class EarningsService {
 	 * @return string One of 'positive', 'zero' or 'negative'.
 	 */
 	public static function classify_balance( float $available ): string {
-		// Sub-cent noise is not a debt. Rounding keeps a -0.004 float from
-		// rendering as "You owe $0.00".
-		$available = round( $available, 2 );
+		// Sub-unit noise is not a debt: counted in the store currency's minor units, so a -0.004 float
+		// never renders as "You owe $0.00" (and a three-decimal currency keeps its last digit).
+		$available_m = wpss_amount_to_minor_units( $available );
 
-		if ( $available < 0 ) {
+		if ( $available_m < 0 ) {
 			return 'negative';
 		}
 
-		return $available > 0 ? 'positive' : 'zero';
+		return $available_m > 0 ? 'positive' : 'zero';
 	}
 
 	/**
@@ -454,7 +455,7 @@ class EarningsService {
 
 		$balance = wpss_get_ledger_balance( $vendor_id, true );
 
-		if ( $balance >= 0 ) {
+		if ( wpss_amount_to_minor_units( $balance ) >= 0 ) {
 			$wpdb->query( 'ROLLBACK' );
 			return array(
 				'success' => false,
@@ -463,7 +464,8 @@ class EarningsService {
 			);
 		}
 
-		$amount    = round( abs( $balance ), 2 );
+		// In the store currency's minor units, so a three-decimal currency writes off its last digit too.
+		$amount    = wpss_amount_from_minor_units( abs( wpss_amount_to_minor_units( $balance ) ) );
 		$ref_type  = 'write_off_' . $vendor_id;
 		$txn_table = $wpdb->prefix . 'wpss_wallet_transactions';
 
@@ -499,7 +501,7 @@ class EarningsService {
 
 		$wpdb->query( 'COMMIT' );
 
-		wpss_log( sprintf( 'Admin %d wrote off %.2f of vendor %d negative balance: %s', $admin_id, $amount, $vendor_id, $reason ), 'info' );
+		wpss_log( sprintf( 'Admin %d wrote off %s of vendor %d negative balance: %s', $admin_id, (string) $amount, $vendor_id, $reason ), 'info' );
 
 		/**
 		 * Fires after an admin writes off a vendor's negative balance.
@@ -601,7 +603,7 @@ class EarningsService {
 		$ledger_balance = wpss_get_ledger_balance( (int) $withdrawal->vendor_id, true )
 			- max( 0.0, (float) apply_filters( 'wpss_vendor_reserved_payouts', 0.0, (int) $withdrawal->vendor_id ) );
 
-		if ( $ledger_balance < (float) $withdrawal->amount ) {
+		if ( wpss_amount_to_minor_units( $ledger_balance ) < wpss_amount_to_minor_units( (float) $withdrawal->amount ) ) {
 			$wpdb->query( 'ROLLBACK' );
 			return array(
 				'success' => false,
@@ -798,6 +800,7 @@ class EarningsService {
 		}
 
 		$withdrawal_id = (int) $written['withdrawal_id'];
+		$amount        = (float) $written['amount']; // What was stored, in whole minor units.
 
 		// Notify admin (respects email settings) and give the vendor a row.
 		( new EmailService() )->send_withdrawal_notification( $vendor_id, $amount, $withdrawal_id );
@@ -824,6 +827,7 @@ class EarningsService {
 			'success'       => true,
 			'message'       => __( 'Withdrawal request submitted successfully.', 'wp-sell-services' ),
 			'withdrawal_id' => $withdrawal_id,
+			'amount'        => $amount,
 		);
 	}
 
@@ -928,7 +932,7 @@ class EarningsService {
 			$amount = (float) $summary['available_balance'];
 
 			// The owner's threshold, read under the lock: the balance may have dropped since the run listed this vendor.
-			if ( $amount < self::get_auto_withdrawal_threshold() ) {
+			if ( wpss_amount_to_minor_units( $amount ) < wpss_amount_to_minor_units( self::get_auto_withdrawal_threshold() ) ) {
 				$wpdb->query( 'ROLLBACK' );
 				return array(
 					'success' => false,
@@ -938,8 +942,13 @@ class EarningsService {
 			}
 		}
 
+		// Store what is checked: the amount in whole minor units, so 28050.904 against 28050.90 is
+		// 28050.90, never a fraction the ledger can go below zero by (Basecamp 10618431846).
+		$amount = wpss_amount_from_minor_units( wpss_amount_to_minor_units( $amount ) );
+
 		$min_withdrawal = self::get_min_withdrawal_amount();
-		if ( $amount < $min_withdrawal ) {
+		// In minor units: the balance is a float difference (0.30 less 0.10 is 0.19999999999999998).
+		if ( wpss_amount_to_minor_units( $amount ) < wpss_amount_to_minor_units( $min_withdrawal ) ) {
 			$wpdb->query( 'ROLLBACK' );
 			return array(
 				'success' => false,
@@ -953,7 +962,7 @@ class EarningsService {
 		}
 
 		// Check available balance.
-		if ( $amount > $summary['available_balance'] ) {
+		if ( wpss_amount_to_minor_units( $amount ) > wpss_amount_to_minor_units( (float) $summary['available_balance'] ) ) {
 			$wpdb->query( 'ROLLBACK' );
 			return array(
 				'success' => false,
@@ -992,6 +1001,20 @@ class EarningsService {
 			'withdrawal_id' => (int) $wpdb->insert_id,
 			'amount'        => $amount,
 		);
+	}
+
+	/**
+	 * One withdrawal row by id, as stored.
+	 *
+	 * @since 2.1.0
+	 *
+	 * @param int $withdrawal_id Withdrawal ID.
+	 * @return array<string, mixed> Empty when there is no such row.
+	 */
+	public function get_withdrawal( int $withdrawal_id ): array {
+		global $wpdb;
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
+		return (array) $wpdb->get_row( $wpdb->prepare( "SELECT * FROM {$wpdb->prefix}wpss_withdrawals WHERE id = %d", $withdrawal_id ), ARRAY_A );
 	}
 
 	/**
@@ -1742,7 +1765,7 @@ class EarningsService {
 		foreach ( $vendors as $vendor_id ) {
 			$summary = $this->get_summary( (int) $vendor_id );
 
-			if ( $summary['available_balance'] >= $threshold ) {
+			if ( wpss_amount_to_minor_units( (float) $summary['available_balance'] ) >= wpss_amount_to_minor_units( (float) $threshold ) ) {
 				// Check if vendor has payout method configured.
 				$profile        = self::get_payout_profile( (int) $vendor_id );
 				$payout_method  = $profile['method'];

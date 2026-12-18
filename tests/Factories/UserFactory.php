@@ -140,6 +140,9 @@ class UserFactory {
 			$wpdb->query( "DELETE FROM {$prefix}audit_log WHERE object_type = 'order' AND object_id IN ({$in( $orders )})" ); // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared
 		}
 
+		// A status change audits the vendor as the object; deleting the user leaves the row.
+		$wpdb->query( "DELETE FROM {$prefix}audit_log WHERE object_type = 'vendor' AND object_id IN ({$in( $users )})" ); // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared
+
 		foreach ( $tables as $table ) {
 			$columns = $wpdb->get_col( "SHOW COLUMNS FROM {$table}" ); // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared
 

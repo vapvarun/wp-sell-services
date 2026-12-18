@@ -228,8 +228,8 @@ class ScaleCommand extends WP_CLI_Command {
 			}
 			$display[] = array(
 				'Query'      => $row['label'],
-				'Time (ms)'  => number_format( $row['ms'], 2 ),
-				'Budget'     => number_format( $row['budget_ms'], 2 ),
+				'Time (ms)'  => number_format( $row['ms'], 2 ), // not-money: milliseconds
+				'Budget'     => number_format( $row['budget_ms'], 2 ), // not-money: milliseconds
 				'Rows'       => $row['rows'],
 				'Uses Index' => $row['uses_index'] ? 'yes' : 'NO',
 				'Result'     => $row['within_budget'] ? 'PASS' : 'OVER',

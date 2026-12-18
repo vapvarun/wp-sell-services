@@ -11,7 +11,7 @@
  *
  * @package WPSellServices\Templates\Emails
  * @since   1.1.0
- * @version 2.0.0
+ * @version 2.1.0
  *
  * @var \WPSellServices\Models\ServiceOrder $extension
  * @var \WP_User                            $recipient Buyer.
@@ -66,7 +66,7 @@ do_action( 'wpss_email_content_before', 'extension_proposed', $extension, $recip
 		<?php
 		printf(
 			/* translators: %s: amount */
-			esc_html__( 'Accept &amp; pay %s', 'wp-sell-services' ),
+			esc_html__( 'Accept & pay %s', 'wp-sell-services' ),
 			esc_html( $format( $amount ) )
 		);
 		?>

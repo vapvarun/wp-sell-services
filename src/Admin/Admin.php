@@ -24,6 +24,7 @@ use WPSellServices\Admin\Pages\ReviewModerationPage;
 use WPSellServices\Admin\Pages\WithdrawalsPage;
 use WPSellServices\Admin\Pages\NotificationsPage;
 use WPSellServices\Admin\Pages\AuditLogPage;
+use WPSellServices\Admin\Pages\TaxReportPage;
 use WPSellServices\Admin\Pages\SetupWizardPage;
 use WPSellServices\Admin\Pages\UpgradePage;
 use WPSellServices\Admin\Tables\OrdersListTable;
@@ -420,6 +421,7 @@ class Admin {
 		$this->withdrawals_page->init();
 		$this->notifications_page->init();
 		$this->audit_log_page->init();
+		( new TaxReportPage() )->init();
 		$this->reports_page->init();
 		// review_moderation_page and notifications_page were each init()ed a
 		// second time here. Harmless — WordPress keys callbacks by identity, so
@@ -431,6 +433,9 @@ class Admin {
 			$this->upgrade_page->init();
 		}
 
+		// Users > Edit user: the Billing details section every Wbcom plugin shares.
+		BillingDetailsSection::init();
+
 		// Missing pages, no gateway, demo payments, inactive rail plugin.
 		add_action( 'admin_notices', array( $this, 'setup_health_notice' ) );
 		add_action( 'admin_notices', array( $this, 'order_files_public_notice' ) );
@@ -441,6 +446,7 @@ class Admin {
 		add_action( 'admin_post_wpss_disable_demo_payments', array( $this, 'disable_demo_payments' ) );
 		add_action( 'admin_post_wpss_export_orders', array( $this, 'export_orders_csv' ) );
 		add_action( 'admin_post_wpss_mark_refund_sent', array( $this, 'handle_mark_refund_sent' ) );
+		add_action( 'admin_post_wpss_revise_billing', array( $this, 'handle_revise_billing' ) );
 		add_action( 'admin_post_wpss_retry_refund', array( $this, 'handle_retry_refund' ) );
 		add_action( 'admin_post_wpss_assign_pending_refund', array( $this, 'handle_assign_pending_refund' ) );
 	}
@@ -665,6 +671,94 @@ class Admin {
 		}
 
 		wp_safe_redirect( add_query_arg( $args, admin_url( 'admin.php' ) ) );
+		exit;
+	}
+
+	/**
+	 * The invoice link and "Edit billing details" on the admin order screen: the buyer block of the issued
+	 * invoice, editable; amounts and taxes are not (a tax change is a refund).
+	 *
+	 * @since 2.1.0
+	 *
+	 * @param ServiceOrder $order The order.
+	 * @return void
+	 */
+	private function render_invoice_billing_form( ServiceOrder $order ): void {
+		$buyer   = \WPSellServices\Services\InvoiceService::buyer( $order );
+		$fields  = wpss_get_all_billing_field_definitions();
+		$revised = \WPSellServices\Services\InvoiceService::revised_at( $order );
+		?>
+		<details class="wpss-invoice-billing">
+			<summary><?php esc_html_e( 'Edit billing details', 'wp-sell-services' ); ?></summary>
+			<p class="description">
+				<?php esc_html_e( 'Corrects the buyer details printed on this invoice. The amounts and taxes do not change; to change the tax, refund the order.', 'wp-sell-services' ); ?>
+				<?php if ( '' !== $revised ) : ?>
+					<?php /* translators: %s: date */ ?>
+					<?php echo esc_html( sprintf( __( 'Last revised %s.', 'wp-sell-services' ), wpss_date_label( $revised ) ) ); ?>
+				<?php endif; ?>
+			</p>
+			<form method="post" action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>">
+				<input type="hidden" name="action" value="wpss_revise_billing">
+				<input type="hidden" name="order_id" value="<?php echo esc_attr( (string) $order->id ); ?>">
+				<?php wp_nonce_field( 'wpss_revise_billing_' . $order->id, 'wpss_revise_billing_nonce' ); ?>
+				<table class="form-table" role="presentation">
+					<?php foreach ( \WPSellServices\Services\InvoiceService::REVISABLE as $key ) : ?>
+						<tr>
+							<th scope="row"><label for="wpss-revise-<?php echo esc_attr( $key ); ?>"><?php echo esc_html( $fields[ $key ]['label'] ?? $key ); ?></label></th>
+							<td>
+								<?php if ( 'billing_country' === $key ) : ?>
+									<select id="wpss-revise-<?php echo esc_attr( $key ); ?>" name="billing[<?php echo esc_attr( $key ); ?>]">
+										<option value=""><?php esc_html_e( 'Choose a country', 'wp-sell-services' ); ?></option>
+										<?php foreach ( wpss_get_countries() as $code => $label ) : ?>
+											<option value="<?php echo esc_attr( $code ); ?>" <?php selected( $buyer[ $key ] ?? '', $code ); ?>><?php echo esc_html( $label ); ?></option>
+										<?php endforeach; ?>
+									</select>
+								<?php else : ?>
+									<input type="text" class="regular-text" id="wpss-revise-<?php echo esc_attr( $key ); ?>" name="billing[<?php echo esc_attr( $key ); ?>]" value="<?php echo esc_attr( $buyer[ $key ] ?? '' ); ?>">
+								<?php endif; ?>
+							</td>
+						</tr>
+					<?php endforeach; ?>
+				</table>
+				<?php submit_button( __( 'Save billing details', 'wp-sell-services' ), 'secondary', 'submit', false ); ?>
+			</form>
+		</details>
+		<?php
+	}
+
+	/**
+	 * The owner corrects the buyer's details on an issued invoice (InvoiceService::revise_buyer()).
+	 *
+	 * @since 2.1.0
+	 * @return void
+	 */
+	public function handle_revise_billing(): void {
+		$order_id = isset( $_POST['order_id'] ) ? absint( $_POST['order_id'] ) : 0;
+
+		if ( ! isset( $_POST['wpss_revise_billing_nonce'] ) || ! wp_verify_nonce( sanitize_text_field( wp_unslash( $_POST['wpss_revise_billing_nonce'] ) ), 'wpss_revise_billing_' . $order_id ) ) {
+			wp_die( esc_html__( 'Security check failed.', 'wp-sell-services' ), '', array( 'back_link' => true ) );
+		}
+		if ( ! current_user_can( 'manage_options' ) && ! current_user_can( 'wpss_manage_orders' ) ) {
+			wp_die( esc_html__( 'Permission denied.', 'wp-sell-services' ), '', array( 'back_link' => true ) );
+		}
+
+		$posted = isset( $_POST['billing'] ) && is_array( $_POST['billing'] ) ? map_deep( wp_unslash( $_POST['billing'] ), 'sanitize_text_field' ) : array();
+		$result = \WPSellServices\Services\InvoiceService::revise_buyer( $order_id, $posted, get_current_user_id() );
+		if ( is_wp_error( $result ) ) {
+			wp_die( esc_html( $result->get_error_message() ), '', array( 'back_link' => true ) );
+		}
+
+		wp_safe_redirect(
+			add_query_arg(
+				array(
+					'page'     => 'wpss-orders',
+					'action'   => 'view',
+					'order_id' => $order_id,
+					'updated'  => '1',
+				),
+				admin_url( 'admin.php' )
+			)
+		);
 		exit;
 	}
 
@@ -1667,6 +1761,19 @@ class Admin {
 				)
 			);
 
+			// Tax tab: the rates by country and state grid.
+			wp_enqueue_script( 'wpss-admin-settings-tax', \WPSS_PLUGIN_URL . 'assets/js/admin-settings-tax.js', array(), \WPSS_VERSION, true );
+			wp_localize_script(
+				'wpss-admin-settings-tax',
+				'wpssSettingsTax',
+				array(
+					'allCountry' => __( 'All of the country', 'wp-sell-services' ),
+					'stateLabel' => __( 'State, or all of the country', 'wp-sell-services' ),
+					'all'        => __( 'All', 'wp-sell-services' ),
+					'stateCode'  => __( 'State code, blank for the whole country', 'wp-sell-services' ),
+				)
+			);
+
 			// Advanced tab: demo content AJAX.
 			wp_enqueue_script(
 				'wpss-admin-settings-demo',
@@ -2263,7 +2370,7 @@ class Admin {
 		// phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_fopen -- Streaming CSV to the response body.
 		$out = fopen( 'php://output', 'w' );
 
-		wpss_fputcsv( $out, array( 'order_id', 'order_number', 'status', 'payment_status', 'payment_method', 'buyer_id', 'buyer_email', 'vendor_id', 'vendor_name', 'service_id', 'subtotal', 'total', 'platform_fee', 'vendor_earnings', 'refunded_amount', 'currency', 'platform', 'created_at', 'completed_at' ) );
+		wpss_fputcsv( $out, array( 'order_id', 'order_number', 'status', 'payment_status', 'payment_method', 'buyer_id', 'buyer_email', 'vendor_id', 'vendor_name', 'service_id', 'subtotal', 'total', 'tax', 'tax_refunded', 'tax_country', 'tax_state', 'invoice_number', 'platform_fee', 'vendor_earnings', 'refunded_amount', 'currency', 'platform', 'created_at', 'completed_at' ) );
 
 		$batch_size = 500;
 		$last_id    = 0;
@@ -2289,10 +2396,14 @@ class Admin {
 				$users[ (int) $u->ID ] = $u;
 			}
 
+			wpss_get_credited_order_ids( array_map( 'intval', wp_list_pluck( $rows, 'id' ) ) ); // One query per batch for the earnings reader.
+
 			foreach ( $rows as $row ) {
 				$last_id = (int) $row->id;
 				// The row's own currency precision, so a three-decimal or zero-decimal store exports what was charged.
-				$dec = wpss_get_currency_decimals( (string) $row->currency );
+				$dec   = wpss_get_currency_decimals( (string) $row->currency );
+				$tax   = wpss_get_order_tax( $row );
+				$money = wpss_get_order_revenue( $row ); // The one earnings reader, as every screen reads it.
 				wpss_fputcsv(
 					$out,
 					array(
@@ -2308,9 +2419,14 @@ class Admin {
 						(int) $row->service_id,
 						number_format( (float) $row->subtotal, $dec, '.', '' ),
 						number_format( (float) $row->total, $dec, '.', '' ),
-						number_format( (float) $row->platform_fee, $dec, '.', '' ),
-						number_format( (float) $row->vendor_earnings, $dec, '.', '' ),
-						number_format( (float) $row->refunded_amount, $dec, '.', '' ),
+						number_format( (float) $tax['amount'], $dec, '.', '' ),
+						number_format( (float) $tax['refunded'], $dec, '.', '' ),
+						(string) $tax['country'],
+						(string) $tax['state'],
+						\WPSellServices\Services\InvoiceService::number( $row ),
+						number_format( (float) $money->commission, $dec, '.', '' ),
+						number_format( (float) $money->vendor_earnings, $dec, '.', '' ),
+						number_format( wpss_get_order_refunded_amount( $row ), $dec, '.', '' ),
 						(string) $row->currency,
 						(string) $row->platform,
 						(string) $row->created_at,
@@ -2843,6 +2959,10 @@ class Admin {
 								);
 								echo '</tfoot></table>';
 							}
+
+							if ( \WPSellServices\Services\InvoiceService::has_invoice( $order ) && ( current_user_can( 'manage_options' ) || current_user_can( 'wpss_manage_orders' ) ) ) {
+								$this->render_invoice_billing_form( $order );
+							}
 							?>
 							<?php if ( wpss_is_manual_payment_method( (string) ( $order->payment_method ?? '' ) ) && in_array( $order->platform ?? '', array( ServiceOrder::SUB_ORDER_TYPE_TIP, ServiceOrder::SUB_ORDER_TYPE_MILESTONE, ServiceOrder::SUB_ORDER_TYPE_EXTENSION ), true ) && 'paid' !== ( $order->payment_status ?? '' ) && empty( $order->paid_at ) ) : ?>
 								<p class="description"><?php esc_html_e( 'Payment not received. Nothing is credited to the vendor until it is confirmed with Mark as Paid, whatever status this order is given.', 'wp-sell-services' ); ?></p>
@@ -2871,16 +2991,20 @@ class Admin {
 										<td><?php echo esc_html( wpss_format_price( $wpss_contract['earnings'], $order->currency ) ); ?></td>
 									</tr>
 								<?php endif; ?>
-								<?php if ( isset( $order->vendor_earnings ) && $order->vendor_earnings > 0 ) : ?>
+								<?php
+								// The one earnings reader, as the vendor's order page, list and Earnings stat read it.
+								$wpss_money = wpss_get_order_revenue( $order );
+								?>
+								<?php if ( $wpss_money->vendor_earnings > 0 ) : ?>
 									<tr>
 										<td><?php esc_html_e( 'Vendor earning', 'wp-sell-services' ); ?></td>
-										<td><?php echo esc_html( wpss_format_price( (float) $order->vendor_earnings, $order->currency ) ); ?></td>
+										<td><?php echo esc_html( wpss_format_price( (float) $wpss_money->vendor_earnings, $order->currency ) ); ?></td>
 									</tr>
 								<?php endif; ?>
-								<?php if ( isset( $order->platform_fee ) && $order->platform_fee > 0 ) : ?>
+								<?php if ( $wpss_money->commission > 0 ) : ?>
 									<tr>
 										<td><?php esc_html_e( 'Commission', 'wp-sell-services' ); ?></td>
-										<td><?php echo esc_html( wpss_format_price( (float) $order->platform_fee, $order->currency ) ); ?></td>
+										<td><?php echo esc_html( wpss_format_price( (float) $wpss_money->commission, $order->currency ) ); ?></td>
 									</tr>
 								<?php endif; ?>
 							</table>
@@ -3007,7 +3131,12 @@ class Admin {
 							<div class="inside">
 								<form method="post" class="wpss-order-status-form" action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>"
 									data-wpss-confirm-completed="<?php echo esc_attr__( 'Mark this order as completed? The vendor is credited for it.', 'wp-sell-services' ); ?>"
-									data-wpss-confirm-cancelled="<?php echo esc_attr__( 'Cancel this order? The buyer is refunded through the gateway (or it is listed for a manual refund) and vendor earnings are taken back.', 'wp-sell-services' ); ?>">
+									<?php
+									// What cancelling gives back: nothing on an unpaid order, else the total less what was already refunded.
+									$wpss_cancel_currency = (string) ( $order->currency ?: wpss_get_currency() );
+									$wpss_cancel_left     = 'paid' !== ( $order->payment_status ?? '' ) ? 0.0 : wpss_amount_from_minor_units( max( 0, wpss_amount_to_minor_units( (float) $order->total, $wpss_cancel_currency ) - wpss_amount_to_minor_units( wpss_get_order_refunded_amount( $order ), $wpss_cancel_currency ) ), $wpss_cancel_currency );
+									?>
+									data-wpss-confirm-cancelled="<?php echo esc_attr( 'paid' !== ( $order->payment_status ?? '' ) ? __( 'Cancel this order? It was not paid, so there is nothing to refund.', 'wp-sell-services' ) : ( $wpss_cancel_left > 0 ? sprintf( /* translators: %s: amount refunded to the buyer */ __( 'Cancel this order? %s goes back to the buyer through the gateway (or is listed for a manual refund) and vendor earnings are taken back.', 'wp-sell-services' ), wpss_format_price( $wpss_cancel_left, $wpss_cancel_currency ) ) : __( 'Cancel this order? Nothing is left to refund to the buyer, and vendor earnings are taken back.', 'wp-sell-services' ) ) ); ?>">
 									<?php wp_nonce_field( 'wpss_update_order', 'wpss_order_nonce' ); ?>
 									<input type="hidden" name="action" value="wpss_update_order">
 									<input type="hidden" name="order_id" value="<?php echo esc_attr( $order_id ); ?>">
@@ -3082,7 +3211,7 @@ class Admin {
 									<?php wp_nonce_field( 'wpss_assign_pending_refund_' . $order_id, 'wpss_assign_refund_nonce' ); ?>
 									<p>
 										<label for="wpss-assign-refund-<?php echo esc_attr( (string) $order_id ); ?>"><strong><?php esc_html_e( 'Amount for this service', 'wp-sell-services' ); ?></strong></label><br>
-										<input type="number" id="wpss-assign-refund-<?php echo esc_attr( (string) $order_id ); ?>" name="amount" min="0" step="0.01" max="<?php echo esc_attr( (string) $wpss_unassigned['remaining'] ); ?>" value="<?php echo esc_attr( (string) $wpss_unassigned['remaining'] ); ?>" style="width: 140px;">
+										<input type="number" id="wpss-assign-refund-<?php echo esc_attr( (string) $order_id ); ?>" name="amount" min="0" step="0.01" max="<?php echo esc_attr( (string) (float) $wpss_unassigned['remaining'] ); ?>" value="<?php echo esc_attr( (string) (float) $wpss_unassigned['remaining'] ); ?>" style="width: 140px;">
 									</p>
 									<?php submit_button( __( 'Assign to this service', 'wp-sell-services' ), 'primary', 'submit', false, array( 'id' => 'wpss-order-assign-service' ) ); ?>
 								</form>
@@ -3094,7 +3223,8 @@ class Admin {
 					<?php if ( '' === $wpss_money_rail && current_user_can( 'manage_options' ) && wpss_order_is_refundable( $order ) ) : ?>
 						<?php
 						$wpss_already_refunded = wpss_get_order_refunded_amount( $order );
-						$wpss_refundable_left  = max( 0, (float) $order->total - $wpss_already_refunded );
+						// Worked out in minor units (the money rule: compare and subtract stored amounts as integers).
+						$wpss_refundable_left = wpss_amount_from_minor_units( max( 0, wpss_amount_to_minor_units( (float) $order->total, (string) $order->currency ) - wpss_amount_to_minor_units( $wpss_already_refunded, (string) $order->currency ) ), (string) $order->currency );
 						?>
 						<div class="postbox">
 							<h2 class="hndle" style="padding: 0 12px;"><?php esc_html_e( 'Admin actions', 'wp-sell-services' ); ?></h2>
@@ -3407,8 +3537,10 @@ class Admin {
 	 */
 	private function render_dispute_resolution_fields( object $dispute, ?object $order, array $resolutions, string $id ): void {
 		$selected = (string) ( $dispute->resolution ?? '' );
-		$total    = $order ? (float) $order->total : 0.0;
-		$decimals = wpss_get_currency_decimals( $order->currency ?? '' );
+		// What a ruling can still return: the total less earlier refunds, in minor units (the money rule).
+		$currency = (string) ( $order->currency ?? '' );
+		$total    = $order ? wpss_amount_from_minor_units( max( 0, wpss_amount_to_minor_units( (float) $order->total, $currency ) - wpss_amount_to_minor_units( wpss_get_order_refunded_amount( $order ), $currency ) ), $currency ) : 0.0;
+		$decimals = wpss_get_currency_decimals( $currency );
 		$step     = $decimals > 0 ? '0.' . str_repeat( '0', $decimals - 1 ) . '1' : '1';
 		$existing = isset( $dispute->refund_amount ) ? (float) $dispute->refund_amount : 0.0;
 		$partial  = DisputeService::RESOLUTION_PARTIAL_REFUND;
@@ -3455,12 +3587,12 @@ class Admin {
 				<?php
 				if ( $order ) {
 					printf(
-						/* translators: %s: formatted order total. */
-						esc_html__( 'How much of the %s order total goes back to the buyer. The vendor keeps the rest.', 'wp-sell-services' ),
+						/* translators: %s: formatted amount the order can still refund. */
+						esc_html__( 'How much of the %s still refundable goes back to the buyer. The rest stays paid and the vendor keeps their earnings on it.', 'wp-sell-services' ),
 						esc_html( wpss_format_price( $total, $order->currency ?? '' ) )
 					);
 				} else {
-					esc_html_e( 'How much goes back to the buyer. The vendor keeps the rest.', 'wp-sell-services' );
+					esc_html_e( 'How much goes back to the buyer. The rest stays paid and the vendor keeps their earnings on it.', 'wp-sell-services' );
 				}
 				?>
 			</span>
@@ -3469,9 +3601,9 @@ class Admin {
 		<p class="wpss-dispute-outcome" aria-live="polite"
 			data-total="<?php echo esc_attr( (string) $total ); ?>"
 			data-money="<?php echo esc_attr( (string) wp_json_encode( wpss_money_js_config( (string) ( $order->currency ?? '' ) ) ) ); ?>"
-			data-full="<?php /* translators: 1: amount refunded to the buyer */ esc_attr_e( 'The buyer gets %1$s back (a full refund); the vendor keeps nothing.', 'wp-sell-services' ); ?>"
-			data-partial="<?php /* translators: 1: amount refunded to the buyer, 2: amount the vendor keeps */ esc_attr_e( 'The buyer gets %1$s back; the vendor keeps %2$s.', 'wp-sell-services' ); ?>"
-			data-none="<?php /* translators: 2: amount the vendor keeps */ esc_attr_e( 'The buyer gets nothing back; the order completes and the vendor keeps %2$s.', 'wp-sell-services' ); ?>"></p>
+			data-full="<?php /* translators: 1: amount refunded to the buyer */ esc_attr_e( 'The buyer gets %1$s back, everything left on the order; the vendor earns nothing more on it.', 'wp-sell-services' ); ?>"
+			data-partial="<?php /* translators: 1: amount refunded to the buyer, 2: amount that stays paid */ esc_attr_e( 'The buyer gets %1$s back; %2$s stays paid and the vendor keeps their earnings on it.', 'wp-sell-services' ); ?>"
+			data-none="<?php /* translators: 2: amount that stays paid */ esc_attr_e( 'The buyer gets nothing back; the order completes with %2$s paid and the vendor keeps their earnings on it.', 'wp-sell-services' ); ?>"></p>
 		<?php
 	}
 

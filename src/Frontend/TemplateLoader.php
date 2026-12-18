@@ -99,34 +99,6 @@ class TemplateLoader {
 	}
 
 	/**
-	 * Add rewrite rules for vendor profiles and service orders.
-	 *
-	 * @return void
-	 */
-	public function add_rewrite_rules(): void {
-		// Vendor profile: /vendor/{username}/
-		add_rewrite_rule(
-			'^vendor/([^/]+)/?$',
-			'index.php?wpss_vendor=$matches[1]',
-			'top'
-		);
-
-		// Service order with action: /service-order/{id}/{action}/
-		add_rewrite_rule(
-			'^service-order/([0-9]+)/([^/]+)/?$',
-			'index.php?wpss_service_order=$matches[1]&wpss_order_action=$matches[2]',
-			'top'
-		);
-
-		// Service order view: /service-order/{id}/
-		add_rewrite_rule(
-			'^service-order/([0-9]+)/?$',
-			'index.php?wpss_service_order=$matches[1]',
-			'top'
-		);
-	}
-
-	/**
 	 * Filter template include.
 	 *
 	 * @param string $template Template path.
@@ -197,15 +169,7 @@ class TemplateLoader {
 				// Track profile view (skip own views and duplicate sessions).
 				$this->track_profile_view( $user->ID );
 
-				// This route matches no post, so the document title fell back to
-				// the bare site name. Name the tab after the vendor.
-				add_filter(
-					'document_title_parts',
-					static function ( array $parts ) use ( $user ): array {
-						$parts['title'] = wpss_get_member_display_name( (int) $user->ID );
-						return $parts;
-					}
-				);
+				// Title, canonical and host-page identity: SEO::align_route_identity().
 
 				$custom = $this->locate_template( 'vendor/profile.php' );
 				if ( $custom ) {
@@ -761,21 +725,7 @@ class TemplateLoader {
 		$views = (int) get_user_meta( $vendor_id, '_wpss_profile_views', true );
 		update_user_meta( $vendor_id, '_wpss_profile_views', $views + 1 );
 
-		// Set cookie via JavaScript (headers may already be sent at this point).
-		$cookie_path   = defined( 'COOKIEPATH' ) ? COOKIEPATH : '/';
-		$cookie_domain = defined( 'COOKIE_DOMAIN' ) ? COOKIE_DOMAIN : '';
-		$expires       = gmdate( 'D, d M Y H:i:s T', time() + DAY_IN_SECONDS );
-
-		add_action(
-			'wp_head',
-			static function () use ( $cookie_key, $expires, $cookie_path, $cookie_domain ): void {
-				printf(
-					'<script>document.cookie=%s;</script>',
-					wp_json_encode(
-						esc_js( $cookie_key ) . '=1; expires=' . $expires . '; path=' . $cookie_path . ( $cookie_domain ? '; domain=' . $cookie_domain : '' )
-					)
-				);
-			}
-		);
+		// Set from the browser (headers may already be sent at this point).
+		wpss_set_view_cookie( $cookie_key );
 	}
 }

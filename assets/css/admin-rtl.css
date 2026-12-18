@@ -2106,10 +2106,10 @@ h2.wpss-settings-subhead__title {
    start of the cell while the amounts sat at the end (Basecamp 10384370974). */
 .wpss-withdrawals-table th.column-amount > a { display: flex; justify-content: flex-end; }
 .wpss-withdrawals-table th.column-amount > a > span { float: none; }
-.wpss-withdrawals-table .column-method { width: 12%; }
+/* Payout to has no width: it takes what the fixed columns leave, so an email address fits. */
 .wpss-withdrawals-table .column-status { width: 7.5em; }
 .wpss-withdrawals-table .column-date { width: 15%; }
-.wpss-withdrawals-table .column-actions { width: 18%; }
+.wpss-withdrawals-table .column-actions { width: 11em; } /* Fits the two action buttons (QA 10584965277). */
 
 /* Tablet: seven columns leave the vendor column too narrow to carry the
    avatar as well as the name and email. */
@@ -2133,13 +2133,23 @@ h2.wpss-settings-subhead__title {
 
 .wpss-withdrawal-actions {
 	display: flex;
-	gap: 5px;
+	gap: 8px;
 	flex-wrap: wrap;
 }
 
 .wpss-withdrawal-actions .button {
 	padding: 2px 8px;
 	font-size: 12px;
+}
+
+/* Reject reads as destructive next to the primary action: red outline, as core's delete links
+   (Basecamp 10584965277). Scoped past the plugin's .button[class*="wpss-"] accent rule. */
+.wpss-withdrawal-actions .button.wpss-withdrawal-reject.wpss-process-withdrawal,
+.wpss-withdrawal-actions .button.wpss-withdrawal-reject.wpss-process-withdrawal:hover,
+.wpss-withdrawal-actions .button.wpss-withdrawal-reject.wpss-process-withdrawal:focus {
+	background: transparent;
+	color: var(--wpss-admin-danger);
+	border-color: var(--wpss-admin-danger);
 }
 
 .wpss-withdrawal-details {
@@ -2274,7 +2284,7 @@ h2.wpss-settings-subhead__title {
  * White Label deliberately leaves the status palette alone - so every plugin
  * surface that borrowed it for navigation chrome stayed WordPress blue while
  * the rest of the screen took the brand colour. --wpss-admin-accent defaults
- * to the same #2271b1, so an unbranded site looks identical (Basecamp
+ * to the same WordPress blue (2271b1), so an unbranded site looks identical (Basecamp
  * 10313806241).
  */
 .wpss-back-link {
@@ -2939,6 +2949,16 @@ h2.wpss-settings-subhead__title {
 	outline-offset: 2px;
 }
 
+/* "Remove" a saved secret: a 40px tap area round the box and its word. */
+.wpss-secret-field__remove {
+	min-height: 40px;
+	display: inline-flex;
+	align-items: center;
+	gap: 6px;
+	padding-inline: 4px;
+	cursor: pointer;
+}
+
 .wpss-secret-field__status {
 	display: flex;
 	align-items: center;
@@ -3302,9 +3322,9 @@ h2.wpss-settings-subhead__title {
 .wpss-billing-summary__title { margin: 0 0 8px; font-size: 14px; font-weight: 600; }
 .wpss-billing-summary__address { display: flex; flex-direction: column; gap: 2px; font-style: normal; font-size: 13px; line-height: 1.5; }
 .wpss-billing-summary__name, .wpss-billing-summary__company { font-weight: 600; }
-.wpss-billing-summary__contact { margin-top: 6px; color: #646970; }
-.wpss-billing-summary__gst { display: flex; flex-wrap: wrap; gap: 6px; align-items: baseline; margin: 10px 0 0; padding-top: 8px; border-top: 1px solid #dcdcde; font-size: 13px; }
-.wpss-billing-summary__gst-label { color: #646970; }
+.wpss-billing-summary__contact { margin-top: 6px; color: var(--wpss-admin-text-tertiary, #646970); }
+.wpss-billing-summary__gst { display: flex; flex-wrap: wrap; gap: 6px; align-items: baseline; margin: 10px 0 0; padding-top: 8px; border-top: 1px solid var(--wpss-wp-admin-border-light, #dcdcde); font-size: 13px; }
+.wpss-billing-summary__gst-label { color: var(--wpss-admin-text-tertiary, #646970); }
 .wpss-billing-summary__gst-value { font-weight: 600; font-variant-numeric: tabular-nums; }
 
 /* ==========================================================================
@@ -3348,8 +3368,8 @@ h2.wpss-settings-subhead__title {
 }
 
 .wpss-reports-table .wpss-badge--warning {
-	background: #fcf0e4;
-	color: #8a4b08;
+	background: var(--wpss-warning-light, #fcf0e4);
+	color: var(--wpss-warning-dark, #8a4b08);
 }
 
 /* Under 782px the six columns compress to mid-word breaks ("Repor ted",
@@ -3490,7 +3510,7 @@ h2.wpss-settings-subhead__title {
    The accent token is set on body.wp-admin for every plugin screen - that part
    has worked since 1.7.2 - but a token nothing reads changes nothing. The
    action controls the plugin renders inside WordPress list tables were never
-   claimed by our CSS, so they inherited WordPress's own #3858e9 and an owner
+   claimed by our CSS, so they inherited WordPress's own 3858e9 blue and an owner
    who had set a brand colour saw Settings and Analytics rebranded while
    Vendors, Orders and Disputes stayed WordPress blue. Half re-branded is worse
    than not re-branded, because it reads as a bug rather than a default.
@@ -3881,10 +3901,10 @@ button.wpss-change-status:focus {
 	padding: 0 12px 12px;
 }
 
-/* The billing partial draws its own card; inside a postbox that was a box in a box. */
+/* The billing partial draws its own card; inside a postbox that was a box in a box. Its 12px padding stays:
+   the postbox .inside has none, so it is the only gutter (Basecamp 10589229837). */
 .wpss-billing-postbox .wpss-billing-summary {
 	margin: 0;
-	padding: 0;
 	border: 0;
 }
 
@@ -4149,4 +4169,11 @@ a.wpss-stat-card__value:focus {
 		min-width: 0;
 		width: 100%;
 	}
+}
+
+/* Tax report: a wide table scrolls inside its wrapper on a phone instead of squeezing its amounts. */
+.wpss-tax-report-page .wpss-table-wrap { margin-block-end: var(--wpss-space-6, 24px); }
+.wpss-tax-report-page .wpss-table-wrap table { min-inline-size: 640px; border: 0; }
+@media (max-width: 782px) {
+	.wpss-tax-report-page .wpss-list-card__filters form { display: flex; flex-wrap: wrap; align-items: center; gap: var(--wpss-space-2, 8px); }
 }

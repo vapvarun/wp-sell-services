@@ -576,8 +576,8 @@ class OrderRepository extends AbstractRepository {
 		 *
 		 * Sub-order platforms are counted differently from the row they
 		 * represent:
-		 * * Tips never count towards service stats - they live in
-		 * get_vendor_tip_stats() so analytics can surface them separately.
+		 * * Tips never count towards service stats - the one tips total is
+		 * TippingService::get_vendor_tips_total().
 		 * * Extensions are NOT separate orders (they top up an existing
 		 * service order) but the extra money the vendor earned IS real
 		 * revenue, so they are excluded from the counts but summed into
@@ -657,39 +657,6 @@ class OrderRepository extends AbstractRepository {
 			// orders and ran 159.00 above the ledger on the demo seller.
 			'total_earnings'       => wpss_get_ledger_total_earned( $vendor_id ),
 			'avg_completion_hours' => (float) ( $stats['avg_completion_hours'] ?? 0 ),
-		);
-	}
-
-	/**
-	 * Get a vendor's tip-only statistics.
-	 *
-	 * Separate from {@see self::get_vendor_stats()} so analytics surfaces
-	 * can report tip revenue as its own metric without conflating it with
-	 * service-order revenue. Values are based on completed tip sub-orders
-	 * (platform='tip' AND status='completed').
-	 *
-	 * @param int $vendor_id Vendor user ID.
-	 * @return array<string, mixed> Keys: tips_received, tips_total_gross, tips_total_net.
-	 */
-	public function get_vendor_tip_stats( int $vendor_id ): array {
-		$row = $this->wpdb->get_row(
-			$this->wpdb->prepare(
-				"SELECT
-					COUNT(*) as tips_received,
-					COALESCE(SUM(total), 0) as tips_total_gross,
-					COALESCE(SUM(COALESCE(vendor_earnings, total)), 0) as tips_total_net
-				FROM {$this->table}
-				WHERE vendor_id = %d AND platform = %s AND status = 'completed'",
-				$vendor_id,
-				\WPSellServices\Services\TippingService::ORDER_TYPE
-			),
-			ARRAY_A
-		);
-
-		return $row ?: array(
-			'tips_received'    => 0,
-			'tips_total_gross' => 0,
-			'tips_total_net'   => 0,
 		);
 	}
 
@@ -1091,22 +1058,25 @@ class OrderRepository extends AbstractRepository {
 	 *     @type string $platform  Only this order platform (e.g. 'tip', 'milestone'). Optional.
 	 *     @type bool   $uncredited Only orders the vendor has not been credited for yet (no
 	 *                              ledger credit): the vendor's Clearing. Optional.
+	 *     @type bool   $include_test Count test sales (wpss_is_test_sale()) too. For vendor earnings only; every
+	 *                                report leaves them out (owner, 2026-12-17). Optional.
 	 *     @type string $group_by  '' (one row), 'day', 'vendor', 'service' or 'currency'.
 	 *     @type int    $limit     Rows to return when grouped, largest revenue first. 0 = all.
 	 * }
-	 * @return array<int, object{key:string,orders:int,gross:float,refunded:float,revenue:float,commission:float,vendor_earnings:float}>
+	 * @return array<int, object{key:string,orders:int,gross:float,refunded:float,revenue:float,commission:float,vendor_earnings:float,tax:float}>
 	 */
 	public function get_revenue( array $args = array() ): array {
 		$args = wp_parse_args(
 			$args,
 			array(
-				'from'       => '',
-				'to'         => '',
-				'vendor_id'  => 0,
-				'platform'   => '',
-				'uncredited' => false,
-				'group_by'   => '',
-				'limit'      => 0,
+				'from'         => '',
+				'to'           => '',
+				'vendor_id'    => 0,
+				'platform'     => '',
+				'uncredited'   => false,
+				'include_test' => false,
+				'group_by'     => '',
+				'limit'        => 0,
 			)
 		);
 
@@ -1118,6 +1088,9 @@ class OrderRepository extends AbstractRepository {
 		// the refund off twice (a $22.50 share with $10 of $29.50 refunded
 		// read $9.83 instead of $14.87).
 		$share = "CASE WHEN {$credited} THEN 1 WHEN total > 0 THEN ( total - {$refund} ) / total ELSE 0 END";
+		// The tax inside revenue: what each order froze (meta.tax_amount) less the tax its refunds gave back.
+		$tax_key = static fn( string $key ): string => 'COALESCE( CAST( ' . wpss_order_meta_sql( $key ) . ' AS DECIMAL( 20, 6 ) ), 0 )';
+		$tax     = $tax_key( 'tax_amount' ) . ' - ' . $tax_key( 'tax_refunded' );
 
 		$where  = array(
 			"status NOT IN ( 'pending_payment', 'pending', 'cancelled', 'rejected' )",
@@ -1158,6 +1131,10 @@ class OrderRepository extends AbstractRepository {
 			$where[] = "NOT {$credited}";
 		}
 
+		if ( empty( $args['include_test'] ) ) {
+			$where[] = 'NOT ' . wpss_test_sale_sql();
+		}
+
 		$groups = array(
 			''         => "''",
 			'day'      => wpss_site_day_sql( 'COALESCE( paid_at, created_at )' ),
@@ -1175,7 +1152,8 @@ class OrderRepository extends AbstractRepository {
 				COALESCE( SUM( {$refund} ), 0 ) AS refunded,
 				COALESCE( SUM( total - {$refund} ), 0 ) AS revenue,
 				COALESCE( SUM( COALESCE( platform_fee, 0 ) * {$share} ), 0 ) AS commission,
-				COALESCE( SUM( COALESCE( vendor_earnings, 0 ) * {$share} ), 0 ) AS vendor_earnings
+				COALESCE( SUM( COALESCE( vendor_earnings, 0 ) * {$share} ), 0 ) AS vendor_earnings,
+				COALESCE( SUM( {$tax} ), 0 ) AS tax
 			FROM {$this->table}
 			WHERE " . implode( ' AND ', $where );
 
@@ -1203,6 +1181,7 @@ class OrderRepository extends AbstractRepository {
 					'revenue'         => round( (float) $row->revenue, $decimals ),
 					'commission'      => round( (float) $row->commission, $decimals ),
 					'vendor_earnings' => round( (float) $row->vendor_earnings, $decimals ),
+					'tax'             => round( (float) $row->tax, $decimals ),
 				);
 			},
 			(array) $rows

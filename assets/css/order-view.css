@@ -793,3 +793,11 @@
 	}
 }
 
+
+/* Payment receipt: both columns keep a gutter, so a theme that borders tables never puts a label on its
+   left edge (Basecamp 10589956403). Logical alignment, so RTL mirrors it. */
+.wpss-receipt-table { width: 100%; border-collapse: collapse; }
+.wpss-receipt-table th,
+.wpss-receipt-table td { padding: var(--wpss-space-2) var(--wpss-space-3); vertical-align: top; }
+.wpss-receipt-table th { text-align: start; font-weight: 600; }
+.wpss-receipt-table td { text-align: end; overflow-wrap: anywhere; }

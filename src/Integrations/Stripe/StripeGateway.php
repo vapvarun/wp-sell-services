@@ -51,6 +51,14 @@ class StripeGateway extends AbstractPaymentGateway {
 	private const HEALTH_OPTION = 'wpss_stripe_webhook_health';
 
 	/**
+	 * PaymentIntents already read or received in this request, by id: the paid event's listeners read the
+	 * intent the confirm or webhook just had, not Stripe a second time while the buyer waits.
+	 *
+	 * @var array<string, array<string, mixed>>
+	 */
+	private static array $intents = array();
+
+	/**
 	 * Gateway settings.
 	 *
 	 * @var array
@@ -97,7 +105,7 @@ class StripeGateway extends AbstractPaymentGateway {
 	 * @return bool
 	 */
 	public function is_enabled(): bool {
-		return ! empty( $this->settings['enabled'] ) && $this->has_required_keys();
+		return ! empty( $this->settings['enabled'] ) && $this->has_required_keys() && ! $this->keys_rejected( $this->settings );
 	}
 
 	/**
@@ -448,6 +456,10 @@ class StripeGateway extends AbstractPaymentGateway {
 			return array();
 		}
 
+		if ( isset( self::$intents[ $payment_intent_id ] ) ) {
+			return self::$intents[ $payment_intent_id ];
+		}
+
 		$intent = $this->api_request( "payment_intents/{$payment_intent_id}", array(), 'GET' );
 
 		if ( isset( $intent['error'] ) ) {
@@ -537,10 +549,12 @@ class StripeGateway extends AbstractPaymentGateway {
 	 *   platform out of pocket, so this gateway defaults it to TRUE for
 	 *   Connect split payments. On partial refunds Stripe reverses the
 	 *   transfer proportionally — only the flag needs to be passed.
-	 * - `refund_application_fee` — when true, the platform's application fee
-	 *   is also refunded. Stripe's API default is FALSE; this gateway keeps
-	 *   FALSE so the platform retains its commission (common marketplace
-	 *   policy). Override per refund via the `wpss_stripe_refund_args` filter.
+	 * - `refund_application_fee` — when true, Stripe also refunds the platform's
+	 *   application fee (commission and the tax it holds) in proportion to the
+	 *   amount refunded. Sent TRUE (owner, 2026-12-17): the platform gives back
+	 *   its share as the wallet path does, so the vendor nets at Stripe what
+	 *   WPSS reports. A site that keeps its whole fee sets it false through the
+	 *   `wpss_stripe_refund_args` filter.
 	 *
 	 * Both flags are sent only when the original PaymentIntent was a Connect
 	 * split (detected via `transfer_data.destination` on the retrieved
@@ -577,15 +591,15 @@ class StripeGateway extends AbstractPaymentGateway {
 		// (injected by Pro via the wpss_stripe_payment_intent_args filter).
 		if ( ! empty( $payment_intent['transfer_data']['destination'] ) ) {
 			$args['reverse_transfer']       = true;
-			$args['refund_application_fee'] = false;
+			$args['refund_application_fee'] = true;
 		}
 
 		/**
 		 * Filter the Stripe refund request arguments.
 		 *
 		 * Lets platforms (and Pro) override the Connect refund flags per
-		 * refund — e.g. set `refund_application_fee` to true to return the
-		 * platform commission to the customer, or `reverse_transfer` to
+		 * refund — e.g. set `refund_application_fee` to false to keep the
+		 * whole platform fee on a refund, or `reverse_transfer` to
 		 * false to fund the refund from the platform balance instead of the
 		 * connected vendor account.
 		 *
@@ -650,6 +664,26 @@ class StripeGateway extends AbstractPaymentGateway {
 		 * @param array  $payload    Full webhook payload.
 		 */
 		do_action( 'wpss_stripe_webhook_received', $event_type, $data, $payload );
+
+		/**
+		 * Filters whether a listener of wpss_stripe_webhook_received could not handle this event yet.
+		 *
+		 * True answers Stripe with a 500 and does not mark the event seen, so Stripe sends it again
+		 * (for example, Pro could not read the subscription back from Stripe).
+		 *
+		 * @since 2.1.0
+		 *
+		 * @param bool   $retry      Whether to ask Stripe to resend the event. Default false.
+		 * @param string $event_type Stripe event type.
+		 * @param array  $data       Event data object.
+		 */
+		if ( apply_filters( 'wpss_stripe_webhook_retry', false, $event_type, $data ) ) {
+			return array(
+				'success' => false,
+				'retry'   => true,
+				'message' => 'A listener could not handle this event yet.',
+			);
+		}
 
 		switch ( $event_type ) {
 			case 'payment_intent.succeeded':
@@ -1173,6 +1207,10 @@ class StripeGateway extends AbstractPaymentGateway {
 			return; // Explicit return for defensive coding.
 		}
 
+		// The address the buyer typed decides the tax, so it is saved before the intent is priced, as every
+		// other rail does; priced from the old address, the charge and the confirm (which saves it) disagreed.
+		wpss_save_billing_from_request( $_POST ); // phpcs:ignore WordPress.Security.NonceVerification.Missing -- nonce checked above.
+
 		// Pricing + routing (single / multi-cart / pay-order) is resolved once,
 		// server-side, by the gateway-agnostic CheckoutIntentService — the client
 		// amount is never trusted. See docs/architecture/MONEY-FLOW.md.
@@ -1438,6 +1476,7 @@ class StripeGateway extends AbstractPaymentGateway {
 	 * @return array
 	 */
 	private function handle_payment_succeeded( array $payment_intent ): array {
+		self::$intents[ (string) ( $payment_intent['id'] ?? '' ) ] = $payment_intent; // The signed event is Stripe's own copy.
 		$metadata = $payment_intent['metadata'] ?? array();
 
 		// Not ours unless it carries this site's mark or already paid one of
@@ -1690,7 +1729,21 @@ class StripeGateway extends AbstractPaymentGateway {
 			}
 		}
 
-		return $out;
+		return $this->check_keys(
+			$out,
+			(array) get_option( self::OPTION_NAME, array() ),
+			array(
+				'test' => array( 'test_secret_key', 'test_publishable_key' ),
+				'live' => array( 'live_secret_key', 'live_publishable_key' ),
+			),
+			static fn( array $s, string $mode ): ?bool => self::probe_keys(
+				'https://api.stripe.com/v1/balance',
+				array(
+					'method'  => 'GET',
+					'headers' => array( 'Authorization' => 'Bearer ' . $s[ $mode . '_secret_key' ] ),
+				)
+			)
+		);
 	}
 
 	/**
@@ -1703,18 +1756,9 @@ class StripeGateway extends AbstractPaymentGateway {
 	public function render_settings_fields(): void {
 		$fields = $this->get_settings_fields();
 		?>
+		<?php $this->render_key_status( $this->settings ); ?>
 		<table class="form-table">
-			<?php foreach ( $fields as $key => $field ) : ?>
-				<tr>
-					<th scope="row"><?php echo esc_html( $field['label'] ); ?></th>
-					<td>
-						<?php $this->render_field( $key, $field ); ?>
-						<?php if ( ! empty( $field['description'] ) ) : ?>
-							<p class="description"><?php echo esc_html( $field['description'] ); ?></p>
-						<?php endif; ?>
-					</td>
-				</tr>
-			<?php endforeach; ?>
+			<?php $this->render_settings_rows( self::OPTION_NAME, $this->settings, $fields ); ?>
 		</table>
 
 		<div class="wpss-gateway-setup-guide" style="margin-top: 20px; padding: 15px; background: #f0f6fc; border: 1px solid #c8d8e6; border-radius: 4px;">
@@ -1812,57 +1856,6 @@ class StripeGateway extends AbstractPaymentGateway {
 	}
 
 	/**
-	 * Render a settings field.
-	 *
-	 * @param string $key   Field key.
-	 * @param array  $field Field config.
-	 * @return void
-	 */
-	private function render_field( string $key, array $field ): void {
-		$value   = $this->settings[ $key ] ?? ( $field['default'] ?? '' );
-		$name    = self::OPTION_NAME . "[{$key}]";
-		$step    = $field['step'] ?? '1';
-		$min_val = $field['min'] ?? '';
-		$max_val = $field['max'] ?? '';
-
-		switch ( $field['type'] ) {
-			case 'checkbox':
-				?>
-				<label>
-					<input type="checkbox" name="<?php echo esc_attr( $name ); ?>" value="1" <?php checked( $value, '1' ); ?>>
-					<?php echo esc_html( $field['label'] ); ?>
-				</label>
-				<?php
-				break;
-
-			case 'password':
-				// Masked secret field — never echoes the stored value into
-				// HTML; empty submission means "keep saved" (Basecamp
-				// #9985175367). Rendered by Settings::render_secret_field().
-				do_action(
-					'wpss_render_secret_field',
-					array(
-						'option_name' => self::OPTION_NAME,
-						'field'       => $key,
-						'label'       => $field['label'],
-					)
-				);
-				break;
-
-			case 'number':
-				?>
-				<input type="number" name="<?php echo esc_attr( $name ); ?>" value="<?php echo esc_attr( $value ); ?>" class="small-text" step="<?php echo esc_attr( $step ); ?>" <?php echo '' !== $min_val ? 'min="' . esc_attr( $min_val ) . '"' : ''; ?> <?php echo '' !== $max_val ? 'max="' . esc_attr( $max_val ) . '"' : ''; ?>>
-				<?php
-				break;
-
-			default:
-				?>
-				<input type="text" name="<?php echo esc_attr( $name ); ?>" value="<?php echo esc_attr( $value ); ?>" class="regular-text">
-				<?php
-		}
-	}
-
-	/**
 	 * Get gateway settings.
 	 *
 	 * @return array
@@ -1890,7 +1883,7 @@ class StripeGateway extends AbstractPaymentGateway {
 	 *
 	 * @return bool
 	 */
-	private function is_test_mode(): bool {
+	public function is_test_mode(): bool {
 		return ! empty( $this->settings['test_mode'] );
 	}
 
@@ -1967,12 +1960,13 @@ class StripeGateway extends AbstractPaymentGateway {
 	/**
 	 * Make Stripe API request.
 	 *
-	 * @param string $endpoint API endpoint.
-	 * @param array  $data     Request data.
-	 * @param string $method   HTTP method.
+	 * @param string $endpoint        API endpoint.
+	 * @param array  $data            Request data.
+	 * @param string $method          HTTP method.
+	 * @param string $idempotency_key Optional Idempotency-Key, so a retried POST cannot move money twice.
 	 * @return array
 	 */
-	private function api_request( string $endpoint, array $data = array(), string $method = 'POST' ): array {
+	private function api_request( string $endpoint, array $data = array(), string $method = 'POST', string $idempotency_key = '' ): array {
 		$url = 'https://api.stripe.com/v1/' . $endpoint;
 
 		$args = array(
@@ -1984,6 +1978,10 @@ class StripeGateway extends AbstractPaymentGateway {
 			),
 			'timeout' => 30,
 		);
+
+		if ( '' !== $idempotency_key ) {
+			$args['headers']['Idempotency-Key'] = $idempotency_key;
+		}
 
 		if ( 'POST' === $method && ! empty( $data ) ) {
 			$args['body'] = $this->build_request_body( $data );
@@ -2003,6 +2001,10 @@ class StripeGateway extends AbstractPaymentGateway {
 		$status_code = (int) wp_remote_retrieve_response_code( $response );
 
 		if ( is_array( $body ) && ! empty( $body ) ) {
+			if ( 'GET' === $method && 'payment_intent' === ( $body['object'] ?? '' ) && isset( $body['id'] ) ) {
+				self::$intents[ (string) $body['id'] ] = $body;
+			}
+
 			// Stripe returned a JSON response — if it contains an error key the
 			// callers already handle it, so return as-is regardless of status code.
 			return $body;

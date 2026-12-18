@@ -23,7 +23,6 @@ $settings = new \WPSellServices\Admin\Settings();
 
 foreach ( array( 'payouts', 'commission', 'vendor', 'orders', 'emails' ) as $tab ) {
 	$method = new ReflectionMethod( $settings, 'render_' . $tab . '_tab' );
-	$method->setAccessible( true );
 
 	ob_start();
 	$method->invoke( $settings );

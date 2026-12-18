@@ -66,7 +66,6 @@ $urls[0][]  = is_wp_error( $term_link ) ? '' : (string) $term_link;
 
 // Every dashboard section, for both sides of the marketplace.
 $sections = ( new ReflectionMethod( UnifiedDashboard::class, 'get_sections' ) );
-$sections->setAccessible( true );
 foreach ( array( $buyer_id, $vendor_id ) as $uid ) {
 	if ( ! $uid ) {
 		continue;

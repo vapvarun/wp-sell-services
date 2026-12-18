@@ -169,6 +169,10 @@ abstract class AbstractBlock {
 	 * @return void
 	 */
 	protected function start_render(): void {
+		// Block assets load where a block renders, through the block or a shortcode that delegates to it,
+		// never on every page (Basecamp 10545808637). WP 6.9 moves a style enqueued mid-page into the head.
+		wp_enqueue_style( 'wpss-blocks' );
+		wp_enqueue_script( 'wpss-blocks' );
 		ob_start();
 	}
 

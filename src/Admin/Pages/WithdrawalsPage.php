@@ -281,7 +281,7 @@ class WithdrawalsPage {
 		return array(
 			'withdrawals' => $withdrawals,
 			'total'       => $total,
-			'pages'       => (int) ceil( $total / $args['per_page'] ),
+			'pages'       => (int) ceil( $total / $args['per_page'] ), // not-money: a page count
 		);
 	}
 
@@ -683,7 +683,7 @@ class WithdrawalsPage {
 								<?php esc_html_e( 'Approve', 'wp-sell-services' ); ?>
 							</button>
 						<?php endif; ?>
-						<button type="button" class="button wpss-process-withdrawal"
+						<button type="button" class="button wpss-withdrawal-reject wpss-process-withdrawal"
 								data-withdrawal-id="<?php echo esc_attr( $withdrawal->id ); ?>"
 								data-action="reject"
 								data-amount="<?php echo esc_attr( wpss_format_price( (float) $withdrawal->amount ) ); ?>"

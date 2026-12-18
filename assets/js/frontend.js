@@ -29,6 +29,170 @@
 		WPSS.initRequirementsView();
 		WPSS.initFavorites();
 		WPSS.portfolioServicesOptions();
+		WPSS.initCartRemove();
+		WPSS.initBecomeVendorPitch();
+		WPSS.initPublicSignup();
+	};
+
+	/**
+	 * Cart page: remove an item (templates/cart/cart.php).
+	 */
+	WPSS.initCartRemove = function() {
+		$( '.wpss-remove-cart-item' ).on( 'click', function() {
+			var $btn     = $( this );
+			var $item    = $btn.closest( '.wpss-cart-item' );
+			var itemKey  = $btn.data( 'item-key' );
+			var nonce    = ( typeof wpssData !== 'undefined' && wpssData.cartNonce ) ? wpssData.cartNonce : '';
+
+			if ( ! itemKey || ! nonce ) {
+				return;
+			}
+
+			$item.addClass( 'is-removing' );
+
+			$.ajax( {
+				url:    ( typeof wpssData !== 'undefined' && wpssData.ajaxUrl ) ? wpssData.ajaxUrl : ajaxurl,
+				type:   'POST',
+				data:   {
+					action:   'wpss_remove_cart_item',
+					nonce:    nonce,
+					item_key: itemKey,
+				},
+				success: function( response ) {
+					if ( response.success ) {
+						$item.slideUp( 250, function() {
+							$item.remove();
+
+							// Update cart count in header if element exists.
+							var newCount = parseInt( response.data.cart_count, 10 ) || 0;
+							$( '.wpss-cart-count' ).text( newCount );
+							if ( typeof wpssData !== 'undefined' ) {
+								wpssData.cartCount = newCount;
+							}
+
+							// Show empty state if no items remain.
+							if ( $( '.wpss-cart-item' ).length === 0 ) {
+								location.reload();
+								return;
+							}
+
+							// The summary's totals are the server's: re-render it rather than redo the sums here.
+							$( '.wpss-cart-summary' ).load( window.location.href + ' .wpss-cart-summary > *' );
+						} );
+					} else {
+						$item.removeClass( 'is-removing' );
+					}
+				},
+				error: function() {
+					$item.removeClass( 'is-removing' );
+				},
+			} );
+		} );
+	};
+
+	/**
+	 * Become a Vendor page: the one-click "Register as vendor" button
+	 * ([wpss_vendor_registration], Shortcodes::vendor_registration()).
+	 *
+	 * Nonce, redirect and the short error come from the button's data-* attributes.
+	 */
+	WPSS.initBecomeVendorPitch = function() {
+		var btn = document.querySelector( '[data-wpss-become-vendor]' );
+		if ( ! btn ) {
+			return;
+		}
+		var label  = btn.textContent.trim();
+		var config = window.wpssData || {};
+		var i18n   = config.i18n || {};
+
+		btn.addEventListener( 'click', function() {
+			btn.disabled = true;
+			btn.textContent = i18n.processing;
+			var xhr = new XMLHttpRequest();
+			xhr.open( 'POST', config.ajaxUrl );
+			xhr.setRequestHeader( 'Content-Type', 'application/x-www-form-urlencoded' );
+			xhr.onload = function() {
+				try {
+					var r = JSON.parse( xhr.responseText );
+					if ( r.success ) {
+						window.location.href = r.data.redirect || btn.dataset.redirect;
+					} else {
+						window.wpssToast( r.data.message || btn.dataset.error, 'error' );
+						btn.disabled = false;
+						btn.textContent = label;
+					}
+				} catch ( e ) {
+					window.wpssToast( i18n.error, 'error' );
+					btn.disabled = false;
+					btn.textContent = label;
+				}
+			};
+			xhr.send( 'action=wpss_become_vendor&nonce=' + encodeURIComponent( btn.dataset.nonce ) );
+		} );
+	};
+
+	/**
+	 * Public sign-up form (PublicSignup::render_form()).
+	 *
+	 * Status strings come from the form's data-* attributes.
+	 */
+	WPSS.initPublicSignup = function() {
+		var form = document.querySelector( '[data-wpss-signup-form]' );
+		if ( ! form ) { return; }
+		var ajaxUrl = ( window.wpssData || {} ).ajaxUrl;
+		var submitBtn = form.querySelector( '.wpss-signup-form__submit' );
+		var submitLabel = submitBtn.textContent;
+		var fieldIds = [ 'wpss-signup-display-name', 'wpss-signup-email', 'wpss-signup-password' ];
+		var fieldByName = {
+			display_name: 'wpss-signup-display-name',
+			email: 'wpss-signup-email',
+			password: 'wpss-signup-password'
+		};
+
+		form.addEventListener( 'submit', function ( e ) {
+			e.preventDefault();
+
+			// Clear stale errors from any previous attempt.
+			if ( window.WpssFormError ) {
+				fieldIds.forEach( function ( id ) { window.WpssFormError.clear( id ); } );
+				window.WpssFormError.summary( form, [] );
+			}
+
+			submitBtn.disabled = true;
+			submitBtn.textContent = form.dataset.busyLabel;
+
+			var formData = new FormData( form );
+			fetch( ajaxUrl, { method: 'POST', body: formData, credentials: 'same-origin' } )
+				.then( function ( r ) { return r.json(); } )
+				.then( function ( res ) {
+					if ( res && res.success && res.data && res.data.redirect ) {
+						window.location.href = res.data.redirect;
+						return;
+					}
+
+					var msg = ( res && res.data && res.data.message ) || form.dataset.error;
+					var fieldName = res && res.data && res.data.field;
+
+					if ( window.WpssFormError ) {
+						if ( fieldName && fieldByName[ fieldName ] ) {
+							window.WpssFormError.show( fieldByName[ fieldName ], msg );
+						}
+						window.WpssFormError.summary( form, [ msg ] );
+						window.WpssFormError.scrollToFirst( form );
+					}
+
+					submitBtn.disabled = false;
+					submitBtn.textContent = submitLabel;
+				} )
+				.catch( function () {
+					var fallback = form.dataset.networkError;
+					if ( window.WpssFormError ) {
+						window.WpssFormError.summary( form, [ fallback ] );
+					}
+					submitBtn.disabled = false;
+					submitBtn.textContent = submitLabel;
+				} );
+		} );
 	};
 
 	/**
@@ -158,88 +322,240 @@
 	};
 
 	/**
-	 * Order Messages.
+	 * Order conversation (templates/order/conversation.php): composer, attachments and polling.
+	 *
+	 * Sends through REST POST /orders/{id}/conversation/messages, which creates the conversation
+	 * on first send and echoes its id back so polling can begin. The panel carries what the
+	 * page knows: data-order-id, data-conversation-id, data-reading-older (an older page is open),
+	 * data-order-closed (a finished order can never gain a conversation) and the i18n strings.
 	 */
 	WPSS.initMessages = function() {
-		const $form = $('#wpss-message-form');
+		var $conversation = $('.wpss-messaging--order');
 
-		if (!$form.length) {
+		if (!$conversation.length) {
 			return;
 		}
 
-		$form.on('submit', function(e) {
+		var $messagesContainer = $('#wpss-messages-container');
+		var $messageForm = $('#wpss-message-form');
+		var $messageInput = $('#wpss-message-input');
+		var $fileInput = $('#wpss-file-input');
+		var $attachmentsPreview = $('#wpss-attachments-preview');
+		var $sendBtn = $('#wpss-send-btn');
+		var selectedFiles = [];
+		var readingOlder = !!$conversation.data('reading-older');
+		var orderClosed = !!$conversation.data('order-closed');
+
+		// Scroll to bottom on load.
+		function scrollToBottom() {
+			if ($messagesContainer.length) {
+				$messagesContainer.scrollTop($messagesContainer[0].scrollHeight);
+			}
+		}
+		scrollToBottom();
+		// Images load after this runs and push the newest message back down, so re-pin on each load.
+		$messagesContainer.find('img').each(function() {
+			if (!this.complete) {
+				this.addEventListener('load', scrollToBottom, { once: true });
+			}
+		});
+
+		function hydrateIcons() {
+			if (window.lucide && typeof window.lucide.createIcons === 'function') {
+				window.lucide.createIcons();
+			}
+		}
+
+		// Auto-resize textarea.
+		$messageInput.on('input', function() {
+			this.style.height = 'auto';
+			this.style.height = Math.min(this.scrollHeight, 120) + 'px';
+		});
+
+		// Handle Enter key.
+		$messageInput.on('keydown', function(e) {
+			if (e.key === 'Enter' && !e.shiftKey) {
+				e.preventDefault();
+				$messageForm.submit();
+			}
+		});
+
+		// File selection.
+		$fileInput.on('change', function() {
+			selectedFiles = selectedFiles.concat(Array.from(this.files));
+			updateAttachmentsPreview();
+		});
+
+		function updateAttachmentsPreview() {
+			$attachmentsPreview.empty();
+			selectedFiles.forEach(function(file, index) {
+				var $remove = $('<button type="button" class="wpss-messaging__composer-attachment-remove"><i data-lucide="x" class="wpss-icon wpss-icon--sm" aria-hidden="true"></i></button>')
+					.attr('data-index', index)
+					.attr('aria-label', $conversation.data('i18n-remove-attachment'));
+				$('<div class="wpss-messaging__composer-attachment">')
+					.append($('<span class="wpss-messaging__composer-attachment-name">').text(file.name))
+					.append($remove)
+					.appendTo($attachmentsPreview);
+			});
+			// The icons are inserted after Lucide's one-time swap at load, so hydrate them here.
+			hydrateIcons();
+		}
+
+		// Remove attachment.
+		$attachmentsPreview.on('click', '.wpss-messaging__composer-attachment-remove', function() {
+			selectedFiles.splice($(this).data('index'), 1);
+			updateAttachmentsPreview();
+		});
+
+		$sendBtn.on('click', function(e) {
 			e.preventDefault();
+			submitMessage();
+		});
 
-			const orderId = $form.data('order');
-			const message = $form.find('textarea[name="message"]').val();
-			const nonce = $form.find('#wpss_message_nonce').val();
+		$messageForm.on('submit', function(e) {
+			e.preventDefault();
+			submitMessage();
+		});
 
-			if (!message.trim()) {
+		var conversationId = $conversation.data('conversation-id') || 0;
+		var restBase = wpss.restUrl;
+		// System rows count too: they carry an id, and reading only chat bubbles
+		// made the first poll re-append every status note already on the page.
+		var lastMessageId = $messagesContainer.find('[data-message-id]:last').data('message-id') || 0;
+
+		function submitMessage() {
+			var message = $messageInput.val().trim();
+			if (!message && selectedFiles.length === 0) {
 				return;
 			}
 
-			const $btn = $form.find('button[type="submit"]');
-			$btn.prop('disabled', true);
+			// Multipart for file attachments.
+			var formData = new FormData();
+			formData.append('content', message);
+			selectedFiles.forEach(function(file) {
+				formData.append('attachments[]', file);
+			});
+
+			$sendBtn.prop('disabled', true);
 
 			$.ajax({
-				url: wpssData.ajaxUrl,
-				type: 'POST',
-				data: {
-					action: 'wpss_send_message',
-					order_id: orderId,
-					message: message,
-					nonce: nonce
+				url: restBase + 'orders/' + $conversation.data('order-id') + '/conversation/messages',
+				method: 'POST',
+				data: formData,
+				processData: false,
+				contentType: false,
+				beforeSend: function(xhr) {
+					xhr.setRequestHeader('X-WP-Nonce', wpss.restNonce);
 				},
 				success: function(response) {
-					if (response.success) {
-						// Add message to container.
-						WPSS.appendMessage(response.data);
+					$messagesContainer.find('.wpss-messaging__empty').remove();
+					$messagesContainer.append(response.html);
+					hydrateIcons();
+					scrollToBottom();
 
-						// Clear form.
-						$form.find('textarea').val('');
-
-						// Scroll to bottom.
-						const $container = $('#wpss-messages-container');
-						$container.scrollTop($container[0].scrollHeight);
-					} else {
-						WPSS.showNotification(response.data.message || wpssData.i18n.messageFailed, 'error');
+					// Track ids so polling does not re-append this message.
+					if (response.conversation_id) {
+						conversationId = response.conversation_id;
 					}
+					if (response.data && response.data.id && response.data.id > lastMessageId) {
+						lastMessageId = response.data.id;
+					}
+
+					// Files the site refused come back as warnings; say so instead of dropping them.
+					if (response.warnings && response.warnings.length) {
+						wpssToast(response.warnings.join(' | '), 'error');
+					}
+
+					$messageInput.val('').css('height', 'auto');
+					selectedFiles = [];
+					updateAttachmentsPreview();
+					$fileInput.val('');
 				},
-				error: function() {
-					WPSS.showNotification(wpssData.i18n.ajaxError, 'error');
+				error: function(xhr) {
+					var msg = (xhr.responseJSON && xhr.responseJSON.message) || $conversation.data('i18n-send-failed');
+					wpssToast(msg, 'error');
 				},
 				complete: function() {
-					$btn.prop('disabled', false);
+					$sendBtn.prop('disabled', false);
+					$messageInput.focus();
 				}
 			});
-		});
-
-		// Scroll to bottom on load.
-		const $container = $('#wpss-messages-container');
-		if ($container.length) {
-			$container.scrollTop($container[0].scrollHeight);
 		}
-	};
 
-	/**
-	 * Append new message to container.
-	 */
-	WPSS.appendMessage = function(data) {
-		const $container = $('#wpss-messages-container');
+		// The conversation row is created by the first message, so a page opened before that has no id. Look it up
+		// (soft: id 0 until it exists) instead of staying silent for the rest of the visit.
+		var discoverTicks = 0;
 
-		const html = `
-			<div class="wpss-message wpss-message-own">
-				<img src="${data.user_avatar}" alt="" class="wpss-message-avatar">
-				<div class="wpss-message-content">
-					<span class="wpss-message-author">${data.user_name}</span>
-					<div class="wpss-message-text"><p>${WPSS.escapeHtml(data.message)}</p></div>
-					<span class="wpss-message-time">${data.time_ago || wpssData.i18n.justNow}</span>
-				</div>
-			</div>
-		`;
+		function discoverConversation() {
+			$.ajax({
+				url: restBase + 'orders/' + $conversation.data('order-id') + '/conversation',
+				method: 'GET',
+				data: { soft: 1 },
+				beforeSend: function(xhr) {
+					xhr.setRequestHeader('X-WP-Nonce', wpss.restNonce);
+				},
+				success: function(conversation) {
+					if (conversation && conversation.id) {
+						conversationId = conversation.id;
+						pollMessages();
+					}
+				}
+			});
+		}
 
-		$container.find('.wpss-no-messages').remove();
-		$container.append(html);
+		function pollMessages() {
+			// Only while the tab is on screen: a background tab polling every 10 seconds is pure server load.
+			// Also idle while reading an older page: new messages belong at the end of the latest page.
+			if ($conversation.is(':hidden') || document.visibilityState !== 'visible' || readingOlder) {
+				return;
+			}
+
+			if (!conversationId) {
+				// A 404 per lookup shows in the console, so look every third tick (30 seconds), not every one.
+				// A closed order can never gain a conversation, so there is nothing to find. An unpaid one still can once
+				// payment clears while the tab stays open, so it keeps looking.
+				if (!orderClosed && discoverTicks++ % 3 === 0) {
+					discoverConversation();
+				}
+				return;
+			}
+
+			// REST: GET /conversations/{id}/messages?after_id=N - only new messages.
+			$.ajax({
+				url: restBase + 'conversations/' + conversationId + '/messages',
+				method: 'GET',
+				data: { after_id: lastMessageId, per_page: 50 },
+				beforeSend: function(xhr) {
+					xhr.setRequestHeader('X-WP-Nonce', wpss.restNonce);
+				},
+				success: function(messages) {
+					if (!Array.isArray(messages) || !messages.length) {
+						return;
+					}
+					messages.forEach(function(msg) {
+						// Skip our own just-sent message (already appended) and anything at/under the high-water mark.
+						if (msg.id > lastMessageId) {
+							$messagesContainer.find('.wpss-messaging__empty').remove();
+							$messagesContainer.append(msg.html);
+							lastMessageId = msg.id;
+						}
+					});
+					hydrateIcons();
+					scrollToBottom();
+				},
+				error: function(xhr) {
+					// The conversation is gone or no longer this person's (order deleted, signed out): stop asking.
+					if (401 === xhr.status || 403 === xhr.status || 404 === xhr.status) {
+						clearInterval(pollTimer);
+						document.removeEventListener('visibilitychange', pollMessages);
+					}
+				}
+			});
+		}
+
+		var pollTimer = setInterval(pollMessages, 10000);
+		// Catch up the moment the buyer or seller comes back to the tab.
+		document.addEventListener('visibilitychange', pollMessages);
 	};
 
 	/**
@@ -831,7 +1147,7 @@
 				for (let i = 0; i < files.length; i++) {
 					const file = files[i];
 					const size = (file.size / 1024 / 1024).toFixed(2);
-					$list.append('<div class="wpss-file-item"><span>' + file.name + '</span><small>(' + size + ' MB)</small></div>');
+					$list.append($('<div class="wpss-file-item"></div>').append($('<span></span>').text(file.name), $('<small></small>').text('(' + size + ' MB)')));
 				}
 			}
 		});

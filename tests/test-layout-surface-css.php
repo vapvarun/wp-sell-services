@@ -34,7 +34,7 @@ $check( 'settings card and sub-heading titles share one tab heading style (18px,
 $check( 'settings card titles are not upper-cased in PHP', false === strpos( $settings, 'strtoupper( $title )' ) );
 $check( 'the first sub-heading on a tab has no divider band above it', (bool) preg_match( '/\.wpss-settings-section > \.wpss-settings-subhead:first-child \{[^}]*border-top: 0/', $admin_css ) );
 
-$co = $read( 'src/Integrations/Standalone/StandaloneCheckoutProvider.php' );
+$co = $read( 'assets/css/checkout.css' ); // The checkout's inline style moved here in 2.1.0.
 $check( 'checkout aside sticks as one column, not card by card', (bool) preg_match( '/\.wpss-co-aside \{[^}]*position: sticky/', $co ) && ! preg_match( '/\.wpss-co-aside > :not\(\.wpss-co-card--summary\) \{[^}]*z-index/', $co ) );
 
 foreach ( array( 'design-system.css', 'design-system-rtl.css' ) as $f ) {

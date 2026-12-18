@@ -59,7 +59,7 @@ class StandaloneOrderProvider implements OrderProviderInterface {
 		 * displayed total, the charged amount and this order row are the same
 		 * arithmetic by construction.
 		 */
-		$tax = wpss_calculate_tax( (float) $total, (int) $service->vendor_id, (int) $service->id );
+		$tax = wpss_calculate_tax( (float) $total, (int) $service->vendor_id, (int) $service->id, (int) ( $order_data['customer_id'] ?? 0 ) );
 
 		$tax_rate   = (float) $tax['rate'];
 		$tax_amount = (float) $tax['amount'];
@@ -140,7 +140,21 @@ class StandaloneOrderProvider implements OrderProviderInterface {
 				'meta'               => wp_json_encode(
 					array_filter(
 						[
-							...wpss_order_tax_meta( (float) $tax_rate, (float) $tax_amount, (bool) $tax['included'], (string) ( $tax['label'] ?? '' ) ),
+							...wpss_order_tax_meta(
+								(float) $tax_rate,
+								(float) $tax_amount,
+								(bool) $tax['included'],
+								(string) ( $tax['label'] ?? '' ),
+								array(
+									'tax_components' => $tax['components'],
+									'tax_country'    => $tax['country'],
+									'tax_state'      => $tax['state'],
+									'tax_exemption'  => $tax['exemption'] ?? '',
+									'tax_number'     => $tax['tax_number'] ?? '',
+									'vat_status'     => $tax['vat_status'] ?? '',
+									'vat_checked_at' => $tax['vat_checked_at'] ?? '',
+								)
+							),
 							'package_snapshot' => $package_snapshot,
 						]
 					)
@@ -211,7 +225,7 @@ class StandaloneOrderProvider implements OrderProviderInterface {
 			// Determine package price from live post meta so we never trust client-side values.
 			// Priced from ids by the one line pricer - never from the prices
 			// the cart stored when the item was added.
-			$line = \WPSellServices\Checkout\CheckoutIntentService::price_service_line( $service_id, $package_id, $quantity, $item['addons'] ?? array() );
+			$line = \WPSellServices\Checkout\CheckoutIntentService::price_service_line( $service_id, $package_id, $quantity, $item['addons'] ?? array(), $customer_id );
 
 			if ( is_wp_error( $line ) ) {
 				continue;
@@ -409,7 +423,8 @@ class StandaloneOrderProvider implements OrderProviderInterface {
 		// Only written when it is not already set — a re-run of mark_as_paid()
 		// must not overwrite the address the buyer actually paid under.
 		if ( empty( $order->billing_address ) ) {
-			$billing = wpss_get_billing_address( (int) $order->customer_id );
+			// Every saved field, the tax number included: the invoice prints this copy (InvoiceService::buyer()).
+			$billing = wpss_billing_snapshot( (int) $order->customer_id );
 
 			if ( ! empty( array_filter( $billing ) ) ) {
 				$update_data['billing_address'] = wp_json_encode( $billing );
@@ -467,6 +482,14 @@ class StandaloneOrderProvider implements OrderProviderInterface {
 		}
 
 		if ( $result ) {
+			// A sandbox sale is no sale: frozen now, so it never gets an invoice number or counts in the tax report.
+			$gateway = wpss()->get_payment_gateway( (string) $payment_method );
+			if ( $gateway && \WPSellServices\Integrations\Gateways\AbstractPaymentGateway::gateway_in_test_mode( $gateway ) ) {
+				\WPSellServices\Services\OrderService::write_meta_keys( $order_id, array( 'test_mode' => true ) );
+			}
+			// Numbered before the status hooks below send the paid emails, so they print the same number as the page.
+			\WPSellServices\Services\InvoiceService::assign( $order_id );
+
 			// Fire status-change hooks only for real service orders. Sub-orders
 			// manage their own lifecycle via their service handler on wpss_order_paid.
 			if ( ! $is_sub_order ) {

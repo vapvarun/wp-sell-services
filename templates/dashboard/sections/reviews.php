@@ -14,7 +14,7 @@
  *
  * @package WPSellServices\Templates
  * @since   1.7.1
- * @version 2.0.0
+ * @version 2.1.0
  *
  * @var int           $user_id        Current user ID.
  * @var VendorService $vendor_service Vendor service instance.
@@ -51,7 +51,7 @@ $avg_rating   = $profile ? (float) $profile->rating : 0.0;
 			<span class="wpss-stat-card__label"><?php esc_html_e( 'Reviews', 'wp-sell-services' ); ?></span>
 		</div>
 		<div class="wpss-stat-card">
-			<span class="wpss-stat-card__value"><?php echo esc_html( number_format_i18n( $avg_rating, 1 ) ); ?></span>
+			<span class="wpss-stat-card__value"><?php echo esc_html( number_format_i18n( $avg_rating, 1 ) ); // not-money: a star rating ?></span>
 			<span class="wpss-stat-card__label"><?php esc_html_e( 'Average rating', 'wp-sell-services' ); ?></span>
 		</div>
 	</div>

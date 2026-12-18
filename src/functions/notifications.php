@@ -261,7 +261,7 @@ function wpss_notification_type_enabled( string $setting_key ): bool {
  * @return array<string, string> Notification type => setting key.
  */
 function wpss_notification_type_settings(): array {
-	return array(
+	$map = array(
 		// Orders: placing one, and everything up to work starting.
 		'new_order'                    => 'notify_new_order',
 		'order_created'                => 'notify_new_order',
@@ -336,6 +336,18 @@ function wpss_notification_type_settings(): array {
 		// Buyer requests.
 		'request_expired'              => 'notify_request_expired',
 	);
+
+	/**
+	 * Filter which email checkbox governs each notification type.
+	 *
+	 * For an add-on that adds a checkbox through `wpss_notification_types`: map its types here so
+	 * the one gate both senders ask honours that box.
+	 *
+	 * @since 2.1.0
+	 *
+	 * @param array<string, string> $map Notification type => setting key (`notify_` + checkbox key).
+	 */
+	return (array) apply_filters( 'wpss_notification_type_settings', $map );
 }
 
 /**
@@ -675,13 +687,16 @@ function wpss_notification_types(): array {
 	}
 
 	/**
-	 * Filter the notification type registry.
+	 * Filter the notification type registry (labels and icons in the bell).
 	 *
-	 * @since 1.9.0
+	 * Named apart from `wpss_notification_types`, the Settings > Emails checkbox list, which has a
+	 * different shape: one name for both meant an add-on's row broke the other list.
+	 *
+	 * @since 2.1.0 Was `wpss_notification_types` (1.9.0).
 	 *
 	 * @param array<string, array{label: string, icon: string}> $rows Type => label and Lucide icon name.
 	 */
-	return (array) apply_filters( 'wpss_notification_types', $rows );
+	return (array) apply_filters( 'wpss_notification_type_registry', $rows );
 }
 
 /**

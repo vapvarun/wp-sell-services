@@ -1,10 +1,10 @@
 === WP Sell Services ===
 Contributors: wbcomdesigns
 Tags: marketplace, freelance, services, standalone, fiverr
-Requires at least: 6.4
-Tested up to: 7.1
+Requires at least: 6.9
+Tested up to: 7.2
 Requires PHP: 8.1
-Stable tag: 2.0.0
+Stable tag: 2.1.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -264,6 +264,126 @@ Three auto-calculated levels plus one admin-granted: New Vendor (default), Risin
 10. Dispute resolution interface with evidence and admin mediation
 
 == Changelog ==
+
+= 2.1.0 - December 2026 =
+
+Full tax support: rates by country and state, invoices, a tax report, exempt buyers and the EU reverse charge.
+
+* New      - Tax rates by country and state, with several taxes per rate (GST and PST, or a compound tax such as QST), set on the Tax tab with your business details and tax number.
+* New      - Checkout tax follows the buyer's billing address as they type it, and the buyer is charged exactly the total shown.
+* New      - Every paid sale gets a numbered invoice (INV-0001, your prefix) that prints both tax numbers and each tax on its own line, and the owner can correct the buyer's details, which marks it Revised.
+* New      - Sell Services > Tax report totals tax by place and rate for any period, nets refunds, lists untaxed sales, and exports a CSV line per sale and refund.
+* New      - Tax-exempt buyers, set by the owner on the user profile, pay no tax and their orders say why.
+* New      - EU reverse charge: a business buyer in another EU country with a VAT number that passes the format check and VIES pays no VAT, and the order records the check.
+* New      - A shared Billing details section on the user profile, with the buyer's company and tax number, and the billing data included in WordPress personal data export and erasure.
+* New      - Every saved payment secret has a Remove box: tick it and save to clear the key.
+* New      - Admins can approve, reject, suspend or reactivate a vendor over the REST API (POST /wpss/v1/vendors/{id}/status), with the same emails and audit entry as the Vendors screen.
+* New      - AI agents get one ability per outcome, such as start, deliver, complete or cancel an order, answer requirements, handle milestones and disputes, and approve services, and none of them moves money.
+* New      - Suggested privacy policy text under Settings > Privacy > Policy guide, covering billing details, the VIES VAT check, payment providers and what erasure keeps.
+* Improve  - On the Withdrawals screen, Reject is styled as a destructive action and spaced apart from the primary action.
+* Improve  - Block styles and scripts load only on pages that show a marketplace block or a shortcode that draws one, not on every page.
+* Improve  - Each order freezes its tax place, rates and buyer details, so its page, emails, invoice and API show the same tax, and milestones, extensions and tips reuse them.
+* Improve  - A refund gives back its share of each tax, and the parts always add up to exactly the tax collected.
+* Improve  - New Stripe, PayPal and Razorpay keys are checked with the processor when you save them, and keys it refuses or cannot confirm stay off checkout until a save passes.
+* Improve  - Analytics revenue, the tax report and invoices leave test sales out, while vendor earnings still count them so a test order can be walked to a payout.
+* Improve  - Order exports and the vendor sales CSV include the tax, and Kuwaiti dinar tax rounds to the 10-fils step.
+* Improve  - The profile State field is a list wherever the country's states are known.
+* Fix      - With an SEO plugin active, a service checkout and a vendor profile no longer show a blog post's title and schema; both now open as their own page.
+* Fix      - With or without an SEO plugin, each dashboard tab is named for its section (My orders, Favorites), and a Post a request page keeps its own title.
+* Fix      - The tax rates table uses the full width: state names show in full, each tax sits on one line, and it says when tax is off.
+* Fix      - On a phone, a long dashboard page title wraps instead of being cut (Earnings & payouts).
+* Fix      - Cancelling with the reason "Other" asks for the details, so the other side and the admin know why.
+* Fix      - A dispute a vendor opens by declining a cancellation shows the buyer's reason and details.
+* Fix      - The [wpss_vendor_profile] shortcode no longer prints a second page when a page builder or a block template renders it.
+* Fix      - Opening someone else's order shows a link back to your own orders.
+* Fix      - Older requirement files are named in the personal data export.
+* Fix      - Ability lists (orders, favorites, buyer requests, proposals, earnings history) return an empty list, not an empty object, when there is nothing to show.
+* Fix      - A vendor on vacation keeps their service pages indexed and in the sitemap; only ordering pauses. Suspended, banned and rejected vendors are still removed.
+* Fix      - A withdrawal stores the amount in whole cents, so a request a fraction over the balance can no longer leave the vendor owing.
+* Fix      - A partial refund before completion keeps the commission split the order locked at payment, including a filtered commission base.
+* Fix      - The REST earnings summary includes pending_clearance, the "Clearing from open orders" figure the dashboard shows.
+* Fix      - The vendor's portfolio preview in the dashboard shows every image of a project, the same view buyers get on the profile, and has no arrows to nowhere.
+* Fix      - The Messages item in the dashboard sidebar shows the unread message count, like Notifications.
+* Fix      - The service wizard placed with its shortcode works on block themes such as Twenty Twenty-Five, which had broken its checklist and error box with script errors.
+* Fix      - The vendor profile shortcode on a block theme no longer prints a second copy of the page footer scripts into the content, which caused script errors in the browser console.
+* Fix      - The sign-in and sign-up shortcodes for a member already signed in, and the order details shortcode without an order, now show a button into the dashboard instead of a bare message.
+* Fix      - Category cards keep their left border; only a featured category gets the coloured accent edge.
+* Fix      - The favorites count after adding or removing a favorite counts only services the member can see, so the dashboard header no longer includes pending or deleted ones.
+* Fix      - The wpss/browse-services ability filters by category: it takes the category ID or slug the route expects instead of a number the route refused.
+* Fix      - An exact manual-order total now carries the buyer's tax inside it, and its milestones and extensions are taxed on top as on any order.
+* Fix      - Offline and every pay-later method refuse to place an order at a total the buyer was not shown, and a refused payment shows the new total.
+* Fix      - A buyer whose service needs no requirements gets the paid-order receipt straight away.
+* Fix      - Writes to one order setting no longer rewrite the whole order record, so none can erase an invoice number or a refund's tax.
+* Fix      - A Stripe split order is offset in the vendor's wallet once, and a refund Stripe reclaimed from the vendor no longer debits the wallet too.
+* Fix      - A flat or category commission rule applies to the service order and the category's children, not again to tips, extensions or milestones.
+* Fix      - A PayPal payout that came back no longer counts as earnings.
+* Fix      - Sample-data orders no longer switch demo payments off for good, and an update never publishes a page or replaces an owner's unpublished one.
+* Fix      - Offline tip emails and order pages talk about a tip, and the orders-in-queue count uses the vendor's active orders.
+* Fix      - The refund box shows the remaining amount rounded to the currency.
+* Fix      - Cancelling an order after a partial refund refunds only what is still paid, and a second refund for more than is left is refused.
+* Fix      - A dispute ruling refunds and records what was left on the order, and the buyer's dispute card names the amount.
+* Fix      - A vendor can withdraw exactly the balance the dashboard shows.
+* Fix      - The order page, admin order screen, sales history, REST and orders CSV show the same vendor earnings after a refund made before the vendor was paid.
+* Fix      - A retried earnings credit after a partial refund no longer reduces the vendor's share twice.
+* Fix      - Order emails show the discount the order page and invoice show.
+* Fix      - An invoice printed or saved as PDF from a browser in dark mode keeps its labels dark on white, so they stay readable.
+* Fix      - Balances, the order page, private offers, the admin refund form and checkout keep a three-decimal (KWD) or zero-decimal (JPY) currency's own decimals.
+* Fix      - A milestone contract's paid total counts partial refunds, and a vendor's tips total leaves out refunded and pending tips.
+* Fix      - A vendor's average commission rate is worked out on the amount before tax.
+* Fix      - Price decimal places follow a currency change made before the first order, so a switch to KWD shows three decimals; places you set yourself are kept.
+* Fix      - The order page shows the Discount row before the tax rows, as the invoice and the emails do, and reads "1 review" for a single review.
+* Fix      - Earnings and wallet rows name the order by its order number, and the commission they show is on the amount it was taken from.
+* Fix      - The admin cancel confirmation says how much goes back to the buyer, or that an unpaid order has nothing to refund.
+* Fix      - Payment gateways whose keys were refused or could not be checked say so in the Payment methods status, on the method's card and in the save message, not as Needs setup.
+* Fix      - After a partial refund, the platform fee and the vendor's earnings add up to the amount the earning row names; the vendor gets the cent that rounding used to drop.
+* Fix      - Deleting a member's account (privacy eraser, WP-CLI or the app) no longer logs out the admin who ran it; only the member's own sessions end.
+* Fix      - The audit log row for a plan Stripe would not cancel shows the subscription id, Stripe's reason, and the deleted account's user id.
+* Fix      - Paid digital purchases show in the buyer's downloads again, and the abandoned-milestone sweep never cancels a contract milestone, after an order's details were updated.
+* Fix      - Each vendor profile gives search engines its own canonical link and title instead of the Vendors page, and theme builders treat profile and single-service checkout pages as real pages; the checkout is kept out of search.
+* Fix      - Abilities for AI agents send each REST route the fields it expects: accepting, delivering and cancelling an order, withdrawals, messages, reviews, service and request posting, price filters and unread notifications all work.
+* Fix      - Every control on the settings page has its own id, so labels and assistive technology reach the right switch (offline payment proof and real-time updates, and each gateway's webhook secret, shared one).
+* Fix      - A vendor no longer sees Contact me on their own service or seller card.
+* Fix      - The payment receipt and the admin Billed to card keep a gutter between their text and the card border.
+* Fix      - A suspended or unlisted vendor's service page no longer offers a buy button and is kept out of search results and sitemaps.
+* Fix      - Every settings field is named by its row title for screen readers, including each payment gateway's keys and fees.
+* Fix      - The browser tab on each dashboard page names its section, as the page heading does.
+* Fix      - A payment receipt for an approved offline payment shows the bank reference the buyer typed, not an internal id.
+* Fix      - The payment reference has one name, Payment reference, on the buyer's receipt, the order page and the admin order screen.
+* Fix      - Each payment method panel in settings is named after its method, and screen readers hear whether it is open.
+* Fix      - A service page carries one robots tag, through WordPress's own, instead of two.
+* Fix      - Contact me is hidden for a suspended, banned or rejected seller, who cannot receive messages, on the service page, the vendor profile and the Seller card.
+* Fix      - A cancellation request keeps a reason typed in the buyer's or seller's own words, instead of squashing it into one lowercase word.
+* Fix      - The Featured Services block draws the same service card as every other listing, so card hooks, theme overrides, favourites and the Show rating and Show price toggles apply there too.
+* Fix      - Featured Services sizes its cards from the block's own width, so a narrow content column shows fewer, readable cards, fewer services fill the row, and the arrows and dots hide when there is nothing to page through.
+* Fix      - A card's Featured label and category sit side by side in one row instead of on top of each other.
+* Fix      - On a buyer request, the Open until date stays beside its label and wraps in two even lines instead of dropping to a line of its own.
+* Fix      - The last page of the Featured Services carousel shows the last full set of cards instead of one card and empty space.
+* Fix      - Vendor cards no longer run over the card below on themes without border-box sizing, such as Twenty Twenty-Five.
+* Fix      - Service, category and vendor grids, as blocks or shortcodes, size their columns from their own width, so a narrow content column gets fewer, readable cards and category names no longer break mid-word.
+* Fix      - Service cards in a row end level with the price at the bottom, and a narrow card wraps its rating and delivery time instead of cutting them off.
+* Fix      - A buyer's offline payment receipts are in the personal data export, and erasing the buyer keeps the receipt for the accounts with the payment reference blanked and deletes the uploaded proof file.
+* Fix      - Deleting an order's data also removes its payment receipt records, not only their files.
+* Fix      - The success tick after posting a buyer request now shows.
+* Fix      - Removing a service from the cart updates the order summary total straight away.
+* Fix      - The terms line under Place order uses the plugin's small text size on every theme.
+* Fix      - An open order page stops checking for new messages once the order is deleted or no longer yours.
+* Security - The public checkout quote allows 10 new VAT number checks per 10 minutes per user or IP.
+* Dev      - New template vendor/profile-content.php holds the profile body; vendor/profile.php adds the theme header and footer around it.
+* Dev      - Every ability is one REST route dispatched one way; wpss/manage-favorites is replaced by wpss/list-favorites, wpss/add-favorite and wpss/remove-favorite.
+* Dev      - Admin order totals cache in the object cache instead of transients; the pending moderation count and vendor rating summary read live, so neither writes to wp_options and the rating summary no longer lags an approved or deleted review.
+* Dev      - The WordPress 6.4-6.8 fallbacks are removed: the Abilities API and script modules are always present on 6.9.
+* Dev      - New wpss_service_card_display() returns a listing's card toggles through the wpss_service_card_display filter; content-service-card.php takes wpss_featured_badge.
+* Dev      - wpss_tax_quote() is the one tax formula and wpss_tax_settings() the one reader, shared with the other Wbcom plugins through the wbcom_tax_rules and wbcom_business_details options.
+* Dev      - New wpss_order_meta_sql() reads one order meta key in SQL; use it instead of LIKE on the meta text.
+* Dev      - New filter wpss_stripe_webhook_retry lets a Stripe webhook listener ask Stripe to resend an event it could not handle yet.
+* Dev      - New REST routes GET /orders/tax-report and PATCH /orders/{id}/billing, and new helpers wpss_is_test_sale() and wpss_test_sale_sql().
+* Dev      - The notification label and icon registry filter is now wpss_notification_type_registry, so it no longer shares a name with the Settings > Emails list, and the new wpss_notification_type_settings filter lets an add-on map its types to its own checkbox.
+* Dev      - New ServiceOrder::get_price_adjustment(), wpss_tax_settings() returns the invoice prefix, and the unused OrderRepository::get_vendor_tip_stats() is removed.
+* Dev      - Payment gateways draw their settings table through AbstractPaymentGateway::render_settings_rows(), replacing five private copies.
+* Dev      - wpss/manage-orders is replaced by single abilities such as wpss/start-order and wpss/cancel-order.
+* Dev      - Inline styles and scripts in the cart, checkout, order, request, message and notification templates moved into enqueued asset files; themes that override those templates should copy the 2.1.0 versions.
+* Compat   - Requires WordPress 6.9 or later.
+* Compat   - Pro 2.1.0 keeps the tax inside the Stripe Connect application fee. Install both updates together.
 
 = 2.0.0 - November 2026 =
 
@@ -1323,6 +1443,9 @@ Full audit and hardening sprint. Every customer-facing surface rebuilt on the sh
 * WP 6.7+ compatible (lazy-loaded translations)
 
 == Upgrade Notice ==
+
+= 2.1.0 =
+Update Free and Pro together. No new table. Tax settings move to the shared rules (your rate carries over). New payment keys are checked when saved and stay off checkout until the processor accepts them; keys you already saved keep working. Test-gateway and test-mode sales no longer count in Analytics revenue. Paid orders from now on get numbered invoices.
 
 = 2.0.0 =
 Update Free and Pro together. The store currency now locks after the first order, and your optional features have their own switches under Settings > Features (existing choices carry over). To record chargebacks, add the dispute events listed in the Stripe and PayPal setup guides to your webhooks. Every screen now shares one look; if your theme overrides plugin templates, update the ones WordPress reports as outdated.

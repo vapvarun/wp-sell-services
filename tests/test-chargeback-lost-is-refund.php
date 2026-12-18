@@ -68,7 +68,6 @@ try {
 		$cap    = 'QACAP' . strtoupper( wp_generate_password( 8, false ) );
 		$c      = $paid( 'paypal', $cap );
 		$prefix = new ReflectionMethod( $gateways['paypal'], 'invoice_prefix' );
-		$prefix->setAccessible( true );
 		$gateways['paypal']->handle_webhook(
 			array(
 				'event_type' => 'PAYMENT.CAPTURE.REVERSED',

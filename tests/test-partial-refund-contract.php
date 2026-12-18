@@ -200,7 +200,7 @@ $check( '  and one that changed underneath it', false === $service->update_statu
 
 // A proposal-created order carries tax and a locked commission.
 $saved_tax = get_option( 'wpss_tax', array() );
-update_option( 'wpss_tax', array_merge( (array) $saved_tax, array( 'enable_tax' => 1, 'tax_rate' => 18, 'tax_included' => 0 ) ) );
+update_option( 'wpss_tax', array_merge( (array) $saved_tax, array( 'own_rates' => 1, 'enable_tax' => 1, 'tax_rate' => 18, 'tax_included' => 0 ) ) );
 
 // The proposal side needs a real vendor in good standing: accepting checks both standings.
 $prop_vendor = (int) wp_insert_user( array( 'user_login' => 'qa-rft-prop-' . wp_generate_password( 6, false, false ), 'user_pass' => wp_generate_password(), 'role' => 'subscriber' ) );
