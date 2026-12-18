@@ -9,7 +9,7 @@ msgstr ""
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2026-12-17T22:57:24+00:00\n"
+"POT-Creation-Date: 2026-12-17T23:56:28+00:00\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "X-Generator: WP-CLI 2.12.0\n"
 "X-Domain: wp-sell-services\n"
@@ -1018,6 +1018,7 @@ msgstr ""
 
 #: src/Admin/Admin.php:1865
 #: src/Admin/Pages/SetupWizardPage.php:607
+#: src/Blocks/ServiceCategories.php:40
 msgid "Service categories"
 msgstr ""
 
@@ -1201,6 +1202,7 @@ msgid "Draft services"
 msgstr ""
 
 #: src/Admin/Admin.php:2218
+#: src/Blocks/BuyerRequests.php:40
 #: src/Frontend/BuyerRequestArchiveView.php:203
 #: src/Frontend/MenuVisibility.php:81
 #: src/Frontend/Tour.php:554
@@ -3317,6 +3319,7 @@ msgstr ""
 
 #: src/Admin/Pages/AuditLogPage.php:286
 #: src/Admin/Pages/AuditLogPage.php:355
+#: src/Core/AbilitiesRegistrar.php:339
 msgid "What happened"
 msgstr ""
 
@@ -3485,7 +3488,7 @@ msgstr ""
 #: src/Admin/Pages/ManualOrderPage.php:125
 #: src/Admin/Pages/ManualOrderPage.php:698
 #: src/Checkout/CheckoutIntentService.php:1189
-#: src/Integrations/Gateways/AbstractPaymentGateway.php:399
+#: src/Integrations/Gateways/AbstractPaymentGateway.php:402
 #: src/Integrations/Gateways/TestGateway.php:283
 #: src/Integrations/PayPal/PayPalGateway.php:941
 #: src/Integrations/Stripe/StripeGateway.php:1064
@@ -6289,19 +6292,21 @@ msgid "Integrations"
 msgstr ""
 
 #: src/Admin/Settings.php:234
-msgid "SETUP"
+msgid "Setup"
 msgstr ""
 
 #: src/Admin/Settings.php:235
-msgid "MONEY"
+#: src/functions/modules.php:289
+msgid "Money"
 msgstr ""
 
 #: src/Admin/Settings.php:236
-msgid "MARKETPLACE"
+#: src/Privacy/PersonalData.php:102
+msgid "Marketplace"
 msgstr ""
 
 #: src/Admin/Settings.php:237
-msgid "EXTENSIONS"
+msgid "Extensions"
 msgstr ""
 
 #: src/Admin/Settings.php:303
@@ -8659,7 +8664,7 @@ msgstr ""
 #: src/Checkout/CheckoutIntentService.php:447
 #: src/Frontend/AjaxHandlers.php:2215
 #: src/Frontend/AjaxHandlers.php:2335
-#: src/Integrations/Gateways/AbstractPaymentGateway.php:358
+#: src/Integrations/Gateways/AbstractPaymentGateway.php:361
 msgid "You cannot purchase your own service."
 msgstr ""
 
@@ -8903,7 +8908,7 @@ msgstr ""
 #: src/Frontend/AjaxHandlers.php:2210
 #: src/Frontend/ServiceWizard.php:252
 #: src/functions/services.php:654
-#: src/Integrations/Gateways/AbstractPaymentGateway.php:354
+#: src/Integrations/Gateways/AbstractPaymentGateway.php:357
 #: src/Integrations/Standalone/StandaloneCheckoutProvider.php:454
 #: src/Integrations/Standalone/StandaloneCheckoutProvider.php:540
 #: src/Services/ModerationService.php:187
@@ -9451,7 +9456,7 @@ msgstr ""
 
 #: src/API/PaymentController.php:300
 #: src/Checkout/CheckoutIntentService.php:159
-#: src/Integrations/Gateways/AbstractPaymentGateway.php:309
+#: src/Integrations/Gateways/AbstractPaymentGateway.php:312
 #: src/Integrations/Standalone/StandaloneCheckoutProvider.php:441
 #: templates/cart/cart.php:51
 msgid "Your cart is empty."
@@ -9950,7 +9955,8 @@ msgstr ""
 #: src/API/ServicesController.php:1881
 #: src/Core/AbilitiesRegistrar.php:741
 #: src/Frontend/ServiceWizard.php:481
-msgid "Service title."
+#: templates/dashboard/sections/services.php:91
+msgid "Service title"
 msgstr ""
 
 #: src/API/ServicesController.php:1887
@@ -10178,12 +10184,6 @@ msgstr ""
 msgid "— %s"
 msgstr ""
 
-#: src/Blocks/BuyerRequests.php:40
-#: assets/js/blocks.js:558
-#: assets/js/blocks.js:653
-msgid "Buyer Requests"
-msgstr ""
-
 #: src/Blocks/BuyerRequests.php:49
 #: assets/js/blocks.js:559
 msgid "Display buyer requests for vendors to browse and respond."
@@ -10196,19 +10196,14 @@ msgid "No buyer requests found."
 msgstr ""
 
 #: src/Blocks/FeaturedServices.php:40
-#: assets/js/blocks.js:345
-#: assets/js/blocks.js:449
-msgid "Featured Services"
+#: src/Blocks/FeaturedServices.php:143
+#: assets/js/blocks.js:379
+msgid "Featured services"
 msgstr ""
 
 #: src/Blocks/FeaturedServices.php:49
 #: assets/js/blocks.js:346
 msgid "Display featured services in a carousel or grid."
-msgstr ""
-
-#: src/Blocks/FeaturedServices.php:143
-#: assets/js/blocks.js:379
-msgid "Featured services"
 msgstr ""
 
 #: src/Blocks/FeaturedServices.php:172
@@ -10241,12 +10236,6 @@ msgstr ""
 
 #: src/Blocks/SellerCard.php:324
 msgid "Popular services"
-msgstr ""
-
-#: src/Blocks/ServiceCategories.php:40
-#: assets/js/blocks.js:241
-#: assets/js/blocks.js:329
-msgid "Service Categories"
 msgstr ""
 
 #: src/Blocks/ServiceCategories.php:49
@@ -10310,7 +10299,7 @@ msgstr ""
 #: src/Frontend/AjaxHandlers.php:637
 #: src/Frontend/AjaxHandlers.php:729
 #: src/Frontend/AjaxHandlers.php:904
-#: src/Integrations/Gateways/AbstractPaymentGateway.php:242
+#: src/Integrations/Gateways/AbstractPaymentGateway.php:245
 msgid "Invalid order."
 msgstr ""
 
@@ -10347,7 +10336,7 @@ msgid "This payment was refunded and cannot pay for an order."
 msgstr ""
 
 #: src/Checkout/CheckoutIntentService.php:980
-#: src/Integrations/Gateways/AbstractPaymentGateway.php:196
+#: src/Integrations/Gateways/AbstractPaymentGateway.php:199
 #: src/Integrations/PayPal/PayPalGateway.php:843
 msgid "The paid amount does not match the order total."
 msgstr ""
@@ -10531,10 +10520,6 @@ msgstr ""
 
 #: src/Core/AbilitiesRegistrar.php:338
 msgid "Short reason."
-msgstr ""
-
-#: src/Core/AbilitiesRegistrar.php:339
-msgid "What happened."
 msgstr ""
 
 #: src/Core/AbilitiesRegistrar.php:346
@@ -11003,7 +10988,8 @@ msgid "Post a buyer request for vendors to bid on with proposals."
 msgstr ""
 
 #: src/Core/AbilitiesRegistrar.php:830
-msgid "Request title."
+#: templates/dashboard/sections/requests.php:70
+msgid "Request title"
 msgstr ""
 
 #: src/Core/AbilitiesRegistrar.php:831
@@ -11753,7 +11739,8 @@ msgid "Upload file"
 msgstr ""
 
 #: src/Frontend/Frontend.php:278
-msgid "Submitting..."
+#: templates/order/requirements-form.php:355
+msgid "Submitting…"
 msgstr ""
 
 #: src/Frontend/Frontend.php:280
@@ -15200,10 +15187,6 @@ msgstr ""
 msgid "%1$s needs %2$s turned on first."
 msgstr ""
 
-#: src/functions/modules.php:289
-msgid "Money"
-msgstr ""
-
 #: src/functions/modules.php:290
 msgid "Branding"
 msgstr ""
@@ -16475,7 +16458,7 @@ msgstr ""
 #. translators: %s: formatted total
 #. translators: %s: formatted price
 #: src/functions/payments.php:747
-#: src/Integrations/Gateways/AbstractPaymentGateway.php:81
+#: src/Integrations/Gateways/AbstractPaymentGateway.php:84
 #: templates/checkout/summary.php:100
 #: templates/order/order-view.php:314
 #, php-format
@@ -16992,68 +16975,68 @@ msgstr ""
 msgid "This confirmation link is invalid or has already been used. Request a new one from the Start selling button."
 msgstr ""
 
-#: src/Integrations/Gateways/AbstractPaymentGateway.php:96
+#: src/Integrations/Gateways/AbstractPaymentGateway.php:99
 msgid "We are confirming your payment. Please check your orders in a moment, and do not pay again."
 msgstr ""
 
-#: src/Integrations/Gateways/AbstractPaymentGateway.php:123
+#: src/Integrations/Gateways/AbstractPaymentGateway.php:126
 msgid "This gateway is not supported for REST payments."
 msgstr ""
 
-#: src/Integrations/Gateways/AbstractPaymentGateway.php:147
+#: src/Integrations/Gateways/AbstractPaymentGateway.php:150
 msgid "This gateway does not support REST confirmation."
 msgstr ""
 
-#: src/Integrations/Gateways/AbstractPaymentGateway.php:202
+#: src/Integrations/Gateways/AbstractPaymentGateway.php:205
 msgid "This payment has already been used for another order."
 msgstr ""
 
-#: src/Integrations/Gateways/AbstractPaymentGateway.php:251
+#: src/Integrations/Gateways/AbstractPaymentGateway.php:254
 msgid "Could not record the payment method on this order."
 msgstr ""
 
-#: src/Integrations/Gateways/AbstractPaymentGateway.php:323
+#: src/Integrations/Gateways/AbstractPaymentGateway.php:326
 msgid "Failed to create orders. Please try again."
 msgstr ""
 
-#: src/Integrations/Gateways/AbstractPaymentGateway.php:423
+#: src/Integrations/Gateways/AbstractPaymentGateway.php:426
 msgid "Please complete your payment using the offline instructions. Your order will be activated once payment is confirmed."
 msgstr ""
 
 #. translators: 1: gateway name, 2: "test" or "live"
-#: src/Integrations/Gateways/AbstractPaymentGateway.php:705
+#: src/Integrations/Gateways/AbstractPaymentGateway.php:708
 #, php-format
 msgid "Settings saved, but your %2$s keys could not be checked with %1$s, so buyers do not see it at checkout yet. Save again to retry."
 msgstr ""
 
 #. translators: 1: gateway name, 2: "test" or "live"
-#: src/Integrations/Gateways/AbstractPaymentGateway.php:707
+#: src/Integrations/Gateways/AbstractPaymentGateway.php:710
 #, php-format
 msgid "Settings saved, but %1$s refused your %2$s keys, so buyers do not see it at checkout. Paste the keys again from your %1$s dashboard and save."
 msgstr ""
 
-#: src/Integrations/Gateways/AbstractPaymentGateway.php:708
+#: src/Integrations/Gateways/AbstractPaymentGateway.php:711
 msgid "live"
 msgstr ""
 
-#: src/Integrations/Gateways/AbstractPaymentGateway.php:708
+#: src/Integrations/Gateways/AbstractPaymentGateway.php:711
 msgid "test"
 msgstr ""
 
 #. translators: 1: gateway name, 2: date and time
-#: src/Integrations/Gateways/AbstractPaymentGateway.php:757
+#: src/Integrations/Gateways/AbstractPaymentGateway.php:760
 #, php-format
 msgid "%1$s accepted these keys on %2$s."
 msgstr ""
 
 #. translators: 1: gateway name, 2: date and time
-#: src/Integrations/Gateways/AbstractPaymentGateway.php:762
+#: src/Integrations/Gateways/AbstractPaymentGateway.php:765
 #, php-format
 msgid "These keys could not be checked with %1$s on %2$s, so buyers do not see it at checkout yet. Save again to retry."
 msgstr ""
 
 #. translators: 1: gateway name, 2: date and time
-#: src/Integrations/Gateways/AbstractPaymentGateway.php:764
+#: src/Integrations/Gateways/AbstractPaymentGateway.php:767
 #, php-format
 msgid "%1$s refused these keys on %2$s, so buyers do not see it at checkout. Paste the keys again from your %1$s dashboard and save."
 msgstr ""
@@ -18615,17 +18598,13 @@ msgstr ""
 msgid "When you ask for your data to be erased, your billing details, vendor profile, portfolio, saved items and notifications are deleted. The files you uploaded as proof of an offline payment are deleted. Orders, deliveries, payment receipts, messages, disputes, reviews, proposals, earnings and withdrawals are kept with your name removed and their addresses, payment references, payout details and notes blanked, because they belong to the other party as well and the site owner needs them for accounting and tax records."
 msgstr ""
 
-#: src/Privacy/PersonalData.php:102
-msgid "Marketplace"
-msgstr ""
-
 #: src/Privacy/PersonalData.php:115
 #: src/Privacy/PersonalData.php:137
 msgid "Marketplace activity"
 msgstr ""
 
 #: src/Privacy/PersonalData.php:175
-msgid "Tax exempt"
+msgid "Tax-exempt buyer"
 msgstr ""
 
 #: src/Privacy/PersonalData.php:176
@@ -23265,10 +23244,6 @@ msgstr ""
 msgid "Search your requests"
 msgstr ""
 
-#: templates/dashboard/sections/requests.php:70
-msgid "Request title"
-msgstr ""
-
 #: templates/dashboard/sections/requests.php:77
 msgid "No requests match this filter"
 msgstr ""
@@ -23412,10 +23387,6 @@ msgstr ""
 
 #: templates/dashboard/sections/services.php:90
 msgid "Search your services"
-msgstr ""
-
-#: templates/dashboard/sections/services.php:91
-msgid "Service title"
 msgstr ""
 
 #. translators: %1$d: current count, %2$d: max allowed
@@ -24676,7 +24647,7 @@ msgid "Including %1$s: %2$s"
 msgstr ""
 
 #: templates/order/invoice.php:187
-msgid "Prices include tax."
+msgid "All prices include tax."
 msgstr ""
 
 #: templates/order/invoice.php:190
@@ -25569,10 +25540,6 @@ msgstr ""
 msgid "Any additional information or special requests..."
 msgstr ""
 
-#: templates/order/requirements-form.php:355
-msgid "Submitting…"
-msgstr ""
-
 #: templates/order/requirements-form.php:361
 msgid "The vendor has already started; your answers will be sent to them right away."
 msgstr ""
@@ -26273,6 +26240,11 @@ msgstr ""
 msgid "Minimal"
 msgstr ""
 
+#: assets/js/blocks.js:241
+#: assets/js/blocks.js:329
+msgid "Service Categories"
+msgstr ""
+
 #: assets/js/blocks.js:245
 msgid "categories"
 msgstr ""
@@ -26322,6 +26294,11 @@ msgstr ""
 
 #: assets/js/blocks.js:317
 msgid "Parent categories only"
+msgstr ""
+
+#: assets/js/blocks.js:345
+#: assets/js/blocks.js:449
+msgid "Featured Services"
 msgstr ""
 
 #: assets/js/blocks.js:349
@@ -26410,6 +26387,11 @@ msgstr ""
 
 #: assets/js/blocks.js:543
 msgid "Enter a user ID to display their vendor card."
+msgstr ""
+
+#: assets/js/blocks.js:558
+#: assets/js/blocks.js:653
+msgid "Buyer Requests"
 msgstr ""
 
 #: assets/js/blocks.js:562

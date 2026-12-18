@@ -1095,6 +1095,10 @@
    {
     "id": "button-copy-sentence-case",
     "run": "${WP_CLI:-wp} eval-file tests/test-button-copy-sentence-case.php"
+   },
+   {
+    "id": "gateway-base-keeps-older-addons-loading",
+    "run": "${WP_CLI:-wp} eval-file tests/test-gateway-base-keeps-older-addons-loading.php"
    }
   ]
  }

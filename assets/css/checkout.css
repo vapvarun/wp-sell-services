@@ -171,6 +171,9 @@ body.wpss-checkout-page #primary { width: 100% !important; max-width: 100% !impo
 }
 .wpss-co-trust__icon { width: 20px; flex-shrink: 0; }
 
+/* Terms line under Place order: its own size, not the theme's paragraph size. */
+.wpss-co-legal { font-size: var(--wpss-text-sm); color: var(--wpss-text-muted); }
+
 /* Seller stats */
 .wpss-co-seller-stats {
 	display: grid; grid-template-columns: repeat(auto-fit, minmax(80px, 1fr));

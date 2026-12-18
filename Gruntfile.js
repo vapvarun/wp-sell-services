@@ -94,6 +94,8 @@ module.exports = function ( grunt ) {
 							'*.css',
 							'!*-rtl.css',
 							'!*.min.css',
+							// The invoice is a standalone print page that links invoice.min.css itself; no RTL copy is loaded.
+							'!invoice.css',
 						],
 						dest: 'assets/css/',
 						ext: '-rtl.css',

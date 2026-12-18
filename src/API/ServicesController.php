@@ -1878,7 +1878,7 @@ class ServicesController extends RestController {
 				$this->get_common_schema_properties(),
 				array(
 					'title'        => array(
-						'description' => __( 'Service title.', 'wp-sell-services' ),
+						'description' => __( 'Service title', 'wp-sell-services' ),
 						'type'        => 'string',
 						'context'     => array( 'view', 'edit' ),
 						'required'    => true,

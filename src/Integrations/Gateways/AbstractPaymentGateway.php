@@ -29,14 +29,17 @@ defined( 'ABSPATH' ) || exit;
 abstract class AbstractPaymentGateway implements PaymentGatewayInterface {
 
 	/**
-	 * Does this gateway take sandbox payments (test keys)? Such a sale gets no invoice number.
+	 * Does this gateway take sandbox payments (test keys)? Gateways answer through their own public
+	 * is_test_mode(); the base class declares none, because an add-on built before 2.1.0 may declare it
+	 * private and a public parent method would fatal that add-on on load.
 	 *
 	 * @since 2.1.0
 	 *
+	 * @param object $gateway Gateway instance.
 	 * @return bool
 	 */
-	public function is_test_mode(): bool {
-		return false;
+	public static function gateway_in_test_mode( object $gateway ): bool {
+		return is_callable( array( $gateway, 'is_test_mode' ) ) && (bool) $gateway->is_test_mode();
 	}
 
 	/**
@@ -734,7 +737,7 @@ abstract class AbstractPaymentGateway implements PaymentGatewayInterface {
 	 * @return bool
 	 */
 	protected function keys_rejected( array $settings ): bool {
-		return in_array( (string) ( $settings[ 'verified_' . ( $this->is_test_mode() ? 'test' : 'live' ) ] ?? '' ), array( '0', 'unchecked' ), true );
+		return in_array( (string) ( $settings[ 'verified_' . ( self::gateway_in_test_mode( $this ) ? 'test' : 'live' ) ] ?? '' ), array( '0', 'unchecked' ), true );
 	}
 
 	/**
@@ -746,7 +749,7 @@ abstract class AbstractPaymentGateway implements PaymentGatewayInterface {
 	 * @return void
 	 */
 	protected function render_key_status( array $settings ): void {
-		$mode = $this->is_test_mode() ? 'test' : 'live';
+		$mode = self::gateway_in_test_mode( $this ) ? 'test' : 'live';
 		$flag = (string) ( $settings[ 'verified_' . $mode ] ?? '' );
 		if ( '' === $flag ) {
 			return;

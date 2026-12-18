@@ -231,10 +231,10 @@ class Settings {
 	 */
 	private function get_group_labels(): array {
 		return array(
-			'setup'      => __( 'SETUP', 'wp-sell-services' ),
-			'money'      => __( 'MONEY', 'wp-sell-services' ),
-			'operations' => __( 'MARKETPLACE', 'wp-sell-services' ),
-			'pro'        => __( 'EXTENSIONS', 'wp-sell-services' ),
+			'setup'      => __( 'Setup', 'wp-sell-services' ),
+			'money'      => __( 'Money', 'wp-sell-services' ),
+			'operations' => __( 'Marketplace', 'wp-sell-services' ),
+			'pro'        => __( 'Extensions', 'wp-sell-services' ),
 			'system'     => __( 'System', 'wp-sell-services' ),
 		);
 	}
