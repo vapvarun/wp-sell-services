@@ -86,6 +86,14 @@ class AccountDeletionService {
 	private const MAX_LISTED_ORDERS = 20;
 
 	/**
+	 * Listings trashed per pass.
+	 *
+	 * @since 2.1.1
+	 * @var int
+	 */
+	private const LISTING_BATCH = 100;
+
+	/**
 	 * What stands between this member and deletion.
 	 *
 	 * Split into things that BLOCK (someone is owed work or money) and things
@@ -294,35 +302,81 @@ class AccountDeletionService {
 		 * A single capped query leaves a prolific seller's overflow listings
 		 * live and purchasable from an account that no longer exists — the
 		 * worst possible remainder. No offset is needed because each pass
-		 * trashes what it reads, so the next 'publish,draft,pending' page is
-		 * always fresh work.
+		 * trashes what it reads, so the next page is always fresh work.
 		 */
+		while ( self::LISTING_BATCH === $this->trash_listings_batch( $user_id ) ) {
+			continue;
+		}
+	}
+
+	/**
+	 * Trash one batch of this member's listings.
+	 *
+	 * @since 2.1.1
+	 *
+	 * @param int $user_id User ID.
+	 * @return int How many were trashed; LISTING_BATCH means there may be more.
+	 */
+	private function trash_listings_batch( int $user_id ): int {
 		// A member closing their own account takes their requests with them,
 		// proposals or not; the guard is for a request deleted on its own.
 		remove_filter( 'pre_trash_post', 'wpss_guard_proposed_request', 10 );
 		remove_filter( 'wp_insert_post_data', 'wpss_guard_proposed_request_status', 10 );
 
-		do {
-			$post_ids = get_posts(
-				array(
-					'author'         => $user_id,
-					'post_type'      => array( 'wpss_service', 'wpss_request' ),
-					'post_status'    => array( 'publish', 'draft', 'pending', 'private', 'future' ),
-					'posts_per_page' => 100,
-					'fields'         => 'ids',
-					'no_found_rows'  => true,
-				)
-			);
+		$post_ids = get_posts(
+			array(
+				'author'         => $user_id,
+				'post_type'      => array( 'wpss_service', 'wpss_request' ),
+				'post_status'    => array( 'publish', 'draft', 'pending', 'private', 'future' ),
+				'posts_per_page' => self::LISTING_BATCH,
+				'fields'         => 'ids',
+				'no_found_rows'  => true,
+			)
+		);
 
-			$found = count( $post_ids );
-
-			foreach ( $post_ids as $post_id ) {
-				wp_trash_post( (int) $post_id );
-			}
-		} while ( 100 === $found );
+		foreach ( $post_ids as $post_id ) {
+			wp_trash_post( (int) $post_id );
+		}
 
 		add_filter( 'pre_trash_post', 'wpss_guard_proposed_request', 10, 2 );
 		add_filter( 'wp_insert_post_data', 'wpss_guard_proposed_request_status', 10, 2 );
+
+		return count( $post_ids );
+	}
+
+	/**
+	 * Remove or anonymise a member's marketplace data, one page at a time, and keep the account.
+	 *
+	 * The data step of delete() without the account: the privacy eraser runs it,
+	 * so processing an erasure request never deletes the WordPress user (other
+	 * plugins' erasers still need to find them by email). Listings are trashed one
+	 * batch per call; once none are left the delete_user cascade's own list
+	 * (DataCascadeHandler::erase_user_data()) runs, so both paths cover the same
+	 * tables. Callers check get_obligations() first, as delete() does.
+	 *
+	 * @since 2.1.1
+	 *
+	 * @param int $user_id User ID.
+	 * @return array{done:bool,removed:int,anonymised:int}
+	 */
+	public function erase_data( int $user_id ): array {
+		$trashed = $this->trash_listings_batch( $user_id );
+
+		if ( self::LISTING_BATCH === $trashed ) {
+			return array(
+				'done'       => false,
+				'removed'    => $trashed,
+				'anonymised' => 0,
+			);
+		}
+
+		$counts = ( new DataCascadeHandler() )->erase_user_data( $user_id );
+
+		return array(
+			'done'       => true,
+			'removed'    => $trashed + $counts['removed'],
+			'anonymised' => $counts['anonymised'],
+		);
 	}
 
 	/**

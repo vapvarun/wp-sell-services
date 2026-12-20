@@ -22,8 +22,9 @@ defined( 'ABSPATH' ) || exit;
  * handed core data only - a complete-looking export that was missing everything
  * this plugin knows. Our own docs claimed otherwise until they were corrected.
  *
- * Erasure delegates to AccountDeletionService rather than deleting rows here,
- * so there is one place that decides what may go and what must stay: completed
+ * Erasure delegates to AccountDeletionService::erase_data() rather than deleting
+ * rows here, and never deletes the account itself: the delete_user cascade and
+ * the eraser share one list of what may go and what must stay: completed
  * orders, reviews and messages belong to the person on the other side of them
  * as well, and the owner needs them for their own accounting.
  *
@@ -325,25 +326,25 @@ class PersonalData {
 			);
 		}
 
-		$result = $service->delete( $user->ID );
+		// Data only, never the account: other plugins' erasers run after this one and
+		// find the member by email, and deleting an account is the owner's call in Users.
+		$result   = $service->erase_data( $user->ID );
+		$messages = array();
 
-		if ( is_wp_error( $result ) ) {
-			return array(
-				'items_removed'  => false,
-				'items_retained' => true,
-				'messages'       => array( $result->get_error_message() ),
-				'done'           => true,
-			);
+		if ( $result['done'] && $result['removed'] > 0 ) {
+			$messages[] = __( 'Removed: vendor profile, portfolio, saved items, cart, notifications, devices, payout and profile settings, the files uploaded as proof of payment, and abuse reports filed by or about this member. Listings were moved to the trash. The WordPress account was not deleted.', 'wp-sell-services' );
+		}
+
+		if ( $result['anonymised'] > 0 ) {
+			$messages[] = __( 'Kept and anonymised: orders, deliveries and their files, payment receipts (without their files), requirement answers, messages, disputes, reviews, proposals, the earnings ledger and withdrawals. The member is shown on them as a deleted user, and their billing address, payment reference, reviewer name, vendor notes and payout details on those rows were blanked. They belong to the other party as well, and the marketplace owner needs them for accounting and tax records.', 'wp-sell-services' );
 		}
 
 		return array(
-			'items_removed'  => true,
-			'items_retained' => true,
-			'messages'       => array(
-				__( 'Removed: the account, vendor profile, portfolio, saved items, notifications, devices, app passwords and sessions, the files uploaded as proof of payment, and abuse reports filed by or about this member. Listings were taken down.', 'wp-sell-services' ),
-				__( 'Kept and anonymised: orders, deliveries and their files, payment receipts (without their files), requirement answers, messages, disputes, reviews, proposals, the earnings ledger and withdrawals. The member is shown on them as a deleted user, and their billing address, payment reference, reviewer name, vendor notes and payout details on those rows were blanked. They belong to the other party as well, and the marketplace owner needs them for accounting and tax records.', 'wp-sell-services' ),
-			),
-			'done'           => true,
+			// Anonymising removes the member's details from a kept row, so it counts as both.
+			'items_removed'  => $result['removed'] > 0 || $result['anonymised'] > 0,
+			'items_retained' => $result['anonymised'] > 0,
+			'messages'       => $messages,
+			'done'           => $result['done'],
 		);
 	}
 

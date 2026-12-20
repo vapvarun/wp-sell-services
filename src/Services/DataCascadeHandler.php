@@ -37,6 +37,20 @@ class DataCascadeHandler {
 	private string $prefix;
 
 	/**
+	 * Rows removed by the current erase_user_data() run.
+	 *
+	 * @var int
+	 */
+	private int $removed = 0;
+
+	/**
+	 * Rows kept and anonymised by the current erase_user_data() run.
+	 *
+	 * @var int
+	 */
+	private int $anonymised = 0;
+
+	/**
 	 * Constructor.
 	 */
 	public function __construct() {
@@ -82,7 +96,7 @@ class DataCascadeHandler {
 	 * @return void
 	 */
 	public function on_user_deleted( int $user_id ): void {
-		$this->delete_user_data( $user_id );
+		$this->erase_user_data( $user_id );
 	}
 
 	/**
@@ -164,12 +178,95 @@ class DataCascadeHandler {
 	}
 
 	/**
-	 * Delete all data related to a user.
+	 * Rows a member owns alone, as ( table, id column ) pairs: deleted by erase_user_data().
+	 *
+	 * Abuse reports go in both directions whether or not shared records are kept: a
+	 * report THEY filed is their own words, and a report ABOUT them names a person
+	 * no owner can action any more. The audit log is deliberately absent: it is the
+	 * owner's record of what the marketplace did, with no personal detail beyond an
+	 * actor id.
+	 *
+	 * @since 2.1.1
+	 */
+	public const OWN_ROWS = array(
+		array( 'vendor_profiles', 'user_id' ),
+		array( 'portfolio_items', 'vendor_id' ),
+		array( 'notifications', 'user_id' ),
+		array( 'reports', 'reporter_id' ),
+		array( 'reports', 'reported_user_id' ),
+	);
+
+	/**
+	 * Rows shared with another party: table => ( id column => personal columns ).
+	 *
+	 * Kept and anonymised by erase_user_data(): the id column becomes 0 and the
+	 * personal columns on those rows are blanked.
+	 *
+	 * @since 2.1.1
+	 */
+	public const SHARED_ROWS = array(
+		'orders'              => array(
+			'customer_id' => array( 'billing_address' ),
+			'vendor_id'   => array( 'vendor_notes' ),
+		),
+		'reviews'             => array(
+			'reviewer_id' => array( 'reviewer_name' ),
+			'reviewee_id' => array(),
+			'customer_id' => array(),
+			'vendor_id'   => array(),
+		),
+		'wallet_transactions' => array( 'user_id' => array() ),
+		'withdrawals'         => array(
+			'vendor_id'    => array( 'details' ),
+			'processed_by' => array(),
+		),
+		'proposals'           => array( 'vendor_id' => array() ),
+		'deliveries'          => array( 'vendor_id' => array() ),
+		'payment_receipts'    => array(
+			'uploaded_by' => array( 'note' ),
+			'verified_by' => array(),
+		),
+		'messages'            => array( 'sender_id' => array() ),
+		'dispute_messages'    => array( 'sender_id' => array() ),
+		'disputes'            => array(
+			'initiated_by'     => array(),
+			'respondent_id'    => array(),
+			'last_response_by' => array(),
+			'resolved_by'      => array(),
+			'assigned_admin'   => array(),
+		),
+		'extension_requests'  => array(
+			'requested_by' => array(),
+			'responded_by' => array(),
+		),
+		'reports'             => array( 'resolved_by' => array() ),
+	);
+
+	/**
+	 * User meta the cascade leaves alone: the owner's moderation standing and the
+	 * one-off seller migration marker, so an erased member is neither un-banned
+	 * nor re-migrated into a seller.
+	 *
+	 * @since 2.1.1
+	 */
+	private const KEPT_USER_META = array( 'wpss_account_status', '_wpss_migrated_seller' );
+
+	/**
+	 * Remove or anonymise every marketplace record of a member. The account itself is never touched.
+	 *
+	 * The one list of what goes and what stays, run by the delete_user cascade
+	 * and by the privacy eraser (through AccountDeletionService::erase_data()),
+	 * so the two can never cover different tables. Safe to run twice.
+	 *
+	 * @since 2.1.1 Public, returns counts, and clears the member's marketplace user meta.
 	 *
 	 * @param int $user_id User ID.
-	 * @return void
+	 * @return array{removed:int,anonymised:int} Rows (and meta keys) removed, rows kept and anonymised.
 	 */
-	private function delete_user_data( int $user_id ): void {
+	public function erase_user_data( int $user_id ): array {
+		$this->removed    = 0;
+		$this->anonymised = 0;
+
 		/**
 		 * Fires before user cascade data is deleted.
 		 *
@@ -206,27 +303,10 @@ class DataCascadeHandler {
 		 */
 		$preserve_shared = (bool) apply_filters( 'wpss_cascade_preserve_shared_records', true, $user_id );
 
-		// Rows the member owns alone. Favourites, cart, push devices and app
-		// passwords are user meta, which wp_delete_user() removes itself.
-		$this->delete_where( 'vendor_profiles', 'user_id', $user_id );
-		$this->delete_where( 'portfolio_items', 'vendor_id', $user_id );
-		$this->delete_where( 'notifications', 'user_id', $user_id );
-
-		/*
-		 * Abuse reports, both directions.
-		 *
-		 * Deleted whether or not shared records are being preserved, because
-		 * neither direction survives the member usefully: a report THEY filed is
-		 * their own words, and a report ABOUT them describes an account that no
-		 * longer exists and a person no owner can action.
-		 *
-		 * The audit log is deliberately NOT touched here. It records what the
-		 * marketplace did rather than who a member is, it carries no personal
-		 * detail beyond an actor id, and it is the owner's own compliance
-		 * record — not the departing member's to erase.
-		 */
-		$this->delete_where( 'reports', 'reporter_id', $user_id );
-		$this->delete_where( 'reports', 'reported_user_id', $user_id );
+		// Rows the member owns alone (OWN_ROWS). Their marketplace user meta goes in erase_user_meta().
+		foreach ( self::OWN_ROWS as list( $table, $column ) ) {
+			$this->delete_where( $table, $column, $user_id );
+		}
 
 		if ( $preserve_shared ) {
 			$this->anonymise_user( $user_id );
@@ -249,20 +329,57 @@ class DataCascadeHandler {
 			$this->delete_where( 'reviews', 'reviewee_id', $user_id );
 		}
 
+		$this->erase_user_meta( $user_id );
+
 		/**
 		 * Fires after user cascade data is deleted.
+		 *
+		 * Also fires from the privacy eraser, when the account stays.
 		 *
 		 * @since 1.0.0
 		 * @param int $user_id User ID.
 		 */
 		do_action( 'wpss_after_cascade_delete_user', $user_id );
+
+		return array(
+			'removed'    => $this->removed,
+			'anonymised' => $this->anonymised,
+		);
+	}
+
+	/**
+	 * Delete the member's marketplace user meta (saved items, cart, devices, payout and profile
+	 * settings). On account deletion WordPress drops it anyway; the eraser keeps the account, so
+	 * it has to go here.
+	 *
+	 * @since 2.1.1
+	 *
+	 * @param int $user_id User ID.
+	 * @return void
+	 */
+	private function erase_user_meta( int $user_id ): void {
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- One read per erasure; the deletes go through delete_user_meta() for its cache.
+		$keys = $this->wpdb->get_col(
+			$this->wpdb->prepare(
+				"SELECT DISTINCT meta_key FROM {$this->wpdb->usermeta} WHERE user_id = %d AND ( meta_key LIKE %s OR meta_key LIKE %s )",
+				$user_id,
+				$this->wpdb->esc_like( '_wpss_' ) . '%',
+				$this->wpdb->esc_like( 'wpss_' ) . '%'
+			)
+		);
+
+		foreach ( array_diff( (array) $keys, self::KEPT_USER_META ) as $key ) {
+			if ( delete_user_meta( $user_id, (string) $key ) ) {
+				++$this->removed;
+			}
+		}
 	}
 
 	/**
 	 * Detach a member from every shared row without deleting the row.
 	 *
-	 * Each entry is table => ( id column => personal columns to blank on the
-	 * rows where that column named this member ). The id column becomes 0.
+	 * Walks SHARED_ROWS: the id column becomes 0 and the personal columns on
+	 * the rows where it named this member are blanked.
 	 *
 	 * @since 1.7.1
 	 *
@@ -272,41 +389,7 @@ class DataCascadeHandler {
 	private function anonymise_user( int $user_id ): void {
 		$this->erase_receipt_files( $user_id );
 
-		$shared = array(
-			'orders'              => array(
-				'customer_id' => array( 'billing_address' ),
-				'vendor_id'   => array( 'vendor_notes' ),
-			),
-			'reviews'             => array(
-				'reviewer_id' => array( 'reviewer_name' ),
-				'reviewee_id' => array(),
-				'customer_id' => array(),
-				'vendor_id'   => array(),
-			),
-			'wallet_transactions' => array( 'user_id' => array() ),
-			'withdrawals'         => array( 'vendor_id' => array( 'details' ) ),
-			'proposals'           => array( 'vendor_id' => array() ),
-			'deliveries'          => array( 'vendor_id' => array() ),
-			'payment_receipts'    => array(
-				'uploaded_by' => array( 'note' ),
-				'verified_by' => array(),
-			),
-			'messages'            => array( 'sender_id' => array() ),
-			'dispute_messages'    => array( 'sender_id' => array() ),
-			'disputes'            => array(
-				'initiated_by'     => array(),
-				'respondent_id'    => array(),
-				'last_response_by' => array(),
-				'resolved_by'      => array(),
-				'assigned_admin'   => array(),
-			),
-			'extension_requests'  => array(
-				'requested_by' => array(),
-				'responded_by' => array(),
-			),
-		);
-
-		foreach ( $shared as $table => $columns ) {
+		foreach ( self::SHARED_ROWS as $table => $columns ) {
 			foreach ( $columns as $id_column => $pii_columns ) {
 				$data = array( $id_column => 0 );
 
@@ -314,7 +397,7 @@ class DataCascadeHandler {
 					$data[ $pii_column ] = null;
 				}
 
-				$this->wpdb->update( $this->prefix . $table, $data, array( $id_column => $user_id ), null, array( '%d' ) );
+				$this->anonymised += (int) $this->wpdb->update( $this->prefix . $table, $data, array( $id_column => $user_id ), null, array( '%d' ) );
 			}
 		}
 	}
@@ -411,11 +494,14 @@ class DataCascadeHandler {
 	private function delete_where( string $table, string $column, int $value ) {
 		$table_name = $this->prefix . $table;
 
-		return $this->wpdb->delete(
+		$deleted        = $this->wpdb->delete(
 			$table_name,
 			array( $column => $value ),
 			array( '%d' )
 		);
+		$this->removed += (int) $deleted;
+
+		return $deleted;
 	}
 
 	/**
