@@ -41,16 +41,17 @@
 	   1. An owner's own CSS setting --wpss-primary (it is derived from below).
 	   2. A brand colour from the wpss_brand_color filter (Pro White Label),
 	      emitted inline by wpss_brand_color_css() into the four slots below.
-	   3. The host theme: fills take its BUTTON pair (fill + the ink it chose
+	   3. BuddyNext, when it is active: its color can differ from the theme's.
+	   4. The host theme: fills take its BUTTON pair (fill + the ink it chose
 	      for it), text, tints and rings take its theme colour. Reign and BuddyX
 	      are read here; wpss_use_theme_colors returns false to opt out.
-	   4. The plugin's indigo.
+	   5. The plugin's indigo.
 	   A fill and its ink always come from the same source, so a theme with a
 	   light button colour keeps the dark ink it paired with it. */
-	--wpss-theme-fill: var(--reign-site-button-bg-color, var(--bx-color-button-bg));
-	--wpss-theme-ink: var(--reign-site-button-text-color, var(--bx-color-button-fg));
-	--wpss-theme-accent: var(--reign-colors-theme, var(--bx-color-accent));
-	--wpss-theme-accent-text: var(--reign-colors-theme-text, var(--bx-color-accent));
+	--wpss-theme-fill: var(--bn-accent-solid, var(--reign-site-button-bg-color, var(--bx-color-button-bg)));
+	--wpss-theme-ink: var(--bn-accent-fg, var(--reign-site-button-text-color, var(--bx-color-button-fg)));
+	--wpss-theme-accent: var(--bn-accent, var(--reign-colors-theme, var(--bx-color-accent)));
+	--wpss-theme-accent-text: var(--bn-accent-text, var(--reign-colors-theme-text, var(--bx-color-accent)));
 
 	--wpss-primary: var(--wpss-theme-fill, #4f46e5);
 	/* Ink on a --wpss-primary fill. Use it, never --wpss-white, on any fill. */

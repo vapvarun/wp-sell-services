@@ -350,9 +350,12 @@ function wpss_private_offer_url( int $request_id ): string {
  * @return string[]
  */
 function wpss_offer_map_read_cap( array $caps, string $cap, int $user_id, array $args ): array {
+	if ( 'read_post' !== $cap ) {
+		return $caps; // Another check can carry something else in $args[0], such as the block editor's context object.
+	}
 	$post_id = (int) ( $args[0] ?? 0 );
 
-	if ( 'read_post' === $cap && $post_id && 'wpss_request' === get_post_type( $post_id ) && 'private' === get_post_status( $post_id )
+	if ( $post_id && 'wpss_request' === get_post_type( $post_id ) && 'private' === get_post_status( $post_id )
 		&& $user_id && (int) get_post_meta( $post_id, '_wpss_private_offer_vendor', true ) === $user_id ) {
 		return array( 'read' );
 	}

@@ -360,7 +360,7 @@ Two rules matter when extending the UI:
 
 ### Brand colour: theme, brand, or the plugin's own
 
-_Since 1.9.2._ The marketplace colour follows your site. The first of these that is set wins:
+_Since 1.9.2._ The marketplace colour follows your site. With BuddyNext active (since 2.1.1), its community colour is used in place of the theme's. The first of these that is set wins:
 
 1. **Your own CSS.** Setting `--wpss-primary` (for example in Customizer > Additional CSS) recolours every button, chip and tint, because the other shades are derived from it. Set `--wpss-on-primary` with it, to the text colour that reads on your fill. Otherwise the button text keeps following your theme, and a theme whose dark mode uses dark button text puts that dark text on your fill:
 
