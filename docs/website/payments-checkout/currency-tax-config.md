@@ -2,7 +2,7 @@
 
 Set your marketplace currency and configure tax collection so prices display correctly and comply with your local requirements.
 
-![Payment Settings](../images/settings-commission-tax.webp)
+![The Tax configuration section of Settings > Commission & tax, with a two-tax rate for British Columbia (GST and PST) and a 19% rate for Germany](../images/settings-tax-rates.webp)
 
 ## Setting Your Currency
 

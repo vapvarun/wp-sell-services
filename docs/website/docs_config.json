@@ -603,15 +603,34 @@
       "description": "Hooks, REST API, templates and extension points."
     },
     {
-      "name": "FAQ & Troubleshooting",
+      "name": "FAQ",
       "folder": "faq",
       "pages": [
         {
           "slug": "faq-troubleshooting",
-          "title": "FAQ and Troubleshooting"
+          "title": "FAQ"
         }
       ],
-      "description": "Answers to common questions and fixes for common problems."
+      "description": "Answers to common questions."
+    },
+    {
+      "name": "Troubleshooting",
+      "folder": "troubleshooting",
+      "pages": [
+        {
+          "slug": "01-store-setup",
+          "title": "Store Setup Problems"
+        },
+        {
+          "slug": "02-tax-and-checkout",
+          "title": "Tax and Checkout Problems"
+        },
+        {
+          "slug": "03-payments-and-payouts",
+          "title": "Payments and Payouts Problems"
+        }
+      ],
+      "description": "Fixes for common problems with setup, tax, checkout, payments and payouts."
     }
   ],
   "product_name": "WP Sell Services",
@@ -1459,15 +1478,40 @@
       ]
     },
     {
-      "name": "FAQ & Troubleshooting",
+      "name": "FAQ",
       "slug": "faq-wpss",
       "order": 18,
       "docs": [
         {
-          "title": "FAQ & Troubleshooting",
+          "title": "FAQ",
           "slug": "faq-troubleshooting-wpss",
           "file": "faq/faq-troubleshooting.md",
           "order": 1
+        }
+      ]
+    },
+    {
+      "name": "Troubleshooting",
+      "slug": "troubleshooting-wpss",
+      "order": 19,
+      "docs": [
+        {
+          "title": "Store Setup Problems",
+          "slug": "store-setup-wpss",
+          "file": "troubleshooting/01-store-setup.md",
+          "order": 1
+        },
+        {
+          "title": "Tax and Checkout Problems",
+          "slug": "tax-and-checkout-wpss",
+          "file": "troubleshooting/02-tax-and-checkout.md",
+          "order": 2
+        },
+        {
+          "title": "Payments and Payouts Problems",
+          "slug": "payments-and-payouts-wpss",
+          "file": "troubleshooting/03-payments-and-payouts.md",
+          "order": 3
         }
       ]
     }
