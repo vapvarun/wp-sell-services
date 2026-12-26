@@ -145,8 +145,8 @@ class ServiceCategoryTaxonomy {
 
 		<div class="form-field term-color-wrap">
 			<label for="wpss-category-color"><?php esc_html_e( 'Category color', 'wp-sell-services' ); ?></label>
-			<input type="text" name="wpss_category_color" id="wpss-category-color" value="" class="wpss-color-picker" data-default-color="#1e40af">
-			<p class="description"><?php esc_html_e( 'Select a color for this category.', 'wp-sell-services' ); ?></p>
+			<input type="text" name="wpss_category_color" id="wpss-category-color" value="" class="wpss-color-picker">
+			<p class="description"><?php esc_html_e( 'Leave empty to use the color of your site.', 'wp-sell-services' ); ?></p>
 		</div>
 
 		<div class="form-field term-featured-wrap">
@@ -199,8 +199,8 @@ class ServiceCategoryTaxonomy {
 		<tr class="form-field term-color-wrap">
 			<th scope="row"><label for="wpss-category-color"><?php esc_html_e( 'Category color', 'wp-sell-services' ); ?></label></th>
 			<td>
-				<input type="text" name="wpss_category_color" id="wpss-category-color" value="<?php echo esc_attr( $color ); ?>" class="wpss-color-picker" data-default-color="#1e40af">
-				<p class="description"><?php esc_html_e( 'Select a color for this category.', 'wp-sell-services' ); ?></p>
+				<input type="text" name="wpss_category_color" id="wpss-category-color" value="<?php echo esc_attr( $color ); ?>" class="wpss-color-picker">
+				<p class="description"><?php esc_html_e( 'Leave empty to use the color of your site.', 'wp-sell-services' ); ?></p>
 			</td>
 		</tr>
 
@@ -386,9 +386,9 @@ class ServiceCategoryTaxonomy {
 	 * Get category color.
 	 *
 	 * @param int $term_id Term ID.
-	 * @return string Hex color.
+	 * @return string Hex color, or '' when none is chosen: the stylesheet then uses the site's own color.
 	 */
 	public static function get_color( int $term_id ): string {
-		return get_term_meta( $term_id, '_wpss_color', true ) ?: '#1e40af';
+		return (string) get_term_meta( $term_id, '_wpss_color', true );
 	}
 }

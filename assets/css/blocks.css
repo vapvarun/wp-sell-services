@@ -281,6 +281,7 @@
 
 .wpss-search-fields {
 	display: flex;
+	flex: 1; /* Its form is a flex row on the storefront: fill it, as the block editor shows. */
 	gap: 0;
 	background: var(--wpss-block-surface);
 	border: 1px solid var(--wpss-block-border);

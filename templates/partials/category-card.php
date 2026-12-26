@@ -113,7 +113,7 @@ do_action( 'wpss_before_category_card', $category );
 ?>
 <a href="<?php echo esc_url( $card_link ); ?>"
 	class="<?php echo esc_attr( implode( ' ', array_map( 'sanitize_html_class', $card_classes ) ) ); ?>"
-	style="--wpss-category-color: <?php echo esc_attr( $card_color ); ?>;">
+	<?php echo $card_color ? 'style="--wpss-category-color: ' . esc_attr( $card_color ) . ';"' : ''; ?>>
 	<?php if ( $show_image && $image ) : ?>
 		<div class="wpss-category-image">
 			<img src="<?php echo esc_url( $image ); ?>" alt="<?php echo esc_attr( $category->name ); ?>" loading="lazy">

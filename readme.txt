@@ -268,6 +268,8 @@ Three auto-calculated levels plus one admin-granted: New Vendor (default), Risin
 = 2.1.1 - January 2027 =
 
 * Fix      - The Cart and Checkout pages open in the WordPress editor, and lists of pages load over REST, when WooCommerce or another store takes the payments.
+* Fix      - Service categories without a color of their own use your site's color for their icon; they were always blue.
+* Fix      - The service search block fills the width it is given.
 
 = 2.1.0 - December 2026 =
 
