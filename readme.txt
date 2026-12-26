@@ -270,6 +270,7 @@ Three auto-calculated levels plus one admin-granted: New Vendor (default), Risin
 * Fix      - The Cart and Checkout pages open in the WordPress editor, and lists of pages load over REST, when WooCommerce or another store takes the payments.
 * Fix      - Service categories without a color of their own use your site's color for their icon; they were always blue.
 * Fix      - The service search block fills the width it is given.
+* Fix      - Service grid block: "No services found." is centered; it sat in the first column.
 * Fix      - With BuddyNext active, marketplace buttons, links and tints use the community's color when it differs from the theme's.
 * Fix      - PHP warning in the block editor when a permission check passed an object.
 

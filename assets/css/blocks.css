@@ -265,6 +265,7 @@
 }
 
 .wpss-no-services {
+	grid-column: 1 / -1;
 	text-align: center;
 	padding: 3rem;
 	color: var(--wpss-block-text-light);
