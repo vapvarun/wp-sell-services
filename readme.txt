@@ -265,6 +265,10 @@ Three auto-calculated levels plus one admin-granted: New Vendor (default), Risin
 
 == Changelog ==
 
+= 2.1.1 - January 2027 =
+
+* Fix      - The Cart and Checkout pages open in the WordPress editor, and lists of pages load over REST, when WooCommerce or another store takes the payments.
+
 = 2.1.0 - December 2026 =
 
 Full tax support: rates by country and state, invoices, a tax report, exempt buyers and the EU reverse charge.

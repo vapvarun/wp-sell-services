@@ -1352,8 +1352,8 @@ final class Plugin {
 	 * refused and the visitor gets a truncated page instead of the cart. Doing
 	 * it on `template_redirect` is the correct seam: nothing has been sent yet.
 	 *
-	 * The shortcode guards stay in place as defence-in-depth for the case where
-	 * an owner has pasted the shortcode onto some OTHER page.
+	 * The shortcodes themselves only link to the store: the editor and REST render
+	 * them too, and must never be redirected.
 	 *
 	 * @since 1.6.0
 	 *

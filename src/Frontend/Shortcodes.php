@@ -1437,7 +1437,7 @@ class Shortcodes {
 	 * [wpss_cart]
 	 *
 	 * Renders the standalone cart page. If WooCommerce is the active adapter,
-	 * redirects to the WooCommerce cart page instead.
+	 * links to the WooCommerce cart page instead.
 	 *
 	 * @since 1.6.0
 	 *
@@ -1447,27 +1447,18 @@ class Shortcodes {
 	public function cart_page( array $atts = array() ): string {
 		wpss_enqueue_frontend_assets();
 
-		// Defence in depth. The mapped cart PAGE is redirected on
-		// template_redirect (see Plugin::redirect_dormant_store_pages()), which
-		// is the only point at which a header can still be sent; this branch
-		// catches the shortcode pasted onto some other page. It runs inside
-		// the_content, so by now the theme has emitted the document head —
-		// wp_safe_redirect() would be refused on any host without output
-		// buffering, and the visitor would be left with a truncated page. Fall
-		// back to a real link when the headers have already gone out.
+		// The mapped cart PAGE is redirected on template_redirect (see
+		// Plugin::redirect_dormant_store_pages()). The shortcode only ever links:
+		// the editor and REST render it too, and a redirect from here took the
+		// owner's Edit screen and page list to the store's cart.
 		$adapter = wpss_get_active_adapter();
 		if ( $adapter && 'standalone' !== $adapter->get_id() ) {
 			$target = wpss_get_cart_url();
 
-			// Never bounce a page at itself: a rail that resolves back to this
+			// Never link a page to itself: a rail that resolves back to this
 			// very page (misconfigured, or mapped onto the WPSS page) would
-			// otherwise loop forever.
+			// otherwise go nowhere.
 			if ( '' !== $target && (int) url_to_postid( $target ) !== get_queried_object_id() ) {
-				if ( ! headers_sent() ) {
-					wp_safe_redirect( $target );
-					exit;
-				}
-
 				return self::cart_heading()
 					. '<div class="wpss-notice wpss-notice--info wpss-cart-redirect"><p>'
 					. wp_kses_post(
@@ -1526,7 +1517,7 @@ class Shortcodes {
 	/**
 	 * Checkout fallback when the active e-commerce adapter does not register wpss_checkout.
 	 *
-	 * When WooCommerce or another adapter handles checkout, this shortcode redirects
+	 * When WooCommerce or another adapter handles checkout, this shortcode links
 	 * to the adapter's checkout page instead of rendering raw shortcode text.
 	 *
 	 * @return string
@@ -1543,9 +1534,8 @@ class Shortcodes {
 		// (including 'auto'), and EDD / SureCart / FluentCart sites had exactly
 		// the same dead page with no branch to catch them.
 		//
-		// Defence in depth only — the mapped checkout PAGE is redirected on
-		// template_redirect, before a byte of the theme is emitted (see
-		// Plugin::redirect_dormant_store_pages()).
+		// The mapped checkout PAGE is redirected on template_redirect (see
+		// Plugin::redirect_dormant_store_pages()); the shortcode only links, see cart_page().
 		$adapter = wpss_get_active_adapter();
 
 		if ( $adapter && 'standalone' !== $adapter->get_id() ) {
@@ -1559,13 +1549,8 @@ class Shortcodes {
 				? wpss_ensure_pay_order( $pay_order )
 				: wpss_get_checkout_base_url();
 
-			// Never bounce a page at itself — see cart_page().
+			// Never link a page to itself — see cart_page().
 			if ( '' !== $target && (int) url_to_postid( $target ) !== get_queried_object_id() ) {
-				if ( ! headers_sent() ) {
-					wp_safe_redirect( $target );
-					exit;
-				}
-
 				return '<div class="wpss-notice wpss-notice--info wpss-checkout-redirect"><p>'
 					. wp_kses_post(
 						sprintf(
