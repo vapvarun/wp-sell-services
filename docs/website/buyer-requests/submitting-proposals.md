@@ -66,7 +66,7 @@ You can only submit one proposal per request. If you want to change something af
 |--------|---------------|
 | Pending | Submitted and waiting for the buyer's decision |
 | Accepted | Buyer chose you -- an order is created automatically |
-| Rejected | Buyer went with another vendor |
+| Rejected | The buyer declined it, or hired another vendor |
 | Withdrawn | You pulled your proposal back |
 
 ---

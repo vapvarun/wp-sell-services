@@ -295,6 +295,8 @@ Three auto-calculated levels plus one admin-granted: New Vendor (default), Risin
 * Fix      - Translation: button labels in several dialogs, counts such as "3 add-ons" and a few admin messages can be translated.
 * Fix      - Privacy: a seller you suspended or rejected cannot apply again after their personal data is erased. An erased seller also loses the Vendor role.
 * Fix      - Setup: with WP-CLI, activating Pro right after the free plugin works.
+* Fix      - Create order: on a phone the buttons after creating an order stay on the screen.
+* Fix      - Buyer requests: a vendor whose proposal is declined is no longer told that the buyer chose someone else.
 * Fix      - Updater library: the site keeps only the licence details it needs, and details stored by older versions are cleaned.
 * Dev      - New action `wpss_stripe_split_refused`.
 * Dev      - Abilities are for administrators only and moved to the `wpss` category. Those for buyers and vendors are gone; use the REST API for them.

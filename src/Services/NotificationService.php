@@ -1677,9 +1677,15 @@ class NotificationService {
 					$message->paragraph( __( 'You can send a new offer from the same conversation.', 'wp-sell-services' ) );
 					break;
 				}
+				if ( empty( $data['not_selected'] ) ) {
+					$title = __( 'Your proposal was declined', 'wp-sell-services' );
+				}
 				$message->line(
-					/* translators: %s: request title */
-					__( 'The buyer went with another vendor on "%s".', 'wp-sell-services' ),
+					empty( $data['not_selected'] )
+						/* translators: %s: request title */
+						? __( 'The buyer declined your proposal on "%s".', 'wp-sell-services' )
+						/* translators: %s: request title */
+						: __( 'The buyer went with another vendor on "%s".', 'wp-sell-services' ),
 					(string) ( $data['request_title'] ?? '' )
 				);
 				if ( '' !== $reason ) {

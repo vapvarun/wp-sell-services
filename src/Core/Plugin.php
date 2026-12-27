@@ -1660,6 +1660,7 @@ final class Plugin {
 						'request_id'    => $request_id,
 						'request_title' => $request ? $request->post_title : '',
 						'reason'        => $reason,
+						'not_selected'  => ! empty( $proposal->wpss_not_selected ),
 						'action_url'    => wpss_private_offer_url( $request_id ) ?: ( $request_id ? get_permalink( $request_id ) : '' ),
 					)
 				);
