@@ -998,6 +998,10 @@ class OrderService {
 		// Log status change to the conversation system message trail.
 		$this->log_status_change( $order_id, $old_status, $new_status, $note, $actor_id, $is_forced );
 
+		if ( ServiceOrder::STATUS_CANCELLED === $old_status ) {
+			OrderWorkflowManager::unqueue_cancel_refund( $order );
+		}
+
 		/**
 		 * Fires when order status changes.
 		 *

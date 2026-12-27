@@ -39,6 +39,9 @@ class AbilitySettings {
 	/** Free's settings that lose something or move money when changed. See `ask` in row(). */
 	private const ASK = array( 'general.ecommerce_platform', 'general.currency', 'advanced.delete_data_on_uninstall' );
 
+	/** Sections where every setting decides who is paid, how much or how. */
+	private const ASK_SECTIONS = array( 'payments', 'commission', 'payouts' );
+
 	/**
 	 * The settings screen.
 	 *
@@ -455,7 +458,7 @@ class AbilitySettings {
 				continue;
 			}
 			$clean[ $id ] = $checked;
-			if ( $field['secret'] || $field['ask'] || in_array( $id, self::ASK, true ) ) {
+			if ( $field['secret'] || $field['ask'] || in_array( $id, self::ASK, true ) || in_array( $field['section'], self::ASK_SECTIONS, true ) ) {
 				$ask[] = $field['label'];
 			}
 		}

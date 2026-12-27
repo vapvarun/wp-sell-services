@@ -49,7 +49,7 @@ Write and Destructive ability also takes `dry_run`.
 **Settings.** `wpss/get-settings` finds settings by plain words ("minimum withdrawal") or by section, and returns each
 one's value, default and allowed choices. Secret keys are masked. `wpss/update-settings` takes `{"setting id": value}`, checks
 every value the way the settings screen does, saves all or none, and returns the old values so the change can be put back.
-A secret key, the shop platform, the currency and "delete data on uninstall" need `confirm: true`.
+Payment, payout, commission and tax settings, a secret key, the shop platform, the currency and "delete data on uninstall" need `confirm: true`.
 
 **Setup.** `wpss/run-setup` creates the pages that are missing and applies the choices you send. It never replaces
 something the owner already chose.

@@ -269,6 +269,11 @@ class CommissionService {
 			return false;
 		}
 
+		// A sample order can be played with, but a real member is never owed money for it.
+		if ( str_starts_with( (string) $order->transaction_id, 'demo_txn_' ) && ! get_user_meta( (int) $order->vendor_id, '_wpss_demo_content', true ) ) {
+			return false;
+		}
+
 		// Skip if commission already recorded (check for existing wallet transaction).
 		$transactions_table = $wpdb->prefix . 'wpss_wallet_transactions';
 

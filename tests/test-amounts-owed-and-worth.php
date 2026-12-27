@@ -92,8 +92,29 @@ $check( 'cancelled, then set to refunded by hand: still $100', 100.0 === $queued
 $id = $offline();
 $orders->update_status( $id, 'cancelled' );
 $orders->update_status( $id, 'in_progress' );
+$check( 'cancelled and restored: nothing to send for a live order', 0.0 === $queued( $id ), $queued( $id ) );
 $orders->update_status( $id, 'cancelled' );
 $check( 'cancelled, restored and cancelled again: still $100', 100.0 === $queued( $id ), $queued( $id ) );
+$id = $offline();
+$orders->apply_refund_status( $id, 60.0, ServiceOrder::STATUS_PARTIALLY_REFUNDED );
+wpss_get_order_provider()->update_item_meta( $id, OrderWorkflowManager::REFUND_PENDING_META, 0 ); // $60 really sent.
+foreach ( array( 'cancelled', 'in_progress', 'cancelled' ) as $status ) {
+	$orders->update_status( $id, $status );
+}
+$check( '$60 sent, then cancelled twice: the other $40', 40.0 === $queued( $id ), $queued( $id ) );
+$id = $offline();
+$orders->apply_refund_status( $id, 30.0, ServiceOrder::STATUS_PARTIALLY_REFUNDED );
+$orders->update_status( $id, 'cancelled' );
+$orders->update_status( $id, 'in_progress' );
+$check( 'restored with an earlier $30 not sent yet: the $30 stays', 30.0 === $queued( $id ), $queued( $id ) );
+
+// A sample order completed for a real seller puts nothing in the wallet; a paid one does.
+$credit = static function ( string $transaction ) use ( $f, $wpdb ): int {
+	$id = ( $f->order )( array( 'status' => 'completed', 'payment_status' => 'paid', 'payment_method' => 'test', 'transaction_id' => $transaction, 'subtotal' => 100, 'total' => 100, 'platform_fee' => 10, 'vendor_earnings' => 90, 'paid_at' => current_time( 'mysql', true ) ) );
+	( new WPSellServices\Services\CommissionService() )->record( $id );
+	return (int) $wpdb->get_var( $wpdb->prepare( "SELECT COUNT(*) FROM {$wpdb->prefix}wpss_wallet_transactions WHERE reference_type = 'order' AND reference_id = %d", $id ) );
+};
+$check( 'a real seller is not credited for a sample order', 0 === $credit( 'demo_txn_qa' ) && 1 === $credit( 'QA-REAL-1' ) );
 wp_set_current_user( 0 );
 
 // 3. A phased project shows the sum of its phases.

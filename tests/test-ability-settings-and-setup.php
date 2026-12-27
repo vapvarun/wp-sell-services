@@ -74,6 +74,10 @@ if ( '' !== $fields['general.currency']['locked'] ) {
 }
 
 // Keys.
+foreach ( array( 'offline.enabled' => ! AbilitySettings::fields()['offline.enabled']['value'], 'commission.commission_rate' => 33, 'payouts.clearance_days' => 21 ) as $id => $value ) {
+	$got = AbilitySettings::update( array( $id => $value ), false, false );
+	$check( "$id asks first", is_wp_error( $got ) && 'wpss_confirm_required' === $got->get_error_code() );
+}
 $check( 'a key asks first', is_wp_error( AbilitySettings::update( array( 'realtime_settings.secret' => 'qa-key-1' ), false, false ) ) && ! str_contains( $json( get_option( 'wpss_realtime_settings' ) ), 'qa-key-1' ) );
 $got = AbilitySettings::update( array( 'realtime_settings.secret' => 'qa-key-1' ), false, true );
 $check( 'a key is saved and never shown', ! is_wp_error( $got ) && AbilitySettings::MASK === AbilitySettings::fields()['realtime_settings.secret']['value'] && ! str_contains( $json( $got ), 'qa-key-1' ), $json( $got ) );
@@ -90,9 +94,9 @@ if ( isset( $fields['storage.s3_secret_key'] ) ) {
 
 // Tax is one form over an option other plugins share.
 $rules = array( array( 'country' => 'CA', 'state' => 'ON', 'components' => array( array( 'name' => 'HST', 'rate' => 13, 'compound' => false ) ) ) );
-$got   = AbilitySettings::update( array( 'tax.rules' => $rules ), false, false );
+$got   = AbilitySettings::update( array( 'tax.rules' => $rules ), false, true );
 $check( 'tax rows are saved', 13.0 === (float) ( wpss_tax_settings()['rules'][0]['rate'] ?? 0 ), $json( $got ) );
-AbilitySettings::update( array( 'tax.business_name' => 'QA Business' ), false, false );
+AbilitySettings::update( array( 'tax.business_name' => 'QA Business' ), false, true );
 $check( 'the business name is saved and the tax rows stay', 'QA Business' === wpss_business_details()['name'] && 1 === count( wpss_tax_settings()['rules'] ) );
 $check( 'a country that does not exist is refused', is_wp_error( AbilitySettings::update( array( 'tax.rules' => array( array( 'country' => 'ZZ' ) ) ), false, false ) ) );
 

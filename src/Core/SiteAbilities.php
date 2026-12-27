@@ -108,7 +108,7 @@ class SiteAbilities {
 					),
 					'confirm'  => array(
 						'type'        => 'boolean',
-						'description' => __( 'Needed for a secret key, the shop platform, the currency and deleting data on uninstall. Ask the owner first.', 'wp-sell-services' ),
+						'description' => __( 'Needed for payment, payout, commission and tax settings, a secret key, the shop platform, the currency and deleting data on uninstall. Ask the owner first.', 'wp-sell-services' ),
 					),
 				),
 				'required'    => array( 'settings' ),
