@@ -46,10 +46,11 @@ if ( ! $is_customer && ! current_user_can( 'manage_options' ) ) {
 	return;
 }
 
-// Check if requirements are needed.
+// Nothing to fill in (the service asks nothing, or it was already sent): show the order. Checkout sends every buyer
+// here, and the theme header is already printed, so a redirect would leave a broken page.
 if ( ! in_array( $order->status, array( 'pending_requirements', 'pending_payment' ), true ) ) {
-	wp_safe_redirect( wpss_get_order_url( $order_id ) );
-	exit;
+	include wpss_locate_template( 'order/order-view.php' );
+	return;
 }
 
 $service = $order->service_id ? get_post( $order->service_id ) : null;
