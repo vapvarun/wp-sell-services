@@ -290,6 +290,7 @@ Three auto-calculated levels plus one admin-granted: New Vendor (default), Risin
 * Fix      - A second refund that has to be sent by hand is added to the one still waiting, instead of replacing it.
 * Fix      - A project paid in phases shows its total in the Disputes list, the Order completed email, the My orders shortcode, WooCommerce My Account and the app's `formatted_total`; it read $0.00.
 * Fix      - Cancellation request email: only the side that has to answer is told to respond. The one who asked gets a View order button.
+* Fix      - Updater library: the site keeps only the licence details it needs, and details stored by older versions are cleaned.
 * Dev      - New action `wpss_stripe_split_refused`.
 * Dev      - Abilities are for administrators only and moved to the `wpss` category. Those for buyers and vendors are gone; use the REST API for them.
 * Dev      - New filters `wpss_ability_public`, `wpss_ability_settings`, `wpss_ability_describe`, `wbcom_demo_content` and `wpss_create_notification`.
