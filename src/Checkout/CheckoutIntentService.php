@@ -388,6 +388,30 @@ class CheckoutIntentService {
 	}
 
 	/**
+	 * Price a newly proposed tip, phase or extension, or say why it is refused.
+	 *
+	 * The amount itself is checked first, because a huge one cannot be taxed; then what the buyer would pay.
+	 *
+	 * @since 2.1.1
+	 *
+	 * @param string $kind         'milestone', 'extension' or 'tip'.
+	 * @param float  $amount       Amount the vendor quoted or the buyer tipped.
+	 * @param object $parent_order The order it hangs off.
+	 * @return array{subtotal:float,total:float,tax_meta:array<string,mixed>}|\WP_Error
+	 */
+	public static function price_proposed( string $kind, float $amount, object $parent_order ) {
+		$currency = (string) $parent_order->currency;
+		$refusal  = wpss_check_proposed_amount( $amount, $kind, $currency );
+		if ( $refusal ) {
+			return $refusal;
+		}
+
+		$priced = self::price_sub_order( $kind, $amount, (int) $parent_order->service_id, (int) $parent_order->vendor_id, $parent_order );
+
+		return wpss_check_proposed_amount( $priced['total'], $kind, $currency ) ?? $priced;
+	}
+
+	/**
 	 * Price a phase, an extension or a tip on the terms of the order it hangs off.
 	 *
 	 * A sub-order reuses its parent's frozen tax terms (rate, each tax, inclusive or not, and the place),
@@ -444,8 +468,8 @@ class CheckoutIntentService {
 
 		return array(
 			'subtotal' => $amount,
-			// To the currency's minor unit: the column holds 3 places, and every rail charges in minor units.
-			'total'    => round( (float) $line['total'], wpss_get_currency_decimals() ),
+			// To the order's own minor unit: the column holds 3 places, and every rail charges in minor units.
+			'total'    => round( (float) $line['total'], wpss_get_currency_decimals( (string) ( $parent_order->currency ?? '' ) ) ),
 			'tax_meta' => wpss_order_tax_meta( (float) $line['tax_rate'], (float) $line['tax'], (bool) $line['tax_included'], (string) $line['tax_label'], $line ),
 		);
 	}

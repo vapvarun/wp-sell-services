@@ -195,7 +195,8 @@ class EarningsService {
 			'total_earned'       => $total_earned,
 			'ledger_balance'     => $ledger_balance,
 			'available_balance'  => $available,
-			'pending_clearance'  => (float) $pending + $in_clearance,
+			// Paid work not credited yet. Credited money still in clearance is in total_earned, so it is not added here.
+			'pending_clearance'  => $pending,
 			'in_clearance'       => $in_clearance,
 			'withdrawn'          => $withdrawn,
 			'pending_withdrawal' => $pending_withdrawal,

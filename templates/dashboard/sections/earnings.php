@@ -85,7 +85,7 @@ $wpss_pending_note = (float) $earnings['pending_withdrawal'] > 0
 		wpss_format_price( $available_balance )
 	)
 	: '';
-$pending_clearance = (float) $earnings['pending_clearance'];
+$pending_clearance = (float) $earnings['pending_clearance'] + (float) $earnings['in_clearance'];
 
 if ( $available_balance < 0 ) {
 	// In debt. Prompting about payouts here competes with the explanation of
@@ -271,6 +271,20 @@ $show_payout_banner = empty( $payout_method ) && 'none' !== $payout_banner_state
 	?>
 	<p class="wpss-earnings-explainer">
 		<?php esc_html_e( 'Money clearing from open orders is not counted as earned until the order completes. Total earned so far is everything credited to you after any refunds, and is not reduced by withdrawals.', 'wp-sell-services' ); ?>
+		<?php
+		// Not said to a vendor in debt: that money pays the debt first.
+		if ( (float) $earnings['in_clearance'] > 0 && $available_balance >= 0 ) {
+			$wpss_clearance_days = \WPSellServices\Services\EarningsService::get_clearance_days();
+			echo esc_html(
+				sprintf(
+					/* translators: 1: amount, formatted. 2: number of days. */
+					_n( '%1$s of it can be withdrawn once %2$d day has passed since it was credited.', '%1$s of it can be withdrawn once %2$d days have passed since it was credited.', $wpss_clearance_days, 'wp-sell-services' ),
+					wpss_format_price( (float) $earnings['in_clearance'] ),
+					$wpss_clearance_days
+				)
+			);
+		}
+		?>
 	</p>
 
 	<?php

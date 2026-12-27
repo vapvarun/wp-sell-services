@@ -110,7 +110,7 @@ try {
 	$sales   = ( new \WPSellServices\Database\Repositories\OrderRepository() )->get_vendor_stats( $clr )['total_earnings'];
 	$summary = ( new \WPSellServices\Services\EarningsService() )->get_summary( $clr );
 	$check( sprintf( '9. a credited partial refund counts once: only H is credited, 22.50 - 7.63 = 14.87 (got %s)', $sales ), $money( $sales, 14.87 ) );
-	$check( sprintf( '9. Clearing is the uncredited order I, 22.50 (got %s)', $summary['pending_clearance'] - $summary['in_clearance'] ), $money( $summary['pending_clearance'] - $summary['in_clearance'], 22.5 ) );
+	$check( sprintf( '9. Clearing is the uncredited order I, 22.50 (got %s)', $summary['pending_clearance'] ), $money( $summary['pending_clearance'], 22.5 ) );
 	$check( '9. Sales earnings equals Total earned; Clearing is shown beside it, not added to it', $money( wpss_get_ledger_total_earned( $clr ), $sales ) );
 	$wpdb->delete( $ledger, array( 'user_id' => $clr ) );
 	wp_delete_user( $clr );

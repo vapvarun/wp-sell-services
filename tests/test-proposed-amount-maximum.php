@@ -109,6 +109,8 @@ $r = $proposals->submit( $one, $f->vendor, $phase( 80.0, 90.0 ) );
 $check( 'phases of 80 and 90 work: the maximum is per payment', is_int( $r ) && $r > 0, $r );
 $r = $proposals->update( (int) $r, array( 'contract_type' => 'fixed', 'price' => 200.0 ) );
 $check( 'raising it to 200 is refused', is_wp_error( $r ), $r );
+$r = $proposals->update( (int) $wpdb->get_var( $wpdb->prepare( "SELECT id FROM {$wpdb->prefix}wpss_proposals WHERE request_id = %d", $one ) ), array( 'contract_type' => 'fixed' ) );
+$check( 'turning the two phases into one payment of 170 is refused, with no price sent', is_wp_error( $r ), $r );
 
 // Sent under a higher maximum, accepted after the owner lowers it.
 $two      = $request();
@@ -145,3 +147,36 @@ $check( 'Offline refuses a cart whose saved total is from before the tax', is_wp
 $max = '104.50';
 $r   = $offline->open_pending_cart_orders( $f->buyer );
 $check( 'and takes it when the maximum is exactly the taxed total', is_array( $r ) && 1 === count( $r ), $r );
+
+// An order in yen on a store in another currency: yen has no smaller unit, and the store's maximum is not in yen.
+$tax    = array();
+$max    = '100';
+$in_yen = array( 'currency' => 'JPY', 'subtotal' => 5000, 'total' => 5000 );
+$yen    = $order( $in_yen + array( 'status' => 'completed' ) );
+$r      = $tips->create_pending_tip_order( $yen, 0.4, $f->buyer );
+$check( 'a tip of 0.4 yen is refused, not saved as 0', empty( $r['success'] ), $r );
+$r     = $tips->create_pending_tip_order( $yen, 150.6, $f->buyer );
+$total = (float) $wpdb->get_var( $wpdb->prepare( "SELECT total FROM {$wpdb->prefix}wpss_orders WHERE id = %d", (int) ( $r['tip_order_id'] ?? 0 ) ) );
+$check( 'then a tip of 150.6 yen works and is charged as 151', 151.0 === $total, array( $r, $total ) );
+$r = $phases->propose( $order( $in_yen + array( 'platform' => 'request', 'service_id' => 0, 'status' => 'in_progress' ) ), $f->vendor, 'Tiny', 'QA', 0.4, 3 );
+$check( 'a phase of 0.4 yen is refused', empty( $r['success'] ), $r );
+$r = $extensions->create_extension_request( $order( $in_yen + array( 'status' => 'in_progress' ) ), 0.4, 2, $f->vendor, 'A long enough reason' );
+$check( 'an extension of 0.4 yen is refused', empty( $r['success'] ), $r );
+$r = $proposals->submit( $request(), $f->vendor, $phase( 50.0, 0.001 ) );
+$check( 'a contract with a phase that rounds to nothing is refused', is_wp_error( $r ) && 'wpss_amount_too_small' === $r->get_error_code(), $r );
+
+// Figures the arithmetic or the database cannot hold, with tax on and no maximum set.
+$max = '0';
+$tax = array( 'enable_tax' => 1, 'tax_rate' => 10 );
+$big = $order( array( 'status' => 'completed' ) );
+$job = $order( array( 'platform' => 'request', 'service_id' => 0, 'status' => 'in_progress' ) );
+$ext = $order( array( 'status' => 'in_progress' ) );
+foreach ( array( 100000000.0, 1.85e17, 1e30, INF, NAN ) as $huge ) {
+	$check(
+		"{$huge} is refused everywhere",
+		empty( $tips->create_pending_tip_order( $big, $huge, $f->buyer )['success'] )
+		&& empty( $phases->propose( $job, $f->vendor, 'Huge', 'QA', $huge, 3 )['success'] )
+		&& empty( $extensions->create_extension_request( $ext, $huge, 2, $f->vendor, 'A long enough reason' )['success'] )
+		&& ! is_int( $proposals->submit( $request(), $f->vendor, $fixed( $huge ) ) )
+	);
+}

@@ -290,15 +290,13 @@ class TippingService {
 		$currency     = ( $parent->currency ?: wpss_get_currency() );
 		$tip_message  = sanitize_textarea_field( $message );
 
-		$priced = \WPSellServices\Checkout\CheckoutIntentService::price_sub_order( 'tip', $amount, (int) $parent->service_id, (int) $parent->vendor_id, $parent );
-
-		$too_much = wpss_check_proposed_amount( $priced['total'], 'tip' );
-		if ( $too_much ) {
+		$priced = \WPSellServices\Checkout\CheckoutIntentService::price_proposed( 'tip', $amount, $parent );
+		if ( is_wp_error( $priced ) ) {
 			return array(
 				'success'      => false,
 				'tip_order_id' => null,
 				'checkout_url' => null,
-				'message'      => $too_much->get_error_message(),
+				'message'      => $priced->get_error_message(),
 			);
 		}
 

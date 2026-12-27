@@ -1818,7 +1818,7 @@ function wpss_check_order_limits( float $total, string $context = '' ): ?\WP_Err
 }
 
 /**
- * Refuse a newly proposed amount above the owner's maximum: a tip, a proposal, a phase or an extension.
+ * Refuse a newly proposed amount that is above the owner's maximum or rounds to nothing: a tip, a proposal, a phase or an extension.
  *
  * Asked when the amount is proposed and never when it is paid, so an agreed contract cannot get stuck.
  * The minimum does not apply: a small tip or phase is normal.
@@ -1827,11 +1827,26 @@ function wpss_check_order_limits( float $total, string $context = '' ): ?\WP_Err
  *
  * @param float  $total   What the buyer would pay, tax included.
  * @param string $context 'tip', 'proposal', 'milestone' or 'extension'.
+ * @param string $currency Currency it is paid in; empty is the store's.
  * @return \WP_Error|null Refusal, or null when acceptable.
  */
-function wpss_check_proposed_amount( float $total, string $context ): ?\WP_Error {
+function wpss_check_proposed_amount( float $total, string $context, string $currency = '' ): ?\WP_Error {
+	$currency = '' !== $currency ? $currency : wpss_get_currency();
+
+	// The order's total column holds less than 100 million and saves a bigger figure as 99,999,999.999.
+	// Compared before any whole-number arithmetic, which a huge figure overflows.
+	if ( ! is_finite( $total ) || $total >= 100000000 ) {
+		return new \WP_Error( 'wpss_above_maximum', __( 'This amount is too large.', 'wp-sell-services' ), array( 'status' => 400 ) );
+	}
+
+	if ( wpss_amount_to_minor_units( $total, $currency ) < 1 ) {
+		/* translators: %s: currency code, e.g. JPY */
+		return new \WP_Error( 'wpss_amount_too_small', sprintf( __( 'This amount is too small to be paid in %s.', 'wp-sell-services' ), $currency ), array( 'status' => 400 ) );
+	}
+
 	// 10000 is what Settings > General shows until the owner saves another figure; 0 is no limit.
-	$max   = (float) get_option( 'wpss_max_order_amount', 10000 );
+	// It is in the store's currency, so it says nothing about an older order sold in another one.
+	$max   = wpss_get_currency() === $currency ? (float) get_option( 'wpss_max_order_amount', 10000 ) : 0.0;
 	$error = $max > 0 && wpss_amount_to_minor_units( $total ) > wpss_amount_to_minor_units( $max )
 		? new \WP_Error(
 			'wpss_above_maximum',

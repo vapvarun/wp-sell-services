@@ -217,11 +217,9 @@ class ExtensionOrderService {
 		$order_number     = 'EXT-' . strtoupper( wp_generate_password( 8, false, false ) );
 		$currency         = ( $parent->currency ?: wpss_get_currency() );
 
-		$priced = \WPSellServices\Checkout\CheckoutIntentService::price_sub_order( 'extension', $amount, (int) $parent->service_id, (int) $parent->vendor_id, $parent );
-
-		$too_much = wpss_check_proposed_amount( $priced['total'], 'extension' );
-		if ( $too_much ) {
-			return $fail( $too_much->get_error_message() );
+		$priced = \WPSellServices\Checkout\CheckoutIntentService::price_proposed( 'extension', $amount, $parent );
+		if ( is_wp_error( $priced ) ) {
+			return $fail( $priced->get_error_message() );
 		}
 
 		$wpdb->query( 'START TRANSACTION' );

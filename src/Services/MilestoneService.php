@@ -219,12 +219,12 @@ class MilestoneService {
 			$due_date = gmdate( 'Y-m-d H:i:s', time() + ( $days_to_deliver * DAY_IN_SECONDS ) );
 		}
 
-		$priced = \WPSellServices\Checkout\CheckoutIntentService::price_sub_order( 'milestone', $amount, (int) $parent->service_id, (int) $parent->vendor_id, $parent );
-
 		// A phase of an accepted contract was agreed already, so only a new one is checked.
-		$too_much = $is_contract ? null : wpss_check_proposed_amount( $priced['total'], 'milestone' );
-		if ( $too_much ) {
-			return $fail( $too_much->get_error_message() );
+		$priced = $is_contract
+			? \WPSellServices\Checkout\CheckoutIntentService::price_sub_order( 'milestone', $amount, (int) $parent->service_id, (int) $parent->vendor_id, $parent )
+			: \WPSellServices\Checkout\CheckoutIntentService::price_proposed( 'milestone', $amount, $parent );
+		if ( is_wp_error( $priced ) ) {
+			return $fail( $priced->get_error_message() );
 		}
 
 		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching

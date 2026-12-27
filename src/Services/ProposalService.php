@@ -170,7 +170,7 @@ class ProposalService {
 			$proposed_days  = (int) ( $data['delivery_days'] ?? $request->delivery_days );
 		}
 
-		$too_much = $this->above_maximum( $request_id, $vendor_id, isset( $milestones ) ? array_column( $milestones, 'amount' ) : array( $proposed_price ) );
+		$too_much = $this->refuse_amount( $request_id, $vendor_id, isset( $milestones ) ? array_column( $milestones, 'amount' ) : array( $proposed_price ) );
 		if ( $too_much ) {
 			return $too_much;
 		}
@@ -257,7 +257,7 @@ class ProposalService {
 	}
 
 	/**
-	 * Refuse a payment above the owner's maximum, priced with tax the way the accepted order will be.
+	 * Refuse a payment above the owner's maximum, or too small to pay, priced with tax the way the accepted order will be.
 	 *
 	 * @since 2.1.1
 	 *
@@ -266,10 +266,19 @@ class ProposalService {
 	 * @param float[] $amounts    One per payment: the price, or each phase. The maximum is per payment, not per contract.
 	 * @return \WP_Error|null Refusal, or null when acceptable.
 	 */
-	private function above_maximum( int $request_id, int $vendor_id, array $amounts ): ?\WP_Error {
-		$line = \WPSellServices\Checkout\CheckoutIntentService::price_line( 0, (float) max( $amounts ), 0.0, $vendor_id, (int) get_post_field( 'post_author', $request_id ) );
+	private function refuse_amount( int $request_id, int $vendor_id, array $amounts ): ?\WP_Error {
+		$buyer_id = (int) get_post_field( 'post_author', $request_id );
 
-		return wpss_check_proposed_amount( $line['total'], 'proposal' );
+		foreach ( array( min( $amounts ), max( $amounts ) ) as $amount ) {
+			// The amount first: a huge one cannot be taxed.
+			$refusal = wpss_check_proposed_amount( (float) $amount, 'proposal' )
+				?? wpss_check_proposed_amount( \WPSellServices\Checkout\CheckoutIntentService::price_line( 0, (float) $amount, 0.0, $vendor_id, $buyer_id )['total'], 'proposal' );
+			if ( $refusal ) {
+				return $refusal;
+			}
+		}
+
+		return null;
 	}
 
 	/**
@@ -377,8 +386,9 @@ class ProposalService {
 			}
 		}
 
-		if ( isset( $update_data['proposed_price'] ) ) {
-			$too_much = $this->above_maximum( (int) $proposal->request_id, (int) $proposal->vendor_id, isset( $milestones ) ? array_column( $milestones, 'amount' ) : array( $update_data['proposed_price'] ) );
+		// Switching the contract type turns several payments into one, so it is checked without a new price too.
+		if ( isset( $update_data['proposed_price'] ) || $effective_contract !== ( $proposal->contract_type ?? self::CONTRACT_TYPE_FIXED ) ) {
+			$too_much = $this->refuse_amount( (int) $proposal->request_id, (int) $proposal->vendor_id, isset( $milestones ) ? array_column( $milestones, 'amount' ) : array( (float) ( $update_data['proposed_price'] ?? $proposal->proposed_price ) ) );
 			if ( $too_much ) {
 				return $too_much;
 			}
