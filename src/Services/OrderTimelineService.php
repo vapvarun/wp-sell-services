@@ -81,7 +81,8 @@ class OrderTimelineService {
 
 		$events[] = $this->event( 'order_placed', $this->datetime( $order->created_at ?? null ), $customer, __( 'Order placed', 'wp-sell-services' ) );
 
-		if ( ! empty( $order->paid_at ) ) {
+		// A project paid in phases took no money itself; each phase is an event of its own.
+		if ( ! empty( $order->paid_at ) && ( (float) ( $order->total ?? 0 ) > 0 || 'request' !== ( $order->platform ?? '' ) ) ) {
 			$events[] = $this->event(
 				'payment_received',
 				$this->datetime( $order->paid_at ),
@@ -96,6 +97,19 @@ class OrderTimelineService {
 
 		if ( ! empty( $order->started_at ) ) {
 			$events[] = $this->event( 'work_started', $this->datetime( $order->started_at ), $vendor, __( 'Work started', 'wp-sell-services' ) );
+		}
+
+		$request = $order->get_cancellation_request();
+		if ( ! empty( $request['requested_at'] ) ) {
+			$reason   = wpss_get_cancellation_reason_label( (string) ( $request['reason'] ?? '' ) );
+			$events[] = $this->event(
+				'cancellation_requested',
+				(string) $request['requested_at'],
+				(int) ( $request['requested_by'] ?? 0 ),
+				/* translators: %s: cancellation reason */
+				'' !== $reason ? sprintf( __( 'Cancellation requested: %s', 'wp-sell-services' ), $reason ) : __( 'Cancellation requested', 'wp-sell-services' ),
+				array( 'details' => (string) ( $request['note'] ?? '' ) )
+			);
 		}
 
 		if ( ! empty( $order->completed_at ) ) {

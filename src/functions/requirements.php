@@ -255,6 +255,26 @@ function wpss_get_service_requirements( int $service_id ): array {
 }
 
 /**
+ * The questions an order's answers belong to: as they were when the buyer answered, else the service's now.
+ *
+ * Orders answered before 2.1.1 did not keep them, so those still show the service's wording.
+ *
+ * @since 2.1.1
+ *
+ * @param \WPSellServices\Models\ServiceOrder $order Order.
+ * @return array<int, array{id: string, label: string, type: string, required: bool, options: string[], description: string}>
+ */
+function wpss_get_order_requirement_questions( \WPSellServices\Models\ServiceOrder $order ): array {
+	$asked = $order->meta['requirement_questions'] ?? null;
+
+	if ( is_array( $asked ) ) {
+		return wpss_normalize_service_requirements( $asked );
+	}
+
+	return $order->service_id ? wpss_get_service_requirements( (int) $order->service_id ) : array();
+}
+
+/**
  * Whether a paid order has to wait for the buyer's requirements.
  *
  * A service with no requirement questions has nothing to wait for, so its order starts the moment it

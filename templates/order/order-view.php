@@ -961,7 +961,7 @@ do_action( 'wpss_before_order_view', $order );
 	$submitted_attachments = array();
 	$submitted_at          = null;
 	if ( $service ) {
-		$service_requirements = wpss_get_service_requirements( (int) $service->ID );
+		$service_requirements = wpss_get_order_requirement_questions( $order );
 	}
 
 	// Submitted requirements: the one read shared with the admin order screen.

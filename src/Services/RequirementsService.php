@@ -203,7 +203,7 @@ class RequirementsService {
 		}
 		$attachments = array_merge( $attachments, $uploaded );
 
-		$saved = $this->save( $order_id, $field_data, $attachments );
+		$saved = $this->save( $order_id, $field_data, $attachments, $fields );
 
 		if ( ! $saved ) {
 			$this->discard_uploads( $uploaded, $order_id );
@@ -506,9 +506,10 @@ class RequirementsService {
 	 * @param int   $order_id    Order ID.
 	 * @param array $field_data  Field data.
 	 * @param array $attachments Attachments.
+	 * @param array<int, array<string, mixed>> $questions The questions answered, kept with the order: the seller may reword or remove them later.
 	 * @return bool
 	 */
-	private function save( int $order_id, array $field_data, array $attachments ): bool {
+	private function save( int $order_id, array $field_data, array $attachments, array $questions = array() ): bool {
 		global $wpdb;
 		$table = $wpdb->prefix . 'wpss_order_requirements';
 
@@ -544,7 +545,7 @@ class RequirementsService {
 			array( '%d', '%s', '%s', '%s' )
 		);
 
-		if ( false === $result ) {
+		if ( false === $result || ( $questions && ! OrderService::write_meta_keys( $order_id, array( 'requirement_questions' => $questions ) ) ) ) {
 			$wpdb->query( 'ROLLBACK' );
 			return false;
 		}
@@ -593,12 +594,7 @@ class RequirementsService {
 			return array();
 		}
 
-		$service = $order->get_service();
-		if ( ! $service ) {
-			return array();
-		}
-
-		$fields    = $this->get_service_fields( $service->id );
+		$fields    = wpss_get_order_requirement_questions( $order );
 		$formatted = array();
 
 		foreach ( $fields as $field ) {

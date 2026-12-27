@@ -11,7 +11,7 @@
  *
  * @package WPSellServices
  * @since   1.8.0
- * @version 2.0.0
+ * @version 2.1.1
  *
  * @var \WPSellServices\Models\ServiceOrder $wpss_order                The order.
  * @var string                              $wpss_viewer               'buyer', 'vendor' or 'admin'.
@@ -27,7 +27,7 @@ if ( empty( $wpss_order ) ) {
 }
 
 $wpss_viewer               = $wpss_viewer ?? 'buyer';
-$wpss_service_requirements = $wpss_service_requirements ?? ( $wpss_order->service_id ? wpss_get_service_requirements( (int) $wpss_order->service_id ) : array() );
+$wpss_service_requirements = $wpss_service_requirements ?? wpss_get_order_requirement_questions( $wpss_order );
 $wpss_submitted            = $wpss_submitted ?? $wpss_order->get_submitted_requirements();
 
 $service_requirements  = $wpss_service_requirements;

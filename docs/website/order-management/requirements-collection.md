@@ -85,9 +85,15 @@ up no questions at all. It is shown to everyone under **What the buyer asked
 for**, so a vendor is never left with an empty Requirements panel and nothing
 to work from.
 
-The same applies to an answer whose question was edited or deleted after the
-buyer submitted it: the answer is still shown rather than disappearing with the
-question. Rename the heading with the `wpss_requirement_field_label` filter.
+### When a question changes after it was answered
+
+An order keeps the questions as they were when the buyer answered. If the vendor
+rewords or removes a question later, orders already answered do not change, and
+new buyers see the new questions. Orders answered before version 2.1.1 did not
+keep them, so those show the current wording; an answer whose question is gone
+is still listed under its own name.
+
+Rename the heading with the `wpss_requirement_field_label` filter.
 
 ## Tips
 

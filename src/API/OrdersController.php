@@ -1550,7 +1550,7 @@ class OrdersController extends RestController {
 			);
 		}
 
-		$requirements = wpss_get_service_requirements( (int) $order->service_id );
+		$requirements = wpss_get_order_requirement_questions( $order );
 
 		// The same read the order page uses, so attachments come back as
 		// records and a files-only submission counts as submitted
@@ -2471,6 +2471,7 @@ class OrdersController extends RestController {
 			// for is the authoritative answer.
 			'package'             => $this->get_package_snapshot( $order ),
 			'requirements'        => wpss_get_order_requirements( (int) $order->id ),
+			'cancellation_request' => $this->get_cancellation_payload( $order ),
 			'due_date'            => $this->format_datetime( $order->delivery_deadline ),
 			'started_at'          => $this->format_datetime( $order->started_at ),
 			'completed_at'        => $this->format_datetime( $order->completed_at ),
@@ -2492,6 +2493,26 @@ class OrdersController extends RestController {
 		$data = apply_filters( 'wpss_rest_order_data', $data, $order, $request );
 
 		return new WP_REST_Response( $data );
+	}
+
+	/**
+	 * Why a cancellation was asked for, by whom and when, as the order page shows it.
+	 *
+	 * @since 2.1.1
+	 *
+	 * @param ServiceOrder $order Order.
+	 * @return array<string, mixed>|null Null when nobody asked.
+	 */
+	private function get_cancellation_payload( ServiceOrder $order ): ?array {
+		$request = $order->get_cancellation_request();
+
+		return null === $request ? null : array(
+			'reason'       => (string) ( $request['reason'] ?? '' ),
+			'reason_label' => wpss_get_cancellation_reason_label( (string) ( $request['reason'] ?? '' ) ),
+			'details'      => (string) ( $request['note'] ?? '' ),
+			'requested_by' => (int) ( $request['requested_by'] ?? 0 ),
+			'requested_at' => $this->format_datetime( $request['requested_at'] ?? null ),
+		);
 	}
 
 	/**

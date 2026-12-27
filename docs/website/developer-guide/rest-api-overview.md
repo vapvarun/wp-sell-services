@@ -212,6 +212,9 @@ A service whose `service_type` is `digital` sells a file
   unless the caller may download it.
 - `GET /orders/{id}` carries `kind` (`digital` or `service`, fixed when the order
   is paid) and `download` (the current file, or `null`).
+- `GET /orders/{id}` carries `cancellation_request` (since 2.1.1): `reason`,
+  `reason_label`, `details`, `requested_by` and `requested_at`, or `null` when
+  nobody asked. The order timeline has a `cancellation_requested` event.
 - `GET /wpss/v1/downloads` lists the signed-in buyer's digital purchases, newest
   first: `order_id`, `order_number`, `order_url`, `service` (`id`, `title`,
   `link`), `purchased_at`, `file`. Paginated with `page` and `per_page` (max 100).
