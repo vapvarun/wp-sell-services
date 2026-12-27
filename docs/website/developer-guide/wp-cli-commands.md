@@ -188,6 +188,17 @@ never touches real marketplace data.
 loudly when a change makes a list view unusable at scale, rather than leaving you
 to discover it on a customer's site.
 
+## Stripe Connect report (Pro)
+
+```bash
+wp wpss-pro connect-report
+```
+
+Before 2.1.1, a new card checkout with tax sent the vendor part of the tax. This command reads each past
+split payment from Stripe and lists those where the vendor was sent more than their orders record: the
+payment, the orders, both amounts and the difference. It changes nothing and takes nothing back. Payments
+made with other Stripe keys cannot be read and are named at the end.
+
 ## Related
 
 - [REST API Overview](rest-api-overview.md)

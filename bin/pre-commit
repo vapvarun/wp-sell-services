@@ -268,6 +268,12 @@ if [ -n "$STAGED_PHP_FILES" ] && ! php bin/check-money-rounding.php .; then
     exit 1
 fi
 
+# Core first, and no new table without the owner's yes (audit/tables.lock).
+if git diff --cached --name-only --diff-filter=ACM | grep -qE '\.php$' && ! { php bin/core-first-check.php . && php bin/table-lock-check.php .; }; then
+    echo "✗ BLOCKED: core already does this, or a database table is not in audit/tables.lock."
+    exit 1
+fi
+
 # Translation gate: every text a person can read goes through a translation function (one whole sentence, _n() for counts).
 if git diff --cached --name-only --diff-filter=ACM | grep -qE '\.(php|js)$' && ! { php bin/check-i18n-readiness.php . >/dev/null && php bin/check-unwrapped-strings.php . >/dev/null; }; then
     echo "✗ BLOCKED: a text cannot be translated. The rules are in the headers of the two scripts."
