@@ -24,13 +24,7 @@ $check = static function ( string $label, bool $ok ) use ( &$fails ) {
 	$fails += $ok ? 0 : 1;
 };
 
-$vendor = 0;
-foreach ( get_users( array( 'number' => 50 ) ) as $u ) {
-	if ( wpss_is_vendor( $u->ID ) ) {
-		$vendor = $u->ID;
-		break;
-	}
-}
+$vendor = (int) ( wpss_get_active_vendor_ids( 1 )[0] ?? 0 );
 wp_set_current_user( $vendor );
 
 $ids = array();
