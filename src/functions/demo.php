@@ -90,6 +90,13 @@ function wpss_delete_demo_content(): array {
 		$ordered = array_map( 'intval', $wpdb->get_col( "SELECT DISTINCT service_id FROM {$wpdb->prefix}wpss_orders WHERE service_id IN (" . implode( ',', array_map( 'intval', $posts ) ) . ") AND ( meta IS NULL OR meta NOT LIKE '%Seeded demo order.%' )" ) );
 	}
 
+	// Sellers and buyers the importer borrowed: their accounts stay, so their demo rows and counters are put right below.
+	$borrowed = array();
+	if ( $posts ) {
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- integers.
+		$borrowed = array_map( 'intval', $wpdb->get_col( "SELECT DISTINCT post_author FROM {$wpdb->posts} WHERE post_type = 'wpss_service' AND ID IN (" . implode( ',', array_map( 'intval', $posts ) ) . ')' ) );
+	}
+
 	$keep_users = array();
 	$keep_media = array();
 
@@ -122,6 +129,16 @@ function wpss_delete_demo_content(): array {
 		if ( wp_delete_post( (int) $post_id, true ) ) {
 			++$deleted['posts'];
 			$deleted['services'] += $is_service ? 1 : 0;
+		}
+	}
+
+	// Favorites of the services that went, on members who stay.
+	$gone = array_diff( array_map( 'intval', $posts ), $ordered );
+	if ( $gone ) {
+		$like = implode( ' OR ', array_map( static fn( int $id ): string => "meta_value LIKE '%i:{$id};%'", $gone ) );
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.PreparedSQL.NotPrepared -- integers.
+		foreach ( $wpdb->get_col( $wpdb->prepare( "SELECT user_id FROM {$wpdb->usermeta} WHERE meta_key = %s", \WPSellServices\Services\FavoritesService::META_KEY ) . " AND ( {$like} )" ) as $user_id ) {
+			update_user_meta( (int) $user_id, \WPSellServices\Services\FavoritesService::META_KEY, array_values( array_diff( \WPSellServices\Services\FavoritesService::get_ids( (int) $user_id ), $gone ) ) );
 		}
 	}
 
@@ -167,6 +184,11 @@ function wpss_delete_demo_content(): array {
 	$wpdb->query( "DELETE r FROM {$wpdb->prefix}wpss_order_requirements r INNER JOIN {$wpdb->prefix}wpss_orders o ON o.id = r.order_id WHERE o.meta LIKE '%Seeded demo order.%'" );
 
 	delete_option( 'wpss_demo_content_imported' );
+	delete_transient( \WPSellServices\Demo\DemoService::BUILD );
+
+	foreach ( array_diff( $borrowed, $demo_users ) as $user_id ) {
+		get_userdata( $user_id ) && ( new \WPSellServices\Services\VendorService() )->update_stats( $user_id );
+	}
 
 	return $deleted;
 }

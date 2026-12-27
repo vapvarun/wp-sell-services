@@ -13,6 +13,8 @@ declare(strict_types=1);
 
 namespace WPSellServices\Admin\Pages;
 
+use WPSellServices\Services\SetupService;
+
 defined( 'ABSPATH' ) || exit;
 
 /**
@@ -434,17 +436,9 @@ class SetupWizardPage {
 			wp_send_json_error( array( 'message' => __( 'Permission denied.', 'wp-sell-services' ) ) );
 		}
 
-		// Validate that all required pages exist before completing.
-		$required_pages = wpss_get_required_pages();
-		$missing        = array();
+		$missing = SetupService::missing_pages();
 
-		foreach ( $required_pages as $key => $label ) {
-			if ( ! wpss_get_page_id( $key ) ) {
-				$missing[] = $label;
-			}
-		}
-
-		if ( ! empty( $missing ) ) {
+		if ( ! SetupService::finish() ) {
 			wp_send_json_error(
 				array(
 					'message' => sprintf(
@@ -455,11 +449,6 @@ class SetupWizardPage {
 				)
 			);
 		}
-
-		update_option( 'wpss_setup_wizard_completed', time() );
-
-		// Clear the pages notice dismissal so it doesn't linger from a previous state.
-		delete_metadata( 'user', 0, '_wpss_pages_notice_dismissed', '', true );
 
 		wp_send_json_success( array( 'message' => __( 'Setup complete!', 'wp-sell-services' ) ) );
 	}

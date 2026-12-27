@@ -4,8 +4,7 @@
  *
  * Abilities run through rest_do_request(), so the route's own permission check applies. Several sent
  * a request their route refuses or ignores: manage-orders "accept" and request-withdrawal named routes
- * that do not exist; send-message sent content (route: message); leave-review sent comment (route:
- * review); browse-services sent '' for number filters; create-service and post-buyer-request sent
+ * that do not exist; browse-services sent '' for number filters; create-service and post-buyer-request sent
  * category and budget where the route reads categories and budget_min/max; view-notifications sent
  * unread_only (route: is_read). Each request is stopped after it matches a route and before its
  * callback runs, so nothing is written, and its params are checked against the matched route's args:
@@ -55,8 +54,6 @@ wp_set_current_user( (int) ( $admins[0] ?? 0 ) );
 $cases = array(
 	'browse-services (price range)' => array( 'wpss/browse-services', array( 'min_price' => 5, 'max_price' => 50, 'sort_by' => 'price_low' ) ),
 	'create-service (one category)' => array( 'wpss/create-service', array( 'title' => 'QA', 'description' => 'QA', 'category' => 1, 'packages' => array() ) ),
-	'post-buyer-request (budget)'   => array( 'wpss/post-buyer-request', array( 'title' => 'QA', 'description' => 'QA', 'budget' => 100, 'category' => 1 ) ),
-	'leave-review (comment)'        => array( 'wpss/leave-review', array( 'order_id' => 1, 'rating' => 5, 'comment' => 'Great' ) ),
 );
 foreach ( $cases as $label => list( $name, $input ) ) {
 	$seen   = null;
@@ -71,9 +68,6 @@ $seen = null;
 wp_get_ability( 'wpss/browse-services' )->execute( array( 'sort_by' => 'price_low' ) );
 $check( 'browse-services sends price_low as orderby=price, order=ASC', 'price' === ( $seen['params']['orderby'] ?? '' ) && 'ASC' === ( $seen['params']['order'] ?? '' ) && ! isset( $seen['params']['sort_by'] ) );
 
-$seen = null;
-wp_get_ability( 'wpss/view-notifications' )->execute( array( 'unread_only' => true ) );
-$check( 'unread_only asks the route for unread rows', array_key_exists( 'is_read', (array) ( $seen['params'] ?? array() ) ) && ! $seen['params']['is_read'] );
 wp_set_current_user( 0 );
 
 // One-outcome abilities (Free and Pro, from meta wpss_route): sample input built from each ability's own
@@ -107,7 +101,7 @@ foreach ( wp_get_abilities() as $ability ) {
 	$name   = $ability->get_name();
 	$schema = $ability->get_input_schema();
 	$input  = array();
-	foreach ( (array) ( $schema['properties'] ?? array() ) as $key => $prop ) {
+	foreach ( array_diff_key( (array) ( $schema['properties'] ?? array() ), array( 'dry_run' => 1 ) ) as $key => $prop ) {
 		$input[ $key ] = $sample( $prop );
 	}
 	$seen   = null;
@@ -122,10 +116,9 @@ foreach ( wp_get_abilities() as $ability ) {
 	$notes = (array) ( $ability->get_meta()['annotations'] ?? array() );
 	$check( "{$name}: annotations are honest", ( 'GET' === $verb ) === ! empty( $notes['readonly'] ) && ! ( ! empty( $notes['readonly'] ) && ! empty( $notes['destructive'] ) ) );
 }
-$check( 'one-outcome abilities are registered', $routed >= 40, "{$routed} found" );
-$check( 'wpss/manage-orders is gone', null === wp_get_ability( 'wpss/manage-orders' ) );
-$check( 'wpss/manage-favorites is split into list/add/remove', null === wp_get_ability( 'wpss/manage-favorites' ) && wp_get_ability( 'wpss/add-favorite' ) && wp_get_ability( 'wpss/remove-favorite' ) && wp_get_ability( 'wpss/list-favorites' ) );
-$check( 'every Free ability is a route row (one dispatcher)', array() === array_filter( wp_get_abilities(), static fn( $a ) => str_starts_with( $a->get_name(), 'wpss/' ) && 'wpss/analytics-overview' !== $a->get_name() && '' === (string) ( $a->get_meta()['wpss_route'] ?? '' ) ) );
+$check( 'one-outcome abilities are registered', $routed >= 30, "{$routed} found" );
+$check( 'wpss/manage-orders is gone', ! wp_has_ability( 'wpss/manage-orders' ) );
+$check( 'nothing a member does for themselves is an ability', array() === array_filter( array( 'manage-favorites', 'add-favorite', 'request-withdrawal', 'post-buyer-request', 'leave-review', 'send-message', 'accept-proposal' ), static fn( string $name ): bool => wp_has_ability( "wpss/{$name}" ) ) );
 
 // No ability moves money: none reaches a payment, checkout, tip, refund or payout-approval route.
 foreach ( wp_get_abilities() as $ability ) {
@@ -140,7 +133,7 @@ wp_set_current_user( (int) ( $admins[0] ?? 0 ) );
 foreach ( wp_get_abilities() as $ability ) {
 	$name   = $ability->get_name();
 	$schema = $ability->get_input_schema();
-	if ( 0 !== strpos( $name, 'wpss/' ) || ! empty( $schema['required'] ) ) {
+	if ( 0 !== strpos( $name, 'wpss/' ) || ! empty( $schema['required'] ) || in_array( $name, array( 'wpss/run-setup', 'wpss/seed-demo', 'wpss/remove-demo' ), true ) ) {
 		continue;
 	}
 	$result = $ability->execute();

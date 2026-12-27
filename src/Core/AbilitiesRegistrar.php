@@ -30,6 +30,19 @@ class AbilitiesRegistrar {
 	 */
 	private const API_NAMESPACE = 'wpss/v1';
 
+	/** The one ability category. */
+	public const CATEGORY = 'wpss';
+
+	/** Who can run an ability. */
+	public const CAPABILITY = 'manage_options';
+
+	/** Main fields of the records several abilities return. See register(). */
+	private const ORDER   = 'id:integer order_number:string service_id:integer? service_title:string? vendor_id:integer vendor_name:string? customer_id:integer customer_name:string? status:string status_label:string total:number currency:string due_date:string? created_at:string? available_actions:array';
+	private const DISPUTE = 'id:integer number:string order_id:integer reason:string? status:string status_label:string initiated_by:object? created_at:string? updated_at:string?';
+	private const REQUEST = 'id:integer title:string description:string? status:string budget_min:number? budget_max:number? currency:string deadline:string? proposal_count:integer author:object? created_at:string?';
+	private const SERVICE = 'id:integer title:string slug:string excerpt:string? status:string paused:boolean link:string? vendor:object? pricing:object? delivery:object? categories:array tags:array rating:object? created_at:string? updated_at:string?';
+	private const VENDOR  = 'id:integer display_name:string username:string tagline:string? country:string? rating_average:number rating_count:integer completed_orders:integer member_since:string? is_verified:boolean';
+
 	/**
 	 * Initialize the registrar.
 	 *
@@ -41,16 +54,16 @@ class AbilitiesRegistrar {
 	}
 
 	/**
-	 * Register the marketplace ability category.
+	 * Register the one category. Pro adds to it.
 	 *
 	 * @return void
 	 */
 	public function register_categories(): void {
 		wp_register_ability_category(
-			'wpss-marketplace',
+			self::CATEGORY,
 			array(
 				'label'       => __( 'Service marketplace', 'wp-sell-services' ),
-				'description' => __( 'Manage your service marketplace — services, orders, vendors, and earnings.', 'wp-sell-services' ),
+				'description' => __( 'Set up and manage your service marketplace: settings, services, orders, vendors and disputes.', 'wp-sell-services' ),
 			)
 		);
 	}
@@ -61,99 +74,180 @@ class AbilitiesRegistrar {
 	 * @return void
 	 */
 	public function register_abilities(): void {
+		SiteAbilities::register();
 		foreach ( $this->route_abilities() as $name => $spec ) {
 			self::register_route_ability( $name, $spec );
 		}
 	}
 
 	/**
-	 * Register an ability that is one REST route: the route does the work and enforces its own permission.
+	 * Register an ability: the one door for Free and Pro.
+	 *
+	 * Administrators only. Members and visitors use the screens and the REST API
+	 * (docs/standards/abilities.md). A change takes dry_run, and confirm when it cannot be undone.
+	 *
+	 * @since 2.1.1
+	 *
+	 * @param string               $name Ability name, e.g. 'wpss/start-order'.
+	 * @param array<string, mixed> $spec {
+	 *     What the ability is.
+	 *
+	 *     @type string       $label       Label.
+	 *     @type string       $description What it does, for an agent.
+	 *     @type array        $input       JSON schema properties.
+	 *     @type array        $required    Required input keys.
+	 *     @type string|array $output      Main fields of the answer: 'id:integer note:string?', where ? may be null, or JSON schema properties.
+	 *     @type bool         $list        The answer is a list of those. A paged input implies it.
+	 *     @type string       $kind        'read', 'write' or 'destructive'.
+	 *     @type bool         $idempotent  For a write that is safe to repeat.
+	 *     @type bool         $open_world  It can call a service outside the site.
+	 *     @type bool         $confirm     It cannot be undone, so the caller must send confirm: true.
+	 *     @type callable     $run         Given the input, does the work. On a dry_run it only checks.
+	 *     @type string       $route       Meta: the REST route it is.
+	 * }
+	 * @return void
+	 */
+	public static function register( string $name, array $spec ): void {
+		$read       = 'read' === $spec['kind'];
+		$confirm    = ! empty( $spec['confirm'] );
+		$properties = (array) ( $spec['input'] ?? array() );
+		$output     = is_array( $spec['output'] ?? '' ) ? $spec['output'] : self::fields( (string) ( $spec['output'] ?? '' ) );
+		$list       = ! empty( $spec['list'] ) || isset( $properties['per_page'] );
+
+		if ( ! $read ) {
+			$properties['dry_run'] = array(
+				'type'        => 'boolean',
+				'description' => __( 'Only check the input and say whether it would be accepted. Nothing is changed.', 'wp-sell-services' ),
+			);
+			$output['dry_run']     = array( 'type' => 'boolean' );
+			if ( $confirm ) {
+				$properties['confirm'] = array(
+					'type'        => 'boolean',
+					'description' => __( 'Must be true: this cannot be undone. Ask the owner first.', 'wp-sell-services' ),
+				);
+			}
+		}
+
+		$input = array(
+			'type'                 => 'object',
+			'additionalProperties' => false,
+		);
+		if ( $properties ) {
+			$input['properties'] = $properties;
+		}
+		if ( ! empty( $spec['required'] ) ) {
+			$input['required'] = $spec['required'];
+		} else {
+			// Called with no input at all, core validates this default instead of null.
+			$input['default'] = array();
+		}
+
+		$item = array( 'type' => 'object' ) + ( $output ? array( 'properties' => $output ) : array() );
+
+		/**
+		 * Filter whether AI tools and the REST API can see an ability. Only administrators can run it either way.
+		 *
+		 * @since 2.1.1
+		 *
+		 * @param bool   $public Default true.
+		 * @param string $name   Ability name.
+		 */
+		$public = (bool) apply_filters( 'wpss_ability_public', true, $name );
+
+		$ability = array(
+			'label'               => $spec['label'],
+			'description'         => $spec['description'],
+			'category'            => self::CATEGORY,
+			'input_schema'        => $input,
+			// A list says so, or core's run endpoint sends an empty one as {} (QA 10618432637).
+			'output_schema'       => $list ? array(
+				'type'  => 'array',
+				'items' => $item,
+			) : $item,
+			'execute_callback'    => static function ( $given = array() ) use ( $spec, $input, $confirm ) {
+				// A GET run carries its input as text: "false" is not true.
+				$given = (array) rest_sanitize_value_from_schema( (array) $given, $input );
+				if ( $confirm && empty( $given['confirm'] ) && empty( $given['dry_run'] ) ) {
+					return new \WP_Error( 'wpss_confirm_required', __( 'This cannot be undone. Ask the owner, then send confirm: true.', 'wp-sell-services' ), array( 'status' => 400 ) );
+				}
+				return ( $spec['run'] )( $given );
+			},
+			'permission_callback' => static fn(): bool => current_user_can( self::CAPABILITY ),
+			'meta'                => array(
+				'annotations'  => array(
+					'readonly'    => $read,
+					'destructive' => 'destructive' === $spec['kind'],
+					'idempotent'  => $read || ! empty( $spec['idempotent'] ),
+					'open_world'  => ! empty( $spec['open_world'] ),
+				),
+				'public'       => $public,
+				'show_in_rest' => $public,
+				'mcp'          => array( 'public' => $public ),
+			) + ( isset( $spec['route'] ) ? array( 'wpss_route' => $spec['route'] ) : array() ),
+		);
+		if ( is_wp_version_compatible( '7.2' ) ) {
+			$ability['required_capabilities'] = array( self::CAPABILITY );
+		}
+
+		wp_register_ability( $name, $ability );
+	}
+
+	/**
+	 * JSON schema properties from 'id:integer note:string?', where ? may be null.
+	 *
+	 * @since 2.1.1
+	 *
+	 * @param string $list Fields.
+	 * @return array<string, array<string, mixed>>
+	 */
+	public static function fields( string $list ): array {
+		$out = array();
+		foreach ( array_filter( explode( ' ', $list ) ) as $field ) {
+			list( $name, $type ) = explode( ':', $field );
+			$out[ $name ]        = array( 'type' => str_ends_with( $type, '?' ) ? array( rtrim( $type, '?' ), 'null' ) : $type );
+		}
+		return $out;
+	}
+
+	/**
+	 * Register an ability that is one REST route: the route does the work and enforces its own rules.
 	 *
 	 * One outcome per ability, so readonly/destructive can be honest and each input can be required where
 	 * the route requires it. Pro registers its own through this too, so there is one dispatcher.
 	 *
+	 * Keys of $spec besides register()'s own:
+	 * - string   route  Verb and wpss/v1 path, ids as {placeholders}: 'POST orders/{order_id}/start'. A placeholder
+	 *                   is always a required input.
+	 * - array    fixed  Params always sent, e.g. array( 'status' => 'closed' ).
+	 * - callable map    Renames the ability's input to the route's params.
+	 * - string[] hide   Fields of each row that stay out of the answer.
+	 *
 	 * @since 2.1.0
 	 *
-	 * @param string               $name Ability name, e.g. 'wpss/start-order'.
-	 * @param array<string, mixed> $spec {
-	 *     What the ability is and which route it calls.
-	 *
-	 *     @type string $label       Label.
-	 *     @type string $description What it does, for an agent.
-	 *     @type string $route       Verb and wpss/v1 path, ids as {placeholders}: 'POST orders/{order_id}/start'.
-	 *     @type array  $input       JSON schema properties. Every {placeholder} must be one.
-	 *     @type array  $required    Required input keys. Placeholders are always required.
-	 *     @type string $who         'public', 'member' (signed in) or 'admin'.
-	 *     @type string $kind        'read', 'write' or 'destructive'.
-	 *     @type bool   $idempotent  Optional, for a write that is safe to repeat.
-	 *     @type array  $fixed       Optional params always sent, e.g. array( 'status' => 'closed' ).
-	 *     @type callable $map       Optional: renames the ability's input to the route's params.
-	 *     @type callable $can       Optional: a narrower permission than $who (a capability).
-	 *     @type bool   $list        Optional: the route returns a list. A paged input ($page) implies it.
-	 * }
+	 * @param string               $name Ability name.
+	 * @param array<string, mixed> $spec As register(), without $run, plus the keys above.
 	 * @return void
 	 */
 	public static function register_route_ability( string $name, array $spec ): void {
 		preg_match_all( '/\{(\w+)\}/', $spec['route'], $ids );
-		$properties = (array) ( $spec['input'] ?? array() );
 		foreach ( $ids[1] as $id ) {
-			$properties[ $id ] = ( $properties[ $id ] ?? array() ) + array(
+			$spec['input'][ $id ] = ( $spec['input'][ $id ] ?? array() ) + array(
 				'type'    => 'integer',
 				'minimum' => 1,
 			);
 		}
-		$required = array_values( array_unique( array_merge( $ids[1], (array) ( $spec['required'] ?? array() ) ) ) );
-		$schema   = array(
-			'type'                 => 'object',
-			'properties'           => $properties,
-			'additionalProperties' => false,
-		);
-		if ( $required ) {
-			$schema['required'] = $required;
-		} else {
-			// Called with no input at all, core validates this default instead of null.
-			$schema['default'] = array();
-		}
+		$spec['required'] = array_values( array_unique( array_merge( $ids[1], (array) ( $spec['required'] ?? array() ) ) ) );
+		$spec['run']      = static function ( array $input ) use ( $spec ) {
+			$dry_run = ! empty( $input['dry_run'] );
+			unset( $input['dry_run'], $input['confirm'] );
+			if ( isset( $spec['map'] ) ) {
+				$input = ( $spec['map'] )( $input );
+			}
+			$data = self::dispatch_route( $spec['route'], $input, (array) ( $spec['fixed'] ?? array() ), $dry_run );
+			return isset( $spec['hide'] ) && is_array( $data ) ? array_map( static fn( $row ) => array_diff_key( (array) $row, array_flip( $spec['hide'] ) ), $data ) : $data;
+		};
 
-		$kind = $spec['kind'];
-		$who  = $spec['who'];
-
-		wp_register_ability(
-			$name,
-			array(
-				'label'               => $spec['label'],
-				'description'         => $spec['description'],
-				'category'            => 'wpss-marketplace',
-				'input_schema'        => $schema,
-				// A list says so, or core's run endpoint sends an empty one as {} (QA 10618432637).
-				'output_schema'       => array( 'type' => ( ! empty( $spec['list'] ) || isset( $properties['per_page'] ) ) ? 'array' : 'object' ),
-				'execute_callback'    => static function ( $input = array() ) use ( $spec ) {
-					$input = is_array( $input ) ? $input : array();
-					if ( isset( $spec['map'] ) ) {
-						$input = ( $spec['map'] )( $input );
-					}
-					return self::dispatch_route( $spec['route'], $input, (array) ( $spec['fixed'] ?? array() ) );
-				},
-				'permission_callback' => static function () use ( $who, $spec ): bool {
-					if ( isset( $spec['can'] ) ) {
-						return (bool) ( $spec['can'] )();
-					}
-					if ( 'public' === $who ) {
-						return true;
-					}
-					return 'admin' === $who ? current_user_can( 'manage_options' ) : is_user_logged_in();
-				},
-				'meta'                => array(
-					'annotations'  => array(
-						'readonly'    => 'read' === $kind,
-						'destructive' => 'destructive' === $kind,
-						'idempotent'  => 'read' === $kind || ! empty( $spec['idempotent'] ),
-					),
-					'show_in_rest' => true,
-					'wpss_route'   => $spec['route'],
-				),
-			)
-		);
+		self::register( $name, $spec );
 	}
 
 	/**
@@ -164,9 +258,10 @@ class AbilitiesRegistrar {
 	 * @param string               $route 'VERB path/{id}'.
 	 * @param array<string, mixed> $input Validated ability input.
 	 * @param array<string, mixed> $fixed Params always sent.
+	 * @param bool                 $dry_run Stop once the route has checked the input and permission.
 	 * @return mixed|\WP_Error Route data, or the route's error.
 	 */
-	public static function dispatch_route( string $route, array $input, array $fixed = array() ) {
+	public static function dispatch_route( string $route, array $input, array $fixed = array(), bool $dry_run = false ) {
 		list( $method, $path ) = explode( ' ', $route, 2 );
 
 		$missing = '';
@@ -195,15 +290,22 @@ class AbilitiesRegistrar {
 			$request->set_body_params( $params );
 		}
 
+		// Core asks this filter after it has checked the input and permission, and just before the route runs.
+		$stop = static fn( $result, $asked ) => $asked === $request ? new \WP_REST_Response( array( 'dry_run' => true ) ) : $result;
+		if ( $dry_run ) {
+			add_filter( 'rest_dispatch_request', $stop, 10, 2 );
+		}
 		$response = rest_do_request( $request );
+		remove_filter( 'rest_dispatch_request', $stop );
 
 		return $response->is_error() ? $response->as_error() : $response->get_data();
 	}
 
 	/**
-	 * The one-outcome abilities: each is one route, and none moves money (no checkout, payment or tip).
+	 * The one-outcome abilities: each is one route, and none pays, tips or decides a refund.
 	 *
-	 * An agent can still read what is due through get-order, list-milestones and list-extensions.
+	 * Only what the service lets the site owner do. Milestones, extensions, proposals and messages belong to
+	 * the buyer and the vendor: an administrator can read them and is refused the rest.
 	 *
 	 * @since 2.1.0
 	 *
@@ -229,96 +331,90 @@ class AbilitiesRegistrar {
 			// Orders.
 			'wpss/list-orders'                 => array(
 				'label'       => __( 'List orders', 'wp-sell-services' ),
-				'description' => __( 'List your orders, as the buyer or as the vendor.', 'wp-sell-services' ),
+				'description' => __( 'Orders on the marketplace, newest first, or only those in one status.', 'wp-sell-services' ),
 				'route'       => 'GET orders',
+				'fixed'       => array( 'role' => 'all' ),
 				'input'       => array(
-					'role'   => array(
-						'type'        => 'string',
-						'enum'        => array( 'customer', 'vendor' ),
-						'description' => __( 'customer for orders you bought, vendor for orders you sell.', 'wp-sell-services' ),
-					),
 					'status' => $text( __( 'Only orders in this status.', 'wp-sell-services' ) ),
 				) + $page,
-				'who'         => 'member',
+				'output'      => self::ORDER,
 				'kind'        => 'read',
 			),
 			'wpss/get-order'                   => array(
 				'label'       => __( 'Get an order', 'wp-sell-services' ),
-				'description' => __( 'One order: its status, what is due, and the actions open to you.', 'wp-sell-services' ),
+				'description' => __( 'One order: its status, what is due, and the actions open to the site owner.', 'wp-sell-services' ),
 				'route'       => 'GET orders/{order_id}',
-				'who'         => 'member',
+				'output'      => self::ORDER,
 				'kind'        => 'read',
 			),
 			'wpss/start-order'                 => array(
 				'label'       => __( 'Start an order', 'wp-sell-services' ),
-				'description' => __( 'Vendor: accept an order and start the work.', 'wp-sell-services' ),
+				'description' => __( 'Start the work on an order for its vendor.', 'wp-sell-services' ),
 				'route'       => 'POST orders/{order_id}/start',
-				'who'         => 'member',
 				'kind'        => 'write',
 			),
 			'wpss/deliver-order'               => array(
 				'label'       => __( 'Deliver an order', 'wp-sell-services' ),
-				'description' => __( 'Vendor: deliver the work with a note to the buyer.', 'wp-sell-services' ),
+				'description' => __( 'Deliver an order for its vendor, with a note to the buyer.', 'wp-sell-services' ),
 				'route'       => 'POST orders/{order_id}/deliver',
 				'input'       => array( 'message' => $text( __( 'The delivery note.', 'wp-sell-services' ) ) ),
 				'required'    => array( 'message' ),
-				'who'         => 'member',
 				'kind'        => 'write',
 			),
 			'wpss/complete-order'              => array(
 				'label'       => __( 'Complete an order', 'wp-sell-services' ),
-				'description' => __( 'Buyer: accept the delivery and complete the order.', 'wp-sell-services' ),
+				'description' => __( 'Accept the delivery for the buyer and complete the order. The vendor is then paid and this cannot be undone.', 'wp-sell-services' ),
 				'route'       => 'POST orders/{order_id}/complete',
-				'who'         => 'member',
-				'kind'        => 'write',
+				'kind'        => 'destructive',
+				'confirm'     => true,
 			),
 			'wpss/request-order-revision'      => array(
 				'label'       => __( 'Ask for a revision', 'wp-sell-services' ),
-				'description' => __( 'Buyer: send a delivery back with what to change.', 'wp-sell-services' ),
+				'description' => __( 'Send a delivery back to the vendor for the buyer, with what to change.', 'wp-sell-services' ),
 				'route'       => 'POST orders/{order_id}/revision',
 				'input'       => array( 'reason' => $text( __( 'What to change.', 'wp-sell-services' ) ) ),
 				'required'    => array( 'reason' ),
-				'who'         => 'member',
 				'kind'        => 'write',
 			),
 			'wpss/cancel-order'                => array(
 				'label'       => __( 'Cancel an order', 'wp-sell-services' ),
-				'description' => __( 'Cancel an order, or ask the other side to agree to cancel it.', 'wp-sell-services' ),
+				'description' => __( 'Cancel an order. The buyer is refunded through the payment method when it allows that. This cannot be undone.', 'wp-sell-services' ),
 				'route'       => 'POST orders/{order_id}/cancel',
 				'input'       => array(
 					'reason' => $text( __( 'Why: a key (buyer: changed_mind, found_alternative, taking_too_long, wrong_order, communication_issues; vendor: cannot_complete, scope_changed, buyer_unresponsive, order_mistake; either: other) or your own words.', 'wp-sell-services' ) ),
 					'note'   => $text( __( 'More detail for the other side.', 'wp-sell-services' ) ),
 				),
 				'required'    => array( 'reason' ),
-				'who'         => 'member',
 				'kind'        => 'destructive',
+				'confirm'     => true,
+				'open_world'  => true,
 			),
 			'wpss/accept-order-cancellation'   => array(
 				'label'       => __( 'Agree to cancel an order', 'wp-sell-services' ),
-				'description' => __( 'Agree to the cancellation the other side asked for.', 'wp-sell-services' ),
+				'description' => __( 'Agree to a cancellation the buyer or the vendor asked for. The buyer is refunded when the payment method allows that. This cannot be undone.', 'wp-sell-services' ),
 				'route'       => 'POST orders/{order_id}/accept-cancellation',
-				'who'         => 'member',
 				'kind'        => 'destructive',
+				'confirm'     => true,
+				'open_world'  => true,
 			),
 			'wpss/decline-order-cancellation'  => array(
 				'label'       => __( 'Decline a cancellation', 'wp-sell-services' ),
-				'description' => __( 'Refuse the cancellation the other side asked for. When the buyer declines, work continues; when the vendor declines, a dispute opens for the site owner to decide.', 'wp-sell-services' ),
+				'description' => __( 'Refuse a cancellation the vendor asked for, so the work goes on. One the buyer asked for is answered by the vendor.', 'wp-sell-services' ),
 				'route'       => 'POST orders/{order_id}/reject-cancellation',
-				'input'       => array( 'reason' => $text( __( 'Why you are declining. When the vendor declines, this becomes the dispute description.', 'wp-sell-services' ) ) ),
+				'input'       => array( 'reason' => $text( __( 'Why it is declined.', 'wp-sell-services' ) ) ),
 				'required'    => array( 'reason' ),
-				'who'         => 'member',
 				'kind'        => 'write',
 			),
 			'wpss/get-order-requirements'      => array(
 				'label'       => __( 'Get order requirements', 'wp-sell-services' ),
-				'description' => __( 'The questions the vendor needs answered, and any answers given.', 'wp-sell-services' ),
+				'description' => __( 'The questions the vendor needs answered on an order, and any answers given.', 'wp-sell-services' ),
 				'route'       => 'GET orders/{order_id}/requirements',
-				'who'         => 'member',
+				'output'      => 'template:array submitted:array attachments:array status:string? submitted_at:string?',
 				'kind'        => 'read',
 			),
 			'wpss/submit-order-requirements'   => array(
 				'label'       => __( 'Submit order requirements', 'wp-sell-services' ),
-				'description' => __( 'Buyer: answer the vendor\'s questions so the work can start.', 'wp-sell-services' ),
+				'description' => __( 'Answer the vendor\'s questions for the buyer, so the work can start.', 'wp-sell-services' ),
 				'route'       => 'POST orders/{order_id}/requirements',
 				'input'       => array(
 					'requirements' => array(
@@ -327,118 +423,26 @@ class AbilitiesRegistrar {
 					),
 				),
 				'required'    => array( 'requirements' ),
-				'who'         => 'member',
-				'kind'        => 'write',
-			),
-			'wpss/open-dispute'                => array(
-				'label'       => __( 'Open a dispute', 'wp-sell-services' ),
-				'description' => __( 'Ask the site to step in on an order.', 'wp-sell-services' ),
-				'route'       => 'POST orders/{order_id}/dispute',
-				'input'       => array(
-					'reason'      => $text( __( 'Short reason.', 'wp-sell-services' ) ),
-					'description' => $text( __( 'What happened', 'wp-sell-services' ) ),
-				),
-				'required'    => array( 'reason', 'description' ),
-				'who'         => 'member',
 				'kind'        => 'write',
 			),
 			'wpss/list-extensions'             => array(
 				'label'       => __( 'List extension requests', 'wp-sell-services' ),
 				'description' => __( 'Extra time and money the vendor asked for on an order, and what is due.', 'wp-sell-services' ),
 				'route'       => 'GET orders/{order_id}/extensions',
-				'who'         => 'member',
 				'kind'        => 'read',
 				'list'        => true,
-			),
-			'wpss/request-extension'           => array(
-				'label'       => __( 'Ask for an extension', 'wp-sell-services' ),
-				'description' => __( 'Vendor: ask the buyer for more days and an extra amount. The buyer pays it themselves.', 'wp-sell-services' ),
-				'route'       => 'POST orders/{order_id}/extensions',
-				'input'       => array(
-					'amount'     => array(
-						'type'    => 'number',
-						'minimum' => 0,
-					),
-					'extra_days' => array(
-						'type'    => 'integer',
-						'minimum' => 1,
-					),
-					'reason'     => $text( __( 'Why more is needed.', 'wp-sell-services' ) ),
-				),
-				'required'    => array( 'amount', 'extra_days', 'reason' ),
-				'who'         => 'member',
-				'kind'        => 'write',
-			),
-			'wpss/decline-extension'           => array(
-				'label'       => __( 'Decline an extension', 'wp-sell-services' ),
-				'description' => __( 'Buyer: refuse an extension request.', 'wp-sell-services' ),
-				'route'       => 'POST extensions/{extension_id}/decline',
-				'input'       => array( 'note' => $text( __( 'Optional note to the vendor.', 'wp-sell-services' ) ) ),
-				'who'         => 'member',
-				'kind'        => 'write',
 			),
 			'wpss/list-milestones'             => array(
 				'label'       => __( 'List milestones', 'wp-sell-services' ),
 				'description' => __( 'The milestones of an order, with what is paid and what is due.', 'wp-sell-services' ),
 				'route'       => 'GET orders/{order_id}/milestones',
-				'who'         => 'member',
+				'output'      => 'order_id:integer milestones:array count:integer',
 				'kind'        => 'read',
-			),
-			'wpss/propose-milestone'           => array(
-				'label'       => __( 'Propose a milestone', 'wp-sell-services' ),
-				'description' => __( 'Vendor: propose a milestone. The buyer pays it themselves.', 'wp-sell-services' ),
-				'route'       => 'POST orders/{order_id}/milestones',
-				'input'       => array(
-					'title'        => $text( __( 'Milestone title.', 'wp-sell-services' ) ),
-					'description'  => $text( __( 'What it covers.', 'wp-sell-services' ) ),
-					'amount'       => array(
-						'type'    => 'number',
-						'minimum' => 0,
-					),
-					'days'         => array(
-						'type'    => 'integer',
-						'minimum' => 1,
-					),
-					'deliverables' => $text( __( 'What will be delivered.', 'wp-sell-services' ) ),
-				),
-				'required'    => array( 'title', 'amount' ),
-				'who'         => 'member',
-				'kind'        => 'write',
-			),
-			'wpss/submit-milestone'            => array(
-				'label'       => __( 'Submit a milestone', 'wp-sell-services' ),
-				'description' => __( 'Vendor: hand in the work for a milestone.', 'wp-sell-services' ),
-				'route'       => 'POST milestones/{milestone_id}/submit',
-				'input'       => array( 'note' => $text( __( 'Note to the buyer.', 'wp-sell-services' ) ) ),
-				'who'         => 'member',
-				'kind'        => 'write',
-			),
-			'wpss/approve-milestone'           => array(
-				'label'       => __( 'Approve a milestone', 'wp-sell-services' ),
-				'description' => __( 'Buyer: accept the work handed in for a milestone.', 'wp-sell-services' ),
-				'route'       => 'POST milestones/{milestone_id}/approve',
-				'who'         => 'member',
-				'kind'        => 'write',
-			),
-			'wpss/request-milestone-revision'  => array(
-				'label'       => __( 'Ask for a milestone revision', 'wp-sell-services' ),
-				'description' => __( 'Buyer: send a milestone back with what to change.', 'wp-sell-services' ),
-				'route'       => 'POST milestones/{milestone_id}/request-revision',
-				'input'       => array( 'reason' => $text( __( 'What to change.', 'wp-sell-services' ) ) ),
-				'who'         => 'member',
-				'kind'        => 'write',
-			),
-			'wpss/decline-milestone'           => array(
-				'label'       => __( 'Decline a milestone', 'wp-sell-services' ),
-				'description' => __( 'Buyer: turn down a proposed milestone.', 'wp-sell-services' ),
-				'route'       => 'POST milestones/{milestone_id}/decline',
-				'who'         => 'member',
-				'kind'        => 'destructive',
 			),
 			// Disputes.
 			'wpss/list-disputes'               => array(
 				'label'       => __( 'List disputes', 'wp-sell-services' ),
-				'description' => __( 'Disputes on your orders.', 'wp-sell-services' ),
+				'description' => __( 'Disputes on the marketplace, newest first.', 'wp-sell-services' ),
 				'route'       => 'GET disputes',
 				'input'       => array(
 					'status' => array(
@@ -446,32 +450,31 @@ class AbilitiesRegistrar {
 						'enum' => array( 'open', 'pending_review', 'escalated', 'resolved', 'closed' ),
 					),
 				) + $page,
-				'who'         => 'member',
+				'output'      => self::DISPUTE,
 				'kind'        => 'read',
 			),
 			'wpss/get-dispute'                 => array(
 				'label'       => __( 'Get a dispute', 'wp-sell-services' ),
 				'description' => __( 'One dispute and where it stands.', 'wp-sell-services' ),
 				'route'       => 'GET disputes/{dispute_id}',
-				'who'         => 'member',
+				'output'      => self::DISPUTE,
 				'kind'        => 'read',
 			),
 			'wpss/respond-to-dispute'          => array(
 				'label'       => __( 'Respond to a dispute', 'wp-sell-services' ),
-				'description' => __( 'Add your side to a dispute.', 'wp-sell-services' ),
+				'description' => __( 'Add a response to a dispute, as the site owner. Deciding a dispute moves money, so that is done on its admin screen.', 'wp-sell-services' ),
 				'route'       => 'POST disputes/{dispute_id}/respond',
 				'input'       => array( 'response' => $text( __( 'Your response.', 'wp-sell-services' ) ) ),
 				'required'    => array( 'response' ),
-				'who'         => 'member',
 				'kind'        => 'write',
 			),
 			'wpss/cancel-dispute'              => array(
 				'label'       => __( 'Withdraw a dispute', 'wp-sell-services' ),
-				'description' => __( 'Withdraw a dispute you opened.', 'wp-sell-services' ),
+				'description' => __( 'Withdraw a dispute for the member who opened it. This cannot be undone.', 'wp-sell-services' ),
 				'route'       => 'POST disputes/{dispute_id}/cancel',
 				'input'       => array( 'reason' => $text( __( 'Why it is withdrawn.', 'wp-sell-services' ) ) ),
-				'who'         => 'member',
-				'kind'        => 'write',
+				'kind'        => 'destructive',
+				'confirm'     => true,
 			),
 			// Buyer requests and proposals.
 			'wpss/list-buyer-requests'         => array(
@@ -484,209 +487,110 @@ class AbilitiesRegistrar {
 					'budget_min' => array( 'type' => 'number' ),
 					'budget_max' => array( 'type' => 'number' ),
 				) + $page,
-				'who'         => 'member',
-				'kind'        => 'read',
-			),
-			'wpss/list-my-buyer-requests'      => array(
-				'label'       => __( 'List my buyer requests', 'wp-sell-services' ),
-				'description' => __( 'The jobs you have posted.', 'wp-sell-services' ),
-				'route'       => 'GET buyer-requests/mine',
-				'input'       => $page,
-				'who'         => 'member',
+				'output'      => self::REQUEST,
 				'kind'        => 'read',
 			),
 			'wpss/get-buyer-request'           => array(
 				'label'       => __( 'Get a buyer request', 'wp-sell-services' ),
-				'description' => __( 'One posted job.', 'wp-sell-services' ),
+				'description' => __( 'One job a buyer posted.', 'wp-sell-services' ),
 				'route'       => 'GET buyer-requests/{request_id}',
-				'who'         => 'member',
+				'output'      => self::REQUEST,
 				'kind'        => 'read',
 			),
 			'wpss/close-buyer-request'         => array(
 				'label'       => __( 'Close a buyer request', 'wp-sell-services' ),
-				'description' => __( 'Stop taking proposals on a job you posted.', 'wp-sell-services' ),
+				'description' => __( 'Stop taking proposals on a job a buyer posted.', 'wp-sell-services' ),
 				'route'       => 'PUT buyer-requests/{request_id}',
 				'fixed'       => array( 'status' => 'closed' ),
-				'who'         => 'member',
 				'kind'        => 'write',
 				'idempotent'  => true,
 			),
 			'wpss/list-request-proposals'      => array(
 				'label'       => __( 'List proposals on a request', 'wp-sell-services' ),
-				'description' => __( 'Proposals vendors sent for a job you posted.', 'wp-sell-services' ),
+				'description' => __( 'Proposals vendors sent for a job.', 'wp-sell-services' ),
 				'route'       => 'GET buyer-requests/{request_id}/proposals',
 				'input'       => $page,
-				'who'         => 'member',
+				'output'      => 'id:integer vendor:object cover_letter:string? price:number currency:string delivery_days:integer? contract_type:string? status:string created_at:string?',
 				'kind'        => 'read',
 			),
-			'wpss/accept-proposal'             => array(
-				'label'       => __( 'Accept a proposal', 'wp-sell-services' ),
-				'description' => __( 'Buyer: accept a proposal. It creates the order; you pay it yourself.', 'wp-sell-services' ),
-				'route'       => 'POST buyer-requests/{request_id}/proposals/{proposal_id}/accept',
-				'who'         => 'member',
-				'kind'        => 'write',
-			),
-			'wpss/reject-proposal'             => array(
-				'label'       => __( 'Reject a proposal', 'wp-sell-services' ),
-				'description' => __( 'Buyer: turn down a proposal.', 'wp-sell-services' ),
-				'route'       => 'POST buyer-requests/{request_id}/proposals/{proposal_id}/reject',
-				'input'       => array( 'reason' => $text( __( 'Optional reason for the vendor.', 'wp-sell-services' ) ) ),
-				'who'         => 'member',
-				'kind'        => 'write',
-			),
-			'wpss/list-my-proposals'           => array(
-				'label'       => __( 'List my proposals', 'wp-sell-services' ),
-				'description' => __( 'Vendor: the proposals you have sent.', 'wp-sell-services' ),
-				'route'       => 'GET proposals',
-				'input'       => array(
-					'status' => array(
-						'type' => 'string',
-						'enum' => array( 'pending', 'accepted', 'rejected', 'withdrawn' ),
-					),
-				) + $page,
-				'who'         => 'member',
+			// Vendors and payouts.
+			'wpss/list-vendors'                => array(
+				'label'       => __( 'List vendors', 'wp-sell-services' ),
+				'description' => __( 'Vendors on the marketplace, with their rating and completed orders.', 'wp-sell-services' ),
+				'route'       => 'GET vendors',
+				'input'       => array( 'search' => $text( __( 'Words to search for.', 'wp-sell-services' ) ) ) + $page,
+				'output'      => self::VENDOR,
 				'kind'        => 'read',
 			),
-			// Messages.
-			'wpss/list-conversations'          => array(
-				'label'       => __( 'List conversations', 'wp-sell-services' ),
-				'description' => __( 'Your conversations with buyers and vendors.', 'wp-sell-services' ),
-				'route'       => 'GET conversations',
+			'wpss/get-vendor'                  => array(
+				'label'       => __( 'Get a vendor', 'wp-sell-services' ),
+				'description' => __( 'One vendor: profile, rating and completed orders.', 'wp-sell-services' ),
+				'route'       => 'GET vendors/{vendor_id}',
+				'output'      => self::VENDOR,
+				'kind'        => 'read',
+			),
+			'wpss/list-payout-balances'        => array(
+				'label'       => __( 'List vendor balances', 'wp-sell-services' ),
+				'description' => __( 'What the marketplace owes each vendor: ready to pay, on hold and already paid. Paying a vendor is done on its admin screen.', 'wp-sell-services' ),
+				'route'       => 'GET withdrawals/balances',
+				'hide'        => array( 'details' ), // Bank and PayPal details.
 				'input'       => $page,
-				'who'         => 'member',
-				'kind'        => 'read',
-			),
-			'wpss/list-conversation-messages'  => array(
-				'label'       => __( 'Read a conversation', 'wp-sell-services' ),
-				'description' => __( 'The messages in one conversation.', 'wp-sell-services' ),
-				'route'       => 'GET conversations/{conversation_id}/messages',
-				'input'       => $page,
-				'who'         => 'member',
-				'kind'        => 'read',
-			),
-			'wpss/reply-to-conversation'       => array(
-				'label'       => __( 'Reply in a conversation', 'wp-sell-services' ),
-				'description' => __( 'Send a message in a conversation.', 'wp-sell-services' ),
-				'route'       => 'POST conversations/{conversation_id}/messages',
-				'input'       => array( 'content' => $text( __( 'The message.', 'wp-sell-services' ) ) ),
-				'required'    => array( 'content' ),
-				'who'         => 'member',
-				'kind'        => 'write',
-			),
-			// Notifications.
-			'wpss/mark-notification-read'      => array(
-				'label'       => __( 'Mark a notification read', 'wp-sell-services' ),
-				'description' => __( 'Mark one notification as read.', 'wp-sell-services' ),
-				'route'       => 'POST notifications/{notification_id}/read',
-				'who'         => 'member',
-				'kind'        => 'write',
-				'idempotent'  => true,
-			),
-			'wpss/mark-all-notifications-read' => array(
-				'label'       => __( 'Mark all notifications read', 'wp-sell-services' ),
-				'description' => __( 'Mark every notification as read.', 'wp-sell-services' ),
-				'route'       => 'POST notifications/read-all',
-				'who'         => 'member',
-				'kind'        => 'write',
-				'idempotent'  => true,
-			),
-			// Vendor.
-			'wpss/list-earnings-history'       => array(
-				'label'       => __( 'List earnings history', 'wp-sell-services' ),
-				'description' => __( 'Vendor: earnings over time.', 'wp-sell-services' ),
-				'route'       => 'GET earnings/history',
-				'input'       => array(
-					'period' => array(
-						'type' => 'string',
-						'enum' => array( 'day', 'week', 'month', 'year' ),
-					),
-				) + $page,
-				'who'         => 'member',
+				'output'      => 'vendor_id:integer vendor_name:string? available:number on_hold:number requested:number paid:number payout_method:string? currency:string',
 				'kind'        => 'read',
 			),
 			'wpss/list-withdrawals'            => array(
 				'label'       => __( 'List withdrawals', 'wp-sell-services' ),
-				'description' => __( 'Vendor: your withdrawal requests and where each stands.', 'wp-sell-services' ),
+				'description' => __( 'Withdrawal requests of every vendor, and where each stands. Paying one is done on its admin screen.', 'wp-sell-services' ),
 				'route'       => 'GET withdrawals',
+				'hide'        => array( 'details' ), // Bank and PayPal details.
 				'input'       => array(
 					'status' => array(
 						'type' => 'string',
 						'enum' => array( 'pending', 'approved', 'completed', 'rejected', 'cancelled' ),
 					),
 				) + $page,
-				'who'         => 'member',
+				'output'      => 'id:integer vendor_id:integer vendor_name:string? amount:number currency:string method:string? status:string notes:string? processed_at:string? created_at:string?',
 				'kind'        => 'read',
 			),
-			'wpss/get-vendor-profile'          => array(
-				'label'       => __( 'Get my vendor profile', 'wp-sell-services' ),
-				'description' => __( 'Vendor: your public profile and settings.', 'wp-sell-services' ),
-				'route'       => 'GET vendors/me',
-				'who'         => 'member',
-				'kind'        => 'read',
-			),
-			'wpss/get-seller-level'            => array(
-				'label'       => __( 'Get my seller level', 'wp-sell-services' ),
-				'description' => __( 'Vendor: your level and progress to the next one.', 'wp-sell-services' ),
-				'route'       => 'GET vendors/me/level',
-				'who'         => 'member',
-				'kind'        => 'read',
-			),
-			'wpss/set-vacation-mode'           => array(
-				'label'       => __( 'Set vacation mode', 'wp-sell-services' ),
-				'description' => __( 'Vendor: stop or resume taking new orders.', 'wp-sell-services' ),
-				'route'       => 'POST vendors/me/vacation',
-				'input'       => array(
-					'enabled'     => array( 'type' => 'boolean' ),
-					'message'     => $text( __( 'Shown to buyers while away.', 'wp-sell-services' ) ),
-					'return_date' => $text( __( 'Date you are back, YYYY-MM-DD.', 'wp-sell-services' ) ),
-				),
-				'required'    => array( 'enabled' ),
-				'who'         => 'member',
-				'kind'        => 'write',
-				'idempotent'  => true,
-			),
-			// Site owner.
+			// Moderation and tax.
 			'wpss/list-pending-services'       => array(
 				'label'       => __( 'List services awaiting review', 'wp-sell-services' ),
-				'description' => __( 'Admin: services waiting for approval.', 'wp-sell-services' ),
+				'description' => __( 'Services waiting for approval.', 'wp-sell-services' ),
 				'route'       => 'GET moderation/pending',
 				'input'       => $page,
-				'who'         => 'admin',
 				'kind'        => 'read',
 			),
 			'wpss/approve-service'             => array(
 				'label'       => __( 'Approve a service', 'wp-sell-services' ),
-				'description' => __( 'Admin: publish a service waiting for approval.', 'wp-sell-services' ),
+				'description' => __( 'Publish a service waiting for approval. Its vendor is told.', 'wp-sell-services' ),
 				'route'       => 'POST moderation/{service_id}/approve',
 				'input'       => array( 'notes' => $text( __( 'Optional note to the vendor.', 'wp-sell-services' ) ) ),
-				'who'         => 'admin',
 				'kind'        => 'write',
 			),
 			'wpss/reject-service'              => array(
 				'label'       => __( 'Reject a service', 'wp-sell-services' ),
-				'description' => __( 'Admin: send a service back to its vendor with the reason.', 'wp-sell-services' ),
+				'description' => __( 'Send a service back to its vendor with the reason.', 'wp-sell-services' ),
 				'route'       => 'POST moderation/{service_id}/reject',
 				'input'       => array( 'reason' => $text( __( 'What the vendor must change.', 'wp-sell-services' ) ) ),
 				'required'    => array( 'reason' ),
-				'who'         => 'admin',
 				'kind'        => 'write',
 			),
 			'wpss/get-tax-report'              => array(
 				'label'       => __( 'Get the tax report', 'wp-sell-services' ),
-				'description' => __( 'Admin: tax collected between two dates.', 'wp-sell-services' ),
+				'description' => __( 'Tax collected between two dates.', 'wp-sell-services' ),
 				'route'       => 'GET orders/tax-report',
 				'input'       => array(
 					'first' => $text( __( 'First day, YYYY-MM-DD.', 'wp-sell-services' ) ),
 					'last'  => $text( __( 'Last day, YYYY-MM-DD.', 'wp-sell-services' ) ),
 				),
 				'required'    => array( 'first', 'last' ),
-				'who'         => 'admin',
+				'output'      => 'first:string last:string currencies:array',
 				'kind'        => 'read',
 			),
-			// Catalog, messages, money, requests, reviews, notifications, favorites.
+			// Catalog.
 			'wpss/browse-services'             => array(
 				'label'       => __( 'Browse services', 'wp-sell-services' ),
-				'description' => __( 'Search and browse services by category, price, rating, and delivery time.', 'wp-sell-services' ),
+				'description' => __( 'Search published services by category, price and rating.', 'wp-sell-services' ),
 				'route'       => 'GET services',
 				'input'       => array(
 					'search'    => $text( __( 'Search term to filter services.', 'wp-sell-services' ) ),
@@ -720,22 +624,22 @@ class AbilitiesRegistrar {
 						'order'   => 'price_low' === $sort ? 'ASC' : 'DESC',
 					);
 				},
-				'who'         => 'public',
+				'output'      => self::SERVICE,
 				'kind'        => 'read',
 			),
 			'wpss/view-service'                => array(
 				'label'       => __( 'View service', 'wp-sell-services' ),
-				'description' => __( 'Get detailed service information including packages, reviews, and vendor profile.', 'wp-sell-services' ),
+				'description' => __( 'One service with its packages, extras, questions and vendor.', 'wp-sell-services' ),
 				'route'       => 'GET services/{id}',
 				'input'       => array(
 					'id' => array( 'description' => __( 'The service ID to retrieve.', 'wp-sell-services' ) ),
 				),
-				'who'         => 'public',
+				'output'      => self::SERVICE,
 				'kind'        => 'read',
 			),
 			'wpss/create-service'              => array(
 				'label'       => __( 'Create service', 'wp-sell-services' ),
-				'description' => __( 'Create a new service listing with packages, pricing, and delivery time. Requires vendor role.', 'wp-sell-services' ),
+				'description' => __( 'Create a service with its packages, prices and delivery times, in the site owner\'s name.', 'wp-sell-services' ),
 				'route'       => 'POST services',
 				'input'       => array(
 					'title'       => $text( __( 'Service title', 'wp-sell-services' ) ),
@@ -781,168 +685,7 @@ class AbilitiesRegistrar {
 					}
 					return $input;
 				},
-				'who'         => 'member',
-				'can'         => static fn(): bool => current_user_can( 'wpss_manage_services' ),
 				'kind'        => 'write',
-			),
-			'wpss/send-message'                => array(
-				'label'       => __( 'Send message', 'wp-sell-services' ),
-				'description' => __( 'Send a message in an order conversation.', 'wp-sell-services' ),
-				'route'       => 'POST orders/{order_id}/messages',
-				'input'       => array(
-					'order_id' => array( 'description' => __( 'The order ID to send a message in.', 'wp-sell-services' ) ),
-					'message'  => $text( __( 'The message content.', 'wp-sell-services' ) ),
-				),
-				'required'    => array( 'message' ),
-				'who'         => 'member',
-				'kind'        => 'write',
-			),
-			'wpss/view-earnings'               => array(
-				'label'       => __( 'View earnings', 'wp-sell-services' ),
-				'description' => __( 'Check earnings summary, available balance, and withdrawal history. Requires vendor role.', 'wp-sell-services' ),
-				'route'       => 'GET earnings/summary',
-				'who'         => 'member',
-				'can'         => static fn(): bool => current_user_can( 'wpss_manage_services' ) || wpss_suspended_vendor_money_access(),
-				'kind'        => 'read',
-			),
-			'wpss/request-withdrawal'          => array(
-				'label'       => __( 'Request withdrawal', 'wp-sell-services' ),
-				'description' => __( 'Request a withdrawal of available earnings. Requires vendor role.', 'wp-sell-services' ),
-				'route'       => 'POST withdrawals',
-				'input'       => array(
-					'amount' => array(
-						'type'        => 'number',
-						'description' => __( 'Amount to withdraw.', 'wp-sell-services' ),
-						'minimum'     => 0.01,
-					),
-					'method' => $text( __( 'Preferred withdrawal method.', 'wp-sell-services' ) ),
-				),
-				'required'    => array( 'amount', 'method' ),
-				'who'         => 'member',
-				'can'         => static fn(): bool => current_user_can( 'wpss_manage_services' ) || wpss_suspended_vendor_money_access(),
-				'kind'        => 'write',
-			),
-			'wpss/post-buyer-request'          => array(
-				'label'       => __( 'Post buyer request', 'wp-sell-services' ),
-				'description' => __( 'Post a buyer request for vendors to bid on with proposals.', 'wp-sell-services' ),
-				'route'       => 'POST buyer-requests',
-				'input'       => array(
-					'title'       => $text( __( 'Request title', 'wp-sell-services' ) ),
-					'description' => $text( __( 'Detailed description of what you need.', 'wp-sell-services' ) ),
-					'budget'      => array(
-						'type'        => 'number',
-						'description' => __( 'Maximum budget', 'wp-sell-services' ),
-					),
-					'category'    => array(
-						'type'        => 'integer',
-						'description' => __( 'Service category ID.', 'wp-sell-services' ),
-					),
-					'deadline'    => array(
-						'type'        => 'string',
-						'format'      => 'date',
-						'description' => __( 'Desired completion date (YYYY-MM-DD).', 'wp-sell-services' ),
-					),
-				),
-				'required'    => array( 'title', 'description', 'budget' ),
-				// The route takes a budget range; the ability's single budget is a fixed price.
-				'map'         => static function ( array $input ): array {
-					if ( isset( $input['budget'] ) ) {
-						$input['budget_min'] = (float) $input['budget'];
-						$input['budget_max'] = (float) $input['budget'];
-						unset( $input['budget'] );
-					}
-					return $input;
-				},
-				'who'         => 'member',
-				'kind'        => 'write',
-			),
-			'wpss/submit-proposal'             => array(
-				'label'       => __( 'Submit proposal', 'wp-sell-services' ),
-				'description' => __( 'Submit a proposal for a buyer request. Requires vendor role.', 'wp-sell-services' ),
-				'route'       => 'POST buyer-requests/{request_id}/proposals',
-				'input'       => array(
-					'request_id'    => array( 'description' => __( 'The buyer request ID to submit a proposal for.', 'wp-sell-services' ) ),
-					'price'         => array(
-						'type'        => 'number',
-						'description' => __( 'Proposed price', 'wp-sell-services' ),
-					),
-					'delivery_days' => array(
-						'type'        => 'integer',
-						'description' => __( 'Proposed delivery time in days.', 'wp-sell-services' ),
-					),
-					'cover_letter'  => $text( __( 'Cover letter explaining your proposal.', 'wp-sell-services' ) ),
-				),
-				'required'    => array( 'price', 'delivery_days', 'cover_letter' ),
-				'who'         => 'member',
-				'can'         => static fn(): bool => current_user_can( 'wpss_respond_to_requests' ),
-				'kind'        => 'write',
-			),
-			'wpss/leave-review'                => array(
-				'label'       => __( 'Leave review', 'wp-sell-services' ),
-				'description' => __( 'Leave a review for a completed order.', 'wp-sell-services' ),
-				'route'       => 'POST orders/{order_id}/review',
-				'input'       => array(
-					'order_id' => array( 'description' => __( 'The completed order ID to review.', 'wp-sell-services' ) ),
-					'rating'   => array(
-						'type'        => 'integer',
-						'description' => __( 'Rating from 1 to 5.', 'wp-sell-services' ),
-						'minimum'     => 1,
-						'maximum'     => 5,
-					),
-					'comment'  => $text( __( 'Review comment text.', 'wp-sell-services' ) ),
-				),
-				'required'    => array( 'rating', 'comment' ),
-				// The route names the text review.
-				'map'         => static function ( array $input ): array {
-					$input['review'] = $input['comment'] ?? '';
-					unset( $input['comment'] );
-					return $input;
-				},
-				'who'         => 'member',
-				'kind'        => 'write',
-			),
-			'wpss/view-notifications'          => array(
-				'label'       => __( 'View notifications', 'wp-sell-services' ),
-				'description' => __( 'Check unread marketplace notifications.', 'wp-sell-services' ),
-				'route'       => 'GET notifications',
-				'input'       => array(
-					'unread_only' => array(
-						'type'        => 'boolean',
-						'description' => __( 'Only return unread notifications.', 'wp-sell-services' ),
-					),
-				) + $page,
-				// The route filters on is_read.
-				'map'         => static function ( array $input ): array {
-					$unread = ! empty( $input['unread_only'] );
-					unset( $input['unread_only'] );
-					return $input + ( $unread ? array( 'is_read' => false ) : array() );
-				},
-				'who'         => 'member',
-				'kind'        => 'read',
-			),
-			'wpss/list-favorites'              => array(
-				'label'       => __( 'List favorites', 'wp-sell-services' ),
-				'description' => __( 'The services you saved as favorites.', 'wp-sell-services' ),
-				'route'       => 'GET favorites',
-				'input'       => $page,
-				'who'         => 'member',
-				'kind'        => 'read',
-			),
-			'wpss/add-favorite'                => array(
-				'label'       => __( 'Add a favorite', 'wp-sell-services' ),
-				'description' => __( 'Save a service to your favorites.', 'wp-sell-services' ),
-				'route'       => 'POST favorites/{service_id}',
-				'who'         => 'member',
-				'kind'        => 'write',
-				'idempotent'  => true,
-			),
-			'wpss/remove-favorite'             => array(
-				'label'       => __( 'Remove a favorite', 'wp-sell-services' ),
-				'description' => __( 'Remove a service from your favorites.', 'wp-sell-services' ),
-				'route'       => 'DELETE favorites/{service_id}',
-				'who'         => 'member',
-				'kind'        => 'write',
-				'idempotent'  => true,
 			),
 		);
 	}

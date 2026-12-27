@@ -5828,10 +5828,11 @@
                             "type": "string",
                             "enum": [
                                 "vendor",
-                                "customer"
+                                "customer",
+                                "all"
                             ]
                         },
-                        "description": "Filter by user role (vendor or customer)."
+                        "description": "Filter by user role (vendor or customer). An administrator can ask for all orders."
                     },
                     {
                         "name": "status",

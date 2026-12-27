@@ -1471,13 +1471,58 @@
     "orders_csv": "admin_post_wpss_export_orders (Admin::export_orders_csv, manage_options, nonce wpss_export_orders); filter SQL shared via OrdersListTable::get_filter_sql()."
   },
   "abilities": {
-    "count": 58,
-    "source": "src/Core/AbilitiesRegistrar.php: route_abilities() table (47, one REST route each, meta wpss_route) plus 11 hand-written; register_route_ability()/dispatch_route() is the one dispatcher, used by Pro too",
-    "rules": "one outcome per ability, honest readonly/destructive annotations, no ability moves money (no checkout, pay, tip, refund, payout approval); wpss/manage-orders removed in 2.1.0",
+    "count": 41,
+    "category": "wpss",
+    "who": "administrators only (manage_options); members and visitors use REST and the screens (owner, 2026-12-23)",
+    "source": "src/Core/AbilitiesRegistrar.php (register(), register_route_ability(), dispatch_route(): the one dispatcher, used by Pro too), src/Core/SiteAbilities.php (describe, settings, setup, overview, demo), src/Core/AbilitySettings.php (settings catalog and writer)",
+    "rules": "one outcome per ability, honest annotations, dry_run on every change, confirm: true where it cannot be undone, no ability moves money",
+    "filters": [
+      "wpss_ability_public",
+      "wpss_ability_settings",
+      "wpss_ability_describe"
+    ],
     "tests": [
       "tests/test-abilities-reach-real-routes.php",
-      "tests/test-abilities-run-over-http.php"
+      "tests/test-abilities-run-over-http.php",
+      "tests/test-abilities-list-output.php",
+      "tests/test-ability-settings-and-setup.php",
+      "tests/test-demo-abilities.php (fresh site only)"
     ],
     "doc": "docs/website/developer-guide/abilities-api.md"
+  },
+  "shared_helpers_2_1_1": {
+    "_note": "Reuse these; do not write a second one.",
+    "money": {
+      "wpss_get_order_worth( $order )": "what an order is worth for SHOWING; a phased project is the sum of its phases. Lists use MilestoneService::get_contract_totals_for( $orders ), one query",
+      "wpss_parse_refund_amount( $raw, $order )": "the amount typed in a refund form",
+      "wpss_cancel_refund_is_waiting( $order )": "a cancellation already queued the whole refund to send by hand",
+      "wpss_check_proposed_amount()": "minimum and maximum for tips, proposals, milestones, extensions",
+      "CheckoutIntentService::price_proposed()": "checkout total of a proposed amount",
+      "EarningsService::get_summary()": "available_balance: clearance pays a debt first, then holds back",
+      "EarningsService::record_payment()": "a payout made outside the plugin"
+    },
+    "locks": {
+      "wpss_with_buyer_lock()": "one order per buyer at a time",
+      "wpss_just_ordered()": "the same order from a second tab"
+    },
+    "orders": {
+      "wpss_get_order_requirement_questions( $order )": "questions frozen on the order (meta requirement_questions)",
+      "ProposalService::terms_version()": "the terms the buyer saw"
+    },
+    "setup_and_demo": {
+      "SetupService": "setup without the wizard; the wizard and wpss/run-setup share it",
+      "DemoService": "state, seed in steps, remove; admin button, WP-CLI and abilities share it",
+      "Settings::create_page()": "make and map a plugin page"
+    },
+    "stripe_connect": {
+      "ConnectOnboardingHandler::refresh()": "read an account's state again",
+      "action wpss_stripe_split_refused": "the split was refused and the vendor is paid through the wallet"
+    },
+    "vendor_application": "templates partial vendor-application-fields.php, user meta wpss_vendor_application, GET /config vendor_application_fields",
+    "new_filters": [
+      "wbcom_demo_content",
+      "wpss_create_notification"
+    ],
+    "rest": "GET /orders role=all (administrators)"
   }
 }

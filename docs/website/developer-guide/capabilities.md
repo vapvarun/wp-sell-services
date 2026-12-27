@@ -56,10 +56,7 @@ Administrators also hold `wpss_manage_vendors`. No screen or route checks it.
 | Admin: Vendors, Withdrawals, Service Moderation, Review Moderation | `manage_options` |
 | REST: moderation routes and other admin routes | `manage_options` |
 | REST: create service | `wpss_manage_services` |
-| Ability: `wpss/create-service` | `wpss_manage_services` |
-| Ability: `wpss/view-earnings`, `wpss/request-withdrawal` | `wpss_manage_services` |
-| Ability: `wpss/submit-proposal` | `wpss_respond_to_requests` |
-| Ability: analytics overview **[PRO]** | `manage_options` |
+| Every ability (AI tools, MCP), Free and Pro | `manage_options` |
 
 **Moderation is admin-only.** Approving services, moderating reviews and
 managing vendors need `manage_options`. No plugin capability delegates these

@@ -4,7 +4,7 @@
  *
  * Core's run endpoint prepares the result against the output schema, so an ability that declared
  * 'object' sent an empty list as {}. List abilities (paged input, or 'list' => true) declare 'array'.
- * Each GET ability without an id is run over the abilities REST route as a vendor and as the admin.
+ * Each GET ability without an id is run over the abilities REST route as the admin.
  *
  * Run: wp eval-file wp-content/plugins/wp-sell-services/tests/test-abilities-list-output.php
  *
@@ -17,13 +17,12 @@ $check = static function ( string $label, bool $ok ) use ( &$fails ): void {
 	$fails += $ok ? 0 : 1;
 };
 
-$vendor = get_user_by( 'login', 'wpss_vendor_maya' );
-if ( ! $vendor || ! function_exists( 'wp_get_abilities' ) ) {
-	echo "SKIP no demo vendor or no Abilities API\n";
+if ( ! function_exists( 'wp_get_abilities' ) ) {
+	echo "SKIP no Abilities API\n";
 	return;
 }
 
-foreach ( array( (int) $vendor->ID, 1 ) as $user_id ) {
+foreach ( array( 1 ) as $user_id ) {
 	wp_set_current_user( $user_id );
 	foreach ( wp_get_abilities() as $ability ) {
 		$route = (string) ( $ability->get_meta()['wpss_route'] ?? '' );
@@ -31,11 +30,11 @@ foreach ( array( (int) $vendor->ID, 1 ) as $user_id ) {
 			continue;
 		}
 		// What the REST route itself answers decides: a list there must stay a list here.
-		$direct  = \WPSellServices\Core\AbilitiesRegistrar::dispatch_route( $route, array() );
+		$direct  = \WPSellServices\Core\AbilitiesRegistrar::dispatch_route( $route, array( 'role' => 'all' ) );
 		$is_list = is_array( $direct ) && array_is_list( $direct );
 		$response = rest_do_request( new WP_REST_Request( 'GET', '/wp-abilities/v1/abilities/' . $ability->get_name() . '/run' ) );
 		if ( $response->is_error() ) {
-			continue; // Admin-only or needs input: covered by the abilities walk, not this shape check.
+			continue; // Needs input: covered by the abilities walk, not this shape check.
 		}
 		$json  = wp_json_encode( $response->get_data() );
 		$label = $ability->get_name() . ' as user ' . $user_id;

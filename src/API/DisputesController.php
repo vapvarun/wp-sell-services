@@ -412,7 +412,8 @@ class DisputesController extends RestController {
 
 		if ( current_user_can( 'manage_options' ) ) {
 			$disputes = $this->dispute_service->get_all( $args );
-			$total    = array_sum( $this->dispute_service->count_by_status() );
+			$counts   = $this->dispute_service->count_by_status();
+			$total    = $status ? (int) ( $counts[ $status ] ?? 0 ) : array_sum( $counts );
 		} else {
 			$disputes = $this->dispute_service->get_by_user( $user_id, $args );
 			$total    = count( $disputes ); // Simplified count.

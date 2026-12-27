@@ -182,7 +182,7 @@ class EarningsController extends RestController {
 				array(
 					'methods'             => WP_REST_Server::READABLE,
 					'callback'            => array( $this, 'get_withdrawals' ),
-					'permission_callback' => array( $this, 'check_vendor_permissions' ),
+					'permission_callback' => fn( WP_REST_Request $request ) => current_user_can( 'manage_options' ) ? true : $this->check_vendor_permissions( $request ), // An administrator sees every vendor's.
 					'args'                => array(
 						'page'     => array(
 							'type'    => 'integer',

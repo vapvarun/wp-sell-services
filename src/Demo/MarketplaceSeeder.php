@@ -242,11 +242,11 @@ class MarketplaceSeeder {
 	private bool $seed_images = true;
 
 	/**
-	 * The demo service seeded as a custom quote, 0 when none was.
+	 * How far dates are stretched so the oldest order lands on the build's start date.
 	 *
-	 * @var int
+	 * @var float
 	 */
-	private int $quote_service_id = 0;
+	private float $pace = 1.0;
 
 	/**
 	 * Constructor.
@@ -265,108 +265,230 @@ class MarketplaceSeeder {
 	 *     Optional overrides.
 	 *
 	 *     @type int  $orders Minimum number of orders to create. Default 55.
-	 *     @type bool $images Whether to attach demo images. Default false.
+	 *     @type bool $images Whether to attach demo images. Default true.
 	 * }
 	 * @return array<string, int> Structured summary of what was created.
 	 */
 	public function seed( array $args = array() ): array {
-		$min_orders        = max( 50, (int) ( $args['orders'] ?? 55 ) );
-		$this->seed_images = ! isset( $args['images'] ) || (bool) $args['images'];
+		$state = $this->begin( array( 'orders' => max( 50, (int) ( $args['orders'] ?? 55 ) ) ) + $args );
 
-		$summary = array(
-			'categories'    => 0,
-			'vendors'       => 0,
-			'buyers'        => 0,
-			'services'      => 0,
-			'portfolio'     => 0,
-			'orders'        => 0,
-			'reviews'       => 0,
-			'requests'      => 0,
-			'proposals'     => 0,
-			'conversations' => 0,
-			'messages'      => 0,
-			'favorites'     => 0,
-			'withdrawals'   => 0,
-			'disputes'      => 0,
-		);
-
-		// A seeder writes demo rows, not site settings: it used to flip
-		// show_on_front/page_on_front, which silently replaced a live homepage.
-		// Suggest the model-site shape instead and leave reading settings alone.
-		$services_page_id = (int) wpss_get_page_id( 'services_page' );
-		if ( $services_page_id ) {
-			$this->log( "Homepage unchanged. To make the marketplace the front page: wp option update show_on_front page && wp option update page_on_front {$services_page_id}" );
+		while ( $state['queue'] ) {
+			$state = $this->advance( $state );
 		}
 
-		$category_ids          = $this->ensure_categories();
-		$summary['categories'] = count( $category_ids );
-		$this->log( 'Categories ready: ' . count( $category_ids ) );
-
-		$vendors            = $this->seed_vendors();
-		$summary['vendors'] = count( $vendors );
-		$this->log( 'Vendors created: ' . count( $vendors ) );
-
-		$buyers            = $this->seed_buyers();
-		$summary['buyers'] = count( $buyers );
-		$this->log( 'Buyers created: ' . count( $buyers ) );
-
-		$services            = $this->seed_services( $vendors, $category_ids );
-		$summary['services'] = count( $services ) + ( $this->quote_service_id ? 1 : 0 );
-		$this->log( 'Services created: ' . $summary['services'] );
-
-		$summary['portfolio'] = $this->seed_portfolios( $vendors, $services );
-		$this->log( 'Portfolio items created: ' . $summary['portfolio'] );
-
-		$orders            = $this->seed_orders( $services, $buyers, $min_orders );
-		$summary['orders'] = count( $orders );
-		$this->log( 'Orders created: ' . count( $orders ) );
-
-		$this->log( 'Order briefs with files: ' . $this->seed_requirements( $orders ) );
-
-		// Fund the wallet ledger from the completed orders BEFORE seeding
-		// withdrawals. The ledger is the money authority every earnings surface
-		// reads (available balance, "Total Earned", the wallet table); a real
-		// completion writes an `order_earning` credit, but seed_orders() inserts
-		// order rows directly and skips that. Without this step a demo vendor's
-		// Earnings screen showed impossible figures — $0 earned beside money
-		// withdrawn, or a phantom NEGATIVE balance once an unfunded withdrawal
-		// reserved against nothing. Returns per-vendor available balance so
-		// seed_withdrawals() can cap each request at what the vendor actually has.
-		$available = $this->seed_wallet_ledger( $orders );
-		$this->log( 'Wallet ledger funded for ' . count( $available ) . ' vendors.' );
-
-		$summary['reviews'] = $this->seed_reviews( $orders );
-		$this->log( 'Reviews created: ' . $summary['reviews'] );
-
-		$conversation_counts      = $this->seed_conversations( $orders );
-		$summary['conversations'] = $conversation_counts['conversations'];
-		$summary['messages']      = $conversation_counts['messages'];
-		$this->log( 'Conversations created: ' . $summary['conversations'] . ' (messages: ' . $summary['messages'] . ')' );
-
-		$request_counts       = $this->seed_requests_and_proposals( $buyers, $vendors, $category_ids );
-		$summary['requests']  = $request_counts['requests'];
-		$summary['proposals'] = $request_counts['proposals'];
-		$this->log( 'Buyer requests created: ' . $summary['requests'] . ' (proposals: ' . $summary['proposals'] . ')' );
-
-		$summary['favorites'] = $this->seed_favorites( $buyers, $services );
-		$this->log( 'Favorites created: ' . $summary['favorites'] );
-
-		$summary['withdrawals'] = $this->seed_withdrawals( $vendors, $available );
-		$this->log( 'Withdrawals created: ' . $summary['withdrawals'] );
-
-		$summary['disputes'] = $this->seed_disputes( $orders );
-		$this->log( 'Disputes opened: ' . $summary['disputes'] );
-
-		$this->refresh_vendor_stats( $vendors, $orders );
-
-		// Rows went in with $wpdb->insert, which fires no status hook, so the
-		// "N orders" figure was never written (Basecamp 10350812405).
-		foreach ( $services as $service ) {
-			wpss_sync_service_order_count( (int) $service['id'] );
-		}
-
-		return $summary;
+		return $state['summary'];
 	}
+
+	/**
+	 * A new build: what to make, and the steps still to run. Plain data, so it can wait between requests.
+	 *
+	 * @since 2.1.1
+	 *
+	 * @param array<string, mixed> $args As seed(), plus `services` (default 12), `requests` (default 6),
+	 *                                   `people` (user ids to use instead of demo accounts), `start` (timestamp of
+	 *                                   the oldest order) and `profile` (business, audience, tone, language).
+	 * @return array<string, mixed>
+	 */
+	public function begin( array $args ): array {
+		return array(
+			'args'       => $args + array(
+				'orders'   => 55,
+				'services' => 12,
+				'requests' => 6,
+				'images'   => true,
+				'people'   => array(),
+				'start'    => 0,
+				'profile'  => array(),
+			),
+			'queue'      => array( 'members' ),
+			'categories' => array(),
+			'vendors'    => array(),
+			'buyers'     => array(),
+			'services'   => array(),
+			'orders'     => array(),
+			'made'       => array(),
+			'summary'    => array_fill_keys( array( 'categories', 'vendors', 'buyers', 'services', 'portfolio', 'orders', 'reviews', 'requests', 'proposals', 'conversations', 'messages', 'favorites', 'withdrawals', 'disputes' ), 0 ),
+		);
+	}
+
+	/**
+	 * Run the next step of a build. Each is short enough for one web request.
+	 *
+	 * @since 2.1.1
+	 *
+	 * @param array<string, mixed> $state From begin() or the last advance().
+	 * @return array<string, mixed> The state after it; `made` holds the ids this step created.
+	 */
+	public function advance( array $state ): array {
+		list( $step, $at ) = explode( ':', array_shift( $state['queue'] ) . ':0' );
+
+		$args              = $state['args'];
+		$at                = (int) $at;
+		$sum               = &$state['summary'];
+		$state['made']     = array();
+		$this->seed_images = (bool) $args['images'];
+		// Orders go back three days each: the oldest lands on the start date.
+		$this->pace = $args['start'] ? max( 0, time() - (int) $args['start'] ) / DAY_IN_SECONDS / max( 1, ( $args['orders'] - 1 ) * 3 + 1 ) : 1.0;
+
+		switch ( $step ) {
+			case 'members':
+				$state['categories'] = $this->ensure_categories();
+				$sum['categories']   = count( $state['categories'] );
+				$this->log( 'Categories ready: ' . $sum['categories'] );
+
+				list( $sellers, $buyers ) = $this->cast( $args['people'] );
+				$state['vendors']         = $sellers ? $sellers : $this->seed_vendors();
+				$state['buyers']          = $buyers ? $buyers : $this->seed_buyers();
+				$sum['vendors']           = count( $state['vendors'] );
+				$sum['buyers']            = count( $state['buyers'] );
+				$state['made']            = array_filter(
+					array(
+						'vendors' => $sellers ? array() : array_column( $state['vendors'], 'user_id' ),
+						'buyers'  => $buyers ? array() : $state['buyers'],
+					)
+				);
+				$this->log( 'Vendors ready: ' . $sum['vendors'] . ', buyers ready: ' . $sum['buyers'] );
+
+				$each           = $sum['vendors'] ? (int) ceil( $args['services'] / $sum['vendors'] ) : 0;
+				$state['queue'] = array( 'orders', 'briefs', 'money', 'conversations', 'requests', 'finish' );
+				for ( $i = $sum['vendors'] - 1; $i >= 0; $i-- ) {
+					if ( $i * $each < $args['services'] ) {
+						array_unshift( $state['queue'], 'services:' . $i, 'portfolio:' . $i );
+					}
+				}
+				break;
+
+			case 'services':
+				$each  = (int) ceil( $args['services'] / count( $state['vendors'] ) );
+				$added = $this->seed_services( $state['vendors'][ $at ], $at, $at * $each, min( $each, $args['services'] - $at * $each ), $state['categories'], (array) $args['profile'] );
+
+				$state['services']         = array_merge( $state['services'], $added );
+				$sum['services']           = count( $state['services'] );
+				$state['made']['services'] = array_column( $added, 'id' );
+				break;
+
+			case 'portfolio':
+				$sum['portfolio'] += $this->seed_portfolios( array( $state['vendors'][ $at ] ), $state['services'] );
+				break;
+
+			case 'orders':
+				$this->log( 'Services created: ' . $sum['services'] . ', portfolio items: ' . $sum['portfolio'] );
+				// One service of every type, so the quote-first page and its archive filter are walked too.
+				// It leaves the list orders are seeded on: a quote service sells no package.
+				if ( count( $state['services'] ) > 1 ) {
+					wpss_set_service_type( (int) array_pop( $state['services'] )['id'], 'custom' );
+				}
+				$state['orders']         = $this->seed_orders( $state['services'], $state['buyers'], (int) $args['orders'] );
+				$sum['orders']           = count( $state['orders'] );
+				$state['made']['orders'] = array_column( $state['orders'], 'id' );
+				$this->log( 'Orders created: ' . $sum['orders'] );
+				break;
+
+			case 'briefs':
+				$this->log( 'Order briefs with files: ' . $this->seed_requirements( $state['orders'] ) );
+				break;
+
+			case 'money':
+				// The ledger first: it is what every earnings screen reads, and withdrawals are sized to it.
+				// Demo accounts only: a real member could ask to be paid money that does not exist.
+				$demo               = array_filter( $state['vendors'], static fn( array $v ): bool => empty( $v['real'] ) );
+				$ids                = array_column( $demo, 'user_id' );
+				$available          = $this->seed_wallet_ledger( array_filter( $state['orders'], static fn( array $o ): bool => in_array( $o['vendor_id'], $ids, true ) ) );
+				$sum['withdrawals'] = $this->seed_withdrawals( $demo, $available );
+				$sum['reviews']     = $this->seed_reviews( $state['orders'] );
+				$sum['disputes']    = $this->seed_disputes( $state['orders'] );
+				$this->log( 'Reviews created: ' . $sum['reviews'] . ', withdrawals: ' . $sum['withdrawals'] . ', disputes opened: ' . $sum['disputes'] );
+				break;
+
+			case 'conversations':
+				$sum = array_merge( $sum, $this->seed_conversations( $state['orders'] ) );
+				$this->log( 'Conversations created: ' . $sum['conversations'] . ' (messages: ' . $sum['messages'] . ')' );
+				break;
+
+			case 'requests':
+				$made                      = $this->seed_requests_and_proposals( $state['buyers'], $state['vendors'], $state['categories'], (int) $args['requests'], (array) $args['profile'] );
+				$sum['requests']           = $made['requests'];
+				$sum['proposals']          = $made['proposals'];
+				$state['made']['requests'] = $made['ids'];
+				$this->log( 'Buyer requests created: ' . $sum['requests'] . ' (proposals: ' . $sum['proposals'] . ')' );
+				break;
+
+			case 'finish':
+				$sum['favorites'] = $this->seed_favorites( $state['buyers'], $state['services'] );
+				$this->refresh_vendor_stats( $state['vendors'], $state['orders'] );
+				// Rows went in with $wpdb->insert, which fires no status hook, so the
+				// "N orders" figure was never written (Basecamp 10350812405).
+				foreach ( $state['services'] as $service ) {
+					wpss_sync_service_order_count( (int) $service['id'] );
+				}
+				break;
+		}
+
+		return $state;
+	}
+
+	/**
+	 * The given people as sellers and buyers. Their accounts and profiles are used as they are.
+	 *
+	 * @param int[] $people User ids.
+	 * @return array{0: array<int, array<string, mixed>>, 1: int[]} Sellers, buyers.
+	 */
+	private function cast( array $people ): array {
+		$sellers = array();
+		$buyers  = array();
+
+		foreach ( array_unique( array_map( 'intval', $people ) ) as $user_id ) {
+			$user = get_userdata( $user_id );
+			if ( ! $user ) {
+				continue;
+			}
+			if ( ! wpss_is_vendor( $user_id ) ) {
+				$buyers[] = $user_id;
+				continue;
+			}
+			$sellers[] = array(
+				'user_id'   => $user_id,
+				'real'      => true,
+				'blueprint' => array( 'name' => $user->display_name ) + $this->vendor_blueprints[ count( $sellers ) % count( $this->vendor_blueprints ) ],
+			);
+		}
+
+		return array( $sellers, $buyers );
+	}
+
+	/**
+	 * A UTC time some days ago, stretched or squeezed to the build's start date.
+	 *
+	 * @param int $days Days ago at the normal pace.
+	 * @return string
+	 */
+	private function ago( int $days ): string {
+		return gmdate( 'Y-m-d H:i:s', time() - (int) round( $days * $this->pace * DAY_IN_SECONDS ) );
+	}
+
+	/**
+	 * Demo text, which an installer or the site can rewrite for one business.
+	 *
+	 * @param array<string, string[]> $text    `services` or `requests` => titles.
+	 * @param array<string, string>   $profile business, audience, tone, language.
+	 * @return string[]
+	 */
+	private function text( array $text, array $profile ): array {
+		/**
+		 * Filter the demo's titles. Shared by every Wbcom product; the second argument says whose they are.
+		 *
+		 * @since 2.1.1
+		 *
+		 * @param array  $text    `services` or `requests` => titles.
+		 * @param string $product 'wp-sell-services'.
+		 * @param array  $profile business, audience, tone and language, as given.
+		 */
+		$new = (array) apply_filters( 'wbcom_demo_content', $text, 'wp-sell-services', $profile ); // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound -- one hook for every Wbcom product.
+		$new = array_values( array_filter( (array) ( $new[ key( $text ) ] ?? array() ), 'is_string' ) );
+
+		return $new ? $new : reset( $text );
+	}
+
 
 	/**
 	 * Ensure all default service categories exist, returning name => term_id.
@@ -470,6 +592,18 @@ class MarketplaceSeeder {
 				continue;
 			}
 
+			// An account of that name without the demo mark is a member: it is used as it is.
+			if ( ! get_user_meta( $user_id, '_wpss_demo_content', true ) ) {
+				if ( wpss_is_vendor( $user_id ) ) {
+					$vendors[] = array(
+						'user_id'   => $user_id,
+						'real'      => true,
+						'blueprint' => $blueprint,
+					);
+				}
+				continue;
+			}
+
 			// Tier-driven realistic stats.
 			$completed  = $this->tier_completed_orders( $blueprint['tier'], $index );
 			$created_at = gmdate( 'Y-m-d H:i:s', strtotime( '-' . ( 90 + $index * 45 ) . ' days' ) );
@@ -536,8 +670,13 @@ class MarketplaceSeeder {
 
 		foreach ( $this->buyer_blueprints as $blueprint ) {
 			$user_id = $this->ensure_user( $blueprint['login'], $blueprint['name'], 'subscriber' );
-			if ( $user_id ) {
-				$buyers[] = $user_id;
+			if ( ! $user_id ) {
+				continue;
+			}
+			$buyers[] = $user_id;
+			$avatar   = get_user_meta( $user_id, '_wpss_avatar_id', true ) || ! get_user_meta( $user_id, '_wpss_demo_content', true ) ? 0 : $this->sideload_image( 'wpss-buyer-' . $user_id, 400, 400, 0, $blueprint['name'] );
+			if ( $avatar ) {
+				update_user_meta( $user_id, '_wpss_avatar_id', $avatar );
 			}
 		}
 
@@ -545,17 +684,17 @@ class MarketplaceSeeder {
 	}
 
 	/**
-	 * Create services owned by the seeded vendors.
+	 * Create one vendor's services.
 	 *
-	 * @param array<int, array{user_id: int, blueprint: array<string, mixed>}> $vendors      Vendors.
-	 * @param array<string, int>                                               $category_ids Category map.
+	 * @param array{user_id: int, blueprint: array<string, mixed>} $vendor       Vendor.
+	 * @param int                                                  $v_index      Their place among the vendors.
+	 * @param int                                                  $title_index  First title to use.
+	 * @param int                                                  $count        How many.
+	 * @param array<string, int>                                   $category_ids Category map.
+	 * @param array<string, string>                                $profile      The business the demo is for.
 	 * @return array<int, array{id: int, vendor_id: int, starting_price: float, delivery_days: int, revisions: int}>
 	 */
-	private function seed_services( array $vendors, array $category_ids ): array {
-		if ( empty( $vendors ) ) {
-			return array();
-		}
-
+	private function seed_services( array $vendor, int $v_index, int $title_index, int $count, array $category_ids, array $profile = array() ): array {
 		/*
 		 * PARENTS only. $category_ids now also carries the child terms, and
 		 * rotating over all of them would file services under children at
@@ -575,110 +714,97 @@ class MarketplaceSeeder {
 			'I will optimize your store for higher conversions',
 			'I will produce social media motion graphics',
 		);
+		$titles        = $this->text( array( 'services' => $titles ), $profile );
+		$services      = array();
 
-		$services    = array();
-		$title_index = 0;
+		for ( $s = 0; $s < $count; $s++ ) { // not-money: a service count
+			$title    = $titles[ $title_index % count( $titles ) ];
+			$category = $category_keys[ ( $v_index + $s ) % count( $category_keys ) ];
+			++$title_index;
 
-		foreach ( $vendors as $v_index => $vendor ) {
-			// Each vendor gets 2 services so we comfortably exceed the 5+ vendor /
-			// multi-service target.
-			for ( $s = 0; $s < 2; $s++ ) {
-				$title    = $titles[ $title_index % count( $titles ) ];
-				$category = $category_keys[ ( $v_index + $s ) % count( $category_keys ) ];
-				++$title_index;
+			$packages = $this->build_packages( $v_index + $s );
 
-				$packages = $this->build_packages( $v_index + $s );
+			$post_id = wp_insert_post(
+				array(
+					'post_type'    => 'wpss_service',
+					'post_title'   => $title,
+					'post_content' => 'Professional, reliable delivery with clear communication and unlimited collaboration. I have shipped this work for clients across many industries and stand behind every order.',
+					'post_excerpt' => 'High-quality work, on time, every time.',
+					'post_status'  => 'draft', // Published below once the meta is in.
+					'post_author'  => $vendor['user_id'],
+				),
+				true
+			);
 
-				$post_id = wp_insert_post(
-					array(
-						'post_type'    => 'wpss_service',
-						'post_title'   => $title,
-						'post_content' => 'Professional, reliable delivery with clear communication and unlimited collaboration. I have shipped this work for clients across many industries and stand behind every order.',
-						'post_excerpt' => 'High-quality work, on time, every time.',
-						'post_status'  => 'draft', // Published below once the meta is in.
-						'post_author'  => $vendor['user_id'],
-					),
-					true
-				);
-
-				if ( is_wp_error( $post_id ) ) {
-					continue;
-				}
-
-				// The marker `wp wpss demo delete` scopes to by default.
-				update_post_meta( $post_id, '_wpss_demo_content', 1 );
-
-				if ( isset( $category_ids[ $category ] ) ) {
-					/*
-					 * Some services also land in a child term. Creating the child
-					 * terms is only half the job - the archive filter uses
-					 * hide_empty, so a child with nothing in it never renders and
-					 * the optgroup path stays untested (Basecamp 10212520711).
-					 *
-					 * The parent is kept alongside the child, which is what a
-					 * vendor picking "Logo Design" under "Graphics & Design"
-					 * actually produces.
-					 */
-					$terms = array( $category_ids[ $category ] );
-					$child = $this->pick_child_category( $category, $v_index + $s, $category_ids );
-
-					if ( $child > 0 ) {
-						$terms[] = $child;
-					}
-
-					wp_set_object_terms( $post_id, $terms, 'wpss_service_category' );
-				}
-
-				$prices    = wp_list_pluck( $packages, 'price' );
-				$delivery  = wp_list_pluck( $packages, 'delivery_days' );
-				$revisions = wp_list_pluck( $packages, 'revisions' );
-
-				update_post_meta( $post_id, '_wpss_packages', $packages );
-				update_post_meta( $post_id, '_wpss_fastest_delivery', min( $delivery ) );
-				update_post_meta( $post_id, '_wpss_delivery_days', min( $delivery ) );
-				// Both revision meta keys are kept in sync so the wizard key
-				// and the admin/REST key agree regardless of creation path.
-				update_post_meta( $post_id, '_wpss_max_revisions', max( $revisions ) );
-				update_post_meta( $post_id, '_wpss_revisions', max( $revisions ) );
-
-				if ( 0 === $s ) {
-					update_post_meta( $post_id, '_wpss_featured', 1 );
-				}
-
-				// Service gallery (landscape). First image doubles as the WP
-				// featured image so both the grid card and single-service gallery
-				// render. Stored as attachment IDs (the format Service::normalize
-				// _gallery_ids expects).
-				$gallery = array();
-				for ( $g = 0; $g < 3; $g++ ) {
-					$attachment_id = $this->sideload_image( 'wpss-service-' . $post_id . '-' . $g, 800, 600, $post_id, $title, (string) $category );
-					if ( $attachment_id ) {
-						$gallery[] = $attachment_id;
-					}
-				}
-				if ( ! empty( $gallery ) ) {
-					update_post_meta( $post_id, '_wpss_gallery', $gallery );
-					set_post_thumbnail( $post_id, $gallery[0] );
-				}
-
-				wpss_settle_service_status( (int) $post_id, 'publish' );
-
-				$services[] = array(
-					'id'             => (int) $post_id,
-					'vendor_id'      => $vendor['user_id'],
-					'starting_price' => (float) min( $prices ),
-					'delivery_days'  => (int) min( $delivery ),
-					'revisions'      => (int) max( $revisions ),
-				);
+			if ( is_wp_error( $post_id ) ) {
+				continue;
 			}
-		}
 
-		// One service of every type, so the quote-first page and its archive filter are walked too.
-		// It is left out of the list orders are seeded on: a quote service sells no package.
-		$quote = count( $services ) > 1 ? array_pop( $services ) : null;
-		if ( $quote ) {
-			$this->quote_service_id = (int) $quote['id'];
-			wpss_set_service_type( $this->quote_service_id, 'custom' );
+			// The marker `wp wpss demo delete` scopes to by default.
+			update_post_meta( $post_id, '_wpss_demo_content', 1 );
+
+			if ( isset( $category_ids[ $category ] ) ) {
+				/*
+				 * Some services also land in a child term. Creating the child
+				 * terms is only half the job - the archive filter uses
+				 * hide_empty, so a child with nothing in it never renders and
+				 * the optgroup path stays untested (Basecamp 10212520711).
+				 *
+				 * The parent is kept alongside the child, which is what a
+				 * vendor picking "Logo Design" under "Graphics & Design"
+				 * actually produces.
+				 */
+				$terms = array( $category_ids[ $category ] );
+				$child = $this->pick_child_category( $category, $v_index + $s, $category_ids );
+
+				if ( $child > 0 ) {
+					$terms[] = $child;
+				}
+
+				wp_set_object_terms( $post_id, $terms, 'wpss_service_category' );
+			}
+
+			$prices    = wp_list_pluck( $packages, 'price' );
+			$delivery  = wp_list_pluck( $packages, 'delivery_days' );
+			$revisions = wp_list_pluck( $packages, 'revisions' );
+
+			update_post_meta( $post_id, '_wpss_packages', $packages );
+			update_post_meta( $post_id, '_wpss_fastest_delivery', min( $delivery ) );
+			update_post_meta( $post_id, '_wpss_delivery_days', min( $delivery ) );
+			// Both revision meta keys are kept in sync so the wizard key
+			// and the admin/REST key agree regardless of creation path.
+			update_post_meta( $post_id, '_wpss_max_revisions', max( $revisions ) );
+			update_post_meta( $post_id, '_wpss_revisions', max( $revisions ) );
+
+			if ( 0 === $s ) {
+				update_post_meta( $post_id, '_wpss_featured', 1 );
+			}
+
+			// Service gallery (landscape). First image doubles as the WP
+			// featured image so both the grid card and single-service gallery
+			// render. Stored as attachment IDs (the format Service::normalize
+			// _gallery_ids expects).
+			$gallery = array();
+			for ( $g = 0; $g < 3; $g++ ) {
+				$attachment_id = $this->sideload_image( 'wpss-service-' . $post_id . '-' . $g, 800, 600, $post_id, $title, (string) $category );
+				if ( $attachment_id ) {
+					$gallery[] = $attachment_id;
+				}
+			}
+			if ( ! empty( $gallery ) ) {
+				update_post_meta( $post_id, '_wpss_gallery', $gallery );
+				set_post_thumbnail( $post_id, $gallery[0] );
+			}
+
+			wpss_settle_service_status( (int) $post_id, 'publish' );
+
+			$services[] = array(
+				'id'             => (int) $post_id,
+				'vendor_id'      => $vendor['user_id'],
+				'starting_price' => (float) min( $prices ),
+				'delivery_days'  => (int) min( $delivery ),
+				'revisions'      => (int) max( $revisions ),
+			);
 		}
 
 		return $services;
@@ -827,7 +953,7 @@ class MarketplaceSeeder {
 			$earnings        = $breakdown['vendor_earnings'];
 			$commission_rate = $breakdown['commission_rate'];
 
-			$created_at = gmdate( 'Y-m-d H:i:s', strtotime( '-' . ( ( $i * 3 ) + 1 ) . ' days' ) );
+			$created_at = $this->ago( ( $i * 3 ) + 1 );
 			$deadline   = gmdate( 'Y-m-d H:i:s', strtotime( $created_at . ' +' . $service['delivery_days'] . ' days' ) );
 
 			$is_paid      = ! in_array( $status, array( ServiceOrder::STATUS_PENDING_PAYMENT ), true );
@@ -985,7 +1111,7 @@ class MarketplaceSeeder {
 			}
 
 			$rating     = 4 + ( $index % 2 ); // 4 or 5.
-			$created_at = gmdate( 'Y-m-d H:i:s', strtotime( '-' . ( ( $index * 2 ) + 1 ) . ' days' ) );
+			$created_at = $this->ago( ( $index * 2 ) + 1 );
 
 			// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
 			$inserted = $wpdb->insert(
@@ -1075,15 +1201,18 @@ class MarketplaceSeeder {
 	 * @param array<int, int>                                                  $buyers       Buyer IDs.
 	 * @param array<int, array{user_id: int, blueprint: array<string, mixed>}> $vendors      Vendors.
 	 * @param array<string, int>                                               $category_ids Category map.
-	 * @return array{requests: int, proposals: int}
+	 * @param int                                                              $count        How many requests, 6 at most.
+	 * @param array<string, string>                                            $profile      The business the demo is for.
+	 * @return array{requests: int, proposals: int, ids: int[]}
 	 */
-	private function seed_requests_and_proposals( array $buyers, array $vendors, array $category_ids ): array {
+	private function seed_requests_and_proposals( array $buyers, array $vendors, array $category_ids, int $count = 6, array $profile = array() ): array {
 		global $wpdb;
 
 		if ( empty( $buyers ) || empty( $vendors ) ) {
 			return array(
 				'requests'  => 0,
 				'proposals' => 0,
+				'ids'       => array(),
 			);
 		}
 
@@ -1098,6 +1227,8 @@ class MarketplaceSeeder {
 			'Seeking a copywriter for a 5-page marketing website',
 			'Need a Figma-to-WordPress conversion for a landing page',
 		);
+		$request_titles = array_slice( $this->text( array( 'requests' => $request_titles ), $profile ), 0, max( 0, $count ) );
+		$ids            = array();
 
 		$request_count  = 0;
 		$proposal_count = 0;
@@ -1124,6 +1255,7 @@ class MarketplaceSeeder {
 
 			update_post_meta( $post_id, '_wpss_demo_content', 1 );
 			++$request_count;
+			$ids[] = (int) $post_id;
 
 			// Half the requests carry a brief file, the way a buyer attaches one,
 			// so the request page and the order it converts into are exercised
@@ -1190,6 +1322,7 @@ class MarketplaceSeeder {
 		return array(
 			'requests'  => $request_count,
 			'proposals' => $proposal_count,
+			'ids'       => $ids,
 		);
 	}
 
@@ -1214,7 +1347,8 @@ class MarketplaceSeeder {
 		foreach ( $buyers as $b_index => $buyer ) {
 			// Each buyer favorites 2-4 distinct services.
 			$count     = 2 + ( $b_index % 3 );
-			$favorites = array();
+			$favorites = \WPSellServices\Services\FavoritesService::get_ids( (int) $buyer ); // A real member keeps their own.
+			$had       = count( $favorites );
 
 			for ( $i = 0; $i < $count; $i++ ) {
 				$service_id = (int) $service_ids[ ( $b_index + $i ) % count( $service_ids ) ];
@@ -1224,7 +1358,7 @@ class MarketplaceSeeder {
 			}
 
 			update_user_meta( $buyer, \WPSellServices\Services\FavoritesService::META_KEY, $favorites );
-			$created += count( $favorites );
+			$created += count( $favorites ) - $had;
 		}
 
 		return $created;
@@ -1519,7 +1653,9 @@ class MarketplaceSeeder {
 	private function ensure_user( string $login, string $name, string $role ): int {
 		$existing = get_user_by( 'login', $login );
 		if ( $existing instanceof \WP_User ) {
-			$existing->add_role( $role );
+			if ( get_user_meta( $existing->ID, '_wpss_demo_content', true ) ) {
+				$existing->add_role( $role );
+			}
 			return (int) $existing->ID;
 		}
 

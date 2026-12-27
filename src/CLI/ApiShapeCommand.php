@@ -51,7 +51,7 @@ class ApiShapeCommand {
 	 *
 	 * ## OPTIONS
 	 *
-	 * [--user=<login-or-id>]
+	 * [--as=<login-or-id>]
 	 * : Run as this member. Defaults to the first administrator, because most
 	 * routes return nothing useful to a logged-out caller.
 	 *
@@ -75,7 +75,7 @@ class ApiShapeCommand {
 	public static function shapes( array $args, array $assoc_args ): void {
 		unset( $args );
 
-		self::authenticate( $assoc_args['user'] ?? '' );
+		self::authenticate( $assoc_args['as'] ?? '' );
 
 		$filter  = (string) ( $assoc_args['route'] ?? '' );
 		$verbose = isset( $assoc_args['verbose'] );
@@ -184,7 +184,7 @@ class ApiShapeCommand {
 		);
 
 		if ( empty( $admins ) ) {
-			WP_CLI::error( 'No administrator to run as. Pass --user.' );
+			WP_CLI::error( 'No administrator to run as. Pass --as.' );
 		}
 
 		wp_set_current_user( (int) $admins[0]->ID );

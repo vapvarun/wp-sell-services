@@ -664,6 +664,7 @@ These filters let you customize outgoing email content without modifying templat
 | `wpss_email_from_name` | `string $from_name` | `src/Services/EmailService.php:2686` |
 | `wpss_email_header_vars` | `array $template_vars, string $type` | `src/Services/EmailService.php:2662` |
 | `wpss_vendor_pending_email_content` | `string $content, object $user, string $platform_name` | `src/Services/NotificationService.php:1897` |
+| `wpss_create_notification` | `bool $notify, int $user_id, string $type` | `src/Services/NotificationService.php:81` |
 
 ```php
 // Change the "From" name on all marketplace emails

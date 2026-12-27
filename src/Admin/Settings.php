@@ -124,6 +124,19 @@ class Settings {
 	}
 
 	/**
+	 * Every settings tab, Pro's included: tab id => label.
+	 *
+	 * @since 2.1.1
+	 *
+	 * @return array<string, string>
+	 */
+	public function get_tabs(): array {
+		$this->init_tabs();
+
+		return (array) apply_filters( 'wpss_settings_tabs', $this->tabs ); // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals -- documented in init().
+	}
+
+	/**
 	 * The tabs FREE ships — the single authority for "is this a Pro tab?".
 	 *
 	 * Anything not in this list is treated as added by Pro or an extension: it
@@ -338,6 +351,25 @@ class Settings {
 			wp_send_json_error( array( 'message' => __( 'Missing required data.', 'wp-sell-services' ) ) );
 		}
 
+		$page = $this->create_page( $field, $title );
+
+		if ( is_wp_error( $page ) ) {
+			wp_send_json_error( array( 'message' => $page->get_error_message() ) );
+		}
+
+		wp_send_json_success( $page );
+	}
+
+	/**
+	 * Create and map a marketplace page, or map the one that already shows its shortcode.
+	 *
+	 * @since 2.1.1 Split from the AJAX handler, so the setup ability uses it too.
+	 *
+	 * @param string $field Page key.
+	 * @param string $title Title, for a key the registry does not know.
+	 * @return array<string, mixed>|\WP_Error
+	 */
+	public function create_page( string $field, string $title ) {
 		// The registry, not the browser, decides what a known page is called and
 		// where it lives. This handler used to take the posted title and let
 		// WordPress derive a slug from it, so creating the cart page on a site
@@ -364,15 +396,13 @@ class Settings {
 			$options[ $field ] = $existing_page_id;
 			update_option( 'wpss_pages', $options );
 
-			wp_send_json_success(
-				array(
-					'page_id'  => $existing_page_id,
-					'title'    => get_the_title( $existing_page_id ),
-					'view_url' => get_permalink( $existing_page_id ),
-					'edit_url' => get_edit_post_link( $existing_page_id, 'raw' ),
-					'existing' => true,
-					'message'  => __( 'Existing page found and linked.', 'wp-sell-services' ),
-				)
+			return array(
+				'page_id'  => $existing_page_id,
+				'title'    => get_the_title( $existing_page_id ),
+				'view_url' => get_permalink( $existing_page_id ),
+				'edit_url' => get_edit_post_link( $existing_page_id, 'raw' ),
+				'existing' => true,
+				'message'  => __( 'Existing page found and linked.', 'wp-sell-services' ),
 			);
 		}
 
@@ -390,10 +420,10 @@ class Settings {
 			$new_page['post_name'] = $slug;
 		}
 
-		$page_id = wp_insert_post( $new_page );
+		$page_id = wp_insert_post( $new_page, true );
 
 		if ( is_wp_error( $page_id ) ) {
-			wp_send_json_error( array( 'message' => $page_id->get_error_message() ) );
+			return $page_id;
 		}
 
 		// Update the option.
@@ -401,13 +431,11 @@ class Settings {
 		$options[ $field ] = $page_id;
 		update_option( 'wpss_pages', $options );
 
-		wp_send_json_success(
-			array(
-				'page_id'  => $page_id,
-				'title'    => $title,
-				'view_url' => get_permalink( $page_id ),
-				'edit_url' => get_edit_post_link( $page_id, 'raw' ),
-			)
+		return array(
+			'page_id'  => $page_id,
+			'title'    => $title,
+			'view_url' => get_permalink( $page_id ),
+			'edit_url' => get_edit_post_link( $page_id, 'raw' ),
 		);
 	}
 
@@ -3748,15 +3776,13 @@ class Settings {
 	}
 
 	/**
-	 * Render the wallet provider select.
+	 * The wallet providers to choose from.
 	 *
-	 * Lists every registered wallet provider (Pro's WalletManager when
-	 * present, otherwise the free registry) and writes the single canonical
-	 * `wpss_wallet_provider` option both sides read.
+	 * @since 2.1.1
 	 *
-	 * @return void
+	 * @return array<string, string> Provider id => name.
 	 */
-	public function render_wallet_provider_field(): void {
+	public function get_wallet_provider_options(): array {
 		$providers = array();
 
 		if ( class_exists( '\\WPSellServicesPro\\Integrations\\Wallets\\WalletManager' ) ) {
@@ -3775,6 +3801,20 @@ class Settings {
 			$providers = array( 'internal' => __( 'Internal wallet', 'wp-sell-services' ) );
 		}
 
+		return $providers;
+	}
+
+	/**
+	 * Render the wallet provider select.
+	 *
+	 * Lists every registered wallet provider (Pro's WalletManager when
+	 * present, otherwise the free registry) and writes the single canonical
+	 * `wpss_wallet_provider` option both sides read.
+	 *
+	 * @return void
+	 */
+	public function render_wallet_provider_field(): void {
+		$providers = $this->get_wallet_provider_options();
 		$selected = get_option( 'wpss_wallet_provider', 'internal' );
 		?>
 		<select id="wpss_wallet_provider" name="wpss_wallet_provider">
@@ -4200,21 +4240,15 @@ class Settings {
 	}
 
 	/**
-	 * Render e-commerce platform selection field.
+	 * The e-commerce platforms to choose from, with whether each is ready.
 	 *
-	 * @param array<string, mixed> $args Field arguments.
-	 * @return void
+	 * @since 2.1.1
+	 *
+	 * @return array<string, string> Adapter id => label.
 	 */
-	public function render_ecommerce_platform_field( array $args ): void {
-		$options = get_option( $args['option_name'], array() );
-		$value   = $options[ $args['field'] ] ?? 'auto';
-
-		// Get available adapters from integration manager.
-		$adapters          = array();
-		$integration_mgr   = wpss()->get_integration_manager();
-		$registered        = $integration_mgr ? $integration_mgr->get_adapters() : array();
-		$active_adapter    = $integration_mgr ? $integration_mgr->get_active_adapter() : null;
-		$active_adapter_id = $active_adapter ? $active_adapter->get_id() : '';
+	public function get_platform_options(): array {
+		$integration_mgr = wpss()->get_integration_manager();
+		$registered      = $integration_mgr ? $integration_mgr->get_adapters() : array();
 
 		// Build adapter options with availability status.
 		$platform_options = array(
@@ -4244,6 +4278,23 @@ class Settings {
 
 			$platform_options[ $id ] = sprintf( '%s (%s)', $name, $status );
 		}
+
+		return $platform_options;
+	}
+
+	/**
+	 * Render e-commerce platform selection field.
+	 *
+	 * @param array<string, mixed> $args Field arguments.
+	 * @return void
+	 */
+	public function render_ecommerce_platform_field( array $args ): void {
+		$options = get_option( $args['option_name'], array() );
+		$value   = $options[ $args['field'] ] ?? 'auto';
+
+		$integration_mgr  = wpss()->get_integration_manager();
+		$active_adapter   = $integration_mgr ? $integration_mgr->get_active_adapter() : null;
+		$platform_options = $this->get_platform_options();
 
 		printf(
 			'<select id="%1$s" name="%2$s[%1$s]">',

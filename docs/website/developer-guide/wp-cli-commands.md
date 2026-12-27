@@ -98,7 +98,7 @@ on an installed site use `wp wpss preflight`.
 wp wpss api:shapes                        # audit every GET route
 wp wpss api:shapes --verbose              # also list routes it could not reach
 wp wpss api:shapes --route=conversations  # narrow to one area
-wp wpss api:shapes --user=diego           # audit as a vendor, not an admin
+wp wpss api:shapes --as=diego           # audit as a vendor, not an admin
 ```
 
 Walks every registered GET route in both namespaces, fills parameterised routes
@@ -115,7 +115,7 @@ Read the **"Not audited"** count as part of the result. Those are routes with no
 matching row on the current dataset, or not readable as the chosen user -- an
 unaudited route is exactly where the last gaps hid, so the command names them
 rather than passing over them silently. Seeding the missing data, or re-running
-with `--user`, shrinks the list.
+with `--as`, shrinks the list.
 
 ## Repairs
 

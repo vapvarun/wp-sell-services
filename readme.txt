@@ -267,6 +267,8 @@ Three auto-calculated levels plus one admin-granted: New Vendor (default), Risin
 
 = 2.1.1 - January 2027 =
 
+* New      - AI assistants can set up the marketplace, find and change its settings, and add or remove demo content, each with a dry run first and a confirmation before anything that cannot be undone.
+* Improve  - Demo import runs in short steps, uses titles you can rewrite with the `wbcom_demo_content` filter, and never changes an existing member's account.
 * Fix      - Stripe Connect: a new card checkout tells the split what each service earns its vendor, so tax and per-service commission stay with the site.
 * Fix      - Order refund: a negative or unreadable amount is refused instead of refunding the whole order. Leave the field blank for a full refund.
 * Fix      - A new store offers demo payments at checkout again. The Offline method that is on from installation no longer hides them; saving its settings does.
@@ -289,6 +291,9 @@ Three auto-calculated levels plus one admin-granted: New Vendor (default), Risin
 * Fix      - A project paid in phases shows its total in the Disputes list, the Order completed email, the My orders shortcode, WooCommerce My Account and the app's `formatted_total`; it read $0.00.
 * Fix      - Cancellation request email: only the side that has to answer is told to respond. The one who asked gets a View order button.
 * Dev      - New action `wpss_stripe_split_refused`.
+* Dev      - Abilities are for administrators only and moved to the `wpss` category. Those for buyers and vendors are gone; use the REST API for them.
+* Dev      - New filters `wpss_ability_public`, `wpss_ability_settings`, `wpss_ability_describe`, `wbcom_demo_content` and `wpss_create_notification`.
+* Dev      - `wp wpss api:shapes` takes `--as` instead of `--user`, which WP-CLI kept for itself.
 * Compat   - Install together with WP Sell Services Pro 2.1.1.
 
 = 2.1.0 - December 2026 =
