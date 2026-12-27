@@ -121,6 +121,17 @@ try {
 	$check( 'REST: visitor 401, vendor 403, even for their own id', 401 === $call( 0, 'POST', '/wpss/v1/withdrawals', $body )->get_status() && 403 === $call( $r, 'POST', '/wpss/v1/withdrawals', $body )->get_status() );
 	$check( 'REST: vendor cannot read balances', 403 === $call( $r, 'GET', '/wpss/v1/withdrawals/balances' )->get_status() );
 	$check( 'REST: owner records 40', 201 === ( $res = $call( $admin, 'POST', '/wpss/v1/withdrawals', $body ) )->get_status() && 60.0 === $row( $r )['available'], $res->get_data() );
+	// Rows of deleted accounts are kept under user 0: nobody to pay, and never one row for all of them.
+	$entries = array_map( 'intval', $wpdb->get_col( $wpdb->prepare( "SELECT id FROM {$ledger} WHERE user_id = %d", $r ) ) ); // phpcs:ignore WordPress.DB
+	foreach ( $entries as $entry ) {
+		$wpdb->update( $ledger, array( 'user_id' => 0 ), array( 'id' => $entry ) ); // phpcs:ignore WordPress.DB
+	}
+	$all   = $service->get_balances( array( 'limit' => 500 ) )['items'];
+	$minus = wpss_get_negative_ledger_balances( 500 );
+	foreach ( $entries as $entry ) {
+		$wpdb->update( $ledger, array( 'user_id' => $r ), array( 'id' => $entry ) ); // phpcs:ignore WordPress.DB
+	}
+	$check( 'A deleted seller is in no balance list', $entries && $all && ! array_filter( $all, static fn( $b ) => 1 > (int) $b['vendor_id'] ) && ! array_filter( $minus, static fn( $b ) => 1 > $b['user_id'] ) );
 	$check( 'REST: owner reads balances', 200 === $call( $admin, 'GET', '/wpss/v1/withdrawals/balances' )->get_status() );
 } finally {
 	remove_filter( 'pre_wp_mail', $grab, 10 );

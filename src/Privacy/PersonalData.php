@@ -339,10 +339,14 @@ class PersonalData {
 			$messages[] = __( 'Kept and anonymised: orders, deliveries and their files, payment receipts (without their files), requirement answers, messages, disputes, reviews, proposals, the earnings ledger and withdrawals. The member is shown on them as a deleted user, and their billing address, payment reference, reviewer name, vendor notes and payout details on those rows were blanked. They belong to the other party as well, and the marketplace owner needs them for accounting and tax records.', 'wp-sell-services' );
 		}
 
+		if ( ! empty( $result['standing_kept'] ) ) {
+			$messages[] = __( 'Kept: that this seller was suspended or rejected, so they cannot apply again without you.', 'wp-sell-services' );
+		}
+
 		return array(
 			// Anonymising removes the member's details from a kept row, so it counts as both.
 			'items_removed'  => $result['removed'] > 0 || $result['anonymised'] > 0,
-			'items_retained' => $result['anonymised'] > 0,
+			'items_retained' => $result['anonymised'] > 0 || ! empty( $result['standing_kept'] ),
 			'messages'       => $messages,
 			'done'           => $result['done'],
 		);

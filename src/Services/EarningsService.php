@@ -947,7 +947,7 @@ class EarningsService {
 					SUM( CASE WHEN type IN ( {$debits} ) THEN -ABS( amount ) ELSE amount END ) AS ledger,
 					SUM( CASE WHEN {$clearing} THEN amount ELSE 0 END ) AS on_hold,
 					MIN( CASE WHEN {$clearing} THEN created_at END ) AS first_hold
-				FROM {$wpdb->prefix}wpss_wallet_transactions WHERE status = 'completed' GROUP BY user_id
+				FROM {$wpdb->prefix}wpss_wallet_transactions WHERE status = 'completed' AND user_id > 0 GROUP BY user_id
 			) l
 			LEFT JOIN (
 				SELECT vendor_id,

@@ -795,7 +795,7 @@ function wpss_get_negative_ledger_balances( int $limit = 50 ): array {
 			"SELECT user_id,
 				COALESCE( SUM( CASE WHEN type IN ( {$debit_types} ) THEN -ABS( amount ) ELSE amount END ), 0 ) AS balance
 			FROM {$table}
-			WHERE status = 'completed'
+			WHERE status = 'completed' AND user_id > 0
 			GROUP BY user_id
 			HAVING balance < 0
 			ORDER BY balance ASC

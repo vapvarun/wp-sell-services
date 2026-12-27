@@ -29,6 +29,7 @@ declare(strict_types=1);
 
 namespace WPSellServices\Services;
 
+use WPSellServices\Database\Repositories\VendorProfileRepository;
 use WPSellServices\Models\ServiceOrder;
 use WP_Error;
 use WP_User;
@@ -354,10 +355,14 @@ class AccountDeletionService {
 	 * (DataCascadeHandler::erase_user_data()) runs, so both paths cover the same
 	 * tables. Callers check get_obligations() first, as delete() does.
 	 *
+	 * A seller stops being one, but the owner's decision to suspend or reject them
+	 * stays, as a profile row with nothing but that status: the account is still
+	 * there, and without it they could apply again and sell.
+	 *
 	 * @since 2.1.1
 	 *
 	 * @param int $user_id User ID.
-	 * @return array{done:bool,removed:int,anonymised:int}
+	 * @return array{done:bool,removed:int,anonymised:int,standing_kept?:bool}
 	 */
 	public function erase_data( int $user_id ): array {
 		$trashed = $this->trash_listings_batch( $user_id );
@@ -370,12 +375,22 @@ class AccountDeletionService {
 			);
 		}
 
-		$counts = ( new DataCascadeHandler() )->erase_user_data( $user_id );
+		$vendors = new VendorService();
+		$status  = (string) $vendors->get_vendor_status( $user_id );
+		$refused = ! in_array( $status, array( '', 'active', 'pending' ), true );
+		$counts  = ( new DataCascadeHandler() )->erase_user_data( $user_id );
+
+		if ( $refused ) {
+			( new VendorProfileRepository() )->upsert( $user_id, array( 'status' => $status ) );
+		} elseif ( '' !== $status ) {
+			$vendors->revoke_vendor_access( $user_id );
+		}
 
 		return array(
-			'done'       => true,
-			'removed'    => $trashed + $counts['removed'],
-			'anonymised' => $counts['anonymised'],
+			'done'          => true,
+			'removed'       => $trashed + $counts['removed'],
+			'anonymised'    => $counts['anonymised'],
+			'standing_kept' => $refused,
 		);
 	}
 

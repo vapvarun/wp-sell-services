@@ -10,6 +10,9 @@
 
 namespace WPSellServices\Services;
 
+use WPSellServices\Database\Repositories\VendorProfileRepository;
+use WPSellServices\Models\VendorProfile;
+
 defined( 'ABSPATH' ) || exit;
 
 /**
@@ -307,6 +310,8 @@ class DataCascadeHandler {
 		foreach ( self::OWN_ROWS as list( $table, $column ) ) {
 			$this->delete_where( $table, $column, $user_id );
 		}
+		VendorProfileRepository::flush_avatar_map_cache();
+		VendorProfile::flush_memo( $user_id );
 
 		if ( $preserve_shared ) {
 			$this->anonymise_user( $user_id );
