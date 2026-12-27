@@ -78,9 +78,33 @@ try {
 	wpss_get_order_provider()->update_item_meta( $sub, OrderWorkflowManager::REFUND_PENDING_META, 50 );
 	$text = $page( 'extension', $sub, $buyer );
 	$check( 'cancelled extra with money to send: Refund on its way', str_contains( $text, 'Refund on its way' ) && ! str_contains( $text, 'declined' ), $text );
-	$sub  = $order( 'cancelled', 'extension', $parent );
+	$check( '  and its days stay: they were added', str_contains( $text, '+2 days added' ), $text );
+	$sub = $order( 'cancelled', 'extension', $parent );
+	$wpdb->update( $orders, array( 'payment_status' => 'pending', 'paid_at' => null ), array( 'id' => $sub ) );
 	$text = $page( 'extension', $sub, $buyer );
-	$check( 'an extra the buyer declined still says so', str_contains( $text, 'Quote declined' ), $text );
+	$check( 'an extra the buyer declined still says so, with no days added', str_contains( $text, 'Quote declined' ) && ! str_contains( $text, 'days added' ), $text );
+
+	// The tip box on the main order.
+	$box = static function ( callable $change, string $status = 'completed' ) use ( $order, $buyer ): string {
+		$main = $order( 'completed' );
+		$tip  = $order( $status, 'tip', $main );
+		wp_set_current_user( 1 );
+		$change( $tip );
+		wp_set_current_user( $buyer );
+		ob_start();
+		wpss_get_template( 'order/order-view.php', array( 'order_id' => $main ) );
+		return preg_match( '/wpss-tip-receipt__title">(.*?)<\/h3>/s', (string) ob_get_clean(), $m ) ? trim( html_entity_decode( $m[1], ENT_QUOTES ) ) : 'no tip box';
+	};
+	$rail = static fn( ?float $amount, string $status ) => static fn( int $tip ) => ( new OrderService() )->refund( $tip, $amount, $status, array( 'settled_at_rail' => true ) );
+	foreach ( array(
+		'Tip sent'                                       => $box( static fn() => null ),
+		'Tip · Partially refunded -' . $price( 20 )      => $box( $rail( 20.0, 'partially_refunded' ) ),
+		'Tip · Refunded -' . $price( 50 )                => $box( $rail( null, 'refunded' ) ),
+		'Tip · Refund on its way ' . $price( 50 )        => $box( static fn( int $tip ) => ( new OrderService() )->refund( $tip, null, 'refunded' ) ),
+		'Tip sent, payment awaiting confirmation'        => $box( static fn( int $tip ) => $wpdb->update( $orders, array( 'payment_status' => 'pending' ), array( 'id' => $tip ) ), 'pending_payment' ),
+	) as $want => $got ) {
+		$check( "tip box on the main order: {$want}", html_entity_decode( $want, ENT_QUOTES ) === $got, $got );
+	}
 
 	// Who completed it.
 	foreach ( array( array( $buyer, "QA buyer {$tag}", $buyer ), array( 1, $owner, 1 ), array( 1, 'System', $buyer ), array( 0, 'System', 1 ) ) as list( $by, $name, $viewer ) ) {

@@ -139,7 +139,8 @@ do_action( 'wpss_before_extension_view', $current_order );
 			?>
 		</p>
 
-		<?php if ( $extra_days > 0 ) : ?>
+		<?php // An extra that ended without being paid never moved the delivery date. ?>
+		<?php if ( $extra_days > 0 && ( 'cancelled' !== $current_order->status || in_array( $current_order->payment_status, array( 'paid', 'refunded' ), true ) ) ) : ?>
 			<p class="wpss-extension-view__days">
 				<?php
 				printf(
