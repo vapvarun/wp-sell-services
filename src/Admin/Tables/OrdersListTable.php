@@ -28,6 +28,13 @@ if ( ! class_exists( 'WP_List_Table' ) ) {
 class OrdersListTable extends \WP_List_Table {
 
 	/**
+	 * Totals of the phased projects on this page, by order ID.
+	 *
+	 * @var array<int, array<string, float|int>>
+	 */
+	private array $contracts = array();
+
+	/**
 	 * Constructor.
 	 */
 	public function __construct() {
@@ -263,11 +270,18 @@ class OrdersListTable extends \WP_List_Table {
 	 * @return string
 	 */
 	public function column_total( $item ): string {
-		$payment = wpss_get_payment_status_label( (string) ( $item->payment_status ?? '' ), ! empty( $item->paid_at ), (string) ( $item->payment_method ?? '' ) );
+		$payment  = wpss_get_payment_status_label( (string) ( $item->payment_status ?? '' ), ! empty( $item->paid_at ), (string) ( $item->payment_method ?? '' ) );
+		$contract = $this->contracts[ (int) $item->id ] ?? null;
+
+		// A phased project's own row is marked paid from the start; its money is on the phases.
+		if ( $contract && $contract['paid'] < $contract['total'] ) {
+			/* translators: %s: amount paid so far on a project with phases */
+			$payment = sprintf( __( '%s paid so far', 'wp-sell-services' ), wpss_format_price( $contract['paid'], $item->currency ) );
+		}
 
 		return sprintf(
 			'%s<small class="wpss-order-row-sub">%s</small>',
-			esc_html( wpss_format_price( (float) $item->total, $item->currency ) ),
+			esc_html( wpss_format_price( $contract['total'] ?? (float) $item->total, $item->currency ) ),
 			esc_html( $payment )
 		);
 	}
@@ -811,6 +825,8 @@ class OrdersListTable extends \WP_List_Table {
 				)
 			);
 		}
+
+		$this->contracts = ( new \WPSellServices\Services\MilestoneService() )->get_contract_totals_for( $this->items );
 
 		// Set pagination.
 		$this->set_pagination_args(

@@ -7,7 +7,7 @@
  *
  * @package WPSellServices\Templates
  * @since   1.1.0
- * @version 2.0.0
+ * @version 2.1.1
  *
  * @var int            $user_id        Current user ID.
  * @var VendorService  $vendor_service Vendor service instance.
@@ -238,8 +238,10 @@ $orders       = $order_repo->get_by_customer(
 			cache_users( array_map( 'intval', array_merge( wp_list_pluck( $orders, 'customer_id' ), wp_list_pluck( $orders, 'vendor_id' ) ) ) );
 			$status_labels = wpss_get_order_status_labels();
 			$wpss_side     = 'buyer';
+			$wpss_contracts = ( new \WPSellServices\Services\MilestoneService() )->get_contract_totals_for( $orders );
 			foreach ( $orders as $order_item ) {
-				wpss_get_template( 'dashboard/partials/order-row.php', compact( 'order_item', 'wpss_side', 'status_labels' ) );
+				$wpss_contract = $wpss_contracts[ (int) $order_item->id ] ?? null;
+				wpss_get_template( 'dashboard/partials/order-row.php', compact( 'order_item', 'wpss_side', 'status_labels', 'wpss_contract' ) );
 			}
 			?>
 		</div>

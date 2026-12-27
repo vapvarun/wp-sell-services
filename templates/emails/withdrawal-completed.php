@@ -9,7 +9,7 @@
  *
  * @package WPSellServices\Templates\Emails
  * @since   1.2.0
- * @version 2.0.0
+ * @version 2.1.1
  *
  * @var WP_User $recipient      Recipient (vendor) user object.
  * @var string  $email_heading  Email heading.

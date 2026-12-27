@@ -12,7 +12,7 @@
  *
  * @package WPSellServices
  * @since   1.8.0
- * @version 2.0.0
+ * @version 2.1.1
  *
  * @var \WPSellServices\Models\ServiceOrder $wpss_order      The order.
  * @var object[]                            $wpss_deliveries Rows from wpss_deliveries, newest first.
@@ -27,8 +27,33 @@ if ( empty( $wpss_order ) ) {
 
 $wpss_deliveries = $wpss_deliveries ?? array();
 $wpss_viewer     = $wpss_viewer ?? 'buyer';
+// A phased project is delivered on its phases, so its own deliveries are empty.
+$wpss_phases = 'admin' === $wpss_viewer && empty( $wpss_deliveries ) && 'request' === ( $wpss_order->platform ?? '' ) ? ( new \WPSellServices\Services\MilestoneService() )->get_for_parent( (int) $wpss_order->id ) : array();
 ?>
-<?php if ( empty( $wpss_deliveries ) && ( 'pending_approval' === $wpss_order->status || 'admin' === $wpss_viewer ) ) : ?>
+<?php if ( $wpss_phases ) : ?>
+	<section class="wpss-order-section">
+		<div class="wpss-order-section__header">
+			<h2 class="wpss-order-section__title">
+				<i data-lucide="upload" class="wpss-icon" aria-hidden="true"></i>
+				<?php esc_html_e( 'Deliveries', 'wp-sell-services' ); ?>
+			</h2>
+		</div>
+		<div class="wpss-order-section__body">
+			<p><?php esc_html_e( 'This project is delivered phase by phase.', 'wp-sell-services' ); ?></p>
+			<ul>
+				<?php foreach ( $wpss_phases as $wpss_phase ) : ?>
+					<li>
+						<a href="<?php echo esc_url( admin_url( 'admin.php?page=wpss-orders&action=view&order_id=' . $wpss_phase['id'] ) ); ?>"><?php echo esc_html( $wpss_phase['title'] ? $wpss_phase['title'] : '#' . $wpss_phase['order_number'] ); ?></a>
+						<span class="<?php echo esc_attr( wpss_status_class( $wpss_phase['status'] ) ); ?>"><?php echo esc_html( wpss_get_order_status_label( $wpss_phase['status'] ) ); ?></span>
+						<?php if ( '' !== $wpss_phase['submit_note'] ) : ?>
+							<p class="description"><?php echo esc_html( $wpss_phase['submit_note'] ); ?></p>
+						<?php endif; ?>
+					</li>
+				<?php endforeach; ?>
+			</ul>
+		</div>
+	</section>
+<?php elseif ( empty( $wpss_deliveries ) && ( 'pending_approval' === $wpss_order->status || 'admin' === $wpss_viewer ) ) : ?>
 	<section class="wpss-order-section">
 		<div class="wpss-order-section__header">
 			<h2 class="wpss-order-section__title">

@@ -8,7 +8,7 @@
  *
  * @package WPSellServices\Templates\Emails
  * @since   1.3.0
- * @version 2.0.0
+ * @version 2.1.1
  *
  * @var WPSellServices\Models\ServiceOrder $order Service order object.
  * @var WP_User $recipient     Recipient user object (vendor).
@@ -90,7 +90,7 @@ do_action( 'wpss_email_content_before', 'cancellation_requested', $order, $recip
 		</tr>
 		<tr>
 			<th style="padding: 12px; text-align: left; border-bottom: 1px solid #e5e5e5; font-weight: 600;"><?php esc_html_e( 'Order total', 'wp-sell-services' ); ?></th>
-			<td style="padding: 12px; border-bottom: 1px solid #e5e5e5;"><?php echo esc_html( wpss_format_price( (float) $order->total, $order->currency ) ); ?></td>
+			<td style="padding: 12px; border-bottom: 1px solid #e5e5e5;"><?php echo esc_html( wpss_format_price( ( new \WPSellServices\Services\MilestoneService() )->get_contract_totals_for( array( $order ) )[ (int) $order->id ]['total'] ?? (float) $order->total, $order->currency ) ); ?></td>
 		</tr>
 		<tr>
 			<th style="padding: 12px; text-align: left; font-weight: 600;"><?php esc_html_e( 'Status', 'wp-sell-services' ); ?></th>

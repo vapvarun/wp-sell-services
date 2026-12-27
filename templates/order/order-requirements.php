@@ -10,7 +10,7 @@
  *
  * @package WPSellServices\Templates
  * @since   1.0.0
- * @version 2.1.0
+ * @version 2.1.1
  *
  * @var int $order_id Order ID passed from parent template.
  *

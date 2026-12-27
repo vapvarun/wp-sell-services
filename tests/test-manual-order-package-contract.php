@@ -67,7 +67,7 @@ update_post_meta(
 	)
 );
 update_post_meta( $service_id, '_wpss_starting_price', 30 );
-update_post_meta( $service_id, '_wpss_addons', array( array( 'title' => 'Rush', 'price' => 10, 'price_type' => 'percentage' ) ) );
+update_post_meta( $service_id, '_wpss_addons', array( array( 'title' => 'Rush', 'price' => 10, 'price_type' => 'percentage' ), array( 'title' => 'Source files', 'price' => 25, 'price_type' => 'flat' ) ) );
 
 $notif_floor = (int) $wpdb->get_var( "SELECT COALESCE(MAX(id),0) FROM {$wpdb->prefix}wpss_notifications" );
 $created     = array();
@@ -113,6 +113,12 @@ try {
 
 	$row = $create( array( 'package_id' => '0', 'total_override' => '42', 'addons' => array( 0 => array( 'selected' => 1 ) ) ) );
 	$check( 'an override total is what is charged: 42', $row && abs( (float) $row->total - 42 ) < 0.01 );
+
+	$row = $create( array( 'package_id' => '0', 'total_override' => '100', 'addons' => array( 1 => array( 'selected' => 1 ) ) ) );
+	$check( 'an exact total of 100 with a 25 add-on stays 100', $row && abs( (float) $row->total - 100 ) < 0.01 && abs( (float) $row->subtotal - 75 ) < 0.01 );
+
+	$row = $create( array( 'package_id' => '0', 'total_override' => '10', 'addons' => array( 1 => array( 'selected' => 1 ) ) ) );
+	$check( 'an exact total below its add-ons is refused, not raised to 25', null === $row );
 
 	$row = $create( array( 'package_id' => '' ) );
 	$check( 'no package chosen: nothing recorded, starting price 30', $row && null === $row->package_id && abs( (float) $row->total - 30 ) < 0.01 );

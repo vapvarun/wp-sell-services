@@ -2229,6 +2229,7 @@ class Admin {
 						<a href="<?php echo esc_url( admin_url( 'admin.php?page=wpss-orders' ) ); ?>" class="wpss-recent-orders__all"><?php esc_html_e( 'View all orders', 'wp-sell-services' ); ?></a>
 					</h2>
 					<?php if ( ! empty( $recent_orders ) ) : ?>
+						<?php $wpss_contracts = ( new \WPSellServices\Services\MilestoneService() )->get_contract_totals_for( $recent_orders ); ?>
 						<table class="wp-list-table widefat fixed striped wpss-stacked-table">
 							<thead>
 								<tr>
@@ -2249,7 +2250,7 @@ class Admin {
 											</a>
 										</td>
 										<td data-colname="<?php esc_attr_e( 'Service', 'wp-sell-services' ); ?>"><?php echo esc_html( $wpss_subject['label'] ); ?></td>
-										<td data-colname="<?php esc_attr_e( 'Total', 'wp-sell-services' ); ?>"><?php echo esc_html( wpss_format_price( (float) $order->total, $order->currency ) ); ?></td>
+										<td data-colname="<?php esc_attr_e( 'Total', 'wp-sell-services' ); ?>"><?php echo esc_html( wpss_format_price( $wpss_contracts[ (int) $order->id ]['total'] ?? (float) $order->total, $order->currency ) ); ?></td>
 										<td data-colname="<?php esc_attr_e( 'Status', 'wp-sell-services' ); ?>">
 											<span class="<?php echo esc_attr( wpss_status_class( $order->status ) ); ?>">
 												<?php echo esc_html( wpss_get_order_status_label( (string) $order->status ) ); ?>
@@ -3693,6 +3694,10 @@ class Admin {
 			 * the resolution controls (Basecamp 10337171525).
 			 */
 			?>
+			<?php
+			// A phased project is paid on its phases: what is at stake is what the buyer has paid so far.
+			$wpss_contract = $order ? ( ( new \WPSellServices\Services\MilestoneService() )->get_contract_totals_for( array( $order ) )[ (int) $order->id ] ?? null ) : null;
+			?>
 			<div class="wpss-admin-dispute__layout">
 				<div class="wpss-admin-dispute__main">
 					<div class="postbox wpss-admin-dispute__details">
@@ -3711,7 +3716,7 @@ class Admin {
 								</div>
 								<div class="wpss-order-detail-item">
 									<span class="wpss-order-detail-item__label"><?php esc_html_e( 'At stake', 'wp-sell-services' ); ?></span>
-									<span class="wpss-order-detail-item__value"><?php echo $order ? esc_html( wpss_format_price( (float) $order->total, (string) $order->currency ) ) : '&mdash;'; ?></span>
+									<span class="wpss-order-detail-item__value"><?php echo $order ? esc_html( wpss_format_price( $wpss_contract ? $wpss_contract['paid'] : (float) $order->total, (string) $order->currency ) ) : '&mdash;'; ?></span>
 								</div>
 								<div class="wpss-order-detail-item">
 									<span class="wpss-order-detail-item__label"><?php esc_html_e( 'Opened', 'wp-sell-services' ); ?></span>

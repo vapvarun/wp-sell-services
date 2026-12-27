@@ -40,7 +40,7 @@
  *
  * @package WPSellServices\Templates
  * @since   1.5.1
- * @version 1.9.2
+ * @version 2.1.1
  */
 
 defined( 'ABSPATH' ) || exit;

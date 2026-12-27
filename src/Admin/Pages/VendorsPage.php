@@ -1864,6 +1864,7 @@ class VendorsPage {
 		<?php if ( empty( $orders ) ) : ?>
 			<p><?php esc_html_e( 'No orders found.', 'wp-sell-services' ); ?></p>
 		<?php else : ?>
+			<?php $contracts = ( new \WPSellServices\Services\MilestoneService() )->get_contract_totals_for( $orders ); ?>
 			<table class="widefat striped">
 				<thead>
 					<tr>
@@ -1885,7 +1886,7 @@ class VendorsPage {
 							</td>
 							<td><?php echo esc_html( $order->customer_name ?? __( 'Guest', 'wp-sell-services' ) ); ?></td>
 							<td><?php echo esc_html( $order->service_title ); ?></td>
-							<td><?php echo esc_html( wpss_format_price( (float) $order->total ) ); ?></td>
+							<td><?php echo esc_html( wpss_format_price( $contracts[ (int) $order->id ]['total'] ?? (float) $order->total, (string) $order->currency ) ); ?></td>
 							<td>
 								<span class="<?php echo esc_attr( wpss_status_class( $order->status ) ); ?>">
 									<?php echo esc_html( wpss_get_order_status_label( $order->status ) ); ?>

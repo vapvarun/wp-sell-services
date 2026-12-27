@@ -10,7 +10,7 @@
  *
  * @package WPSellServices\Templates
  * @since   1.0.0
- * @version 2.1.0
+ * @version 2.1.1
  *
  * @var int $order_id Order ID passed from parent template.
  *
@@ -582,6 +582,7 @@ do_action( 'wpss_before_order_view', $order );
 
 	$ms_approved_count  = 0;
 	$ms_total_paid      = 0.0;
+	$ms_live_count      = 0;
 	$ms_all_done_banner = false;
 
 	if ( $show_milestone_section ) {
@@ -591,8 +592,10 @@ do_action( 'wpss_before_order_view', $order );
 			}
 		}
 		// The contract's one paid figure, as the Financial Summary and admin read it.
-		$ms_total_paid      = $milestone_service->get_contract_totals( (int) $order->id )['paid'];
-		$ms_all_done_banner = ! empty( $milestones ) && $ms_approved_count === count( $milestones ) && 'completed' === $order->status;
+		$ms_contract        = $milestone_service->get_contract_totals( (int) $order->id );
+		$ms_total_paid      = $ms_contract['paid'];
+		$ms_live_count      = $ms_contract['count']; // Without the declined and withdrawn ones.
+		$ms_all_done_banner = $ms_live_count > 0 && $ms_approved_count === $ms_live_count && 'completed' === $order->status;
 	}
 	?>
 
@@ -1306,7 +1309,7 @@ do_action( 'wpss_before_order_view', $order );
 					printf(
 						/* translators: %d: milestone count */
 						esc_html__( 'Milestones (%d)', 'wp-sell-services' ),
-						count( $milestones )
+						(int) $ms_live_count
 					);
 					?>
 				</h2>

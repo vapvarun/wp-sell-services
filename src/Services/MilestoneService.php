@@ -965,53 +965,94 @@ class MilestoneService {
 	 * @return array{total: float, paid: float, commission: float, earnings: float, count: int, paid_count: int}
 	 */
 	public function get_contract_totals( int $parent_order_id ): array {
-		$totals = array(
-			'total'      => 0.0,
-			'paid'       => 0.0,
-			'commission' => 0.0,
-			'earnings'   => 0.0,
-			'count'      => 0,
-			'paid_count' => 0,
+		return $this->sum_contracts( array( $parent_order_id ) )[ $parent_order_id ];
+	}
+
+	/**
+	 * The same totals for a page of orders, in one query: only the milestone contracts among them, by order ID.
+	 *
+	 * @since 2.1.1
+	 *
+	 * @param object[] $orders Order rows or models.
+	 * @return array<int, array{total: float, paid: float, commission: float, earnings: float, count: int, paid_count: int}>
+	 */
+	public function get_contract_totals_for( array $orders ): array {
+		// A contract's parent is a request order that carries no money itself.
+		$parents = array_filter( $orders, static fn( $order ): bool => 'request' === ( $order->platform ?? '' ) && (float) $order->total <= 0 );
+
+		return array_filter( $this->sum_contracts( array_map( 'intval', array_column( $parents, 'id' ) ) ), static fn( array $totals ): bool => $totals['count'] > 0 );
+	}
+
+	/**
+	 * Add up the phases of each contract.
+	 *
+	 * @since 2.1.1
+	 *
+	 * @param int[] $parent_ids Parent order IDs.
+	 * @return array<int, array{total: float, paid: float, commission: float, earnings: float, count: int, paid_count: int}>
+	 */
+	private function sum_contracts( array $parent_ids ): array {
+		global $wpdb;
+
+		if ( ! $parent_ids ) {
+			return array();
+		}
+
+		$contracts = array_fill_keys(
+			$parent_ids,
+			array(
+				'total'      => 0.0,
+				'paid'       => 0.0,
+				'commission' => 0.0,
+				'earnings'   => 0.0,
+				'count'      => 0,
+				'paid_count' => 0,
+			)
 		);
 
-		$phases = $this->get_for_parent( $parent_order_id );
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
+		$phases = $wpdb->get_results(
+			$wpdb->prepare(
+				"SELECT id, platform_order_id, status, payment_status, paid_at, total, refunded_amount, platform_fee, vendor_earnings
+				FROM {$wpdb->prefix}wpss_orders
+				WHERE platform = %s AND platform_order_id IN (" . implode( ',', array_fill( 0, count( $parent_ids ), '%d' ) ) . ')', // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.PreparedSQLPlaceholders -- placeholders only.
+				self::ORDER_TYPE,
+				...$parent_ids
+			)
+		);
 		wpss_get_credited_order_ids( array_map( 'intval', array_column( $phases, 'id' ) ) ); // One query for the reader below.
 
 		foreach ( $phases as $phase ) {
-			$status = (string) ( $phase['status'] ?? '' );
+			$status = (string) $phase->status;
 
 			if ( in_array( $status, array( 'cancelled', 'rejected' ), true ) ) {
 				continue;
 			}
 
-			$amount = (float) ( $phase['amount'] ?? 0 );
+			$totals = &$contracts[ (int) $phase->platform_order_id ];
 
 			++$totals['count'];
-			$totals['total'] += $amount;
+			$totals['total'] += (float) $phase->total;
 
 			// Refunded was paid and came back, so it is contracted but no longer paid. What a phase paid, and its
 			// commission and earnings, come from the one revenue reader, so a partly refunded phase counts its net.
-			if ( 'paid' === ( $phase['payment_status'] ?? '' ) && 'refunded' !== $status ) {
-				$money           = wpss_get_order_revenue(
-					(object) array(
-						'id'              => (int) $phase['id'],
-						'status'          => $status,
-						'payment_status'  => (string) $phase['payment_status'],
-						'paid_at'         => $phase['paid_at'] ?? null,
-						'total'           => $amount,
-						'refunded_amount' => (float) ( $phase['refunded_amount'] ?? 0 ),
-						'platform_fee'    => $phase['platform_fee'] ?? 0,
-						'vendor_earnings' => $phase['vendor_earnings'] ?? 0,
-					)
-				);
+			if ( 'paid' === $phase->payment_status && 'refunded' !== $status ) {
+				$phase->id              = (int) $phase->id;
+				$phase->refunded_amount = wpss_get_order_refunded_amount( $phase );
+				$phase->platform_fee    = $phase->platform_fee ?? 0;
+				$phase->vendor_earnings = $phase->vendor_earnings ?? 0;
+
+				$money           = wpss_get_order_revenue( $phase );
 				$totals['paid'] += $money->revenue;
 				++$totals['paid_count'];
 				$totals['commission'] += $money->commission;
 				$totals['earnings']   += $money->vendor_earnings;
 			}
+
+			unset( $totals );
 		}
 
-		return $totals;
+		return $contracts;
 	}
 
 	/**

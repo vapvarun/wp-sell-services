@@ -13,11 +13,12 @@
  *
  * @package WPSellServices
  * @since   1.8.0
- * @version 2.0.0
+ * @version 2.1.1
  *
  * @var object $order_item    Order row from OrderRepository.
  * @var string $wpss_side     'buyer' (My Orders) or 'seller' (Sales Orders).
  * @var array  $status_labels wpss_get_order_status_labels().
+ * @var array|null $wpss_contract Totals of a phased project (MilestoneService::get_contract_totals_for()), null for any other order.
  */
 
 defined( 'ABSPATH' ) || exit;
@@ -131,7 +132,15 @@ $is_working = in_array( $order_item->status, array( 'in_progress', 'revision_req
 				);
 				?>
 				<span class="wpss-order-card__sep">&bull;</span>
-				<?php if ( $wpss_is_seller ) : ?>
+				<?php if ( ! empty( $wpss_contract ) ) : ?>
+					<?php // Its money is on the phases; the project's own total is 0. ?>
+					<span class="wpss-order-card__amount">
+						<?php
+						/* translators: %s: agreed total of a project paid in phases */
+						echo esc_html( sprintf( __( 'Contract total %s', 'wp-sell-services' ), wpss_format_price( $wpss_contract['total'], (string) $order_item->currency ) ) );
+						?>
+					</span>
+				<?php elseif ( $wpss_is_seller ) : ?>
 					<?php
 					// The vendor's net take-home, counted the way the Earnings stat
 					// counts it (wpss_get_order_revenue()): nothing until the buyer

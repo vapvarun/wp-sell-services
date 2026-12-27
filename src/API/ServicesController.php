@@ -1699,7 +1699,7 @@ class ServicesController extends RestController {
 						'description'   => sanitize_textarea_field( $pkg['description'] ?? '' ),
 						'price'         => (float) ( $pkg['price'] ?? 0 ),
 						'delivery_days' => absint( $pkg['delivery_days'] ?? 7 ),
-						'revisions'     => absint( $pkg['revisions'] ?? 0 ),
+						'revisions'     => max( -1, (int) ( $pkg['revisions'] ?? 0 ) ), // -1 is Unlimited, as in the editor.
 						'features'      => isset( $pkg['features'] ) && is_array( $pkg['features'] ) ? array_map( 'sanitize_text_field', $pkg['features'] ) : array(),
 					) + wpss_sanitize_package_express( (array) $pkg );
 				}
@@ -1720,9 +1720,14 @@ class ServicesController extends RestController {
 				update_post_meta( $service_id, '_wpss_delivery_days', $fastest_delivery );
 				// Both revision meta keys are kept in sync so the wizard key
 				// and the admin/REST key agree regardless of creation path.
-				$max_revisions = ! empty( $revisions ) ? max( $revisions ) : 0;
+				$max_revisions = in_array( -1, $revisions, true ) ? -1 : max( $revisions );
 				update_post_meta( $service_id, '_wpss_max_revisions', $max_revisions );
 				update_post_meta( $service_id, '_wpss_revisions', $max_revisions );
+			} else {
+				// No package left: the values worked out from the old ones go too.
+				foreach ( array( '_wpss_starting_price', '_wpss_fastest_delivery', '_wpss_delivery_days', '_wpss_max_revisions', '_wpss_revisions' ) as $derived ) {
+					delete_post_meta( $service_id, $derived );
+				}
 			}
 		}
 

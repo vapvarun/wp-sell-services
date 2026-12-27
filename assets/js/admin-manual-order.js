@@ -65,7 +65,8 @@
 				$('#wpss-summary-total').removeAttr('aria-busy');
 
 				if (!response.success) {
-					$('#wpss-summary-total').text('-');
+					$('#wpss-summary-subtotal, #wpss-summary-platform-fee, #wpss-summary-vendor-earnings').text('-');
+					$('#wpss-summary-total').text((response.data && response.data.message) || '-');
 					return;
 				}
 
