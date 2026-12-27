@@ -278,6 +278,8 @@ Three auto-calculated levels plus one admin-granted: New Vendor (default), Risin
 
 * Fix      - Stripe Connect: a new card checkout tells the split what each service earns its vendor, so tax and per-service commission stay with the site.
 * Fix      - Order refund: a negative or unreadable amount is refused instead of refunding the whole order. Leave the field blank for a full refund.
+* Fix      - A new store offers demo payments at checkout again. The Offline method that is on from installation no longer hides them; saving its settings does.
+* Fix      - After paying for a service that asks no questions, the buyer sees their order instead of a broken page.
 * Fix      - Stripe Connect: when Stripe refuses to split a payment, the payment starts without the split and the vendor is paid through the wallet, instead of the checkout failing.
 * Dev      - New action `wpss_stripe_split_refused`.
 * Compat   - Install together with WP Sell Services Pro 2.1.1.

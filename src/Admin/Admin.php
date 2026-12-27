@@ -1149,9 +1149,9 @@ class Admin {
 					'url'   => wpss_get_settings_url( 'payments' ),
 					'label' => __( 'Set up payments', 'wp-sell-services' ),
 				);
-			} elseif ( array( 'test' ) === $enabled ) {
+			} elseif ( array( 'test' ) === $enabled || wpss_demo_payments_enabled() ) {
 				$problems['demo'] = array(
-					'text'  => __( 'Demo payments are on. Checkout is simulated so you can test the whole buying flow - no money moves and no card is charged. Configure a payment gateway before taking real orders; this notice clears itself once one is ready.', 'wp-sell-services' ),
+					'text'  => __( 'Demo payments are on. Checkout is simulated so you can test the whole buying flow - no money moves and no card is charged. Configure a payment gateway, or save the Offline payment settings, before taking real orders; this notice clears itself once one is ready.', 'wp-sell-services' ),
 					'url'   => wpss_get_settings_url( 'payments' ),
 					'label' => __( 'Set up payments', 'wp-sell-services' ),
 					// The opt-out is what makes wpss_demo_payments reachable, so an owner can run a live

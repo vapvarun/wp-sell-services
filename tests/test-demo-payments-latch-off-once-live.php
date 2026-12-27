@@ -40,17 +40,52 @@ $demo_only = $orders( "SELECT 'test' AS payment_method, NULL AS transaction_id U
 // A store that has taken one real payment.
 $real_order = $orders( "SELECT 'stripe' AS payment_method, 'pi_QA' AS transaction_id" );
 
+// The Offline settings as Activator writes them, or as $offline_saved.
+$offline_saved = null;
+$offline       = static function () use ( &$offline_saved ): array {
+	return $offline_saved ?? array( 'enabled' => '1', 'title' => 'Manual / Offline payment', 'instructions' => 'x' );
+};
+// Our own checkout, whatever rail this site uses: swapped in memory for this process, the setting is not touched.
+$mgr = $plugin->get_integration_manager();
+( new ReflectionProperty( $mgr, 'active_adapter' ) )->setValue( $mgr, $mgr->get_adapter( 'standalone' ) );
+
 try {
 	if ( ! function_exists( 'wpss_store_is_live' ) ) {
 		$check( 'wpss_store_is_live() exists', false );
 	}
 
-	// 1. Fresh install, Offline on (as at activation): demo is off but NOT latched.
+	// 1. Fresh install, Offline on as activation leaves it: demo payments are offered, nothing latched (10637261936).
+	delete_option( 'wpss_demo_payments' );
+	add_filter( 'pre_option_wpss_offline_settings', $offline );
+	add_filter( 'query', $no_orders );
+	$prop->setValue( $plugin, array( 'offline' => new \WPSellServices\Integrations\Gateways\OfflineGateway() ) + array_intersect_key( $all, array( 'test' => 1 ) ) );
+	$check( 'Fresh install with the default Offline on: demo payments offered', wpss_demo_payments_enabled() );
+	$check( '  and nothing latched', false === get_option( 'wpss_demo_payments', false ) );
+
+	$check( '  and the owner is told, with Offline on beside it', isset( ( new \WPSellServices\Admin\Admin() )->get_setup_health_problems()['demo'] ) );
+
+	// The on/off switch in the Payment methods table is an owner's choice too (captured, not written).
+	$written = array();
+	$capture = static function ( $value, $old ) use ( &$written ) {
+		$written = (array) $value;
+		return $old;
+	};
+	add_filter( 'pre_update_option_wpss_offline_settings', $capture, 10, 2 );
+	wpss_save_payment_methods( array(), array( 'offline' => true ) );
+	remove_filter( 'pre_update_option_wpss_offline_settings', $capture );
+	$offline_saved = $written;
+	$check( 'Offline switched on in the table: no demo payments', ! wpss_demo_payments_enabled() );
+
+	// 1b. The owner saved the Offline settings: a bank transfer store never shows buyers a free test payment.
+	$offline_saved = array( 'enabled' => '1', 'title' => 'Bank transfer', 'description' => '', 'auto_hold_hours' => 0, 'instructions' => 'IBAN' );
+	$check( 'Offline saved by the owner, no order yet: no demo payments', ! wpss_demo_payments_enabled() );
+	$offline_saved = null;
+	remove_filter( 'query', $no_orders );
+	add_filter( 'query', $real_order );
+	$check( 'The default Offline with a real order: the Terms notice is due', wpss_terms_notice_due() );
+	remove_filter( 'query', $real_order );
 	delete_option( 'wpss_demo_payments' );
 	add_filter( 'query', $no_orders );
-	$prop->setValue( $plugin, array_intersect_key( $all, array_flip( array( 'offline', 'test' ) ) ) );
-	wpss_demo_payments_enabled();
-	$check( 'Fresh install with Offline on: nothing latched', false === get_option( 'wpss_demo_payments', false ) );
 
 	// 2. Fresh install with no real method: the demo checkout is offered.
 	$prop->setValue( $plugin, array_intersect_key( $all, array_flip( array( 'test' ) ) ) );
@@ -80,6 +115,7 @@ try {
 	$check( 'Terms notice not due on a fresh Offline-only site', ! wpss_terms_notice_due() );
 	remove_filter( 'query', $no_orders );
 } finally {
+	remove_filter( 'pre_option_wpss_offline_settings', $offline );
 	remove_filter( 'query', $no_orders );
 	remove_filter( 'query', $demo_only );
 	remove_filter( 'query', $real_order );
