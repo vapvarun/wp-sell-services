@@ -194,7 +194,7 @@ It appears in two cases:
 - **Demo payments on a new store.** Until the store has taken or can take real money, a store with no payment method set up offers the Test Gateway so you can try the whole buying flow. A notice says demo payments are on, with a **Turn demo payments off** link.
 - **Developer sites.** With `WP_DEBUG` on, you can enable it from its settings at any time.
 
-Demo payments switch off for good the first time the store is live: a gateway such as Stripe, PayPal or Razorpay is turned on with its keys, or a real (non-test) order exists. They do not come back if you later turn every method off, for example to rotate keys; checkout then shows that no payment method is available. Offline payments, which are on from installation, do not count until you save their settings. Once you do, the Test Gateway leaves checkout.
+Demo payments switch off for good the first time the store is live: a gateway such as Stripe, PayPal or Razorpay is turned on with its keys, or a real (non-test) order exists. They do not come back if you later turn every method off, for example to rotate keys; checkout then shows that no payment method is available. Offline payments, which are on from installation, do not count on a new store until you save their settings. Once you do, the Test Gateway leaves checkout.
 
 ### How It Works
 

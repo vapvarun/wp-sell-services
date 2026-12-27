@@ -431,10 +431,10 @@ function wpss_has_live_gateway(): bool {
 			continue;
 		}
 
-		// Activation turns Offline on, which is not an owner's choice: it counts once they saved its settings (only that
-		// writes a description) or it took a real order. Saved, it must count, or a bank transfer store would
-		// offer buyers a free test payment.
-		if ( 'offline' === $id && ! isset( get_option( 'wpss_offline_settings', array() )['description'] ) && ! wpss_store_has_real_order() ) {
+		// A new install has Offline on as true (Activator); any save by the owner stores '1'. The default counts only
+		// once it took a real order. Everything else counts, stores from before 2.1.1 included, or a bank transfer
+		// store would offer buyers a free test payment.
+		if ( 'offline' === $id && true === ( get_option( 'wpss_offline_settings', array() )['enabled'] ?? null ) && ! wpss_store_has_real_order() ) {
 			continue;
 		}
 
@@ -1025,9 +1025,6 @@ function wpss_save_payment_methods( array $order, array $enabled = array() ) {
 
 		$stored            = (array) get_option( $card['option_group'], array() );
 		$stored['enabled'] = $on ? '1' : '';
-		if ( 'offline' === $id ) {
-			$stored += array( 'description' => '' ); // The owner's choice now, not the activation default (wpss_has_live_gateway()).
-		}
 		update_option( $card['option_group'], $stored );
 	}
 

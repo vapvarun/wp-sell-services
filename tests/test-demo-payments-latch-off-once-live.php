@@ -43,7 +43,7 @@ $real_order = $orders( "SELECT 'stripe' AS payment_method, 'pi_QA' AS transactio
 // The Offline settings as Activator writes them, or as $offline_saved.
 $offline_saved = null;
 $offline       = static function () use ( &$offline_saved ): array {
-	return $offline_saved ?? array( 'enabled' => '1', 'title' => 'Manual / Offline payment', 'instructions' => 'x' );
+	return $offline_saved ?? array( 'enabled' => true, 'title' => 'Manual / Offline payment', 'instructions' => 'x' );
 };
 // Our own checkout, whatever rail this site uses: swapped in memory for this process, the setting is not touched.
 $mgr = $plugin->get_integration_manager();
@@ -79,6 +79,8 @@ try {
 	// 1b. The owner saved the Offline settings: a bank transfer store never shows buyers a free test payment.
 	$offline_saved = array( 'enabled' => '1', 'title' => 'Bank transfer', 'description' => '', 'auto_hold_hours' => 0, 'instructions' => 'IBAN' );
 	$check( 'Offline saved by the owner, no order yet: no demo payments', ! wpss_demo_payments_enabled() );
+	$offline_saved = array( 'enabled' => '1', 'title' => 'Manual / Offline payment', 'instructions' => 'x' );
+	$check( 'A store set up before 2.1.1, Offline never saved, no order yet: no demo payments', ! wpss_demo_payments_enabled() );
 	$offline_saved = null;
 	remove_filter( 'query', $no_orders );
 	add_filter( 'query', $real_order );

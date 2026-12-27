@@ -451,7 +451,7 @@ class Activator {
 			add_option(
 				'wpss_offline_settings',
 				array(
-					'enabled'      => '1',
+					'enabled'      => true, // Not '1': on by default, not yet the owner's choice (wpss_has_live_gateway()).
 					'title'        => __( 'Manual / Offline payment', 'wp-sell-services' ),
 					'instructions' => __( 'The site owner will send you payment instructions by email.', 'wp-sell-services' ),
 				)
