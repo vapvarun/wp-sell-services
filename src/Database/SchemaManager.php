@@ -35,7 +35,7 @@ class SchemaManager {
 	 *
 	 * @var string
 	 */
-	const DB_VERSION = '2.1.0';
+	const DB_VERSION = '2.1.1';
 
 	/**
 	 * Option name for storing DB version.
@@ -257,6 +257,7 @@ class SchemaManager {
 		$this->add_1_7_1_indexes();
 		$this->run_1_8_0_data_migrations();
 		$this->privatise_request_briefs();
+		$this->backfill_phase_earnings();
 
 		update_option( self::VERSION_OPTION, self::DB_VERSION );
 	}
@@ -779,6 +780,55 @@ class SchemaManager {
 		);
 		foreach ( (array) $service_ids as $service_id ) {
 			wpss_save_service_requirements( (int) $service_id, (array) get_post_meta( (int) $service_id, '_wpss_requirements', true ) );
+		}
+	}
+
+	/**
+	 * Save the commission split on phases that were credited without one.
+	 *
+	 * A phase the owner completed before it was paid credited the wallet but left the order's split
+	 * empty, so a refund took nothing back (Basecamp 10638587772). The wallet credit is what the vendor
+	 * really got, so the split is rebuilt from it, not from today's commission rate. No wallet row is
+	 * written. Only the broken rows match, so it is small and safe to run again.
+	 *
+	 * @since 2.1.1
+	 *
+	 * @return void
+	 */
+	private function backfill_phase_earnings(): void {
+		$orders = $this->get_table_name( 'orders' );
+		$ledger = $this->get_table_name( 'wallet_transactions' );
+
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.InterpolatedNotPrepared
+		$rows = $this->wpdb->get_results(
+			"SELECT o.id, o.subtotal, o.addons_total, o.total, o.refunded_amount, o.currency, o.meta, t.amount AS credited
+			FROM `{$orders}` o
+			INNER JOIN `{$ledger}` t ON t.reference_type = 'order' AND t.reference_id = o.id AND t.type = 'milestone' AND t.amount > 0
+			WHERE o.platform = 'milestone' AND o.vendor_earnings IS NULL AND o.status NOT IN ( 'refunded', 'cancelled' )
+				AND NOT EXISTS ( SELECT 1 FROM `{$ledger}` r WHERE r.reference_type = 'order' AND r.reference_id = o.id AND r.type = 'order_reversal' )"
+		);
+
+		foreach ( (array) $rows as $row ) {
+			$total = (float) $row->total;
+			$kept  = $total > 0 ? 1 - min( (float) $row->refunded_amount, $total ) / $total : 1.0;
+			$base  = wpss_order_commission_base( $row );
+			$fee   = max( 0.0, $base - (float) $row->credited );
+
+			// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
+			$this->wpdb->update(
+				$orders,
+				array(
+					'commission_rate' => $base > 0 ? round( $fee / $base * 100, 2 ) : 0,
+					// After an earlier part refund the vendor still holds the whole credit, so the site's part is what is left.
+					'platform_fee'    => round( max( 0.0, $base * $kept - (float) $row->credited ), wpss_get_currency_decimals( (string) $row->currency ) ),
+					'vendor_earnings' => (float) $row->credited,
+				),
+				array( 'id' => (int) $row->id )
+			);
+		}
+
+		if ( $rows ) {
+			wpss_log( sprintf( 'Schema 2.1.1: saved the commission split on %d milestone(s) credited without one.', count( $rows ) ) );
 		}
 	}
 
@@ -1860,6 +1910,7 @@ class SchemaManager {
 		$this->add_1_7_1_indexes();
 		$this->run_1_8_0_data_migrations();
 		$this->privatise_request_briefs();
+		$this->backfill_phase_earnings();
 
 		update_option( self::VERSION_OPTION, self::DB_VERSION );
 	}

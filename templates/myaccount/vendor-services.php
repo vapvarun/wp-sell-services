@@ -7,7 +7,7 @@
  *
  * @package WPSellServices\Templates
  * @since   1.0.0
- * @version 2.1.0
+ * @version 2.1.1
  *
  * @var array $services       WordPress posts.
  * @var int   $services_pages Number of pages, when the list is paginated.
@@ -30,7 +30,7 @@ do_action( 'wpss_vendor_services_before', $user_id );
 <div class="wpss-vendor-services">
 	<div class="wpss-services-header">
 		<h2><?php esc_html_e( 'My services', 'wp-sell-services' ); ?></h2>
-		<a href="<?php echo esc_url( wpss_get_service_editor_url() ); ?>" class="button button-primary">
+		<a href="<?php echo esc_url( wpss_get_service_editor_url() ); ?>" class="wpss-btn wpss-btn--primary">
 			<?php esc_html_e( 'Add new service', 'wp-sell-services' ); ?>
 		</a>
 	</div>
@@ -38,7 +38,7 @@ do_action( 'wpss_vendor_services_before', $user_id );
 	<?php if ( empty( $services ) ) : ?>
 		<div class="wpss-no-services">
 			<p><?php esc_html_e( 'You haven\'t created any services yet.', 'wp-sell-services' ); ?></p>
-			<a href="<?php echo esc_url( wpss_get_service_editor_url() ); ?>" class="button button-primary">
+			<a href="<?php echo esc_url( wpss_get_service_editor_url() ); ?>" class="wpss-btn wpss-btn--primary">
 				<?php esc_html_e( 'Create your first service', 'wp-sell-services' ); ?>
 			</a>
 		</div>

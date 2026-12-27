@@ -418,15 +418,32 @@ class MilestoneService {
 			return true;
 		}
 
-		$vendor_earnings = null !== $sub->vendor_earnings && '' !== $sub->vendor_earnings
-			? (float) $sub->vendor_earnings
-			: (float) ( ( new CommissionService() )->calculate( $milestone_id )['vendor_earnings'] ?? 0 );
-
-		if ( $vendor_earnings <= 0 ) {
-			return false;
-		}
+		$split = array(
+			'commission_rate' => (float) $sub->commission_rate,
+			'platform_fee'    => (float) $sub->platform_fee,
+			'vendor_earnings' => (float) $sub->vendor_earnings,
+		);
 
 		$wpdb->query( 'START TRANSACTION' );
+
+		// Completed before it was paid, so start_paid_phase() never locked the split. A refund takes back
+		// what the order says the vendor earned, so it is saved together with the credit.
+		if ( null === $sub->vendor_earnings ) {
+			$split = array_intersect_key( (array) ( new CommissionService() )->calculate( $milestone_id ), $split );
+
+			// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
+			if ( ! $split || false === $wpdb->update( $wpdb->prefix . 'wpss_orders', $split, array( 'id' => $milestone_id ) ) ) {
+				$wpdb->query( 'ROLLBACK' );
+				return false;
+			}
+		}
+
+		$vendor_earnings = $split['vendor_earnings'];
+
+		if ( $vendor_earnings <= 0 ) {
+			$wpdb->query( 'COMMIT' );
+			return false;
+		}
 
 		$meta     = $this->decode_meta( $sub );
 		$inserted = wpss_insert_ledger_row(
@@ -460,11 +477,8 @@ class MilestoneService {
 			'wpss_commission_recorded',
 			$milestone_id,
 			array(
-				'order_total'     => (float) $sub->total,
-				'commission_rate' => (float) $sub->commission_rate,
-				'platform_fee'    => (float) $sub->platform_fee,
-				'vendor_earnings' => $vendor_earnings,
-			),
+				'order_total' => (float) $sub->total,
+			) + $split,
 			(int) $sub->vendor_id
 		);
 

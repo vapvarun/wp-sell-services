@@ -3301,6 +3301,8 @@ select.wpss-input option,
 
 .wpss-services-header {
 	display: flex;
+	flex-wrap: wrap;
+	gap: 12px;
 	justify-content: space-between;
 	align-items: center;
 	margin-bottom: 20px;
