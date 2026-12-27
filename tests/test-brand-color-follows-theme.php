@@ -42,9 +42,9 @@ $rules = static function ( string $css ): array {
 
 // 1. One base, theme first, plugin indigo last; every shade derived.
 $check( 'fills follow the theme button colour, then the plugin indigo', 1 === preg_match( '/--wpss-primary:\s*var\(--wpss-theme-fill,\s*#4f46e5\)/', $ds ) );
-$check( 'the theme fill reads Reign and BuddyX button colours', false !== strpos( $ds, '--wpss-theme-fill: var(--reign-site-button-bg-color, var(--bx-color-button-bg))' ) );
-$check( 'the ink on a fill comes from the same theme pair', false !== strpos( $ds, '--wpss-theme-ink: var(--reign-site-button-text-color, var(--bx-color-button-fg))' ) );
-$check( 'text takes the theme text-safe colour', false !== strpos( $ds, '--wpss-theme-accent-text: var(--reign-colors-theme-text, var(--bx-color-accent))' ) );
+$check( 'the theme fill reads the BuddyNext, then Reign and BuddyX button colours', false !== strpos( $ds, '--wpss-theme-fill: var(--bn-accent-solid, var(--reign-site-button-bg-color, var(--bx-color-button-bg)))' ) );
+$check( 'the ink on a fill comes from the same theme pair', false !== strpos( $ds, '--wpss-theme-ink: var(--bn-accent-fg, var(--reign-site-button-text-color, var(--bx-color-button-fg)))' ) );
+$check( 'text takes the theme text-safe colour', false !== strpos( $ds, '--wpss-theme-accent-text: var(--bn-accent-text, var(--reign-colors-theme-text, var(--bx-color-accent)))' ) );
 foreach ( array( '--wpss-primary-hover', '--wpss-primary-light', '--wpss-primary-ring' ) as $token ) {
 	$check( "{$token} is derived from the base, not a literal", 1 === preg_match( '/' . preg_quote( $token, '/' ) . ':\s*color-mix\(/', $ds ) );
 }
@@ -87,7 +87,7 @@ $check( 'no rule draws the fill colour as text', array() === $text, implode( '; 
 $check( 'no fill hard-codes white text (it uses --wpss-on-primary)', array() === $ink, implode( '; ', array_slice( $ink, 0, 5 ) ) );
 $check( 'text on the brand tint uses the darker shade', array() === $tint, implode( '; ', array_slice( $tint, 0, 5 ) ) );
 $check( 'the required star is declared once, in the design system', array() === $stars && 1 === preg_match( '/^\.wpss-required \{ color: var\(--wpss-danger-text/m', $ds ), implode( '; ', $stars ) );
-$check( 'the shipped copies carry the theme layer', false !== strpos( (string) file_get_contents( $css_dir . 'design-system.min.css' ), '--wpss-theme-fill:var(--reign-site-button-bg-color' ) && false !== strpos( (string) file_get_contents( $css_dir . 'design-system-rtl.min.css' ), '--wpss-on-primary' ) );
+$check( 'the shipped copies carry the theme layer', false !== strpos( (string) file_get_contents( $css_dir . 'design-system.min.css' ), '--wpss-theme-fill:var(--bn-accent-solid,var(--reign-site-button-bg-color' ) && false !== strpos( (string) file_get_contents( $css_dir . 'design-system-rtl.min.css' ), '--wpss-on-primary' ) );
 
 // 3. PHP: a brand colour wins with readable shades; the opt-out keeps the plugin colour.
 $check( 'wpss_brand_color_css() exists', function_exists( 'wpss_brand_color_css' ) );

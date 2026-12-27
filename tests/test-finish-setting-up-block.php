@@ -54,6 +54,15 @@ $dism_was  = get_user_meta( 1, '_wpss_terms_notice_dismissed', true );
 // An idle test site has no visits to run WP-Cron, so the stalled-jobs step would show; it is not under test here.
 $jobs_fresh = static fn() => time();
 add_filter( 'pre_option_wpss_jobs_stall_seen', $jobs_fresh );
+// Payments and pages are ready too, whatever this site has: a live method, no demo checkout, every page mapped.
+$offline   = static fn() => array( 'enabled' => true );
+$no_demo   = static fn() => 'no';
+$all_pages = static function ( $pages ) use ( &$terms_page ) {
+	return $terms_page ? array_filter( (array) $pages ) + array_fill_keys( array_keys( wpss_get_page_definitions() ), $terms_page ) : $pages;
+};
+add_filter( 'pre_option_wpss_offline_settings', $offline );
+add_filter( 'pre_option_wpss_demo_payments', $no_demo );
+add_filter( 'option_wpss_pages', $all_pages );
 $terms_page = 0;
 try {
 	wp_set_current_user( 1 );
@@ -99,6 +108,9 @@ try {
 	$check( 'Terms page mapped: nothing left, no block', array() === $steps() && false === strpos( $page(), 'wpss-setup-steps' ), wp_json_encode( $steps() ) );
 } finally {
 	remove_filter( 'pre_option_wpss_jobs_stall_seen', $jobs_fresh );
+	remove_filter( 'pre_option_wpss_offline_settings', $offline );
+	remove_filter( 'pre_option_wpss_demo_payments', $no_demo );
+	remove_filter( 'option_wpss_pages', $all_pages );
 	remove_filter( 'wp_count_posts', $no_svc, 10 );
 	update_option( 'users_can_register', $ucr_was );
 	update_option( 'wpss_terms_page', $terms_was );

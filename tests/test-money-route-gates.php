@@ -47,6 +47,9 @@ $expect_min = 6;
 // Admin-only routes are a legitimate exception - a stricter gate, not a weaker one.
 $admin_ok = array( '/wpss/v1/withdrawals/(?P<id>[\d]+)' );
 
+// The create route asks for the owner when it names a vendor; both answers are checked below.
+$picks_gate = 'check_withdrawal_create_permissions';
+
 $checked = 0;
 foreach ( $routes as $route => $handlers ) {
 	if ( ! in_array( $route, $money, true ) ) {
@@ -61,12 +64,28 @@ foreach ( $routes as $route => $handlers ) {
 		}
 		if ( is_array( $cb ) && isset( $cb[1] ) ) {
 			$name = $cb[1];
-			if ( ! in_array( $name, array( 'check_vendor_permissions', 'check_vendor_money_permissions', 'check_admin_permissions' ), true ) ) {
+			if ( ! in_array( $name, array( 'check_vendor_permissions', 'check_vendor_money_permissions', 'check_admin_permissions', $picks_gate ), true ) ) {
 				$failures[] = "{$route} uses {$name}() - expected check_vendor_permissions() or check_vendor_money_permissions().";
 			}
 			++$checked;
 		}
 	}
+}
+
+// Naming a vendor must never pass for anyone but the owner, whatever the value.
+$controller = new \WPSellServices\API\EarningsController();
+$sellers    = get_users( array( 'role' => 'wpss_vendor', 'number' => 1, 'fields' => 'ID' ) );
+wp_set_current_user( (int) ( $sellers[0] ?? 0 ) );
+foreach ( array( 1, 0, '', (int) ( $sellers[0] ?? 0 ) ) as $value ) {
+	$request = new WP_REST_Request( 'POST', '/wpss/v1/withdrawals' );
+	$request->set_param( 'vendor_id', $value );
+	if ( true === $controller->$picks_gate( $request ) ) {
+		$failures[] = 'A seller may create a withdrawal naming vendor_id ' . wp_json_encode( $value ) . '.';
+	}
+}
+wp_set_current_user( 0 );
+if ( true === $controller->$picks_gate( new WP_REST_Request( 'POST', '/wpss/v1/withdrawals' ) ) ) {
+	$failures[] = 'A signed-out visitor may request a withdrawal.';
 }
 
 // No route should carry two permission callbacks for the same method - that is
