@@ -3288,8 +3288,9 @@ a.wpss-back-link:focus {
    Card (BEM Additions)
    ========================================================================== */
 
+/* The card already has its own padding, so the header keeps only the space above its line. */
 .wpss-card__header {
-	padding: 1rem 1.25rem;
+	padding: 0 0 1rem;
 	border-bottom: 1px solid var(--wpss-border);
 	display: flex;
 	align-items: center;

@@ -297,6 +297,7 @@ Three auto-calculated levels plus one admin-granted: New Vendor (default), Risin
 * Fix      - Setup: with WP-CLI, activating Pro right after the free plugin works.
 * Fix      - Milestones: one the owner completed before it was paid now saves its commission when it is marked as paid, so a refund takes back the vendor's share. Milestones already in that state are corrected by the update.
 * Fix      - Milestones: one part refunded before the work was approved credits the vendor for the part the buyer kept, not the full amount.
+* Fix      - Checkout and the vendor's My Account page: card headings line up with the content below them.
 * Fix      - Create order: on a phone the buttons after creating an order stay on the screen.
 * Fix      - Buyer requests: a vendor whose proposal is declined is no longer told that the buyer chose someone else.
 * Fix      - Updater library: the site keeps only the licence details it needs, and details stored by older versions are cleaned.
