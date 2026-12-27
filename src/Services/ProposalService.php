@@ -287,6 +287,31 @@ class ProposalService {
 	}
 
 	/**
+	 * A short mark for what a proposal offers: price, days, contract type, phases, description and files.
+	 *
+	 * Accepting sends back the mark the buyer was shown, so terms changed since then are never agreed unseen.
+	 *
+	 * @since 2.1.1
+	 *
+	 * @param object $proposal Proposal from get() or a list.
+	 * @return string
+	 */
+	public static function terms_version( object $proposal ): string {
+		return md5(
+			(string) wp_json_encode(
+				array(
+					(float) $proposal->proposed_price,
+					(int) $proposal->proposed_days,
+					(string) $proposal->contract_type,
+					$proposal->milestones,
+					(string) ( $proposal->cover_letter ?? '' ),
+					$proposal->attachments,
+				)
+			)
+		);
+	}
+
+	/**
 	 * Refuse a contract type we do not know: saved as fixed, it would drop the phases both sides agreed on.
 	 *
 	 * @since 2.1.1

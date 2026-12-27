@@ -2151,6 +2151,10 @@
                                     "expected_price": {
                                         "type": "number",
                                         "description": "The proposal price the buyer was shown. If the seller has changed it, nothing is accepted and the answer is 409 with the new price."
+                                    },
+                                    "expected_terms": {
+                                        "type": "string",
+                                        "description": "The terms_version of the proposal the buyer was shown. If the seller has changed the price, days, phases, text or files, nothing is accepted and the answer is 409."
                                     }
                                 }
                             }

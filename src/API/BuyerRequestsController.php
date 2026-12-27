@@ -319,6 +319,10 @@ class BuyerRequestsController extends RestController {
 							'description' => __( 'The proposal price the buyer was shown. If the seller has changed it, nothing is accepted and the answer is 409 with the new price.', 'wp-sell-services' ),
 							'type'        => 'number',
 						],
+						'expected_terms' => [
+							'description' => __( 'The terms_version of the proposal the buyer was shown. If the seller has changed the price, days, phases, text or files, nothing is accepted and the answer is 409.', 'wp-sell-services' ),
+							'type'        => 'string',
+						],
 					],
 				],
 			]
@@ -765,7 +769,7 @@ class BuyerRequestsController extends RestController {
 
 		$expected    = $request->get_param( 'expected_price' );
 
-		$result = $this->request_service->convert_to_order( $request_id, $proposal_id, null === $expected ? null : (float) $expected );
+		$result = $this->request_service->convert_to_order( $request_id, $proposal_id, null === $expected ? null : (float) $expected, (string) $request->get_param( 'expected_terms' ) );
 
 		if ( ! $result['success'] ) {
 			// A standing refusal is a 403, not a malformed request.
@@ -879,6 +883,7 @@ class BuyerRequestsController extends RestController {
 			[
 				'delivery_days' => (int) ( $proposal->proposed_days ?? 0 ),
 				'contract_type' => $proposal->contract_type ?? ProposalService::CONTRACT_TYPE_FIXED,
+				'terms_version' => ProposalService::terms_version( $proposal ),
 				'milestones'    => is_array( $proposal->milestones ?? null ) ? $proposal->milestones : [],
 				'status'        => $proposal->status,
 				'created_at'    => $this->format_datetime( $proposal->created_at ?? null ),

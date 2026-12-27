@@ -265,7 +265,7 @@ class Frontend {
 					'tipFailed'                      => __( 'Could not start tip flow. Please try again.', 'wp-sell-services' ),
 					'ajaxError'                      => __( 'An error occurred. Please try again.', 'wp-sell-services' ),
 					'accept'                         => __( 'Accept', 'wp-sell-services' ),
-					'seeNewPrice'                    => __( 'See the new price', 'wp-sell-services' ),
+					'seeChanges'                     => __( 'See the changes', 'wp-sell-services' ),
 					/* translators: {total} is the formatted price, filled in by the script. */
 					'confirmAcceptFixedProposal'     => __( 'Accept this fixed-price proposal ({total})?', 'wp-sell-services' ),
 					/* translators: {phases} is the number of milestone phases, {total} the formatted price; both are filled by the script. */

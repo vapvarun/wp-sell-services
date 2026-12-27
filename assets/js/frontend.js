@@ -1745,8 +1745,9 @@
 		}
 
 		if (action === 'accept') {
-			// The price on this page; the server refuses if the seller has changed it.
+			// The offer on this page; the server refuses if the seller has changed it.
 			data.expected_price = $btn.data('price');
+			data.expected_terms = $btn.data('terms');
 		}
 
 		$.ajax({
@@ -1760,9 +1761,9 @@
 					} else {
 						location.reload();
 					}
-				} else if (response.data.code === 'wpss_price_changed') {
-					// This page still holds the old price, so the buyer needs a fresh one either way.
-					window.wpssConfirm(response.data.message, { confirmText: wpssData.i18n.seeNewPrice }).then(function() { location.reload(); });
+				} else if (response.data.code === 'wpss_proposal_changed') {
+					// This page still holds the old offer, so the buyer needs a fresh one either way.
+					window.wpssConfirm(response.data.message, { confirmText: wpssData.i18n.seeChanges }).then(function() { location.reload(); });
 				} else {
 					WPSS.showNotification(response.data.message || wpssData.i18n.actionFailed, 'error');
 					$btn.prop('disabled', false).text(btnText);

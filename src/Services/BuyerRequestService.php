@@ -936,20 +936,23 @@ class BuyerRequestService {
 	}
 
 	/**
-	 * The answer when a proposal's price is no longer the one the buyer accepted.
+	 * The answer when a proposal is no longer the one the buyer accepted.
 	 *
 	 * @since 2.1.1
 	 *
-	 * @param float $price The price now.
+	 * @param object $proposal The proposal now.
+	 * @param bool   $price    Whether the price is what changed.
 	 * @return array<string, mixed>
 	 */
-	private function price_changed( float $price ): array {
+	private function proposal_changed( object $proposal, bool $price = false ): array {
 		return array(
 			'success' => false,
-			'code'    => 'wpss_price_changed',
-			/* translators: %s: the new price */
-			'message' => sprintf( __( 'The seller changed the price to %s. Please check the proposal and accept it again.', 'wp-sell-services' ), wp_strip_all_tags( wpss_format_price( $price ) ) ),
-			'price'   => $price,
+			'code'    => 'wpss_proposal_changed',
+			'message' => $price
+				/* translators: %s: the new price */
+				? sprintf( __( 'The seller changed the price to %s. Please check the proposal and accept it again.', 'wp-sell-services' ), wp_strip_all_tags( wpss_format_price( (float) $proposal->proposed_price ) ) )
+				: __( 'The seller changed this proposal. Please check it and accept it again.', 'wp-sell-services' ),
+			'price'   => (float) $proposal->proposed_price,
 			'status'  => 409,
 		);
 	}
@@ -962,9 +965,10 @@ class BuyerRequestService {
 	 * @param int        $request_id     Request post ID.
 	 * @param int        $proposal_id    Proposal ID to accept.
 	 * @param float|null $expected_price The price the buyer was shown; null = not checked.
+	 * @param string     $expected_terms ProposalService::terms_version() the buyer was shown; '' = not checked.
 	 * @return array Result with success status and order_id if successful.
 	 */
-	public function convert_to_order( int $request_id, int $proposal_id, ?float $expected_price = null ): array {
+	public function convert_to_order( int $request_id, int $proposal_id, ?float $expected_price = null, string $expected_terms = '' ): array {
 		$request = $this->get( $request_id );
 
 		if ( ! $request ) {
@@ -1017,9 +1021,15 @@ class BuyerRequestService {
 			);
 		}
 
-		// The seller changed the price after this buyer saw it: show the new one before anything is agreed.
+		// The seller changed the offer after this buyer saw it: show the new one before anything is agreed.
 		if ( null !== $expected_price && wpss_amount_to_minor_units( $expected_price, wpss_get_currency() ) !== wpss_amount_to_minor_units( (float) $proposal->proposed_price, wpss_get_currency() ) ) {
-			return $this->price_changed( (float) $proposal->proposed_price );
+			return $this->proposal_changed( $proposal, true );
+		}
+
+		$terms = ProposalService::terms_version( $proposal );
+
+		if ( '' !== $expected_terms && $expected_terms !== $terms ) {
+			return $this->proposal_changed( $proposal );
 		}
 
 		// Both sides must be in good standing: an accepted proposal is a new
@@ -1108,7 +1118,7 @@ class BuyerRequestService {
 		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
 		$locked = $wpdb->get_results(
 			$wpdb->prepare(
-				"SELECT id, status, proposed_price FROM {$this->proposals_table} WHERE request_id = %d FOR UPDATE",
+				"SELECT id, status FROM {$this->proposals_table} WHERE request_id = %d FOR UPDATE",
 				$request_id
 			)
 		);
@@ -1123,10 +1133,11 @@ class BuyerRequestService {
 			);
 		}
 
-		// Repriced between the read above and this lock: the order below would use the old price.
-		if ( (float) $mine[0]->proposed_price !== (float) $proposal->proposed_price ) {
+		// Changed between the read above and this lock: the order below would use the old terms.
+		$now = $proposal_service->get( $proposal_id );
+		if ( ! $now || ProposalService::terms_version( $now ) !== $terms ) {
 			$wpdb->query( 'ROLLBACK' );
-			return $this->price_changed( (float) $mine[0]->proposed_price );
+			return $this->proposal_changed( $now ?? $proposal );
 		}
 
 		// Claim the proposal inside the transaction so the row the next caller

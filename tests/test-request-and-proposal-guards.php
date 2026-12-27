@@ -104,7 +104,15 @@ try {
 	$res = $call( $buyer, 'POST', "buyer-requests/{$id}/proposals/{$pid}/accept", array( 'expected_price' => 100 ) );
 	$check( 'accepting at the old price is 409 with the new one', 409 === $res->get_status() && 1000.0 === (float) ( $res->get_data()['data']['price'] ?? 0 ), wp_json_encode( $res->get_data() ) );
 	$check( 'and nothing was ordered', 0 === (int) $wpdb->get_var( $wpdb->prepare( "SELECT COUNT(*) FROM {$orders} WHERE id > %d", $mark ) ) && 'open' === $state( $id ) ); // phpcs:ignore WordPress.DB
-	$res = $call( $buyer, 'POST', "buyer-requests/{$id}/proposals/{$pid}/accept", array( 'expected_price' => 1000 ) );
+	// Same price, other terms.
+	$seen = $call( $seller, 'GET', "proposals/{$pid}" )->get_data();
+	$seen = (string) ( $seen['terms_version'] ?? $seen['data']['terms_version'] ?? '' );
+	$call( $seller, 'PUT', "proposals/{$pid}", array( 'delivery_days' => 30 ) );
+	$res = $call( $buyer, 'POST', "buyer-requests/{$id}/proposals/{$pid}/accept", array( 'expected_price' => 1000, 'expected_terms' => $seen ) );
+	$check( 'same price but other terms is 409 too', '' !== $seen && 409 === $res->get_status(), wp_json_encode( $res->get_data() ) );
+	$terms = ProposalService::terms_version( ( new ProposalService() )->get( $pid ) );
+	$check( 'the list the buyer sees carries the same mark', str_contains( wp_json_encode( $call( $buyer, 'GET', "buyer-requests/{$id}/proposals" )->get_data() ), $terms ) );
+	$res = $call( $buyer, 'POST', "buyer-requests/{$id}/proposals/{$pid}/accept", array( 'expected_price' => 1000, 'expected_terms' => $terms ) );
 	$check( 'accepting at the shown price works', 200 === $res->get_status() && ! empty( $res->get_data()['order_id'] ), wp_json_encode( $res->get_data() ) );
 } finally {
 	wp_set_current_user( 1 );

@@ -1673,7 +1673,7 @@ class AjaxHandlers {
 
 		$request_service = new BuyerRequestService();
 		$expected        = isset( $_POST['expected_price'] ) && is_numeric( $_POST['expected_price'] ) ? (float) $_POST['expected_price'] : null;
-		$result          = $request_service->convert_to_order( (int) $request_id, (int) $proposal_id, $expected );
+		$result          = $request_service->convert_to_order( (int) $request_id, (int) $proposal_id, $expected, sanitize_key( $_POST['expected_terms'] ?? '' ) );
 
 		if ( $result['success'] && ! empty( $result['order_id'] ) ) {
 			// Milestone contracts have a $0 parent (already "paid") and per-phase

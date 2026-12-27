@@ -413,6 +413,7 @@ do_action( 'wpss_before_single_request', $request_id );
 												<button type="button" class="wpss-btn wpss-btn--primary wpss-accept-proposal"
 													data-proposal="<?php echo esc_attr( $proposal->id ); ?>"
 													data-price="<?php echo esc_attr( (string) (float) ( $proposal->proposed_price ?? 0 ) ); ?>"
+													data-terms="<?php echo esc_attr( \WPSellServices\Services\ProposalService::terms_version( $proposal ) ); ?>"
 													data-contract-type="<?php echo esc_attr( $proposal_contract ); ?>"
 													data-phase-count="<?php echo esc_attr( count( $proposal_milestones ) ); ?>"
 													data-total-formatted="<?php echo esc_attr( wpss_format_price( (float) ( $proposal->proposed_price ?? 0 ) ) ); ?>">

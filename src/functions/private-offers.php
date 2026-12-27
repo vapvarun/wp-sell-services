@@ -279,6 +279,7 @@ function wpss_private_offer_for_client( int $proposal_id, int $user_id ): ?array
 		'delivery_days' => (int) $proposal->proposed_days,
 		'revisions'     => (int) get_post_meta( $request_id, '_wpss_private_offer_revisions', true ),
 		'contract_type' => (string) ( $proposal->contract_type ?? ProposalService::CONTRACT_TYPE_FIXED ),
+		'terms_version' => ProposalService::terms_version( $proposal ),
 		'state'         => $state,
 		'expires_at'    => wpss_rest_date( $expires_at ),
 		'vendor'        => wpss_rest_user( (int) $proposal->vendor_id ),

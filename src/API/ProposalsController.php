@@ -573,6 +573,7 @@ class ProposalsController extends RestController {
 				'delivery_days' => (int) $proposal->proposed_days,
 				'contract_type' => $proposal->contract_type ?? ProposalService::CONTRACT_TYPE_FIXED,
 				'milestones'    => $milestones,
+				'terms_version' => ProposalService::terms_version( $proposal ),
 				'status'        => $proposal->status,
 				'created_at'    => $this->format_datetime( $proposal->created_at ?? null ),
 			]
