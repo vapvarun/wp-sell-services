@@ -535,6 +535,10 @@ class OrderService {
 			);
 		}
 
+		if ( ! $settled_at_rail && wpss_cancel_refund_is_waiting( $order ) ) {
+			return $result( false, 'refused', 0.0, (string) $order->status, null, __( 'The refund for this cancelled order is already waiting to be sent. Send it to the buyer, then mark it as sent.', 'wp-sell-services' ) );
+		}
+
 		$table    = $wpdb->prefix . 'wpss_orders';
 		$total    = (float) $order->total;
 		$currency = (string) ( $order->currency ?? '' );
@@ -600,6 +604,9 @@ class OrderService {
 		}
 
 		$gateway = null;
+
+		$provider = wpss_get_order_provider();
+		$unsent   = (float) $provider->get_item_meta( $order_id, OrderWorkflowManager::REFUND_PENDING_META );
 
 		if ( ! $settled_at_rail ) {
 			$gateway = ( new OrderWorkflowManager() )->refund_at_gateway( $order, $delta, ! $closes );
@@ -683,6 +690,10 @@ class OrderService {
 			// Back to the refund tax and refund list the order had before this refund (none: the keys go).
 			$written = $tax_share['meta'] + array( 'refund_events' => true );
 			self::write_meta_keys( $order_id, array_intersect_key( $order->meta, $written ) + array_fill_keys( array_keys( $written ), null ) );
+
+			if ( ! empty( $gateway['manual'] ) ) {
+				$provider->update_item_meta( $order_id, OrderWorkflowManager::REFUND_PENDING_META, $unsent );
+			}
 
 			wpss_log(
 				sprintf( 'Order %d: refund to "%s" was refused; refunded_amount restored.', $order_id, $status ),

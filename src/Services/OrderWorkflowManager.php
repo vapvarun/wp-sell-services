@@ -1754,8 +1754,12 @@ class OrderWorkflowManager {
 			// the admin notice and the order view read this meta, and "Mark
 			// refund sent" clears it. One not sent yet is added to, never replaced.
 			$provider = wpss_get_order_provider();
-			$unsent   = (float) $provider->get_item_meta( (int) $order->id, self::REFUND_PENDING_META );
-			$provider->update_item_meta( (int) $order->id, self::REFUND_PENDING_META, wpss_amount_from_minor_units( wpss_amount_to_minor_units( $unsent, (string) $order->currency ) + wpss_amount_to_minor_units( (float) $refund_amount, (string) $order->currency ), (string) $order->currency ) );
+			$unsent_m = wpss_amount_to_minor_units( (float) $provider->get_item_meta( (int) $order->id, self::REFUND_PENDING_META ), (string) $order->currency );
+			// More waiting than was ever recorded as refunded: a cancellation queued all that is left, so nothing is added.
+			if ( $unsent_m <= wpss_amount_to_minor_units( wpss_get_order_refunded_amount( $order ), (string) $order->currency ) ) {
+				$unsent_m = min( wpss_amount_to_minor_units( $order_total, (string) $order->currency ), $unsent_m + wpss_amount_to_minor_units( $refund_amount, (string) $order->currency ) );
+			}
+			$provider->update_item_meta( (int) $order->id, self::REFUND_PENDING_META, wpss_amount_from_minor_units( $unsent_m, (string) $order->currency ) );
 
 			wpss_log( "Manual refund required for order {$order->id}: send {$refund_amount} {$order->currency} to the buyer via '{$order->payment_method}'. The buyer has NOT been refunded yet.", 'warning' );
 

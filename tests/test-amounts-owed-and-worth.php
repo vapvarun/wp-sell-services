@@ -76,6 +76,26 @@ $orders->apply_refund_status( $order_id, null, ServiceOrder::STATUS_REFUNDED );
 $check( 'refunding the rest leaves everything not sent yet, 69.70', 69.7 === $owed(), $owed() );
 wpss_get_order_provider()->update_item_meta( $order_id, OrderWorkflowManager::REFUND_PENDING_META, 0 );
 
+// A cancellation queues all that is left; nothing may put the same money on the list again.
+$offline = static fn(): int => ( $f->order )( array( 'status' => 'in_progress', 'payment_status' => 'paid', 'payment_method' => 'offline', 'transaction_id' => 'BANK-1', 'subtotal' => 100, 'total' => 100, 'platform_fee' => 10, 'vendor_earnings' => 90, 'paid_at' => current_time( 'mysql', true ) ) );
+$queued  = static fn( int $id ): float => (float) wpss_get_order_provider()->get_item_meta( $id, OrderWorkflowManager::REFUND_PENDING_META );
+$id      = $offline();
+$orders->apply_refund_status( $id, 30.0, ServiceOrder::STATUS_PARTIALLY_REFUNDED );
+$orders->update_status( $id, 'cancelled' );
+$check( 'an unsent $30, then cancelled: $100 to send', 100.0 === $queued( $id ), $queued( $id ) );
+$check( 'no refund is offered on it, and one that is asked for is refused', ! wpss_order_is_refundable( wpss_get_order( $id ) ) && ! $orders->refund( $id, null, 'refunded' )['ok'] && ! $orders->refund( $id, 20.0, 'partially_refunded' )['ok'] && 100.0 === $queued( $id ), $queued( $id ) );
+wp_set_current_user( $f->admin ); // Staff can force any status.
+$id = $offline();
+$orders->update_status( $id, 'cancelled' );
+$orders->update_status( $id, 'refunded' );
+$check( 'cancelled, then set to refunded by hand: still $100', 100.0 === $queued( $id ), $queued( $id ) );
+$id = $offline();
+$orders->update_status( $id, 'cancelled' );
+$orders->update_status( $id, 'in_progress' );
+$orders->update_status( $id, 'cancelled' );
+$check( 'cancelled, restored and cancelled again: still $100', 100.0 === $queued( $id ), $queued( $id ) );
+wp_set_current_user( 0 );
+
 // 3. A phased project shows the sum of its phases.
 $paid     = array( 'status' => 'completed', 'payment_status' => 'paid', 'paid_at' => current_time( 'mysql', true ) );
 $contract = wpss_test_milestone_contract( array( array( 'total' => 110 ) + $paid, array( 'total' => 220 ) + $paid, array( 'total' => 99, 'status' => 'rejected' ) ) );

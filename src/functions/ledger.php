@@ -253,6 +253,21 @@ function wpss_get_order_refund_state( object $order ): array {
 }
 
 /**
+ * Whether a cancellation has already put everything the buyer still has paid on the list to send by hand.
+ *
+ * Another refund would then ask the owner to send the same money twice.
+ *
+ * @since 2.1.1
+ *
+ * @param object $order Order row or ServiceOrder.
+ * @return bool
+ */
+function wpss_cancel_refund_is_waiting( object $order ): bool {
+	return 'cancelled' === ( $order->status ?? '' )
+		&& (float) wpss_get_order_provider()->get_item_meta( (int) $order->id, \WPSellServices\Services\OrderWorkflowManager::REFUND_PENDING_META ) > 0;
+}
+
+/**
  * THE single authority for "can this order be refunded".
  *
  * Replaces two hardcoded, contradictory status lists — the vendor/customer AJAX
@@ -291,7 +306,8 @@ function wpss_order_is_refundable( $order ): bool {
 	// returned ('refunded' payment_status, or the terminal refunded status,
 	// ends it).
 	$refundable = 'paid' === ( $order->payment_status ?? '' )
-		&& 'refunded' !== ( $order->status ?? '' );
+		&& 'refunded' !== ( $order->status ?? '' )
+		&& ! wpss_cancel_refund_is_waiting( $order );
 
 	/**
 	 * Filter whether an order may be refunded.
