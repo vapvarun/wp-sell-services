@@ -22,28 +22,29 @@ compliance checks, so you never collect or store vendor bank details.
 **No extra API keys are needed.** Stripe Connect uses the same platform keys
 already set up for Stripe payments -- there is nothing new to paste.
 
-1. Enable Connect in your [Stripe Dashboard](https://dashboard.stripe.com/connect) if you have not already.
+1. Switch on Connect in your [Stripe Dashboard](https://dashboard.stripe.com/connect). Until you do, vendors who press **Connect with Stripe** are told that setup could not start. Try the button yourself as an administrator to read Stripe's own reason.
 2. In WordPress, go to **Sell Services > Settings > Payment gateways**.
 3. Make sure the **Stripe** card is configured with your keys.
 4. Find the **Stripe Connect** card below it and tick **Enable Stripe Connect**.
-5. Set the **Platform Fee (%)** -- or leave it blank to use your normal commission rate.
-6. Click **Save Connect settings**.
+5. Click **Save Connect settings**.
 
 Stripe Connect needs Stripe checkout switched on, because it pays vendors out of
 Stripe charges. While Stripe is off under **Payment methods**, vendors cannot connect
 a new account and the Connect card says so. Payouts and refunds on payments already
 taken keep working.
-7. Add the webhook endpoint shown on the settings screen to Stripe, covering payment and account events.
+
+**No extra webhook is needed.** Keep the payment webhook from the Stripe card. The
+plugin asks Stripe about a vendor's account itself: when the vendor opens their
+payout screen, and at checkout while the account is not ready yet.
 
 ### Platform fee vs commission
 
-The **Platform Fee (%)** field is the percentage you retain from each payment
-before the remainder transfers to the vendor.
+You keep the commission the order already has -- global rate, per-vendor
+override, or a tiered rule -- plus any tax. One number governs every way of
+paying vendors.
 
-Leave it blank and Connect uses your ordinary commission resolution -- global
-rate, per-vendor override, or a tiered rule. That is usually what you want, so
-one number governs every rail. Set it only when Connect charges should differ
-deliberately from the rest of your marketplace.
+The **Platform Fee (%)** field does not change this. It applies only if a payment
+arrives with no known vendor.
 
 See [Commission System](../earnings-wallet/commission-system.md) and
 [Tiered Commission Rules](../earnings-wallet/tiered-commission.md).
@@ -112,6 +113,7 @@ netting works across every rail.
 |---------|-------|
 | Vendors see no "Connect with Stripe" option | Connect is not enabled, or the Pro license is inactive. |
 | Charges are not splitting | The vendor's account is Pending or Restricted, so they are not eligible yet. |
+| Vendor is told "Stripe could not start the setup" | Usually Connect is not switched on in your Stripe account, or Stripe does not allow it for your country. |
 | Account stuck on Pending | Stripe is waiting on the vendor. They must finish onboarding in Stripe. |
 | Refund did not reverse earnings | Stripe could not reclaim the funds -- check for debt netted against future earnings. |
 
