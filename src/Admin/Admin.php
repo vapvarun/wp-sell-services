@@ -3241,7 +3241,8 @@ class Admin {
 								</p>
 								<button type="button" class="button button-link-delete wpss-process-refund"
 									data-order="<?php echo esc_attr( (string) $order_id ); ?>"
-									data-order-total="<?php echo esc_attr( (string) $wpss_refundable_left ); ?>">
+									data-order-total="<?php echo esc_attr( (string) $wpss_refundable_left ); ?>"
+									data-order-total-label="<?php echo esc_attr( wpss_format_price( $wpss_refundable_left, (string) $order->currency ) ); ?>">
 									<?php esc_html_e( 'Process refund', 'wp-sell-services' ); ?>
 								</button>
 								<p class="description">

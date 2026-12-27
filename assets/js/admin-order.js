@@ -150,10 +150,19 @@
 
 		// The amount input sits next to the button (order-view postbox or the
 		// metabox row). A blank or full value is a full refund; a smaller value
-		// is a partial one, and the server resolves the status from the amount.
-		var rawAmount = $button.closest('.inside, .wpss-refund-controls').find('.wpss-refund-amount').val();
+		// is a partial one; anything else is refused, here and on the server.
+		// A number input reads "abc" as blank, so its own validity is asked too.
+		var input = $button.closest('.inside, .wpss-refund-controls').find('.wpss-refund-amount')[0];
+		var rawAmount = input ? input.value : '';
 		var amount = parseFloat(rawAmount);
-		var isPartial = !isNaN(amount) && amount > 0 && amount < orderTotal;
+
+		if (input && (input.validity.badInput || (rawAmount !== '' && !(amount > 0 && amount <= orderTotal)))) {
+			(window.wpssToast || notify)(wpssOrderAdmin.i18n.refundAmountInvalid.replace('%s', $button.data('order-total-label')), 'error');
+			input.focus();
+			return;
+		}
+
+		var isPartial = rawAmount !== '' && amount < orderTotal;
 
 		var confirmMessage = isPartial && wpssOrderAdmin.i18n.confirmPartialRefund
 			? wpssOrderAdmin.i18n.confirmPartialRefund
@@ -177,7 +186,7 @@
 					nonce: wpssOrderAdmin.nonce,
 					order_id: orderId,
 					status: isPartial ? 'partially_refunded' : 'refunded',
-					refund_amount: isPartial ? amount : 0
+					refund_amount: isPartial ? rawAmount : ''
 				},
 				success: function(response) {
 					if (response.success) {

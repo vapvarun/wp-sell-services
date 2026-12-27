@@ -134,6 +134,8 @@ class OrderScreen {
 				'i18n'    => array(
 					'confirmRefund'        => __( 'Refund this order? The gateway payment will be refunded where supported.', 'wp-sell-services' ),
 					'confirmPartialRefund' => __( 'Issue this partial refund? The buyer is refunded the amount entered and the vendor\'s proportional share is clawed back.', 'wp-sell-services' ),
+					/* translators: %s: amount still refundable */
+					'refundAmountInvalid'  => __( 'Enter a refund amount above zero and no more than %s, or leave it blank for a full refund.', 'wp-sell-services' ),
 					'refund'               => __( 'Refund', 'wp-sell-services' ),
 					'error'                => __( 'An error occurred. Please try again.', 'wp-sell-services' ),
 					'confirmMarkPaid'      => __( 'Are you sure you want to mark this order as paid?', 'wp-sell-services' ),
@@ -172,7 +174,7 @@ class OrderScreen {
 		// A refund is a money action, not a bare status flip: refund() sizes the
 		// amount, asks the gateway first, and records the refund only when the
 		// money moved (or is an honest manual refund). An empty or full amount is a full refund; a smaller value is a
-		// partial, and the status is resolved accordingly so the admin never has
+		// partial, anything else is refused, and the status is resolved accordingly so the admin never has
 		// to pick "partially_refunded" by hand. Any non-refund status keeps the
 		// plain update_status() path.
 		if ( in_array( $status, array( 'refunded', 'partially_refunded' ), true ) ) {
@@ -186,21 +188,17 @@ class OrderScreen {
 				wp_send_json_error( array( 'message' => __( 'This order cannot be refunded in its current state.', 'wp-sell-services' ) ) );
 			}
 
-			$order_total = (float) $order->total;
-			// Cast to float IS the sanitisation for a money field; there is no
-			// sanitize_* that returns a float. Nonce is verified above.
-			// phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized
-			$amount = isset( $_POST['refund_amount'] ) ? (float) wp_unslash( $_POST['refund_amount'] ) : 0.0;
-			// Partial when less than what is still refundable, compared in the order currency's minor units;
-			// otherwise the rest of the order (the engine refunds what is left for a null amount).
-			$currency   = (string) $order->currency;
-			$left_m     = wpss_amount_to_minor_units( $order_total, $currency ) - wpss_amount_to_minor_units( wpss_get_order_refunded_amount( $order ), $currency );
-			$is_partial = $amount > 0 && wpss_amount_to_minor_units( $amount, $currency ) < $left_m;
+			// phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- the parser accepts an amount or refuses.
+			$amount = wpss_parse_refund_amount( wp_unslash( $_POST['refund_amount'] ?? '' ), $order );
+
+			if ( is_wp_error( $amount ) ) {
+				wp_send_json_error( array( 'message' => $amount->get_error_message() ) );
+			}
 
 			$refund = $this->order_service->refund(
 				$order_id,
-				$is_partial ? $amount : null,
-				$is_partial ? 'partially_refunded' : 'refunded',
+				$amount,
+				null === $amount ? 'refunded' : 'partially_refunded',
 				array( 'origin' => 'admin' )
 			);
 

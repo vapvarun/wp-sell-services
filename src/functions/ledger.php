@@ -152,6 +152,44 @@ function wpss_get_order_refunded_amount( object $order ): float {
 }
 
 /**
+ * The amount a person typed into a refund form.
+ *
+ * Only an empty field means everything that is left. A figure that is not an
+ * amount used to be read as 0, and 0 as a full refund: typing -50 on a $100
+ * order sent back all $100 (Basecamp 10620425976).
+ *
+ * @since 2.1.1
+ *
+ * @param mixed  $raw   The posted value, unslashed.
+ * @param object $order Order being refunded.
+ * @return float|\WP_Error|null Null for everything that is left, a smaller amount, or why it was refused.
+ */
+function wpss_parse_refund_amount( $raw, object $order ) {
+	$raw = is_scalar( $raw ) ? trim( (string) $raw ) : 'x';
+
+	if ( '' === $raw ) {
+		return null;
+	}
+
+	$currency = (string) ( $order->currency ?? '' );
+	$left     = wpss_amount_to_minor_units( (float) $order->total, $currency ) - wpss_amount_to_minor_units( wpss_get_order_refunded_amount( $order ), $currency );
+	$amount   = is_numeric( $raw ) && is_finite( (float) $raw ) ? wpss_amount_to_minor_units( (float) $raw, $currency ) : 0;
+
+	if ( $amount <= 0 || $amount > $left ) {
+		return new \WP_Error(
+			'wpss_invalid_refund_amount',
+			sprintf(
+				/* translators: %s: amount still refundable */
+				__( 'Enter a refund amount above zero and no more than %s, or leave it blank to refund everything that is left. Nothing was refunded.', 'wp-sell-services' ),
+				wpss_format_price( wpss_amount_from_minor_units( max( 0, $left ), $currency ), $currency )
+			)
+		);
+	}
+
+	return $amount === $left ? null : wpss_amount_from_minor_units( $amount, $currency );
+}
+
+/**
  * Where the buyer's money stands after a refund was decided.
  *
  * - 'pending':  no gateway could send it (offline, or paid outside one); the

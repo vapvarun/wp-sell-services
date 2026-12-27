@@ -2584,11 +2584,13 @@ class AjaxHandlers {
 				// surface so the AJAX path, the admin buttons and any future
 				// caller cannot disagree about which orders qualify.
 				if ( wpss_order_is_refundable( $order ) ) {
-					// How much is going back. Absent or zero means the whole order.
-					// phpcs:ignore WordPress.Security.NonceVerification.Missing, WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- nonce verified at the top of this handler; the (float) cast sanitizes the numeric amount.
-					$wpss_refund_amount = isset( $_POST['refund_amount'] ) ? (float) wp_unslash( $_POST['refund_amount'] ) : 0.0;
-					$wpss_order_total   = (float) $order->total;
-					$wpss_is_partial    = $wpss_refund_amount > 0 && $wpss_refund_amount < $wpss_order_total;
+					// How much is going back. Absent or empty means everything that is left.
+					// phpcs:ignore WordPress.Security.NonceVerification.Missing, WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- nonce verified at the top of this handler; the parser accepts an amount or refuses.
+					$wpss_refund_amount = wpss_parse_refund_amount( wp_unslash( $_POST['refund_amount'] ?? '' ), $order );
+
+					if ( is_wp_error( $wpss_refund_amount ) ) {
+						wp_send_json_error( array( 'message' => $wpss_refund_amount->get_error_message() ) );
+					}
 
 					// The amount must be on the row before the status hook runs
 					// — the refund handlers read it there to size both the buyer
@@ -2599,8 +2601,8 @@ class AjaxHandlers {
 					// the gateway refuses (the order is flagged for the admin).
 					$wpss_refund       = $order_service->refund(
 						$order_id,
-						$wpss_is_partial ? round( $wpss_refund_amount, wpss_get_currency_decimals( $order->currency ?? '' ) ) : $wpss_order_total,
-						$wpss_is_partial ? 'partially_refunded' : 'refunded',
+						$wpss_refund_amount,
+						null === $wpss_refund_amount ? 'refunded' : 'partially_refunded',
 						array( 'origin' => 'vendor' )
 					);
 					$result['success'] = $wpss_refund['ok'];
