@@ -247,9 +247,6 @@
             "wpss_remove_cart_item": [
                 "audit/render-coverage.json"
             ],
-            "wpss_remove_requirement_file": [
-                "audit/render-coverage.json"
-            ],
             "wpss_request_extension": [
                 "audit/render-coverage.json"
             ],
@@ -306,9 +303,6 @@
                 "audit/render-coverage.json"
             ],
             "wpss_unfavorite_service": [
-                "audit/render-coverage.json"
-            ],
-            "wpss_update_cart_item": [
                 "audit/render-coverage.json"
             ],
             "wpss_update_portfolio_item": [

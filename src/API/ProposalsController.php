@@ -87,9 +87,9 @@ class ProposalsController extends RestController {
 							'sanitize_callback' => 'wp_kses_post',
 						],
 						'contract_type' => [
-							'type'    => 'string',
-							'enum'    => array( ProposalService::CONTRACT_TYPE_FIXED, ProposalService::CONTRACT_TYPE_MILESTONE ),
-							'default' => ProposalService::CONTRACT_TYPE_FIXED,
+							'description' => __( 'Left out, a proposal with milestones is a milestone contract and any other is fixed.', 'wp-sell-services' ),
+							'type'        => 'string',
+							'enum'        => array( ProposalService::CONTRACT_TYPE_FIXED, ProposalService::CONTRACT_TYPE_MILESTONE ),
 						],
 						'price'         => [
 							'type'    => 'number',
@@ -324,7 +324,7 @@ class ProposalsController extends RestController {
 
 		$data = array(
 			'description'   => $request->get_param( 'cover_letter' ),
-			'contract_type' => $request->get_param( 'contract_type' ) ?: ProposalService::CONTRACT_TYPE_FIXED,
+			'contract_type' => $request->get_param( 'contract_type' ) ?: ( empty( $request->get_param( 'milestones' ) ) ? ProposalService::CONTRACT_TYPE_FIXED : ProposalService::CONTRACT_TYPE_MILESTONE ),
 			'price'         => $request->get_param( 'price' ),
 			'delivery_days' => $request->get_param( 'delivery_days' ),
 			'service_id'    => $request->get_param( 'service_id' ),
@@ -471,6 +471,9 @@ class ProposalsController extends RestController {
 		$milestones = $request->get_param( 'milestones' );
 		if ( is_array( $milestones ) ) {
 			$data['milestones'] = $milestones;
+			if ( $milestones && ! isset( $data['contract_type'] ) ) {
+				$data['contract_type'] = ProposalService::CONTRACT_TYPE_MILESTONE;
+			}
 		}
 
 		if ( empty( $data ) ) {

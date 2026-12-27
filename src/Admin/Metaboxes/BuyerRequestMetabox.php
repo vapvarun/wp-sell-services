@@ -312,6 +312,14 @@ class BuyerRequestMetabox {
 			update_post_meta( $post_id, '_wpss_budget_max', max( 0, (float) $_POST['wpss_budget_max'] ) );
 		}
 
+		// Typed the wrong way round: keep both amounts, smaller first.
+		$budget_min = (float) get_post_meta( $post_id, '_wpss_budget_min', true );
+		$budget_max = (float) get_post_meta( $post_id, '_wpss_budget_max', true );
+		if ( $budget_max > 0 && $budget_min > $budget_max ) {
+			update_post_meta( $post_id, '_wpss_budget_min', $budget_max );
+			update_post_meta( $post_id, '_wpss_budget_max', $budget_min );
+		}
+
 		// Save delivery days.
 		if ( isset( $_POST['wpss_delivery_days'] ) ) {
 			update_post_meta( $post_id, '_wpss_delivery_days', absint( $_POST['wpss_delivery_days'] ) );

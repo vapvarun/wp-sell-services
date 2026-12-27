@@ -143,6 +143,11 @@ class ProposalService {
 			return false;
 		}
 
+		$bad_type = $this->refuse_contract_type( $data['contract_type'] ?? null );
+		if ( $bad_type ) {
+			return $bad_type;
+		}
+
 		// Contract type defaults to 'fixed'. Milestone proposals derive their
 		// total price + total days from the milestone breakdown server-side
 		// so the client cannot lie about the sum.
@@ -282,6 +287,25 @@ class ProposalService {
 	}
 
 	/**
+	 * Refuse a contract type we do not know: saved as fixed, it would drop the phases both sides agreed on.
+	 *
+	 * @since 2.1.1
+	 *
+	 * @param mixed $type Submitted type; null = not sent.
+	 * @return \WP_Error|null Refusal, or null when acceptable.
+	 */
+	private function refuse_contract_type( $type ): ?\WP_Error {
+		$types = array( self::CONTRACT_TYPE_FIXED, self::CONTRACT_TYPE_MILESTONE );
+
+		return null === $type || in_array( $type, $types, true ) ? null : new \WP_Error(
+			'wpss_invalid_contract_type',
+			/* translators: %s: comma-separated list of allowed values */
+			sprintf( __( 'Contract type must be one of: %s.', 'wp-sell-services' ), implode( ', ', $types ) ),
+			array( 'status' => 400 )
+		);
+	}
+
+	/**
 	 * Validate + normalize a vendor-submitted milestone breakdown.
 	 *
 	 * Rejects rows missing a title or with a non-positive amount — the buyer
@@ -331,7 +355,7 @@ class ProposalService {
 	 *
 	 * @param int                  $proposal_id Proposal ID.
 	 * @param array<string, mixed> $data Updated data.
-	 * @return bool|\WP_Error True on success, or the refusal of an amount above the maximum.
+	 * @return bool|\WP_Error True on success, or the refusal of an amount or contract type.
 	 */
 	public function update( int $proposal_id, array $data ): bool|\WP_Error {
 		global $wpdb;
@@ -340,6 +364,11 @@ class ProposalService {
 
 		if ( ! $proposal || $proposal->status !== self::STATUS_PENDING ) {
 			return false;
+		}
+
+		$bad_type = $this->refuse_contract_type( $data['contract_type'] ?? null );
+		if ( $bad_type ) {
+			return $bad_type;
 		}
 
 		$update_data = array();

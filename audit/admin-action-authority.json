@@ -373,13 +373,6 @@
       "rate_limited": false,
       "anonymous": false
     },
-    "wp_ajax_wpss_remove_requirement_file": {
-      "callback": "WPSellServices\\Frontend\\AjaxHandlers::remove_requirement_file",
-      "nonce": true,
-      "capability": false,
-      "rate_limited": false,
-      "anonymous": false
-    },
     "wp_ajax_wpss_request_extension": {
       "callback": "WPSellServices\\Frontend\\AjaxHandlers::ajax_request_extension",
       "nonce": true,
@@ -503,13 +496,6 @@
     },
     "wp_ajax_wpss_unfavorite_service": {
       "callback": "WPSellServices\\Frontend\\AjaxHandlers::unfavorite_service",
-      "nonce": true,
-      "capability": false,
-      "rate_limited": false,
-      "anonymous": false
-    },
-    "wp_ajax_wpss_update_cart_item": {
-      "callback": "WPSellServices\\Frontend\\AjaxHandlers::update_cart_item",
       "nonce": true,
       "capability": false,
       "rate_limited": false,

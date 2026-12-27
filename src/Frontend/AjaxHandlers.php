@@ -124,13 +124,11 @@ class AjaxHandlers {
 		'wpss_mark_messages_read',
 		'wpss_paginate_dashboard',
 		'wpss_reject_cancellation',
-		'wpss_remove_requirement_file',
 		'wpss_search_dashboard',
 		'wpss_send_direct_message',
 		'wpss_skip_requirements',
 		'wpss_start_work',
 		'wpss_unfavorite_service',
-		'wpss_update_cart_item',
 		'wpss_update_portfolio_item',
 		'wpss_update_vendor_profile',
 	);
@@ -217,8 +215,6 @@ class AjaxHandlers {
 
 		// Checkout/Cart.
 		add_action( 'wp_ajax_wpss_remove_cart_item', array( $this, 'remove_cart_item' ) );
-		add_action( 'wp_ajax_wpss_update_cart_item', array( $this, 'update_cart_item' ) );
-		add_action( 'wp_ajax_wpss_remove_requirement_file', array( $this, 'remove_requirement_file' ) );
 		add_action( 'wp_ajax_wpss_skip_requirements', array( $this, 'skip_requirements' ) );
 
 		// Blocks/Services.
@@ -1448,6 +1444,13 @@ class AjaxHandlers {
 			wp_send_json_error( array( 'message' => __( 'Title and description are required.', 'wp-sell-services' ) ) );
 		}
 
+		$request_service = new BuyerRequestService();
+		$result          = $request_service->update( $request_id, $data );
+
+		if ( is_wp_error( $result ) ) {
+			wp_send_json_error( array( 'message' => $result->get_error_message() ) );
+		}
+
 		// Update the request post status if provided.
 		$new_status = sanitize_key( $_POST['post_status'] ?? '' );
 		if ( $new_status && in_array( $new_status, array( 'publish', 'draft' ), true ) ) {
@@ -1459,9 +1462,6 @@ class AjaxHandlers {
 			);
 			$this->sync_request_status( $request_id, $new_status );
 		}
-
-		$request_service = new BuyerRequestService();
-		$result          = $request_service->update( $request_id, $data );
 
 		if ( $result ) {
 			wp_send_json_success(
@@ -1672,7 +1672,8 @@ class AjaxHandlers {
 		}
 
 		$request_service = new BuyerRequestService();
-		$result          = $request_service->convert_to_order( (int) $request_id, (int) $proposal_id );
+		$expected        = isset( $_POST['expected_price'] ) && is_numeric( $_POST['expected_price'] ) ? (float) $_POST['expected_price'] : null;
+		$result          = $request_service->convert_to_order( (int) $request_id, (int) $proposal_id, $expected );
 
 		if ( $result['success'] && ! empty( $result['order_id'] ) ) {
 			// Milestone contracts have a $0 parent (already "paid") and per-phase
@@ -2310,79 +2311,6 @@ class AjaxHandlers {
 		( new \WPSellServices\Services\NotificationService() )->mark_all_as_read( $user_id );
 
 		wp_send_json_success( array( 'message' => __( 'All notifications marked as read.', 'wp-sell-services' ) ) );
-	}
-
-	/**
-	 * Update cart item (package, quantity, extras).
-	 *
-	 * @return void
-	 */
-	public function update_cart_item(): void {
-		check_ajax_referer( 'wpss_checkout_nonce', 'nonce' );
-
-		$service_id    = absint( $_POST['service_id'] ?? 0 );
-		$package_index = sanitize_text_field( wp_unslash( $_POST['package_index'] ?? '0' ) );
-		$quantity      = absint( $_POST['quantity'] ?? 1 );
-		$extras        = array_map( 'absint', (array) ( $_POST['extras'] ?? array() ) );
-
-		if ( ! $service_id ) {
-			wp_send_json_error( array( 'message' => __( 'Invalid service.', 'wp-sell-services' ) ) );
-		}
-
-		// Cannot buy own service.
-		$service = get_post( $service_id );
-		if ( $service && (int) $service->post_author === get_current_user_id() ) {
-			wp_send_json_error( array( 'message' => __( 'You cannot purchase your own service.', 'wp-sell-services' ) ) );
-		}
-
-		// Update standalone cart (user meta).
-		$user_id = get_current_user_id();
-		$cart    = get_user_meta( $user_id, '_wpss_cart', true );
-
-		if ( is_array( $cart ) ) {
-			foreach ( $cart as $cart_key => $cart_item ) {
-				if ( isset( $cart_item['service_id'] ) && (int) $cart_item['service_id'] === $service_id ) {
-					$cart[ $cart_key ]['package_id'] = $package_index;
-					$cart[ $cart_key ]['quantity']   = $quantity;
-
-					update_user_meta( $user_id, '_wpss_cart', $cart );
-
-					wp_send_json_success( array( 'message' => __( 'Cart updated.', 'wp-sell-services' ) ) );
-				}
-			}
-		}
-
-		wp_send_json_success( array( 'message' => __( 'Cart updated.', 'wp-sell-services' ) ) );
-	}
-
-	/**
-	 * Remove requirement file.
-	 *
-	 * @return void
-	 */
-	public function remove_requirement_file(): void {
-		check_ajax_referer( 'wpss_checkout_nonce', 'nonce' );
-
-		$file_id = absint( $_POST['file_id'] ?? 0 );
-		$user_id = get_current_user_id();
-
-		if ( ! $file_id || ! $user_id ) {
-			wp_send_json_error( array( 'message' => __( 'Invalid request.', 'wp-sell-services' ) ) );
-		}
-
-		// Verify user owns the attachment.
-		$attachment = get_post( $file_id );
-		if ( ! $attachment || (int) $attachment->post_author !== $user_id ) {
-			wp_send_json_error( array( 'message' => __( 'Permission denied.', 'wp-sell-services' ) ) );
-		}
-
-		// A refused delete is reported, not answered as "File removed"
-		// (wpss_guard_locked_request_file()).
-		if ( ! wp_delete_attachment( $file_id, true ) ) {
-			wp_send_json_error( array( 'message' => __( 'This file cannot be deleted. It may belong to a request that already has proposals.', 'wp-sell-services' ) ) );
-		}
-
-		wp_send_json_success( array( 'message' => __( 'File removed.', 'wp-sell-services' ) ) );
 	}
 
 	/**

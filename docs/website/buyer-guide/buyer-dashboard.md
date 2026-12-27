@@ -39,7 +39,7 @@ Post what you need and let vendors come to you. This section lets you:
 - **Post a new request** -- Describe your project, set a budget and deadline
 - **View your active requests** -- See which requests are open and receiving proposals
 - **Review proposals** -- Compare vendor proposals, see their ratings and pricing, and accept the one you like
-- **Manage expired requests** -- Repost or close old requests
+- **Manage expired requests** -- Open them again with a later date, or close them
 
 See [Posting a Buyer Request](../buyer-requests/posting-request.md) for a step-by-step guide.
 

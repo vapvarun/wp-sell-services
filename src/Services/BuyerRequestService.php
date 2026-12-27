@@ -96,6 +96,12 @@ class BuyerRequestService {
 			return $standing;
 		}
 
+		$bad_budget = $this->refuse_budget( (float) $data['budget_min'], (float) $data['budget_max'] );
+
+		if ( $bad_budget ) {
+			return $bad_budget;
+		}
+
 		$post_data = array(
 			'post_type'    => BuyerRequestPostType::POST_TYPE,
 			'post_title'   => sanitize_text_field( $data['title'] ),
@@ -136,14 +142,39 @@ class BuyerRequestService {
 	 *
 	 * @param int                  $request_id Request post ID.
 	 * @param array<string, mixed> $data Request data.
-	 * @return bool True on success.
+	 * @return bool|\WP_Error True on success, or the refusal of a bad budget or a status the buyer cannot set.
 	 */
-	public function update( int $request_id, array $data ): bool {
+	public function update( int $request_id, array $data ): bool|\WP_Error {
 		$request = get_post( $request_id );
 
 		// An offer's terms are the vendor's: no edit door may rewrite them.
 		if ( ! $request || $request->post_type !== BuyerRequestPostType::POST_TYPE || wpss_private_offer_locked( $request_id ) ) {
 			return false;
+		}
+
+		// Only when a budget is sent: an old bad one must not block editing the title.
+		if ( isset( $data['budget_min'] ) || isset( $data['budget_max'] ) ) {
+			$bad_budget = $this->refuse_budget(
+				(float) ( $data['budget_min'] ?? get_post_meta( $request_id, '_wpss_budget_min', true ) ),
+				(float) ( $data['budget_max'] ?? get_post_meta( $request_id, '_wpss_budget_max', true ) )
+			);
+
+			if ( $bad_budget ) {
+				return $bad_budget;
+			}
+		}
+
+		$current = (string) get_post_meta( $request_id, '_wpss_status', true );
+		$renewed = ! empty( $data['expires_at'] ) && strtotime( $data['expires_at'] . ' UTC' ) > time();
+
+		if ( ! empty( $data['status'] ) && ( self::STATUS_HIRED === $current || ( self::STATUS_EXPIRED === $current && self::STATUS_OPEN === $data['status'] && ! $renewed ) ) ) {
+			return new \WP_Error(
+				'wpss_request_status_locked',
+				self::STATUS_HIRED === $current
+					? __( 'This request already has a hired seller, so its status cannot change.', 'wp-sell-services' )
+					: __( 'This request has expired. Choose a later "Open until" date to open it again.', 'wp-sell-services' ),
+				array( 'status' => 409 )
+			);
 		}
 
 		$post_data = array( 'ID' => $request_id );
@@ -170,6 +201,11 @@ class BuyerRequestService {
 
 		// Update meta.
 		$this->save_meta( $request_id, $data );
+
+		// A later date opens an expired request again. One the buyer had also closed goes back to closed, so Reopen works on it.
+		if ( $renewed && self::STATUS_EXPIRED === $current ) {
+			$this->update_status( $request_id, 'publish' === get_post_status( $request_id ) ? self::STATUS_OPEN : self::STATUS_CLOSED );
+		}
 
 		if ( '' !== $new_status && ( ! in_array( $new_status, self::get_buyer_settable_statuses(), true ) || ! $this->update_status( $request_id, $new_status ) ) ) {
 			return false;
@@ -261,6 +297,27 @@ class BuyerRequestService {
 		}
 
 		return false;
+	}
+
+	/**
+	 * Refuse a budget below zero, or a minimum above the maximum. No maximum (0) means open-ended.
+	 *
+	 * @since 2.1.1
+	 *
+	 * @param float $min Minimum budget.
+	 * @param float $max Maximum budget.
+	 * @return \WP_Error|null Refusal, or null when acceptable.
+	 */
+	private function refuse_budget( float $min, float $max ): ?\WP_Error {
+		if ( $min < 0 || $max < 0 ) {
+			return new \WP_Error( 'wpss_invalid_budget', __( 'A budget cannot be below zero.', 'wp-sell-services' ), array( 'status' => 400 ) );
+		}
+
+		if ( $max > 0 && $min > $max ) {
+			return new \WP_Error( 'wpss_invalid_budget', __( 'Minimum budget cannot be greater than maximum budget.', 'wp-sell-services' ), array( 'status' => 400 ) );
+		}
+
+		return null;
 	}
 
 	/**
@@ -879,15 +936,35 @@ class BuyerRequestService {
 	}
 
 	/**
+	 * The answer when a proposal's price is no longer the one the buyer accepted.
+	 *
+	 * @since 2.1.1
+	 *
+	 * @param float $price The price now.
+	 * @return array<string, mixed>
+	 */
+	private function price_changed( float $price ): array {
+		return array(
+			'success' => false,
+			'code'    => 'wpss_price_changed',
+			/* translators: %s: the new price */
+			'message' => sprintf( __( 'The seller changed the price to %s. Please check the proposal and accept it again.', 'wp-sell-services' ), wp_strip_all_tags( wpss_format_price( $price ) ) ),
+			'price'   => $price,
+			'status'  => 409,
+		);
+	}
+
+	/**
 	 * Convert accepted proposal to order.
 	 *
 	 * Creates a service order from an accepted buyer request proposal.
 	 *
-	 * @param int $request_id  Request post ID.
-	 * @param int $proposal_id Proposal ID to accept.
+	 * @param int        $request_id     Request post ID.
+	 * @param int        $proposal_id    Proposal ID to accept.
+	 * @param float|null $expected_price The price the buyer was shown; null = not checked.
 	 * @return array Result with success status and order_id if successful.
 	 */
-	public function convert_to_order( int $request_id, int $proposal_id ): array {
+	public function convert_to_order( int $request_id, int $proposal_id, ?float $expected_price = null ): array {
 		$request = $this->get( $request_id );
 
 		if ( ! $request ) {
@@ -938,6 +1015,11 @@ class BuyerRequestService {
 				'success' => false,
 				'message' => __( 'This proposal has already been processed.', 'wp-sell-services' ),
 			);
+		}
+
+		// The seller changed the price after this buyer saw it: show the new one before anything is agreed.
+		if ( null !== $expected_price && wpss_amount_to_minor_units( $expected_price, wpss_get_currency() ) !== wpss_amount_to_minor_units( (float) $proposal->proposed_price, wpss_get_currency() ) ) {
+			return $this->price_changed( (float) $proposal->proposed_price );
 		}
 
 		// Both sides must be in good standing: an accepted proposal is a new
@@ -1026,7 +1108,7 @@ class BuyerRequestService {
 		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
 		$locked = $wpdb->get_results(
 			$wpdb->prepare(
-				"SELECT id, status FROM {$this->proposals_table} WHERE request_id = %d FOR UPDATE",
+				"SELECT id, status, proposed_price FROM {$this->proposals_table} WHERE request_id = %d FOR UPDATE",
 				$request_id
 			)
 		);
@@ -1039,6 +1121,12 @@ class BuyerRequestService {
 				'success' => false,
 				'message' => __( 'This proposal has already been processed.', 'wp-sell-services' ),
 			);
+		}
+
+		// Repriced between the read above and this lock: the order below would use the old price.
+		if ( (float) $mine[0]->proposed_price !== (float) $proposal->proposed_price ) {
+			$wpdb->query( 'ROLLBACK' );
+			return $this->price_changed( (float) $mine[0]->proposed_price );
 		}
 
 		// Claim the proposal inside the transaction so the row the next caller

@@ -284,8 +284,9 @@ class BuyerRequestsController extends RestController {
 							'sanitize_callback' => 'absint',
 						],
 						'contract_type' => [
-							'type'              => 'string',
-							'sanitize_callback' => 'sanitize_key',
+							'description' => __( 'Left out, a proposal with milestones is a milestone contract and any other is fixed.', 'wp-sell-services' ),
+							'type'        => 'string',
+							'enum'        => [ ProposalService::CONTRACT_TYPE_FIXED, ProposalService::CONTRACT_TYPE_MILESTONE ],
 						],
 						'milestones'    => [
 							'type' => 'array',
@@ -308,11 +309,15 @@ class BuyerRequestsController extends RestController {
 					'callback'            => [ $this, 'accept_proposal' ],
 					'permission_callback' => [ $this, 'check_owner_permission' ],
 					'args'                => [
-						'id'          => [
+						'id'             => [
 							'validate_callback' => [ $this, 'validate_id' ],
 						],
-						'proposal_id' => [
+						'proposal_id'    => [
 							'validate_callback' => [ $this, 'validate_id' ],
+						],
+						'expected_price' => [
+							'description' => __( 'The proposal price the buyer was shown. If the seller has changed it, nothing is accepted and the answer is 409 with the new price.', 'wp-sell-services' ),
+							'type'        => 'number',
 						],
 					],
 				],
@@ -627,6 +632,10 @@ class BuyerRequestsController extends RestController {
 
 		$result = $this->request_service->update( $request_id, $data );
 
+		if ( is_wp_error( $result ) ) {
+			return $result;
+		}
+
 		if ( ! $result ) {
 			return new WP_Error(
 				'update_failed',
@@ -710,7 +719,7 @@ class BuyerRequestsController extends RestController {
 		// key. Previously this sent 'cover_letter', which submit() ignored, so
 		// its empty-description guard rejected EVERY REST proposal with a 400.
 		$contract_type_param = $request->get_param( 'contract_type' );
-		$contract_type       = $contract_type_param ? (string) $contract_type_param : ProposalService::CONTRACT_TYPE_FIXED;
+		$contract_type       = $contract_type_param ? (string) $contract_type_param : ( empty( $request->get_param( 'milestones' ) ) ? ProposalService::CONTRACT_TYPE_FIXED : ProposalService::CONTRACT_TYPE_MILESTONE );
 
 		$data = [
 			'description'   => $request->get_param( 'cover_letter' ),
@@ -754,14 +763,16 @@ class BuyerRequestsController extends RestController {
 		$request_id  = (int) $request->get_param( 'id' );
 		$proposal_id = (int) $request->get_param( 'proposal_id' );
 
-		$result = $this->request_service->convert_to_order( $request_id, $proposal_id );
+		$expected    = $request->get_param( 'expected_price' );
+
+		$result = $this->request_service->convert_to_order( $request_id, $proposal_id, null === $expected ? null : (float) $expected );
 
 		if ( ! $result['success'] ) {
 			// A standing refusal is a 403, not a malformed request.
 			return new WP_Error(
-				'accept_failed',
+				$result['code'] ?? 'accept_failed',
 				$result['message'],
-				[ 'status' => (int) ( $result['status'] ?? 400 ) ]
+				[ 'status' => (int) ( $result['status'] ?? 400 ) ] + array_intersect_key( $result, [ 'price' => 0 ] )
 			);
 		}
 

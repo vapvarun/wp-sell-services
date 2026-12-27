@@ -1744,6 +1744,11 @@
 			data.reason = reason;
 		}
 
+		if (action === 'accept') {
+			// The price on this page; the server refuses if the seller has changed it.
+			data.expected_price = $btn.data('price');
+		}
+
 		$.ajax({
 			url: wpssData.ajaxUrl,
 			type: 'POST',
@@ -1755,6 +1760,9 @@
 					} else {
 						location.reload();
 					}
+				} else if (response.data.code === 'wpss_price_changed') {
+					// This page still holds the old price, so the buyer needs a fresh one either way.
+					window.wpssConfirm(response.data.message, { confirmText: wpssData.i18n.seeNewPrice }).then(function() { location.reload(); });
 				} else {
 					WPSS.showNotification(response.data.message || wpssData.i18n.actionFailed, 'error');
 					$btn.prop('disabled', false).text(btnText);

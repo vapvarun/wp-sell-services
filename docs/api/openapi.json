@@ -2060,7 +2060,12 @@
                                         "type": "integer"
                                     },
                                     "contract_type": {
-                                        "type": "string"
+                                        "type": "string",
+                                        "enum": [
+                                            "fixed",
+                                            "milestone"
+                                        ],
+                                        "description": "Left out, a proposal with milestones is a milestone contract and any other is fixed."
                                     },
                                     "milestones": {
                                         "type": "array",
@@ -2134,6 +2139,22 @@
                     },
                     "404": {
                         "description": "Not found."
+                    }
+                },
+                "requestBody": {
+                    "required": false,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "type": "object",
+                                "properties": {
+                                    "expected_price": {
+                                        "type": "number",
+                                        "description": "The proposal price the buyer was shown. If the seller has changed it, nothing is accepted and the answer is 409 with the new price."
+                                    }
+                                }
+                            }
+                        }
                     }
                 }
             }
@@ -9883,7 +9904,7 @@
                                             "fixed",
                                             "milestone"
                                         ],
-                                        "default": "fixed"
+                                        "description": "Left out, a proposal with milestones is a milestone contract and any other is fixed."
                                     },
                                     "price": {
                                         "type": "number",

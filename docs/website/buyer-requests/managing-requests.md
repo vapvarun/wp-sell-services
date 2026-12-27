@@ -70,7 +70,7 @@ If a proposal is not the right fit, you can reject it individually. The vendor i
 
 ## Editing a Request
 
-You can edit your request at any time while it is still open and no proposal has been accepted. Go to **Dashboard > Buyer requests**, click **Edit**, make your changes, and click **Update**.
+You can edit your request at any time while no proposal has been accepted. Go to **Dashboard > Buyer requests**, click **Edit**, make your changes, and click **Update**.
 
 **What you can change:**
 - Title and description
@@ -80,7 +80,6 @@ You can edit your request at any time while it is still open and no proposal has
 
 **What you cannot change:**
 - Requests that already have an accepted proposal
-- Expired requests
 - Files already attached, once a vendor has sent a proposal (see below)
 
 ### Attachments After a Proposal
@@ -93,7 +92,7 @@ After the first proposal arrives, the **Remove** button disappears from the file
 
 ## Closing a Request
 
-If you no longer need the work done, click **Close** next to the request in **Dashboard > Buyer requests**. The request is removed from public listings and shows as Draft in your dashboard, where **Reopen** lists it again. Vendors with pending proposals are not notified.
+If you no longer need the work done, click **Close** next to the request in **Dashboard > Buyer requests**. The request is removed from public listings and shows as Closed in your dashboard, where **Reopen** lists it again. Vendors with pending proposals are not notified.
 
 **Reasons to close:**
 - Found a vendor outside the platform
@@ -117,7 +116,7 @@ Requests expire after 30 days by default (your site admin may configure a differ
 - The request is hidden from vendor listings
 - Existing proposals remain visible to you for reference
 
-If you still need the work done, you can repost the request with updated details.
+If you still need the work done, click **Edit**, choose a later **Open until** date and save. The request opens again and vendors can send proposals.
 
 ---
 
@@ -153,4 +152,4 @@ No. Only one proposal can be accepted per request. If you need multiple vendors,
 Try increasing your budget, improving your description, or checking that the category is correct. Give it 3-5 days before making changes.
 
 **Can I reopen an expired request?**
-You can repost it with updated details. The original expired request remains in your history for reference.
+Yes. Click **Edit**, choose a later **Open until** date and save. The proposals already on it stay.

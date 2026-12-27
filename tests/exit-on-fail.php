@@ -76,6 +76,8 @@ $GLOBALS['wpss_test_audit_mark'] = ( isset( $wpdb ) && $wpdb->get_var( "SHOW TAB
 	? (int) $wpdb->get_var( "SELECT COALESCE(MAX(id),0) FROM {$wpdb->prefix}wpss_audit_log" ) // phpcs:ignore WordPress.DB.DirectDatabaseQuery
 	: null;
 
+$GLOBALS['wpss_test_order_mark'] = isset( $wpdb ) ? (int) $wpdb->get_var( "SELECT COALESCE(MAX(id),0) FROM {$wpdb->prefix}wpss_orders" ) : null; // phpcs:ignore WordPress.DB.DirectDatabaseQuery
+
 if ( function_exists( 'add_action' ) ) {
 	add_action(
 		'user_register',
@@ -136,6 +138,10 @@ if ( ! function_exists( 'wpss_test_sweep_created_rows' ) ) {
 		}
 
 		global $wpdb;
+		if ( null !== $GLOBALS['wpss_test_order_mark'] ) {
+			// Orders of the throwaway buyers just deleted: no real buyer is 0.
+			$wpdb->query( $wpdb->prepare( "DELETE FROM {$wpdb->prefix}wpss_orders WHERE id > %d AND customer_id = 0", $GLOBALS['wpss_test_order_mark'] ) ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery,WordPress.DB.PreparedSQL.InterpolatedNotPrepared
+		}
 		if ( null !== $GLOBALS['wpss_test_audit_mark'] ) {
 			$wpdb->query( $wpdb->prepare( "DELETE FROM {$wpdb->prefix}wpss_audit_log WHERE id > %d", $GLOBALS['wpss_test_audit_mark'] ) ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery,WordPress.DB.PreparedSQL.InterpolatedNotPrepared
 		}

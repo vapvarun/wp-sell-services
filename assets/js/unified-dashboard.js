@@ -597,6 +597,8 @@
 				$.ajax({
 					url: wpssUnifiedDashboard.restUrl.replace(/wpss\/v1\/$/, '') + String($btn.data('route')).replace(/^\//, ''),
 					method: 'POST',
+					// A theme's own copy of the card may not carry the price.
+					data: accept && undefined !== $btn.data('price') ? { expected_price: $btn.data('price') } : {},
 					beforeSend: function (xhr) { xhr.setRequestHeader('X-WP-Nonce', wpssUnifiedDashboard.restNonce); }
 				}).done(function (res) {
 					if (accept && res && res.checkout_url) {
@@ -605,6 +607,10 @@
 					}
 					location.reload();
 				}).fail(function (xhr) {
+					if (xhr.responseJSON && 'wpss_price_changed' === xhr.responseJSON.code) {
+						window.wpssConfirm(xhr.responseJSON.message, { confirmText: wpssUnifiedDashboard.i18n.seeNewPrice }).then(function () { location.reload(); });
+						return;
+					}
 					window.wpssToast((xhr.responseJSON && xhr.responseJSON.message) || wpssUnifiedDashboard.i18n.offerFailed, 'error');
 					$btn.closest('.wpss-offer-card__actions').find('button').prop('disabled', false);
 				});

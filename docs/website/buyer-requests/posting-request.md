@@ -113,11 +113,11 @@ Attachments follow one extra rule. Until a vendor sends a proposal you can add a
 
 ### Closing
 
-If you no longer need the work, click **Close** next to the request in **Dashboard > Buyer requests**. The request is removed from vendor listings and shows as Draft in your dashboard. Vendors who sent proposals are not notified.
+If you no longer need the work, click **Close** next to the request in **Dashboard > Buyer requests**. The request is removed from vendor listings and shows as Closed in your dashboard. Vendors who sent proposals are not notified.
 
 ### Reopening
 
-A request you closed has a **Reopen** button in **Dashboard > Buyer requests** that lists it again. An expired request can be reposted with updates to start receiving proposals again.
+A request you closed has a **Reopen** button in **Dashboard > Buyer requests** that lists it again. To open an expired request again, click **Edit**, choose a later **Open until** date and save. A request with a hired seller cannot be reopened.
 
 ---
 
