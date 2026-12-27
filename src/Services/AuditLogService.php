@@ -422,6 +422,23 @@ class AuditLogService {
 			6
 		);
 
+		// The buyer's approval writes the phase's status itself, so it is recorded here.
+		add_action(
+			'wpss_milestone_approved',
+			function ( int $milestone_id ): void {
+				$this->log(
+					'order.status_change',
+					'order',
+					$milestone_id,
+					array(
+						'action'     => 'update',
+						'from_value' => 'pending_approval',
+						'to_value'   => 'completed',
+					)
+				);
+			}
+		);
+
 		// Priority 5: before OrderWorkflowManager reverses the earnings, so the row keeps what was unwound.
 		add_action(
 			'wpss_order_status_cancelled',

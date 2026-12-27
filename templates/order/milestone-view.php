@@ -18,7 +18,7 @@
  *
  * @package WPSellServices\Templates
  * @since   1.1.0
- * @version 2.1.0
+ * @version 2.1.1
  *
  * @var \WPSellServices\Models\ServiceOrder $current_order Milestone sub-order row.
  * @var int                                 $user_id       Current user ID.
@@ -61,6 +61,7 @@ $in_revision  = 'revision_requested' === $status;
 $revision_ask = (string) ( $meta['revision_reason'] ?? '' );
 $is_completed = 'completed' === $status;
 $is_cancelled = 'cancelled' === $status;
+$wpss_refund  = wpss_get_order_refund_notice( $current_order );
 
 // Through the seam, never rebuilt inline: ?pay_order=N is a real payment page
 // only on the standalone rail. On WooCommerce it lands on the store cart and
@@ -116,7 +117,9 @@ do_action( 'wpss_before_milestone_view', $current_order );
 
 		<h2 class="wpss-tip-view__title">
 			<?php
-			if ( $is_vendor ) {
+			if ( in_array( $status, array( 'refunded', 'partially_refunded' ), true ) ) {
+				echo esc_html( $wpss_refund['label'] );
+			} elseif ( $is_vendor ) {
 				if ( $is_completed ) {
 					esc_html_e( 'Phase approved', 'wp-sell-services' );
 				} elseif ( $is_submitted ) {
@@ -179,6 +182,13 @@ do_action( 'wpss_before_milestone_view', $current_order );
 				<dt><?php esc_html_e( 'Phase order #', 'wp-sell-services' ); ?></dt>
 				<dd><?php echo esc_html( $current_order->order_number ); ?></dd>
 			</div>
+
+			<?php if ( '' !== $wpss_refund['label'] ) : ?>
+				<div>
+					<dt><?php echo esc_html( $wpss_refund['label'] ); ?></dt>
+					<dd><?php echo esc_html( $wpss_refund['amount'] ); ?></dd>
+				</div>
+			<?php endif; ?>
 
 			<?php if ( $is_vendor && $platform_f > 0 && ( $is_completed || $is_submitted || $is_working ) ) : ?>
 				<div>

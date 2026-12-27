@@ -253,6 +253,45 @@ function wpss_get_order_refund_state( object $order ): array {
 }
 
 /**
+ * What an order page says about a refund: the label and the amount, or two empty strings when there is none.
+ *
+ * One wording for the order, tip, extra and phase pages and the phase list.
+ *
+ * @since 2.1.1
+ *
+ * @param object $order Order row or ServiceOrder.
+ * @return array{label: string, amount: string}
+ */
+function wpss_get_order_refund_notice( object $order ): array {
+	$refund   = wpss_get_order_refund_state( $order );
+	$currency = (string) ( $order->currency ?? '' );
+	$amount   = wpss_format_price( (float) $refund['amount'], $currency );
+
+	// Decided but not sent yet (offline, or a gateway that refused): say so, instead of an order that reads settled.
+	if ( in_array( $refund['state'], array( 'pending', 'failed' ), true ) ) {
+		return array(
+			'label'  => __( 'Refund on its way', 'wp-sell-services' ),
+			'amount' => $amount,
+		);
+	}
+
+	if ( 'refunded' !== $refund['state'] ) {
+		return array(
+			'label'  => '',
+			'amount' => '',
+		);
+	}
+
+	$is_full = wpss_amount_to_minor_units( (float) $refund['amount'], $currency ) >= wpss_amount_to_minor_units( (float) ( $order->total ?? 0 ), $currency );
+
+	return array(
+		'label'  => $is_full ? __( 'Refunded', 'wp-sell-services' ) : __( 'Partially refunded', 'wp-sell-services' ),
+		/* translators: %s: refunded amount */
+		'amount' => sprintf( __( '-%s', 'wp-sell-services' ), $amount ),
+	);
+}
+
+/**
  * Whether a cancellation has already put everything the buyer still has paid on the list to send by hand.
  *
  * Another refund would then ask the owner to send the same money twice.

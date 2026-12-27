@@ -2817,6 +2817,8 @@ select.wpss-input option,
 .wpss-milestone-item.wpss-ms-state--in_progress      { border-right: 4px solid var(--wpss-primary, #4f46e5); }
 .wpss-milestone-item.wpss-ms-state--pending_approval { border-right: 4px solid var(--wpss-info, #0f766e); }
 .wpss-milestone-item.wpss-ms-state--completed        { border-right: 4px solid var(--wpss-success, #22c55e); background: var(--wpss-success-light, #f0fdf4); }
+.wpss-milestone-item.wpss-ms-state--refunded,
+.wpss-milestone-item.wpss-ms-state--partially_refunded { border-right: 4px solid var(--wpss-danger-dark, #991b1b); }
 .wpss-milestone-item.wpss-ms-state--cancelled        { border-right: 4px solid var(--wpss-gray-400, #9ca3af); opacity: 0.75; }
 
 /* Locked phase: muted left bar + a dashed pattern at the top so it reads

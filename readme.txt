@@ -298,6 +298,9 @@ Three auto-calculated levels plus one admin-granted: New Vendor (default), Risin
 * Fix      - Milestones: one the owner completed before it was paid now saves its commission when it is marked as paid, so a refund takes back the vendor's share. Milestones already in that state are corrected by the update.
 * Fix      - Milestones: one part refunded before the work was approved credits the vendor for the part the buyer kept, not the full amount.
 * Fix      - Checkout and the vendor's My Account page: card headings line up with the content below them.
+* Fix      - A refunded tip, extra or milestone says Refunded or Partially refunded with the amount, instead of that it was declined or never paid.
+* Fix      - Vendor dashboard inside My account: all four figures show on a computer, and card text lines up with its heading.
+* Fix      - Order activity names who really completed the order, and lists refunds and other status changes.
 * Fix      - Create order: on a phone the buttons after creating an order stay on the screen.
 * Fix      - Buyer requests: a vendor whose proposal is declined is no longer told that the buyer chose someone else.
 * Fix      - Updater library: the site keeps only the licence details it needs, and details stored by older versions are cleaned.

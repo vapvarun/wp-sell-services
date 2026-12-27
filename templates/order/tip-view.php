@@ -12,7 +12,7 @@
  *
  * @package WPSellServices\Templates
  * @since   1.1.0
- * @version 2.0.0
+ * @version 2.1.1
  *
  * @var \WPSellServices\Models\ServiceOrder $current_order The tip order row.
  * @var int                                 $user_id       Current user ID.
@@ -23,6 +23,8 @@ defined( 'ABSPATH' ) || exit;
 $is_buyer   = (int) $current_order->customer_id === $user_id;
 $is_vendor  = (int) $current_order->vendor_id === $user_id;
 $is_paid    = 'completed' === $current_order->status;
+// A refunded or cancelled tip was paid: say what happened to the money, not that the payment failed.
+$wpss_refund = wpss_get_order_refund_notice( $current_order );
 $awaiting   = wpss_order_awaits_payment_confirmation( $current_order );
 $currency   = $current_order->currency ?: wpss_get_currency();
 $gross      = (float) $current_order->total;
@@ -97,7 +99,9 @@ do_action( 'wpss_before_tip_view', $current_order );
 
 		<h2 class="wpss-tip-view__title">
 			<?php
-			if ( $is_vendor ) {
+			if ( ! $is_paid && '' !== $wpss_refund['label'] ) {
+				echo esc_html( $wpss_refund['label'] );
+			} elseif ( $is_vendor ) {
 				echo esc_html( $is_paid ? __( 'Tip received', 'wp-sell-services' ) : ( $awaiting ? __( 'Tip pending, payment awaiting confirmation', 'wp-sell-services' ) : __( "Tip pending, buyer hasn't paid yet", 'wp-sell-services' ) ) );
 			} elseif ( $is_buyer ) {
 				echo esc_html( $is_paid ? __( 'Tip sent', 'wp-sell-services' ) : ( $awaiting ? __( 'Tip sent, payment awaiting confirmation', 'wp-sell-services' ) : __( "Tip not sent yet, payment didn't complete", 'wp-sell-services' ) ) );
@@ -131,6 +135,13 @@ do_action( 'wpss_before_tip_view', $current_order );
 				<dt><?php esc_html_e( 'Tip order #', 'wp-sell-services' ); ?></dt>
 				<dd><?php echo esc_html( $current_order->order_number ); ?></dd>
 			</div>
+
+			<?php if ( '' !== $wpss_refund['label'] ) : ?>
+				<div>
+					<dt><?php echo esc_html( $wpss_refund['label'] ); ?></dt>
+					<dd><?php echo esc_html( $wpss_refund['amount'] ); ?></dd>
+				</div>
+			<?php endif; ?>
 
 			<?php if ( $is_vendor && $is_paid && $platform_f > 0 ) : ?>
 				<div>

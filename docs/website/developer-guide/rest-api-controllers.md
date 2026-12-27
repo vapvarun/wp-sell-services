@@ -192,7 +192,9 @@ parent order -- see [Sub-Order Pattern](https://github.com/vapvarun/wp-sell-serv
 event history for one order -- status transitions, deliveries, revisions,
 milestone and extension events, and payment events -- as a single list. It is
 what an order-detail screen renders instead of stitching four endpoints
-together.
+together. Each refund is an event with its amount. `actor` is who really did
+it; it is `null` for the system, when nobody was recorded, and, for the buyer
+and the vendor, when a member of the site's team did it.
 
 Every order carries `tax`:
 - `amount`, `amount_minor`, `rate`, `label` and `included`: the tax inside `total`.

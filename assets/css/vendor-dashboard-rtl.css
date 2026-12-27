@@ -209,6 +209,18 @@
 	}
 }
 
+/* Inside WooCommerce's My account the column can be 390px: the dashboard's one-row figures were cut off, so wrap them. */
+@media (min-width: 641px) {
+	.wpss-dashboard.wpss-dashboard--embedded .wpss-stats-grid:not(:has(> :nth-child(5))) {
+		grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+		grid-auto-flow: row;
+	}
+
+	/* Icon above the figure, as on phones: beside it there is no room for "$36.00". */
+	.wpss-dashboard.wpss-dashboard--embedded .wpss-stat-card--icon { flex-direction: column; }
+	.wpss-dashboard.wpss-dashboard--embedded .wpss-stat-card__value { font-size: 1.375rem; }
+}
+
 /* ==========================================================================
    Card Component
    ========================================================================== */
@@ -242,10 +254,6 @@
 	position: absolute;
 	top: 0.75rem;
 	left: 0.75rem;
-}
-
-.wpss-card__body {
-	padding: 1rem;
 }
 
 .wpss-card__title {

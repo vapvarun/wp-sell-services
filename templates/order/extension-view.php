@@ -14,7 +14,7 @@
  *
  * @package WPSellServices\Templates
  * @since   1.1.0
- * @version 2.0.0
+ * @version 2.1.1
  *
  * @var \WPSellServices\Models\ServiceOrder $current_order Extension sub-order row.
  * @var int                                 $user_id       Current user ID.
@@ -25,6 +25,8 @@ defined( 'ABSPATH' ) || exit;
 $is_buyer  = (int) $current_order->customer_id === $user_id;
 $is_vendor = (int) $current_order->vendor_id === $user_id;
 $is_paid   = 'completed' === $current_order->status;
+// A refunded or cancelled extra was paid for: say what happened to the money, not "Quote declined".
+$wpss_refund = wpss_get_order_refund_notice( $current_order );
 // Same split as the milestone view: pending_payment means "not paid yet" OR
 // "offline instruction submitted, waiting on the owner". Showing the second as
 // the first hands the buyer back the button they just used (Basecamp
@@ -99,7 +101,9 @@ do_action( 'wpss_before_extension_view', $current_order );
 
 		<h2 class="wpss-tip-view__title">
 			<?php
-			if ( $is_vendor ) {
+			if ( ! $is_paid && '' !== $wpss_refund['label'] ) {
+				echo esc_html( $wpss_refund['label'] );
+			} elseif ( $is_vendor ) {
 				if ( $is_paid ) {
 					esc_html_e( 'Extra work paid', 'wp-sell-services' );
 				} elseif ( $is_pending ) {
@@ -159,6 +163,13 @@ do_action( 'wpss_before_extension_view', $current_order );
 				<dt><?php esc_html_e( 'Extension order #', 'wp-sell-services' ); ?></dt>
 				<dd><?php echo esc_html( $current_order->order_number ); ?></dd>
 			</div>
+
+			<?php if ( '' !== $wpss_refund['label'] ) : ?>
+				<div>
+					<dt><?php echo esc_html( $wpss_refund['label'] ); ?></dt>
+					<dd><?php echo esc_html( $wpss_refund['amount'] ); ?></dd>
+				</div>
+			<?php endif; ?>
 
 			<?php if ( $is_vendor && $is_paid && $platform_f > 0 ) : ?>
 				<div>

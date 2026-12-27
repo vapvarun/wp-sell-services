@@ -787,40 +787,13 @@ do_action( 'wpss_before_order_view', $order );
 				// leaves refunded_amount NULL as a sentinel for the money layer,
 				// so reading the column here showed the buyer no figure at all
 				// on exactly the orders where the whole charge came back.
-				$refunded_amount = wpss_get_order_refunded_amount( $order );
-				$refund_state    = wpss_get_order_refund_state( $order );
+				$wpss_refund = wpss_get_order_refund_notice( $order );
 
-				// A refund decided but not yet sent (offline, or a gateway that
-				// refused): say so, instead of an order that reads settled.
-				if ( in_array( $refund_state['state'], array( 'pending', 'failed' ), true ) ) :
+				if ( '' !== $wpss_refund['label'] ) :
 					?>
 					<div class="wpss-order-detail-item wpss-order-detail-item--refunded">
-						<span class="wpss-order-detail-item__label"><?php esc_html_e( 'Refund on its way', 'wp-sell-services' ); ?></span>
-						<span class="wpss-order-detail-item__value"><?php echo esc_html( wpss_format_price( (float) $refund_state['amount'], $order->currency ) ); ?></span>
-					</div>
-					<?php
-				elseif ( $refunded_amount > 0 ) :
-					$is_full_refund = wpss_amount_to_minor_units( $refunded_amount, (string) $order->currency ) >= wpss_amount_to_minor_units( (float) $order->total, (string) $order->currency );
-					?>
-					<div class="wpss-order-detail-item wpss-order-detail-item--refunded">
-						<span class="wpss-order-detail-item__label">
-							<?php
-							echo $is_full_refund
-								? esc_html__( 'Refunded', 'wp-sell-services' )
-								: esc_html__( 'Partially refunded', 'wp-sell-services' );
-							?>
-						</span>
-						<span class="wpss-order-detail-item__value">
-							<?php
-							echo esc_html(
-								sprintf(
-									/* translators: %s: refunded amount */
-									__( '-%s', 'wp-sell-services' ),
-									wpss_format_price( $refunded_amount, $order->currency )
-								)
-							);
-							?>
-						</span>
+						<span class="wpss-order-detail-item__label"><?php echo esc_html( $wpss_refund['label'] ); ?></span>
+						<span class="wpss-order-detail-item__value"><?php echo esc_html( $wpss_refund['amount'] ); ?></span>
 					</div>
 					<?php
 				endif;
@@ -1371,9 +1344,18 @@ do_action( 'wpss_before_order_view', $order );
 								case 'completed':
 									$ms_state_label = __( 'Approved · completed', 'wp-sell-services' );
 									break;
+								case 'revision_requested':
+									$ms_state_label = __( 'Changes requested', 'wp-sell-services' );
+									break;
 								case 'cancelled':
 									$ms_state_label = __( 'Cancelled', 'wp-sell-services' );
 									break;
+							}
+
+							// Only these can carry a refund, so no extra read for the other phases.
+							if ( in_array( $ms_status, array( 'refunded', 'partially_refunded', 'cancelled' ), true ) ) {
+								$ms_refund      = wpss_get_order_refund_notice( wpss_get_order( $ms_sub_id ) );
+								$ms_state_label = implode( ' · ', array_filter( array( $ms_state_label, trim( $ms_refund['label'] . ' ' . $ms_refund['amount'] ) ) ) );
 							}
 
 							$ms_show_amount = $is_vendor && in_array( $ms_status, array( 'in_progress', 'pending_approval', 'completed' ), true ) && null !== $m['vendor_earnings']
@@ -1692,12 +1674,15 @@ do_action( 'wpss_before_order_view', $order );
 		?>
 		<section class="wpss-order-section wpss-order-section--tip">
 			<?php if ( $already_tipped && $tip_order_row ) : ?>
-				<?php $is_paid = 'completed' === $tip_order_row->status; ?>
+				<?php
+				$is_paid    = 'completed' === $tip_order_row->status;
+				$tip_refund = wpss_get_order_refund_notice( $tip_order_row );
+				?>
 				<div class="wpss-tip-receipt">
-					<i data-lucide="check-circle-2" class="wpss-icon wpss-icon--lg" aria-hidden="true"></i>
+					<i data-lucide="<?php echo esc_attr( '' !== $tip_refund['label'] ? 'undo-2' : 'check-circle-2' ); ?>" class="wpss-icon wpss-icon--lg" aria-hidden="true"></i>
 					<div>
 						<h3 class="wpss-tip-receipt__title">
-							<?php echo esc_html( $is_paid ? __( 'Tip sent', 'wp-sell-services' ) : ( wpss_order_awaits_payment_confirmation( $tip_order_row ) ? __( 'Tip sent, payment awaiting confirmation', 'wp-sell-services' ) : __( "Tip not sent yet, payment didn't complete", 'wp-sell-services' ) ) ); ?>
+							<?php echo esc_html( '' !== $tip_refund['label'] ? trim( __( 'Tip', 'wp-sell-services' ) . ' · ' . $tip_refund['label'] . ' ' . $tip_refund['amount'] ) : ( $is_paid ? __( 'Tip sent', 'wp-sell-services' ) : ( wpss_order_awaits_payment_confirmation( $tip_order_row ) ? __( 'Tip sent, payment awaiting confirmation', 'wp-sell-services' ) : __( "Tip not sent yet, payment didn't complete", 'wp-sell-services' ) ) ) ); ?>
 						</h3>
 						<p class="wpss-tip-receipt__amount">
 							<?php

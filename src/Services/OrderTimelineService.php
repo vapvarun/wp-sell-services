@@ -28,6 +28,15 @@ defined( 'ABSPATH' ) || exit;
 class OrderTimelineService {
 
 	/**
+	 * The order's buyer and vendor: the only people it names to each other.
+	 *
+	 * @since 2.1.1
+	 *
+	 * @var int[]
+	 */
+	private array $people = array();
+
+	/**
 	 * Build the timeline for an order, oldest event first.
 	 *
 	 * @since 1.4.0
@@ -42,12 +51,17 @@ class OrderTimelineService {
 			return array();
 		}
 
+		$this->people = array( (int) $order->customer_id, (int) $order->vendor_id );
+		$changes      = $this->recorded_changes( $order_id );
+		$refunds      = $this->refund_events( $order, $changes );
+
 		$events = array_merge(
-			$this->lifecycle_events( $order ),
+			$this->lifecycle_events( $order, $changes ),
 			$this->requirement_events( $order_id ),
 			$this->delivery_events( $order_id ),
 			$this->sub_order_events( $order_id ),
-			$this->status_events( $order ),
+			$this->status_events( $changes, (bool) $refunds ),
+			$refunds,
 			// Owner rule: a chargeback is the site owner's alone; the buyer and the vendor are not told (Basecamp 10553225092).
 			current_user_can( 'manage_options' ) ? $this->chargeback_events( $order ) : array()
 		);
@@ -70,10 +84,11 @@ class OrderTimelineService {
 	 *
 	 * @since 1.4.0
 	 *
-	 * @param object $order Order row.
+	 * @param object             $order   Order row.
+	 * @param array<int, object> $changes Recorded changes, oldest first.
 	 * @return array<int, array<string, mixed>>
 	 */
-	private function lifecycle_events( object $order ): array {
+	private function lifecycle_events( object $order, array $changes ): array {
 		$customer = (int) ( $order->customer_id ?? 0 );
 		$vendor   = (int) ( $order->vendor_id ?? 0 );
 
@@ -113,7 +128,9 @@ class OrderTimelineService {
 		}
 
 		if ( ! empty( $order->completed_at ) ) {
-			$events[] = $this->event( 'order_completed', $this->datetime( $order->completed_at ), $customer, __( 'Order completed', 'wp-sell-services' ) );
+			// The buyer, the owner or the waiting period can complete an order; with no record of who, name nobody.
+			$completed = array_filter( $changes, static fn( object $c ): bool => 'completed' === $c->to_value );
+			$events[]  = $this->event( 'order_completed', $this->datetime( $order->completed_at ), (int) ( end( $completed )->actor_id ?? 0 ), __( 'Order completed', 'wp-sell-services' ) );
 		}
 
 		return $events;
@@ -256,7 +273,28 @@ class OrderTimelineService {
 	}
 
 	/**
-	 * Status changes recorded in the order's meta.
+	 * What the audit log holds on this order's status and refunds, oldest first.
+	 *
+	 * @since 2.1.1
+	 *
+	 * @param int $order_id Order ID.
+	 * @return array<int, object>
+	 */
+	private function recorded_changes( int $order_id ): array {
+		// shortcut: the newest 100 rows, far more than one order collects; page through them if that ever changes.
+		$rows = ( new AuditLogService() )->query(
+			array(
+				'object_type' => 'order',
+				'object_id'   => $order_id,
+				'per_page'    => 100,
+			)
+		)['rows'];
+
+		return array_reverse( array_filter( $rows, static fn( object $row ): bool => in_array( $row->event_type, array( 'order.status_change', 'order.refund', 'order.refund_pending' ), true ) ) );
+	}
+
+	/**
+	 * Status changes, with who made them.
 	 *
 	 * Statuses already described by a richer event above are skipped, so the
 	 * log does not say "Delivery #1 submitted" and "Status changed to
@@ -264,43 +302,87 @@ class OrderTimelineService {
 	 *
 	 * @since 1.4.0
 	 *
-	 * @param object $order Order row.
+	 * @param array<int, object> $changes     Recorded changes, oldest first.
+	 * @param bool               $has_refunds Whether the refunds are listed with their amounts.
 	 * @return array<int, array<string, mixed>>
 	 */
-	private function status_events( object $order ): array {
-		$meta = $order->meta ?? array();
+	private function status_events( array $changes, bool $has_refunds ): array {
+		$covered = array( 'pending_payment', 'pending_requirements', 'requirements_submitted', 'in_progress', 'delivered', 'pending_approval', 'revision_requested', 'cancellation_requested', 'completed' );
 
-		if ( is_string( $meta ) ) {
-			$meta = json_decode( $meta, true );
+		if ( $has_refunds ) {
+			array_push( $covered, 'refunded', 'partially_refunded' );
 		}
-
-		$history = is_array( $meta ) ? ( $meta['status_history'] ?? array() ) : array();
-
-		if ( ! is_array( $history ) ) {
-			return array();
-		}
-
-		$covered = array( 'completed', 'delivered', 'requirements_submitted', 'in_progress' );
 
 		$events = array();
 
-		foreach ( $history as $entry ) {
-			$status = (string) ( $entry['status'] ?? '' );
+		foreach ( $changes as $change ) {
+			$status = (string) $change->to_value;
 
-			if ( '' === $status || in_array( $status, $covered, true ) ) {
+			if ( 'order.status_change' !== $change->event_type || in_array( $status, $covered, true ) ) {
 				continue;
 			}
 
 			$events[] = $this->event(
 				'status_changed',
-				(string) ( $entry['timestamp'] ?? '' ),
-				0,
+				(string) $change->created_at,
+				(int) $change->actor_id,
 				sprintf(
 					/* translators: %s: human-readable order status. */
 					__( 'Status changed to %s.', 'wp-sell-services' ),
 					wpss_get_order_status_label( $status )
 				),
 				array( 'status' => $status )
+			);
+		}
+
+		return $events;
+	}
+
+	/**
+	 * Every refund on the order, each with its amount.
+	 *
+	 * The audit log has the refunds made here, with who made them, a cancellation's and "Mark refund sent"
+	 * included. A refund made in WooCommerce or at Stripe is only on the order itself.
+	 *
+	 * @since 2.1.1
+	 *
+	 * @param object             $order   Order.
+	 * @param array<int, object> $changes Recorded changes, oldest first.
+	 * @return array<int, array<string, mixed>>
+	 */
+	private function refund_events( object $order, array $changes ): array {
+		$events  = array();
+		$logged  = array();
+		$refunds = array();
+
+		foreach ( $changes as $change ) {
+			if ( 'order.status_change' !== $change->event_type ) {
+				$amount    = (float) ( json_decode( (string) $change->context, true )['amount'] ?? 0 );
+				$logged[]  = strtotime( $change->created_at );
+				$refunds[] = array( (string) $change->created_at, (int) $change->actor_id, $amount, 'order.refund_pending' === $change->event_type );
+			}
+		}
+
+		foreach ( (array) ( $order->meta['refund_events'] ?? array() ) as $refund ) {
+			$at = (string) ( $refund['at'] ?? '' );
+
+			// Both records of one refund are written in the same request, moments apart.
+			if ( ! array_filter( $logged, static fn( int $time ): bool => abs( $time - (int) strtotime( $at ) ) <= 5 ) ) {
+				$refunds[] = array( $at, 0, (float) ( $refund['amount'] ?? 0 ), false );
+			}
+		}
+
+		foreach ( $refunds as list( $at, $by, $amount, $waiting ) ) {
+			$events[] = $this->event(
+				$waiting ? 'refund_pending' : 'refunded',
+				$at,
+				$by,
+				sprintf(
+					/* translators: %s: refunded amount. */
+					$waiting ? __( 'Refund of %s on its way.', 'wp-sell-services' ) : __( 'Refund of %s sent.', 'wp-sell-services' ),
+					wpss_format_price( $amount, (string) $order->currency )
+				),
+				array( 'amount' => $amount )
 			);
 		}
 
@@ -411,7 +493,8 @@ class OrderTimelineService {
 	 *
 	 * Delegates to the shared actor shape, so a timeline actor is the same
 	 * object as a person named anywhere else in the API. A system event has
-	 * no actor and returns null rather than a fake "System" user.
+	 * no actor and returns null rather than a fake "System" user. The buyer and the
+	 * vendor are not told which member of the site's team acted.
 	 *
 	 * @since 1.4.0
 	 *
@@ -419,6 +502,6 @@ class OrderTimelineService {
 	 * @return array<string, mixed>|null Null when the system did it.
 	 */
 	private function actor( int $user_id ): ?array {
-		return wpss_rest_user( $user_id );
+		return in_array( $user_id, $this->people, true ) || current_user_can( 'manage_options' ) || current_user_can( 'wpss_manage_orders' ) ? wpss_rest_user( $user_id ) : null;
 	}
 }
