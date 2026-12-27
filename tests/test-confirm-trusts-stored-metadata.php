@@ -202,7 +202,7 @@ try {
 	$root = dirname( __DIR__ );
 	$pro  = dirname( $root ) . '/wp-sell-services-pro/assets/js/razorpay';
 	$helper = (string) file_get_contents( $root . '/assets/js/checkout.js' );
-	$check( 'checkout.js has one selection collector reading quantity and addon_sel only', false !== strpos( $helper, "window.wpssCheckoutSelection" ) && false !== strpos( $helper, "['quantity', 'addon_sel']" ) );
+	$check( 'checkout.js has one selection collector reading quantity and the extras only', false !== strpos( $helper, "window.wpssCheckoutSelection" ) && false !== strpos( $helper, "['quantity', 'addon_sel', 'addon_ids']" ) );
 	if ( ! is_dir( dirname( $pro ) ) ) {
 		echo "SKIP  razorpay.js (Pro is not installed)\n";
 	}

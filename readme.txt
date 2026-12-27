@@ -281,6 +281,7 @@ Three auto-calculated levels plus one admin-granted: New Vendor (default), Risin
 * Fix      - A new store offers demo payments at checkout again. The Offline method that is on from installation no longer hides them; saving its settings does.
 * Fix      - After paying for a service that asks no questions, the buyer sees their order instead of a broken page.
 * Fix      - Choosing a country at checkout keeps the ticked extras in the total, and the order is no longer refused.
+* Fix      - Placing the same order from two tabs at once makes one order, not two. If both tabs paid, the second payment is refunded.
 * Fix      - Stripe Connect: when Stripe refuses to split a payment, the payment starts without the split and the vendor is paid through the wallet, instead of the checkout failing.
 * Dev      - New action `wpss_stripe_split_refused`.
 * Compat   - Install together with WP Sell Services Pro 2.1.1.

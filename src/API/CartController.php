@@ -388,6 +388,18 @@ class CartController extends RestController {
 	 * @return WP_REST_Response|WP_Error
 	 */
 	public function checkout( WP_REST_Request $request ) {
+		return wpss_with_buyer_lock( get_current_user_id(), fn() => $this->checkout_cart( $request ) );
+	}
+
+	/**
+	 * Body of checkout(), run while holding the buyer's lock.
+	 *
+	 * @since 2.1.1
+	 *
+	 * @param WP_REST_Request $request Request.
+	 * @return WP_REST_Response|WP_Error
+	 */
+	private function checkout_cart( WP_REST_Request $request ) {
 		// Standalone checkout - create order directly.
 		$user_id = get_current_user_id();
 
@@ -418,9 +430,10 @@ class CartController extends RestController {
 			);
 		}
 
-		$cart = wpss_get_user_cart( $user_id );
+		$cart      = wpss_get_user_cart( $user_id );
+		$order_ids = $cart ? array() : wpss_just_ordered( $user_id, 'cart' );
 
-		if ( empty( $cart ) ) {
+		if ( empty( $cart ) && ! $order_ids ) {
 			return new WP_Error( 'empty_cart', __( 'Cart is empty.', 'wp-sell-services' ), array( 'status' => 400 ) );
 		}
 
@@ -433,7 +446,7 @@ class CartController extends RestController {
 		 * @param int    $user_id         Customer ID.
 		 * @param string $payment_method  Selected gateway.
 		 */
-		$order_result = apply_filters( 'wpss_cart_checkout', null, $cart, $user_id, $payment_method );
+		$order_result = $order_ids ? null : apply_filters( 'wpss_cart_checkout', null, $cart, $user_id, $payment_method );
 
 		if ( is_wp_error( $order_result ) ) {
 			return $order_result;
@@ -456,8 +469,10 @@ class CartController extends RestController {
 		// stays the local pay page. One checkout, one contract, whatever the
 		// site sells through.
 		if ( empty( $order_result ) ) {
-			$provider  = new \WPSellServices\Integrations\Standalone\StandaloneOrderProvider();
-			$order_ids = $provider->create_orders_from_cart( $cart, $payment_method, '', $user_id );
+			if ( ! $order_ids ) {
+				$order_ids = ( new \WPSellServices\Integrations\Standalone\StandaloneOrderProvider() )->create_orders_from_cart( $cart, $payment_method, '', $user_id );
+				wpss_just_ordered( $user_id, 'cart', array_map( 'intval', $order_ids ) );
+			}
 
 			if ( empty( $order_ids ) ) {
 				return new WP_Error(

@@ -1015,7 +1015,7 @@ class CheckoutIntentService {
 				return $this->settle_order( $intent, $provider, $gateway_id, $transaction_id );
 
 			case CheckoutIntent::KIND_CART:
-				return $this->settle_cart( $intent, $provider, $gateway_id, $transaction_id );
+				return wpss_with_buyer_lock( (int) $intent->buyer_id, fn() => $this->settle_cart( $intent, $provider, $gateway_id, $transaction_id ), true );
 
 			case CheckoutIntent::KIND_SINGLE:
 			default:
@@ -1102,7 +1102,7 @@ class CheckoutIntentService {
 	}
 
 	/**
-	 * Settle a multi-item cart: create one order per line, mark paid, clear cart.
+	 * Settle a multi-item cart: create one order per line, mark paid, clear cart. Runs under the buyer's lock.
 	 *
 	 * @since 1.3.0
 	 *
@@ -1113,6 +1113,16 @@ class CheckoutIntentService {
 	 * @return array<string,mixed>
 	 */
 	private function settle_cart( CheckoutIntent $intent, $provider, string $gateway, string $txn ): array {
+		// Another tab ordered this cart while this payment was made. Refused, so the gateway gives the charge back.
+		if ( array_diff_key( $intent->cart, (array) get_user_meta( $intent->buyer_id, '_wpss_cart', true ) ) ) {
+			wpss_log( sprintf( '%s payment %s is for a cart that is already ordered. Refusing to settle.', $gateway, $txn ), 'warning' );
+
+			return array(
+				'success' => false,
+				'error'   => __( 'Your cart was already ordered in another tab, so this payment is not needed.', 'wp-sell-services' ),
+			);
+		}
+
 		// Rows are written from the numbers the intent priced and the gateway
 		// charged - not re-priced here - so the charge and the sum of the rows
 		// cannot drift. create_order() applies tax to the pre-tax subtotal.

@@ -290,6 +290,19 @@ abstract class AbstractPaymentGateway implements PaymentGatewayInterface {
 	 * @return int[]|WP_Error Created order ids.
 	 */
 	public function open_pending_cart_orders( int $customer_id, ?float $expected_total = null ) {
+		return wpss_with_buyer_lock( $customer_id, fn() => $this->write_pending_cart_orders( $customer_id, $expected_total ) );
+	}
+
+	/**
+	 * Body of open_pending_cart_orders(), run while holding the buyer's lock.
+	 *
+	 * @since 2.1.1
+	 *
+	 * @param int        $customer_id    Buyer.
+	 * @param float|null $expected_total The total the page showed; null = not checked.
+	 * @return int[]|WP_Error Order ids.
+	 */
+	private function write_pending_cart_orders( int $customer_id, ?float $expected_total ) {
 		$standing = wpss_account_status_block( $customer_id );
 		if ( $standing ) {
 			return $standing;
@@ -309,7 +322,9 @@ abstract class AbstractPaymentGateway implements PaymentGatewayInterface {
 		$cart = wpss_get_user_cart( $customer_id );
 
 		if ( empty( $cart ) ) {
-			return new WP_Error( 'wpss_empty_cart', __( 'Your cart is empty.', 'wp-sell-services' ), array( 'status' => 400 ) );
+			$made = wpss_just_ordered( $customer_id, 'cart' );
+
+			return $made ? $made : new WP_Error( 'wpss_empty_cart', __( 'Your cart is empty.', 'wp-sell-services' ), array( 'status' => 400 ) );
 		}
 
 		// A maximum limits one transaction, so three $9 rows under a $10 cap are refused like one $11 order.
@@ -328,7 +343,7 @@ abstract class AbstractPaymentGateway implements PaymentGatewayInterface {
 
 		delete_user_meta( $customer_id, '_wpss_cart' );
 
-		return array_map( 'intval', $order_ids );
+		return wpss_just_ordered( $customer_id, 'cart', array_map( 'intval', $order_ids ) );
 	}
 
 	/**
@@ -385,21 +400,39 @@ abstract class AbstractPaymentGateway implements PaymentGatewayInterface {
 		}
 
 		// subtotal = package price only; addons_total is separate - StandaloneOrderProvider sums them.
-		$order = wpss_get_order_provider()->create_order(
-			array(
-				'service_id'     => $service_id,
-				'package_id'     => (int) $line['package_id'],
-				'quantity'       => (int) $line['quantity'],
-				'customer_id'    => get_current_user_id(),
-				'subtotal'       => (float) $line['subtotal'],
-				'addons'         => $line['addons'],
-				'addons_total'   => (float) $line['addons_total'],
-				'currency'       => wpss_get_currency(),
-				'payment_method' => $gateway_id,
-			)
+		$data = array(
+			'service_id'     => $service_id,
+			'package_id'     => (int) $line['package_id'],
+			'quantity'       => (int) $line['quantity'],
+			'customer_id'    => get_current_user_id(),
+			'subtotal'       => (float) $line['subtotal'],
+			'addons'         => $line['addons'],
+			'addons_total'   => (float) $line['addons_total'],
+			'currency'       => wpss_get_currency(),
+			'payment_method' => $gateway_id,
 		);
 
-		return $order ? $order : new \WP_Error( 'wpss_order_failed', __( 'Failed to create order.', 'wp-sell-services' ), array( 'status' => 500 ) );
+		return wpss_with_buyer_lock(
+			$data['customer_id'],
+			static function () use ( $data ) {
+				$purchase = md5( (string) wp_json_encode( $data ) );
+				$made     = wpss_just_ordered( $data['customer_id'], $purchase );
+
+				if ( $made ) {
+					return wpss_get_order( $made[0] );
+				}
+
+				$order = wpss_get_order_provider()->create_order( $data );
+
+				if ( ! $order ) {
+					return new \WP_Error( 'wpss_order_failed', __( 'Failed to create order.', 'wp-sell-services' ), array( 'status' => 500 ) );
+				}
+
+				wpss_just_ordered( $data['customer_id'], $purchase, array( (int) $order->id ) );
+
+				return $order;
+			}
+		);
 	}
 
 	/**

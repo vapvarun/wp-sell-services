@@ -135,3 +135,68 @@ function wpss_price_cart_item( array $item ) {
 		$item['addons'] ?? array()
 	);
 }
+
+/**
+ * Turn a buyer's purchase into orders one request at a time.
+ *
+ * Two tabs placing the order together both read the cart before either emptied it, and each made its own
+ * orders (Basecamp 10620317934). The second request now waits, then reads what the first one left.
+ *
+ * A caller that already holds the payment lock (CheckoutIntentService::locked()) takes this one second; nothing
+ * takes them the other way round.
+ *
+ * @since 2.1.1
+ *
+ * @param int      $buyer_id Buyer.
+ * @param callable $run      Reads the cart and writes the orders.
+ * @param bool     $paid     Money was taken: on a lock that stays busy, run anyway instead of refusing.
+ * @return mixed Whatever $run returns, or WP_Error when the lock stays busy.
+ */
+function wpss_with_buyer_lock( int $buyer_id, callable $run, bool $paid = false ) {
+	global $wpdb;
+
+	$lock = wpss_lock_name( 'wpss_buyer_' . $buyer_id );
+	// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
+	$answer = (string) $wpdb->get_var( $wpdb->prepare( 'SELECT GET_LOCK( %s, 15 )', $lock ) );
+	$locked = '1' === $answer;
+
+	// '0' is a lock that stayed busy. Anything else is a database without named locks (SQLite): sell without one.
+	if ( '0' === $answer && ! $paid ) {
+		return new WP_Error( 'wpss_checkout_busy', __( 'Your order is already being placed. Check My orders in a moment.', 'wp-sell-services' ), array( 'status' => 409 ) );
+	}
+
+	try {
+		// This request may have read the cart before it waited.
+		wp_cache_delete( $buyer_id, 'user_meta' );
+
+		return $run();
+	} finally {
+		if ( $locked ) {
+			// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
+			$wpdb->query( $wpdb->prepare( 'SELECT RELEASE_LOCK( %s )', $lock ) );
+		}
+	}
+}
+
+/**
+ * The orders the same purchase made in the last minute and that still wait for payment.
+ *
+ * Ask inside wpss_with_buyer_lock(): a second tab gets the first one's orders, not new ones.
+ *
+ * @since 2.1.1
+ *
+ * @param int    $buyer_id Buyer.
+ * @param string $purchase What was bought: 'cart', or a hash of one service's choices.
+ * @param int[]  $made     Orders just made, to remember; empty to ask.
+ * @return int[] Order ids.
+ */
+function wpss_just_ordered( int $buyer_id, string $purchase, array $made = array() ): array {
+	$key = 'wpss_ordered_' . $buyer_id . '_' . $purchase;
+
+	if ( $made ) {
+		set_transient( $key, $made, MINUTE_IN_SECONDS );
+		return $made;
+	}
+
+	return array_values( array_filter( (array) get_transient( $key ), static fn( $id ) => $id && 'pending_payment' === ( wpss_get_order( (int) $id )->status ?? '' ) ) );
+}
