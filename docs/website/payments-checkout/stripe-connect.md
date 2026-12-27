@@ -64,9 +64,19 @@ whether charges and payouts are enabled, country, and connection date.
 | **Pending** | Onboarding started but not finished. Stripe is still waiting on information. |
 | **Restricted** | Stripe needs more information, or has limited the account. The vendor must resolve it in Stripe. |
 | **Inactive** | Not connected, or disconnected. |
+| **Must connect again** | The store uses live keys and this account was connected in test mode, or Stripe no longer knows it. |
+| **Not used in test mode** | A live account while the store is in test mode. It is kept, and works again when test mode is off. |
 
 A vendor is only paid through Connect when their account is active and payouts
 are enabled. Until then they fall back to the standard ledger.
+
+## Going live after testing
+
+Stripe keeps test and live accounts apart. When you turn off **Test mode** and
+save your live keys, vendors who connected while you were testing see **Connect
+with Stripe** again and complete the setup once more. Until they do, buyers can
+still pay by card: the whole payment comes to you and the vendor's share goes to
+their wallet.
 
 ## Vendors who do not connect
 

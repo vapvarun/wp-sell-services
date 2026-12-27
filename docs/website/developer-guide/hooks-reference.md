@@ -12,7 +12,7 @@ guide; this is the complete index.
 
 **621 hooks** across **843** firing sites.
 
-## Actions (315)
+## Actions (316)
 
 | Hook | Args | Fired from | Description |
 |---|---|---|---|
@@ -289,6 +289,7 @@ guide; this is the complete index.
 | `wpss_standalone_checkout_processed` | 2 | `src/Integrations/Standalone/StandaloneCheckoutProvider.php` | Fires after standalone checkout processing. |
 | `wpss_standalone_order_complete` | 1 | `src/Integrations/Standalone/StandaloneOrderProvider.php` | Fires when a standalone order is completed. |
 | `wpss_stripe_refund_processed` | 2 | `src/Integrations/Stripe/StripeGateway.php` | Fires when a Stripe refund is processed. |
+| `wpss_stripe_split_refused` | 2 | `src/Integrations/Stripe/StripeGateway.php` | Fires when Stripe refused a split and the payment was started without it. |
 | `wpss_stripe_webhook_received` | 3 | `src/Integrations/Stripe/StripeGateway.php` *(+1 more)* | Fires when a Stripe webhook event is received. |
 | `wpss_terawallet_recharged` | 2 | `src/Integrations/Wallets/TeraWalletProvider.php` **[PRO]** | Fires when TeraWallet recharge is complete. |
 | `wpss_tip_order_created` | 4 | `src/Services/TippingService.php` | Fires when a pending-payment tip order is created and awaits the buyer's gateway charge. |

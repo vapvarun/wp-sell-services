@@ -300,6 +300,27 @@ class StripeGateway extends AbstractPaymentGateway {
 
 		$response = $this->api_request( 'payment_intents', $params );
 
+		// A split Stripe refuses must not stop the buyer: take the whole payment, and the wallet pays the vendor.
+		if ( isset( $params['transfer_data'] ) && 'invalid_request_error' === ( $response['error']['type'] ?? '' ) ) {
+			$refused = $response['error'];
+			unset( $params['transfer_data'], $params['application_fee_amount'] );
+			$response = $this->api_request( 'payment_intents', $params );
+
+			if ( ! isset( $response['error'] ) ) {
+				wpss_log( sprintf( 'Stripe refused to split a payment with vendor #%d (%s). It was started without the split.', $vendor_id, $refused['message'] ?? '' ), 'error' );
+
+				/**
+				 * Fires when Stripe refused a split and the payment was started without it.
+				 *
+				 * @since 2.1.1
+				 *
+				 * @param int   $vendor_id Vendor user ID.
+				 * @param array $refused   Stripe's error object.
+				 */
+				do_action( 'wpss_stripe_split_refused', $vendor_id, $refused );
+			}
+		}
+
 		if ( isset( $response['error'] ) ) {
 			return array(
 				'success' => false,

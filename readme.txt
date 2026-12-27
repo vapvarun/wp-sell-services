@@ -277,6 +277,8 @@ Three auto-calculated levels plus one admin-granted: New Vendor (default), Risin
 = 2.1.1 - December 2026 =
 
 * Fix      - Stripe Connect: a new card checkout tells the split what each service earns its vendor, so tax and per-service commission stay with the site.
+* Fix      - Stripe Connect: when Stripe refuses to split a payment, the payment starts without the split and the vendor is paid through the wallet, instead of the checkout failing.
+* Dev      - New action `wpss_stripe_split_refused`.
 * Compat   - Install together with WP Sell Services Pro 2.1.1.
 
 = 2.1.0 - December 2026 =
