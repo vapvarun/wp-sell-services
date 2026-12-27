@@ -7,7 +7,7 @@
  *
  * @package WPSellServices\Templates
  * @since   2.0.0
- * @version 2.0.0
+ * @version 2.1.1
  *
  * @var array<string,mixed> $offer   The offer, from wpss_private_offer_for_client().
  * @var int                 $user_id Viewer.
