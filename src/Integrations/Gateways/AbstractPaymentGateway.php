@@ -328,7 +328,14 @@ abstract class AbstractPaymentGateway implements PaymentGatewayInterface {
 		}
 
 		// A maximum limits one transaction, so three $9 rows under a $10 cap are refused like one $11 order.
-		$limit_error = wpss_check_order_limits( (float) array_sum( array_map( static fn( $row ) => (float) ( $row['total'] ?? 0 ), $cart ) ), $this->get_id() . '_cart' );
+		// Priced now, tax included, like resolve(): the cart keeps the total from when the line was added.
+		$total = 0.0;
+		foreach ( $cart as $row ) {
+			$line   = \WPSellServices\Checkout\CheckoutIntentService::price_service_line( (int) ( $row['service_id'] ?? 0 ), (int) ( $row['package_id'] ?? 0 ), max( 1, (int) ( $row['quantity'] ?? 1 ) ), $row['addons'] ?? array(), $customer_id );
+			$total += (float) ( is_wp_error( $line ) ? ( $row['total'] ?? 0 ) : $line['total'] );
+		}
+
+		$limit_error = wpss_check_order_limits( $total, $this->get_id() . '_cart' );
 
 		if ( null !== $limit_error ) {
 			return $limit_error;
@@ -393,7 +400,7 @@ abstract class AbstractPaymentGateway implements PaymentGatewayInterface {
 
 		// The owner's min/max order amount, the same rule Stripe and PayPal
 		// get from CheckoutIntentService::resolve() (Basecamp 10304350394).
-		$limit_error = wpss_check_order_limits( (float) $line['subtotal'] + (float) $line['addons_total'], $gateway_id );
+		$limit_error = wpss_check_order_limits( (float) $line['total'], $gateway_id );
 
 		if ( null !== $limit_error ) {
 			return $limit_error;

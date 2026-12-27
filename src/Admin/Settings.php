@@ -3886,7 +3886,7 @@ class Settings {
 				'max'         => 10000000,
 				'float'       => true,
 				'step'        => '0.01',
-				'description' => __( 'Largest order total buyers can place.', 'wp-sell-services' ),
+				'description' => __( 'The most one payment can be, tax included. Also applies to new tips, proposals, milestones and extensions. 0 means no limit.', 'wp-sell-services' ),
 			)
 		);
 

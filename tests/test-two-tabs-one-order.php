@@ -102,6 +102,10 @@ try {
 			$wpdb->delete( $wpdb->prefix . 'wpss_orders', array( 'id' => $id ) );
 		}
 		$wpdb->delete( $wpdb->prefix . 'wpss_notifications', array( 'user_id' => $buyer ) );
+		// The child processes made the shop orders, so they are found by the buyer, before the account goes.
+		foreach ( function_exists( 'wc_get_orders' ) ? wc_get_orders( array( 'customer_id' => $buyer, 'limit' => -1 ) ) : array() as $shop_order ) {
+			$shop_order->delete( true );
+		}
 		wp_delete_user( $buyer );
 	}
 	$wpdb->delete( $wpdb->prefix . 'wpss_notifications', array( 'user_id' => $vendor ) );

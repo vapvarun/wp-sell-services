@@ -219,6 +219,11 @@ class ExtensionOrderService {
 
 		$priced = \WPSellServices\Checkout\CheckoutIntentService::price_sub_order( 'extension', $amount, (int) $parent->service_id, (int) $parent->vendor_id, $parent );
 
+		$too_much = wpss_check_proposed_amount( $priced['total'], 'extension' );
+		if ( $too_much ) {
+			return $fail( $too_much->get_error_message() );
+		}
+
 		$wpdb->query( 'START TRANSACTION' );
 
 		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching

@@ -67,7 +67,7 @@ register_shutdown_function(
 // FAIL-then-return left users, services and their orders on the site for the
 // next script to trip over. Remember every user and post the script creates and
 // remove what it left, once everything else has had its turn.
-$GLOBALS['wpss_test_created'] = array( 'users' => array(), 'posts' => array() );
+$GLOBALS['wpss_test_created'] = array( 'users' => array(), 'posts' => array(), 'shop_orders' => array() );
 
 // Audit rows written while the script ran (imports, deletes, status changes) go
 // with it, so the Audit Log screen shows the site's history and not the suite's.
@@ -81,6 +81,13 @@ if ( function_exists( 'add_action' ) ) {
 		'user_register',
 		static function ( $user_id ) {
 			$GLOBALS['wpss_test_created']['users'][] = (int) $user_id;
+		}
+	);
+	// On the WooCommerce rail every payable row also gets a shop order.
+	add_action(
+		'woocommerce_new_order',
+		static function ( $order_id ) {
+			$GLOBALS['wpss_test_created']['shop_orders'][] = (int) $order_id;
 		}
 	);
 	add_action(
@@ -111,6 +118,13 @@ if ( ! function_exists( 'wpss_test_sweep_created_rows' ) ) {
 		foreach ( array_unique( $GLOBALS['wpss_test_created']['posts'] ) as $post_id ) {
 			if ( get_post( $post_id ) ) {
 				wp_delete_post( $post_id, true );
+			}
+		}
+
+		foreach ( array_unique( $GLOBALS['wpss_test_created']['shop_orders'] ) as $shop_order_id ) {
+			$shop_order = wc_get_order( $shop_order_id );
+			if ( $shop_order ) {
+				$shop_order->delete( true );
 			}
 		}
 

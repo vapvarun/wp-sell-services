@@ -221,6 +221,12 @@ class MilestoneService {
 
 		$priced = \WPSellServices\Checkout\CheckoutIntentService::price_sub_order( 'milestone', $amount, (int) $parent->service_id, (int) $parent->vendor_id, $parent );
 
+		// A phase of an accepted contract was agreed already, so only a new one is checked.
+		$too_much = $is_contract ? null : wpss_check_proposed_amount( $priced['total'], 'milestone' );
+		if ( $too_much ) {
+			return $fail( $too_much->get_error_message() );
+		}
+
 		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
 		$inserted = $wpdb->insert(
 			$orders_table,

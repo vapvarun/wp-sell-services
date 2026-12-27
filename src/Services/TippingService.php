@@ -292,6 +292,16 @@ class TippingService {
 
 		$priced = \WPSellServices\Checkout\CheckoutIntentService::price_sub_order( 'tip', $amount, (int) $parent->service_id, (int) $parent->vendor_id, $parent );
 
+		$too_much = wpss_check_proposed_amount( $priced['total'], 'tip' );
+		if ( $too_much ) {
+			return array(
+				'success'      => false,
+				'tip_order_id' => null,
+				'checkout_url' => null,
+				'message'      => $too_much->get_error_message(),
+			);
+		}
+
 		// phpcs:disable WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
 		$inserted = $wpdb->insert(
 			$orders_table,

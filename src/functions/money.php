@@ -1812,8 +1812,36 @@ function wpss_check_order_limits( float $total, string $context = '' ): ?\WP_Err
 	 *
 	 * @param \WP_Error|null $error   Refusal, or null when acceptable.
 	 * @param float          $total   Checkout total, tax included.
-	 * @param string         $context Rail asking: offline, stripe, paypal, cart.
+	 * @param string         $context Rail asking: offline, stripe, paypal, cart. Or what is proposed: tip, proposal, milestone, extension.
 	 */
+	return apply_filters( 'wpss_check_order_limits', $error, $total, $context );
+}
+
+/**
+ * Refuse a newly proposed amount above the owner's maximum: a tip, a proposal, a phase or an extension.
+ *
+ * Asked when the amount is proposed and never when it is paid, so an agreed contract cannot get stuck.
+ * The minimum does not apply: a small tip or phase is normal.
+ *
+ * @since 2.1.1
+ *
+ * @param float  $total   What the buyer would pay, tax included.
+ * @param string $context 'tip', 'proposal', 'milestone' or 'extension'.
+ * @return \WP_Error|null Refusal, or null when acceptable.
+ */
+function wpss_check_proposed_amount( float $total, string $context ): ?\WP_Error {
+	// 10000 is what Settings > General shows until the owner saves another figure; 0 is no limit.
+	$max   = (float) get_option( 'wpss_max_order_amount', 10000 );
+	$error = $max > 0 && wpss_amount_to_minor_units( $total ) > wpss_amount_to_minor_units( $max )
+		? new \WP_Error(
+			'wpss_above_maximum',
+			/* translators: %s: formatted maximum amount */
+			sprintf( __( 'One payment can be at most %s on this site, tax included.', 'wp-sell-services' ), wpss_format_price( $max ) ),
+			array( 'status' => 400 )
+		)
+		: null;
+
+	/** This filter is documented in wpss_check_order_limits(). */
 	return apply_filters( 'wpss_check_order_limits', $error, $total, $context );
 }
 

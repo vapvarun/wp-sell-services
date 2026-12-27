@@ -267,15 +267,6 @@ Three auto-calculated levels plus one admin-granted: New Vendor (default), Risin
 
 = 2.1.1 - January 2027 =
 
-* Fix      - The Cart and Checkout pages open in the WordPress editor, and lists of pages load over REST, when WooCommerce or another store takes the payments.
-* Fix      - Service categories without a color of their own use your site's color for their icon; they were always blue.
-* Fix      - The service search block fills the width it is given.
-* Fix      - Service grid block: "No services found." is centered; it sat in the first column.
-* Fix      - With BuddyNext active, marketplace buttons, links and tints use the community's color when it differs from the theme's.
-* Fix      - PHP warning in the block editor when a permission check passed an object.
-
-= 2.1.1 - December 2026 =
-
 * Fix      - Stripe Connect: a new card checkout tells the split what each service earns its vendor, so tax and per-service commission stay with the site.
 * Fix      - Order refund: a negative or unreadable amount is refused instead of refunding the whole order. Leave the field blank for a full refund.
 * Fix      - A new store offers demo payments at checkout again. The Offline method that is on from installation no longer hides them; saving its settings does.
@@ -283,6 +274,14 @@ Three auto-calculated levels plus one admin-granted: New Vendor (default), Risin
 * Fix      - Choosing a country at checkout keeps the ticked extras in the total, and the order is no longer refused.
 * Fix      - Placing the same order from two tabs at once makes one order, not two. If both tabs paid, the second payment is refunded.
 * Fix      - Stripe Connect: when Stripe refuses to split a payment, the payment starts without the split and the vendor is paid through the wallet, instead of the checkout failing.
+* Fix      - Tips, proposals, milestones and extensions above the maximum order amount are refused when they are sent. Amounts already agreed can still be accepted and paid.
+* Fix      - Offline payment checks the minimum and maximum order amount with tax included, like the other payment methods.
+* Fix      - The Cart and Checkout pages open in the WordPress editor, and lists of pages load over REST, when WooCommerce or another store takes the payments.
+* Fix      - Service categories without a color of their own use your site's color for their icon; they were always blue.
+* Fix      - The service search block fills the width it is given.
+* Fix      - Service grid block: "No services found." is centered; it sat in the first column.
+* Fix      - With BuddyNext active, marketplace buttons, links and tints use the community's color when it differs from the theme's.
+* Fix      - PHP warning in the block editor when a permission check passed an object.
 * Dev      - New action `wpss_stripe_split_refused`.
 * Compat   - Install together with WP Sell Services Pro 2.1.1.
 

@@ -479,6 +479,10 @@ class ProposalsController extends RestController {
 
 		$result = $this->proposal_service->update( $proposal_id, $data );
 
+		if ( is_wp_error( $result ) ) {
+			return $result;
+		}
+
 		if ( ! $result ) {
 			return $this->error( 'wpss_proposal_update_failed', __( 'Failed to update proposal. Milestone proposals must include at least one valid milestone.', 'wp-sell-services' ), 400 );
 		}

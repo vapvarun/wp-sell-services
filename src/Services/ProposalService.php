@@ -170,6 +170,11 @@ class ProposalService {
 			$proposed_days  = (int) ( $data['delivery_days'] ?? $request->delivery_days );
 		}
 
+		$too_much = $this->above_maximum( $request_id, $vendor_id, isset( $milestones ) ? array_column( $milestones, 'amount' ) : array( $proposed_price ) );
+		if ( $too_much ) {
+			return $too_much;
+		}
+
 		$proposal_data = array(
 			'request_id'     => $request_id,
 			'vendor_id'      => $vendor_id,
@@ -252,6 +257,22 @@ class ProposalService {
 	}
 
 	/**
+	 * Refuse a payment above the owner's maximum, priced with tax the way the accepted order will be.
+	 *
+	 * @since 2.1.1
+	 *
+	 * @param int     $request_id Request ID.
+	 * @param int     $vendor_id  Vendor user ID.
+	 * @param float[] $amounts    One per payment: the price, or each phase. The maximum is per payment, not per contract.
+	 * @return \WP_Error|null Refusal, or null when acceptable.
+	 */
+	private function above_maximum( int $request_id, int $vendor_id, array $amounts ): ?\WP_Error {
+		$line = \WPSellServices\Checkout\CheckoutIntentService::price_line( 0, (float) max( $amounts ), 0.0, $vendor_id, (int) get_post_field( 'post_author', $request_id ) );
+
+		return wpss_check_proposed_amount( $line['total'], 'proposal' );
+	}
+
+	/**
 	 * Validate + normalize a vendor-submitted milestone breakdown.
 	 *
 	 * Rejects rows missing a title or with a non-positive amount — the buyer
@@ -301,9 +322,9 @@ class ProposalService {
 	 *
 	 * @param int                  $proposal_id Proposal ID.
 	 * @param array<string, mixed> $data Updated data.
-	 * @return bool True on success.
+	 * @return bool|\WP_Error True on success, or the refusal of an amount above the maximum.
 	 */
-	public function update( int $proposal_id, array $data ): bool {
+	public function update( int $proposal_id, array $data ): bool|\WP_Error {
 		global $wpdb;
 
 		$proposal = $this->get( $proposal_id );
@@ -353,6 +374,13 @@ class ProposalService {
 			}
 			if ( isset( $data['delivery_days'] ) ) {
 				$update_data['proposed_days'] = (int) $data['delivery_days'];
+			}
+		}
+
+		if ( isset( $update_data['proposed_price'] ) ) {
+			$too_much = $this->above_maximum( (int) $proposal->request_id, (int) $proposal->vendor_id, isset( $milestones ) ? array_column( $milestones, 'amount' ) : array( $update_data['proposed_price'] ) );
+			if ( $too_much ) {
+				return $too_much;
 			}
 		}
 
