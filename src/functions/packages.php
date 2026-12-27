@@ -458,7 +458,8 @@ function wpss_normalize_addon_selection( $raw ): array {
  *
  * @param int   $service_id       Service post ID.
  * @param mixed $selection        What the buyer picked (any shape wpss_normalize_addon_selection() takes).
- * @param float $package_subtotal Package price x quantity, the base for percentage add-ons.
+ * @param float $package_subtotal Package price x quantity, the base for percentage add-ons (one package for an
+ *                                add-on with its own quantity, when $package is given).
  * @param array $package          The package bought; needed to price its Express delivery
  *                                (wpss_get_package_express()). Without it Express is not offered.
  * @return array{addons: array<int, array<string, mixed>>, addons_total: float, delivery_days_extra: int}|WP_Error
@@ -518,8 +519,10 @@ function wpss_price_addons( int $service_id, $selection, float $package_subtotal
 			continue;
 		}
 
-		$rate  = (float) $definition['price'];
-		$unit  = 'percentage' === $definition['price_type'] ? round( $package_subtotal * $rate / 100, $decimals ) : $rate;
+		$rate = (float) $definition['price'];
+		// An add-on with its own quantity is counted by that quantity alone, so its percentage is of one package.
+		$base  = 'quantity' === $field_type && isset( $package['price'] ) ? (float) $package['price'] : $package_subtotal;
+		$unit  = 'percentage' === $definition['price_type'] ? round( $base * $rate / 100, $decimals ) : $rate;
 		$price = round( $unit * $quantity, $decimals );
 
 		$result['addons'][]             = array(

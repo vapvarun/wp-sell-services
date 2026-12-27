@@ -36,14 +36,15 @@ function wpss_has_demo_content(): bool {
 }
 
 /**
- * Delete demo content: marked services, requests and media, demo vendors, and
- * the categories the demo created that nothing uses any more.
+ * Delete demo content: marked services, requests and media, demo members with
+ * their sample records, and the categories and tags the demo created that
+ * nothing uses any more.
  *
  * The one routine behind Settings > Delete Demo Content and `wp wpss demo
  * delete`. They were two: the admin one removed services and vendors, the CLI
  * one removed posts and left the vendors and the "imported" flag.
  *
- * Categories: only one the demo created (marked at creation) and only when no
+ * Categories and tags: only one the demo created (marked at creation) and only when no
  * post of any status is in it and it has no child. The admin routine used to
  * delete every category whose published count was zero, demo or not - an
  * owner's own unused categories, and parents whose services sat in children.
@@ -98,6 +99,16 @@ function wpss_delete_demo_content(): array {
 	}
 
 	$deleted['kept'] = count( $ordered );
+	$demo_users      = array_map( 'intval', get_users( $marker ) );
+
+	// A demo member in a real order, on either side, stays with it.
+	if ( $demo_users ) {
+		$ids = implode( ',', $demo_users );
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- integers.
+		foreach ( $wpdb->get_results( "SELECT DISTINCT customer_id, vendor_id FROM {$wpdb->prefix}wpss_orders WHERE ( customer_id IN ({$ids}) OR vendor_id IN ({$ids}) ) AND ( meta IS NULL OR meta NOT LIKE '%Seeded demo order.%' )" ) as $row ) {
+			array_push( $keep_users, (int) $row->customer_id, (int) $row->vendor_id );
+		}
+	}
 
 	foreach ( $posts as $post_id ) {
 		// ponytail: keeps the featured image and attached files of a kept
@@ -116,7 +127,10 @@ function wpss_delete_demo_content(): array {
 
 	require_once ABSPATH . 'wp-admin/includes/user.php';
 
-	foreach ( array_diff( array_map( 'intval', get_users( $marker ) ), $keep_users ) as $user_id ) {
+	// Sample earnings, withdrawals and orders go with the member; kept, they would sit in the owner's totals.
+	add_filter( 'wpss_cascade_preserve_shared_records', '__return_false', 99 );
+
+	foreach ( array_diff( $demo_users, $keep_users ) as $user_id ) {
 		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
 		$wpdb->delete( $wpdb->prefix . 'wpss_vendor_profiles', array( 'user_id' => (int) $user_id ), array( '%d' ) );
 
@@ -125,23 +139,24 @@ function wpss_delete_demo_content(): array {
 		}
 	}
 
+	remove_filter( 'wpss_cascade_preserve_shared_records', '__return_false', 99 );
+
 	$demo_terms = get_terms(
 		array(
-			'taxonomy'   => 'wpss_service_category',
+			'taxonomy'   => array( 'wpss_service_category', 'wpss_service_tag' ),
 			'hide_empty' => false,
-			'fields'     => 'ids',
 			'meta_key'   => '_wpss_demo_content', // phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_key
 			'orderby'    => 'term_id',
 			'order'      => 'DESC', // Children were created after their parents.
 		)
 	);
 
-	foreach ( is_array( $demo_terms ) ? $demo_terms : array() as $term_id ) {
-		$in_use = get_objects_in_term( (int) $term_id, 'wpss_service_category' );
-		$kids   = get_term_children( (int) $term_id, 'wpss_service_category' );
+	foreach ( is_array( $demo_terms ) ? $demo_terms : array() as $term ) {
+		$in_use = get_objects_in_term( $term->term_id, $term->taxonomy );
+		$kids   = get_term_children( $term->term_id, $term->taxonomy );
 
-		if ( empty( $in_use ) && empty( $kids ) && true === wp_delete_term( (int) $term_id, 'wpss_service_category' ) ) {
-			++$deleted['categories'];
+		if ( empty( $in_use ) && empty( $kids ) && true === wp_delete_term( $term->term_id, $term->taxonomy ) ) {
+			$deleted['categories'] += 'wpss_service_category' === $term->taxonomy ? 1 : 0;
 		}
 	}
 

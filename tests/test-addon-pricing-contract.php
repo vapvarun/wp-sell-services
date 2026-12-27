@@ -32,6 +32,7 @@ if ( ! $vendor || ! method_exists( CheckoutIntentService::class, 'price_service_
 	return;
 }
 
+global $wpdb;
 $no_tax = static fn() => array( 'enable_tax' => false );
 add_filter( 'pre_option_wpss_tax', $no_tax );
 
@@ -44,6 +45,8 @@ $service_id = wp_insert_post(
 	)
 );
 
+$wpdb->update( $wpdb->posts, array( 'post_status' => 'publish' ), array( 'ID' => $service_id ) ); // Past the publish checks, which are not under test.
+clean_post_cache( $service_id );
 update_post_meta( $service_id, '_wpss_packages', array( array( 'name' => 'Standard', 'price' => 50, 'delivery_days' => 3 ) ) );
 update_post_meta(
 	$service_id,
@@ -54,6 +57,7 @@ update_post_meta(
 		array( 'title' => 'PerQty', 'price' => 5, 'price_type' => 'quantity_based', 'min_quantity' => 1, 'max_quantity' => 4 ),
 		array( 'title' => 'Size', 'price' => 7, 'field_type' => 'dropdown', 'options' => 'S, M, L' ),
 		array( 'title' => 'Brief', 'price' => 3, 'field_type' => 'text' ),
+		array( 'title' => 'PctQty', 'price' => 10, 'price_type' => 'percentage', 'field_type' => 'quantity', 'min_quantity' => 1, 'max_quantity' => 4 ),
 	)
 );
 
@@ -77,6 +81,8 @@ try {
 	add_filter( 'wpss_max_order_quantity', $raise );
 	$l = $line( array( 1 ), 2 );
 	$check( sprintf( '  and with the ceiling raised, of the package x quantity: 100 + 10 = 110 (got %s)', $l['total'] ), $money( $l['total'], 110 ) );
+	$own = wpss_price_addons( $service_id, array( array( 'id' => 5, 'quantity' => 3 ) ), 300.0, array( 'price' => 100 ) );
+	$check( sprintf( '  and 10%% counted 3 times is of one package, not the three: 30 (got %s)', $own['addons_total'] ), $money( $own['addons_total'], 30 ) );
 	remove_filter( 'wpss_max_order_quantity', $raise );
 
 	$l = $line( array( array( 'id' => 2, 'quantity' => 3 ) ) );

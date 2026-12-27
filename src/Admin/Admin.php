@@ -4163,8 +4163,8 @@ class Admin {
 		$vendors_deleted  = $deleted['vendors'];
 
 		$message = sprintf(
-			/* translators: 1: services count, 2: vendors count */
-			__( 'Deleted %1$d demo services and %2$d demo vendors.', 'wp-sell-services' ),
+			/* translators: 1: services count, 2: members count */
+			__( 'Deleted %1$d demo services and %2$d demo members.', 'wp-sell-services' ),
 			$services_deleted,
 			$vendors_deleted
 		);

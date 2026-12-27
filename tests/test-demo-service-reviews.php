@@ -47,7 +47,14 @@ $check( 'the service shows a rating', (float) get_post_meta( $id, '_wpss_rating_
 $marked = (int) $wpdb->get_var( $wpdb->prepare( "SELECT COUNT(*) FROM {$wpdb->prefix}wpss_orders WHERE service_id = %d AND meta LIKE %s", $id, '%Seeded demo order.%' ) );
 $check( 'the orders carry the importer marker, so demo delete tells them from real sales', $marked === $orders );
 
+wp_delete_attachment( (int) get_post_thumbnail_id( $id ), true );
+$tags = wp_get_object_terms( $id, 'wpss_service_tag' );
 wp_delete_post( $id, true );
+foreach ( $tags as $tag ) {
+	if ( get_term_meta( $tag->term_id, '_wpss_demo_content', true ) && ! get_objects_in_term( $tag->term_id, 'wpss_service_tag' ) ) {
+		wp_delete_term( $tag->term_id, 'wpss_service_tag' );
+	}
+}
 $left = (int) $wpdb->get_var( $wpdb->prepare( "SELECT COUNT(*) FROM {$wpdb->prefix}wpss_orders WHERE service_id = %d", $id ) )
 	+ (int) $wpdb->get_var( $wpdb->prepare( "SELECT COUNT(*) FROM {$wpdb->prefix}wpss_reviews WHERE service_id = %d", $id ) );
 $check( 'deleting the service removes its orders and reviews', 0 === $left );

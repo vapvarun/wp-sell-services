@@ -221,7 +221,7 @@ class ServiceCommands extends WP_CLI_Command {
 		// --all is acknowledged with --yes but never skips the prompt: the
 		// site-wide count is always shown before the first delete.
 		Guard::writes(
-			$all ? 'services (EVERY service on the site, --all)' : 'demo posts (services, requests and attachments marked _wpss_demo_content), plus the demo vendors',
+			$all ? 'services (EVERY service on the site, --all)' : 'demo posts (services, requests and attachments marked _wpss_demo_content), plus the demo members',
 			$count,
 			$all ? array_diff_key( $assoc_args, array( 'yes' => true ) ) : $assoc_args
 		);
@@ -230,7 +230,7 @@ class ServiceCommands extends WP_CLI_Command {
 		// the demo vendors go too and the wizard can import again.
 		if ( ! $all ) {
 			$deleted = wpss_delete_demo_content();
-			WP_CLI::success( sprintf( 'Deleted %d demo posts and %d demo vendors.', $deleted['posts'], $deleted['vendors'] ) . ( $deleted['kept'] ? sprintf( ' Kept %d demo service(s), with their sellers, because buyers have ordered them.', $deleted['kept'] ) : '' ) );
+			WP_CLI::success( sprintf( 'Deleted %d demo posts and %d demo members.', $deleted['posts'], $deleted['vendors'] ) . ( $deleted['kept'] ? sprintf( ' Kept %d demo service(s), with their sellers, because buyers have ordered them.', $deleted['kept'] ) : '' ) );
 			return;
 		}
 
@@ -551,6 +551,12 @@ class ServiceCommands extends WP_CLI_Command {
 
 		// Assign tags.
 		if ( ! empty( $data['tags'] ) ) {
+			foreach ( (array) $data['tags'] as $tag ) {
+				$term = term_exists( $tag, 'wpss_service_tag' ) ? null : wp_insert_term( $tag, 'wpss_service_tag' );
+				if ( is_array( $term ) ) {
+					add_term_meta( (int) $term['term_id'], '_wpss_demo_content', 1, true );
+				}
+			}
 			wp_set_object_terms( $post_id, $data['tags'], 'wpss_service_tag' );
 		}
 

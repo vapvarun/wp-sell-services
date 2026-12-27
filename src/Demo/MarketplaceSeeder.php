@@ -1538,6 +1538,8 @@ class MarketplaceSeeder {
 			return 0;
 		}
 
+		update_user_meta( $user_id, '_wpss_demo_content', 1 ); // So deleting the demo takes its members too.
+
 		return (int) $user_id;
 	}
 
