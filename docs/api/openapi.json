@@ -2,7 +2,7 @@
     "openapi": "3.1.0",
     "info": {
         "title": "WP Sell Services REST API",
-        "version": "2.0.0",
+        "version": "2.1.1",
         "description": "REST API for the WP Sell Services marketplace (Free + Pro). Every entity is reachable through these endpoints - the same surface the mobile app and integrations use. Namespaced under `wpss/v1` (Free) and `wpss-pro/v1` (Pro).\n\nThis document is generated from the live route registrations, scoped to the WP Sell Services namespaces only, so it never includes routes from other plugins on the same install.\n\nGenerated on the **standalone** rail, which is the default. Two routes under `wpss-pro/v1` are registered only by the FluentCart adapter and therefore only exist when `wpss_general[ecommerce_platform]` is `fluentcart`; regenerate on the standalone rail so the committed spec stays stable, or the freshness check will flip-flop with whatever rail was last active.\n\nEvery path carries `x-wpss-tier`: `free` routes ship with WP Sell Services, `pro` routes exist only when WP Sell Services Pro is active and licensed.",
         "contact": {
             "name": "Wbcom Designs",
@@ -11784,7 +11784,7 @@
                                 "properties": {
                                     "title": {
                                         "type": "string",
-                                        "description": "Service title."
+                                        "description": "Service title"
                                     },
                                     "description": {
                                         "type": "string",
@@ -12027,7 +12027,7 @@
                                 "properties": {
                                     "title": {
                                         "type": "string",
-                                        "description": "Service title."
+                                        "description": "Service title"
                                     },
                                     "description": {
                                         "type": "string",
@@ -12137,7 +12137,7 @@
                                 "properties": {
                                     "title": {
                                         "type": "string",
-                                        "description": "Service title."
+                                        "description": "Service title"
                                     },
                                     "description": {
                                         "type": "string",
@@ -12247,7 +12247,7 @@
                                 "properties": {
                                     "title": {
                                         "type": "string",
-                                        "description": "Service title."
+                                        "description": "Service title"
                                     },
                                     "description": {
                                         "type": "string",
@@ -16208,6 +16208,15 @@
                             "schema": {
                                 "type": "object",
                                 "properties": {
+                                    "vendor_id": {
+                                        "type": "integer",
+                                        "minimum": 1,
+                                        "description": "Site owner only: record a payment you have already sent to this vendor. Left out, the caller requests their own withdrawal."
+                                    },
+                                    "note": {
+                                        "type": "string",
+                                        "description": "With vendor_id: the payment reference. The vendor sees it."
+                                    },
                                     "amount": {
                                         "type": "number",
                                         "description": "Withdrawal amount."
@@ -16281,6 +16290,86 @@
                             ]
                         },
                         "description": "Filter by status"
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Success"
+                    },
+                    "401": {
+                        "description": "Authentication required or invalid."
+                    },
+                    "403": {
+                        "description": "Not permitted."
+                    },
+                    "404": {
+                        "description": "Not found."
+                    }
+                }
+            }
+        },
+        "/wpss/v1/withdrawals/balances": {
+            "x-wpss-tier": "free",
+            "get": {
+                "tags": [
+                    "Withdrawals"
+                ],
+                "operationId": "get_wpss_v1_withdrawals_balances",
+                "security": [
+                    {
+                        "basicAuth": []
+                    },
+                    {
+                        "cookieAuth": [],
+                        "wpNonce": []
+                    }
+                ],
+                "parameters": [
+                    {
+                        "name": "view",
+                        "in": "query",
+                        "required": false,
+                        "schema": {
+                            "type": "string",
+                            "enum": [
+                                "ready",
+                                "hold",
+                                "owes"
+                            ]
+                        },
+                        "description": ""
+                    },
+                    {
+                        "name": "search",
+                        "in": "query",
+                        "required": false,
+                        "schema": {
+                            "type": "string"
+                        },
+                        "description": ""
+                    },
+                    {
+                        "name": "page",
+                        "in": "query",
+                        "required": false,
+                        "schema": {
+                            "type": "integer",
+                            "minimum": 1,
+                            "default": 1
+                        },
+                        "description": ""
+                    },
+                    {
+                        "name": "per_page",
+                        "in": "query",
+                        "required": false,
+                        "schema": {
+                            "type": "integer",
+                            "minimum": 1,
+                            "maximum": 100,
+                            "default": 20
+                        },
+                        "description": ""
                     }
                 ],
                 "responses": {
