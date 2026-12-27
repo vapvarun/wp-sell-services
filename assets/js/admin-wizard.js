@@ -15,7 +15,7 @@
 	function wpssAdminNotice(msg, type) {
 		type = type || 'error';
 		var cls = type === 'success' ? 'notice-success' : 'notice-error';
-		var $notice = jQuery('<div class="notice ' + cls + ' is-dismissible"><p>' + msg + '</p><button type="button" class="notice-dismiss"><span class="screen-reader-text">Dismiss</span></button></div>');
+		var $notice = jQuery('<div class="notice ' + cls + ' is-dismissible"><p>' + msg + '</p><button type="button" class="notice-dismiss"><span class="screen-reader-text">' + wpssUiI18n.dismiss + '</span></button></div>');
 		var $anchor = jQuery('.wrap h1, .wrap h2').first();
 		if ($anchor.length) {
 			$anchor.after($notice);
@@ -45,6 +45,7 @@
 		}
 
 		function goToStep(step) {
+			$('#wpss-wizard-wrap > .notice').remove(); // It was about the step being left.
 			$('.wpss-wizard-step').removeClass('active');
 			$('.wpss-wizard-step[data-step="' + step + '"]').addClass('active');
 			currentStep = step;
@@ -55,8 +56,8 @@
 			if (step === 5) {
 				$.post(ajaxUrl, { action: 'wpss_wizard_complete', nonce: wizardNonce }, function(response) {
 					if (!response.success && response.data && response.data.message) {
-						wpssAdminNotice(response.data.message, 'error');
 						goToStep(2);
+						wpssAdminNotice(response.data.message, 'error');
 					}
 				});
 			}

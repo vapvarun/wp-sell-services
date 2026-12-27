@@ -1838,8 +1838,9 @@ class MarketplaceSeeder {
 			return 0;
 		}
 
+		update_post_meta( (int) $attachment_id, '_wpss_demo_content', 1 ); // First: whatever fails next, removing the demo finds it.
+		require_once ABSPATH . 'wp-admin/includes/image.php'; // Each step can be its own REST request.
 		wp_update_attachment_metadata( $attachment_id, wp_generate_attachment_metadata( $attachment_id, $path ) );
-		update_post_meta( (int) $attachment_id, '_wpss_demo_content', 1 );
 
 		return (int) $attachment_id;
 	}

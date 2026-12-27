@@ -255,7 +255,7 @@ class AbilitySettings {
 			'default'     => wpss_settings_defaults()[ $option ][ $field ] ?? $args['default'] ?? null,
 			'min'         => $args['min'] ?? null,
 			'max'         => $args['max'] ?? null,
-			'locked'      => empty( $args['disabled'] ) ? '' : __( 'Your shop plugin sets this.', 'wp-sell-services' ),
+			'locked'      => empty( $args['disabled'] ) ? '' : ( '' !== wpss_currency_owner() ? __( 'Your shop plugin sets this.', 'wp-sell-services' ) : __( 'Locked: this store already has orders.', 'wp-sell-services' ) ),
 		);
 		if ( $row['locked'] ) {
 			$row['value'] = $args['value'];

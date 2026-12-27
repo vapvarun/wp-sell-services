@@ -96,7 +96,7 @@ class DemoService {
 			}
 
 			if ( $dry_run ) {
-				return self::answer( array(), self::token( $build ), array( sprintf( /* translators: 1: services, 2: orders, 3: buyer requests. */ __( 'Would add %1$d services, %2$d orders and %3$d buyer requests, with their members, reviews and conversations.', 'wp-sell-services' ), $build['state']['args']['services'], $build['state']['args']['orders'], $build['state']['args']['requests'] ) ), true );
+				return self::answer( array(), '' === $step ? null : self::token( $build ), array( sprintf( /* translators: 1: services, 2: orders, 3: buyer requests. */ __( 'Would add %1$d services, %2$d orders and %3$d buyer requests, with their members, reviews and conversations.', 'wp-sell-services' ), $build['state']['args']['services'], $build['state']['args']['orders'], $build['state']['args']['requests'] ) ), true );
 			}
 
 			$build['state'] = self::quietly( static fn(): array => ( new MarketplaceSeeder() )->advance( $build['state'] ) );

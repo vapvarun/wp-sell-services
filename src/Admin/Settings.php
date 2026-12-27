@@ -492,13 +492,10 @@ class Settings {
 	 * @return int|null Page ID if found, null otherwise.
 	 */
 	private function find_existing_page( string $field, string $page_content ): ?int {
-		// First check if we already have a valid page ID stored.
-		$options = get_option( 'wpss_pages', array() );
-		if ( ! empty( $options[ $field ] ) ) {
-			$stored_page = get_post( $options[ $field ] );
-			if ( $stored_page && 'page' === $stored_page->post_type && 'trash' !== $stored_page->post_status ) {
-				return (int) $stored_page->ID;
-			}
+		// Published pages only, as everywhere a mapped page is read: linking a draft or private one left the page missing.
+		$stored = wpss_get_page_id( $field );
+		if ( $stored ) {
+			return $stored;
 		}
 
 		// If no shortcode, skip search.
@@ -510,7 +507,7 @@ class Settings {
 		$pages = get_posts(
 			array(
 				'post_type'      => 'page',
-				'post_status'    => array( 'publish', 'draft', 'private' ),
+				'post_status'    => 'publish',
 				'posts_per_page' => 1,
 				's'              => $page_content,
 			)

@@ -44,7 +44,7 @@ $check( 'no link reads the page map raw', array() === $raw, implode( ', ', $raw 
 $check( 'no link hard-codes a plugin page path', array() === $hardcode, implode( ', ', $hardcode ) );
 
 $wizard = (string) file_get_contents( WPSS_PLUGIN_DIR . 'src/Admin/Pages/SetupWizardPage.php' );
-$check( 'the setup wizard counts only published pages as set up', 2 <= substr_count( $wizard, "wpss_get_page_id( 'dashboard' )" ) + substr_count( $wizard, 'wpss_get_page_id( $key )' ) );
+$check( 'the setup wizard counts only published pages as set up', 2 <= substr_count( $wizard, "wpss_get_page_id( 'dashboard' )" ) + substr_count( $wizard, 'wpss_get_page_id( $field )' ) + substr_count( $wizard, 'wpss_get_page_id( $wpss_field )' ) );
 
 // One become-a-vendor link.
 foreach ( array( 'src/Admin/Pages/VendorsPage.php', 'templates/myaccount/vendor-dashboard.php' ) as $rel ) {

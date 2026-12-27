@@ -73,7 +73,7 @@ $build = static function ( array $input ) use ( $run, $check ): array {
 $before = $rows();
 $check( 'nothing there yet', false === $run( 'get-demo-state' )['present'] );
 $got = $run( 'seed-demo', array( 'dry_run' => true ) );
-$check( 'a dry run adds nothing', ! is_wp_error( $got ) && true === $got['dry_run'] && $before === $rows() && ! get_transient( 'wpss_demo_build' ), $got );
+$check( 'a dry run adds nothing', ! is_wp_error( $got ) && true === $got['dry_run'] && null === $got['next_step'] && $before === $rows() && ! get_transient( 'wpss_demo_build' ), $got );
 $code = static fn( $answer ): string => is_wp_error( $answer ) ? (string) $answer->get_error_code() : '';
 $check( 'a start date in the future is refused', 'wpss_demo_date' === $code( $run( 'seed-demo', array( 'start_date' => '2999-01-01' ) ) ) );
 $check( 'a user who does not exist is refused', 'wpss_demo_people' === $code( $run( 'seed-demo', array( 'people' => array( 99999999 ) ) ) ) );

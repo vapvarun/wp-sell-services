@@ -87,6 +87,7 @@ if ( isset( $fields['storage.s3_secret_key'] ) ) {
 	AbilitySettings::update( array( 'storage.s3_secret_key' => 'qa-key-2', 'storage.s3_bucket' => 'qa-bucket' ), false, true );
 	$s3 = (array) get_option( 'wpss_s3_settings' );
 	$check( 'Pro: a storage key is stored encrypted', str_starts_with( (string) $s3['secret_key'], 'enc:' ) && 'qa-bucket' === $s3['bucket'] );
+	$check( 'Pro: storage credentials that are not JSON are refused', is_wp_error( AbilitySettings::update( array( 'storage.gcs_service_account_json' => 'not json at all' ), false, true ) ) );
 	$check( 'Pro: a bad bucket name is refused', is_wp_error( AbilitySettings::update( array( 'storage.s3_bucket' => 'evil.com/x' ), false, false ) ) );
 	AbilitySettings::update( array( 'display_currency.currencies' => array( 'EUR', 'GBP' ) ), false, false );
 	$check( 'Pro: the shopper currencies are saved', array( 'EUR', 'GBP' ) === get_option( 'wpss_pro_currency' )['currencies'] );
@@ -112,6 +113,13 @@ $got  = SetupService::run( array( 'platform_name' => 'Someone else' ), false );
 $page = wpss_get_page_id( 'qa_page' );
 $check( 'setup makes the page and finishes', $page && true === $got['complete'] && SetupService::state()['complete'] && get_option( 'wpss_setup_wizard_completed' ), $json( $got ) );
 $check( 'the owner\'s name was kept', 'The Owner Chose This' === get_option( 'wpss_general' )['platform_name'] && array( 'Platform name' ) === $got['kept'] );
+foreach ( array( 'draft', 'trash' ) as $status ) {
+	wp_update_post( array( 'ID' => (int) $page, 'post_status' => $status ) );
+	$made = ( new WPSellServices\Admin\Settings() )->create_page( 'qa_page', 'QA setup page' );
+	$check( "a required page that is in {$status} is made again and works", ! is_wp_error( $made ) && (int) $made['page_id'] !== (int) $page && (int) $made['page_id'] === wpss_get_page_id( 'qa_page' ), $json( $made ) );
+	wp_delete_post( (int) ( is_wp_error( $made ) ? 0 : $made['page_id'] ), true );
+	update_option( 'wpss_pages', array( 'qa_page' => (int) $page ) + (array) get_option( 'wpss_pages' ) );
+}
 wp_delete_post( (int) $page, true );
 
 wp_set_current_user( 0 );

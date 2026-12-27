@@ -245,7 +245,8 @@ class SetupWizardPage {
 	 * @return void
 	 */
 	public function maybe_redirect(): void {
-		if ( ! get_transient( 'wpss_activation_redirect' ) ) {
+		// WP-CLI runs admin_init too: a redirect there ended the next command before it did anything.
+		if ( ( defined( 'WP_CLI' ) && WP_CLI ) || ! get_transient( 'wpss_activation_redirect' ) ) {
 			return;
 		}
 
@@ -319,7 +320,11 @@ class SetupWizardPage {
 			$general['currency'] = $currency;
 		}
 		if ( isset( $_POST['commission_rate'] ) ) {
-			$commission['commission_rate'] = max( 0, min( 100, (float) $_POST['commission_rate'] ) );
+			// The same limits as Settings > Commission. Said here, not lowered in silence.
+			if ( ! is_numeric( $_POST['commission_rate'] ) || (float) $_POST['commission_rate'] < 0 || (float) $_POST['commission_rate'] > 50 ) {
+				wp_send_json_error( array( 'message' => __( 'Enter a commission rate from 0 to 50.', 'wp-sell-services' ) ) );
+			}
+			$commission['commission_rate'] = (float) $_POST['commission_rate'];
 		}
 
 		update_option( 'wpss_general', $general );
@@ -389,23 +394,13 @@ class SetupWizardPage {
 		}
 
 		// phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized, WordPress.Security.ValidatedSanitizedInput.MissingUnslash
-		$categories = isset( $_POST['categories'] ) ? array_map( 'sanitize_text_field', wp_unslash( (array) $_POST['categories'] ) ) : array();
+		$categories = isset( $_POST['categories'] ) ? array_filter( array_map( 'trim', array_map( 'sanitize_text_field', wp_unslash( (array) $_POST['categories'] ) ) ) ) : array();
+		$new        = SetupService::new_categories( $categories );
+		$skipped    = count( $categories ) - count( $new );
 		$created    = 0;
-		$skipped    = 0;
 
-		foreach ( $categories as $name ) {
-			$name = trim( $name );
-			if ( empty( $name ) ) {
-				continue;
-			}
-
-			if ( term_exists( $name, 'wpss_service_category' ) ) {
-				++$skipped;
-				continue;
-			}
-
-			$result = wp_insert_term( $name, 'wpss_service_category' );
-			if ( ! is_wp_error( $result ) ) {
+		foreach ( $new as $name ) {
+			if ( ! is_wp_error( wp_insert_term( $name, 'wpss_service_category' ) ) ) {
 				++$created;
 			}
 		}
@@ -443,7 +438,7 @@ class SetupWizardPage {
 				array(
 					'message' => sprintf(
 						/* translators: %s: comma-separated list of missing page names */
-						__( 'Required pages are missing: %s. Please go back to Step 3 and create them.', 'wp-sell-services' ),
+						__( 'Required pages are missing: %s. Create them to finish the setup.', 'wp-sell-services' ),
 						implode( ', ', $missing )
 					),
 				)
@@ -463,7 +458,6 @@ class SetupWizardPage {
 		$general    = get_option( 'wpss_general', array() );
 		$commission = get_option( 'wpss_commission', array() );
 		$vendor     = get_option( 'wpss_vendor', array() );
-		$pages      = get_option( 'wpss_pages', array() );
 		$currencies = wpss_get_currencies();
 
 		$platform_name   = wpss_get_platform_name();
@@ -520,7 +514,7 @@ class SetupWizardPage {
 
 				<div class="wpss-wizard-field">
 					<label for="wpss-wiz-commission"><?php esc_html_e( 'Commission rate (%)', 'wp-sell-services' ); ?></label>
-					<input type="number" id="wpss-wiz-commission" value="<?php echo esc_attr( $commission_rate ); ?>" min="0" max="100" step="0.1">
+					<input type="number" id="wpss-wiz-commission" value="<?php echo esc_attr( $commission_rate ); ?>" min="0" max="50" step="0.1">
 					<p class="description"><?php esc_html_e( 'The percentage you keep from each transaction.', 'wp-sell-services' ); ?></p>
 				</div>
 
@@ -543,7 +537,7 @@ class SetupWizardPage {
 						<?php
 						$label    = $page_def['title'];
 						$optional = empty( $page_def['required'] );
-						$page_id  = $pages[ $field ] ?? 0;
+						$created  = (bool) wpss_get_page_id( $field ); // Published: a page in the trash does not count.
 						?>
 						<div class="wpss-wizard-page-row" data-field="<?php echo esc_attr( $field ); ?>">
 							<div class="wpss-wizard-page-info">
@@ -551,7 +545,7 @@ class SetupWizardPage {
 								<?php if ( $optional ) : ?>
 									<span class="wpss-wizard-badge"><?php esc_html_e( 'Optional', 'wp-sell-services' ); ?></span>
 								<?php endif; ?>
-								<?php if ( $page_id && get_post( $page_id ) ) : ?>
+								<?php if ( $created ) : ?>
 									<span class="wpss-wizard-badge wpss-badge-success"><?php esc_html_e( 'Created', 'wp-sell-services' ); ?></span>
 								<?php else : ?>
 									<span class="wpss-wizard-badge wpss-badge-pending"><?php esc_html_e( 'Not created', 'wp-sell-services' ); ?></span>
@@ -560,8 +554,8 @@ class SetupWizardPage {
 							<button type="button" class="button wpss-wizard-create-page"
 								data-field="<?php echo esc_attr( $field ); ?>"
 								data-title="<?php echo esc_attr( $label ); ?>"
-								<?php echo ( $page_id && get_post( $page_id ) ) ? 'disabled' : ''; ?>>
-								<?php echo ( $page_id && get_post( $page_id ) ) ? esc_html__( 'Done', 'wp-sell-services' ) : esc_html__( 'Create', 'wp-sell-services' ); ?>
+								<?php disabled( $created ); ?>>
+								<?php echo $created ? esc_html__( 'Done', 'wp-sell-services' ) : esc_html__( 'Create', 'wp-sell-services' ); ?>
 							</button>
 						</div>
 					<?php endforeach; ?>
@@ -571,7 +565,7 @@ class SetupWizardPage {
 					<?php
 					$wpss_all_created = true;
 					foreach ( array_keys( $page_fields ) as $wpss_field ) {
-						if ( ! ( ( $pages[ $wpss_field ] ?? 0 ) && get_post( (int) $pages[ $wpss_field ] ) ) ) {
+						if ( ! wpss_get_page_id( $wpss_field ) ) {
 							$wpss_all_created = false;
 							break;
 						}
