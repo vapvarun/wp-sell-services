@@ -1365,12 +1365,6 @@ class MarketplaceSeeder {
 	}
 
 	/**
-	 * Seed vendor withdrawals across pending/approved/completed/rejected states.
-	 *
-	 * @param array<int, array{user_id: int, blueprint: array<string, mixed>}> $vendors Vendors.
-	 * @return int Number of withdrawal rows created.
-	 */
-	/**
 	 * Write `order_earning` ledger credits for every completed order.
 	 *
 	 * The ledger (`wpss_wallet_transactions`) is the money authority every

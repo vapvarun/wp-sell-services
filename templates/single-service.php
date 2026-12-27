@@ -68,12 +68,10 @@
  *
  * @package WPSellServices\Templates
  * @since   1.0.0
- * @version 1.9.0
+ * @version 2.1.1
  */
 
 defined( 'ABSPATH' ) || exit;
-
-wpss_get_header();
 
 $service    = wpss_get_service( get_the_ID() );
 $service_id = get_the_ID();
@@ -82,6 +80,8 @@ if ( ! $service ) {
 	wp_safe_redirect( home_url() );
 	exit;
 }
+
+wpss_get_header();
 
 /**
  * Filter: wpss_single_service_layout

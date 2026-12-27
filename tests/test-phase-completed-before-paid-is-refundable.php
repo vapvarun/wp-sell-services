@@ -72,6 +72,19 @@ try {
 	$refund( $id, null );
 	$check( 'refunding the rest takes back the rest', 0.0 === $net( $id ), (string) $net( $id ) );
 
+	// Paid the normal way (split locked), a fifth refunded before the work is approved, then completed.
+	$early = $phase();
+	$wpdb->update( $orders, array( 'status' => 'pending_payment' ), array( 'id' => $early ) );
+	$settle( $early );
+	$check( 'a phase paid first locks its split and credits nothing', '10/5/45' === $split( $early ) && 0.0 === $net( $early ), $split( $early ) . ' ' . $net( $early ) );
+	$refund( $early, 11.0 );
+	$wpdb->update( $orders, array( 'status' => 'completed' ), array( 'id' => $early ) );
+	( new MilestoneService() )->credit_phase( $early );
+	$check( '  part refunded before approval: the vendor is credited 36, not 45', 36.0 === $net( $early ), (string) $net( $early ) );
+	$check( '  and the order says the same', '10/4/36' === $split( $early ), $split( $early ) );
+	$refund( $early, null );
+	$check( '  and refunding the rest leaves nothing', 0.0 === $net( $early ), (string) $net( $early ) );
+
 	if ( method_exists( SchemaManager::class, 'backfill_phase_earnings' ) ) {
 		$old   = $broken();
 		$count = (int) $wpdb->get_var( "SELECT COUNT(*) FROM {$ledger}" ); // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared

@@ -418,24 +418,19 @@ class MilestoneService {
 			return true;
 		}
 
-		$split = array(
-			'commission_rate' => (float) $sub->commission_rate,
-			'platform_fee'    => (float) $sub->platform_fee,
-			'vendor_earnings' => (float) $sub->vendor_earnings,
+		// The locked split less anything refunded before this credit, or a fresh one when the phase was completed
+		// before it was paid. A refund takes back what the order says the vendor earned, so both are saved together.
+		$split = array_intersect_key(
+			(array) ( new CommissionService() )->calculate( $milestone_id ),
+			array_flip( array( 'commission_rate', 'platform_fee', 'vendor_earnings' ) )
 		);
 
 		$wpdb->query( 'START TRANSACTION' );
 
-		// Completed before it was paid, so start_paid_phase() never locked the split. A refund takes back
-		// what the order says the vendor earned, so it is saved together with the credit.
-		if ( null === $sub->vendor_earnings ) {
-			$split = array_intersect_key( (array) ( new CommissionService() )->calculate( $milestone_id ), $split );
-
-			// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
-			if ( ! $split || false === $wpdb->update( $wpdb->prefix . 'wpss_orders', $split, array( 'id' => $milestone_id ) ) ) {
-				$wpdb->query( 'ROLLBACK' );
-				return false;
-			}
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
+		if ( ! $split || false === $wpdb->update( $wpdb->prefix . 'wpss_orders', $split, array( 'id' => $milestone_id ) ) ) {
+			$wpdb->query( 'ROLLBACK' );
+			return false;
 		}
 
 		$vendor_earnings = $split['vendor_earnings'];

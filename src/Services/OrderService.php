@@ -437,15 +437,6 @@ class OrderService {
 	}
 
 	/**
-	 * Record one refund event (see refund()).
-	 *
-	 * @param int                  $order_id Order ID.
-	 * @param float|null           $amount   Amount refunded to the buyer.
-	 * @param string               $status   Target status.
-	 * @param array<string, mixed> $ctx      Context, as refund().
-	 * @return array<string, mixed>
-	 */
-	/**
 	 * Write some of an order's meta keys in place (JSON_SET; null removes a key), leaving the rest of its meta
 	 * alone, so two writers of different keys never overwrite each other (refund tax, invoice number, buyer).
 	 *
