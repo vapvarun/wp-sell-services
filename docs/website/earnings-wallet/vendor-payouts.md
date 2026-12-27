@@ -10,10 +10,23 @@ what the vendor is owed, and every route you can use to actually pay them.
 **You can run a complete marketplace and pay every vendor without connecting any
 payment integration at all.**
 
-1. Go to **Sell Services > Withdrawals**.
-2. Read each vendor's owed balance, or export what is owed.
-3. Pay them however you already do -- bank transfer, Wise, PayPal by hand, cash.
-4. Mark the payout **Paid**. The ledger records the debit and the balance clears.
+1. Go to **Sell Services > Withdrawals** and open the **Balances** tab. It lists every
+   vendor with a wallet: what is available now, what is on hold, what they have
+   requested and what you have paid so far.
+2. Pay them however you already do: bank transfer, Wise, PayPal by hand, cash.
+3. Click **Mark paid**, check the amount, choose how you paid, and add a payment
+   reference if you have one. The vendor sees the reference in their email and history.
+
+The vendor does not need to ask first, and does not need saved payout details. Mark
+paid only records the payment: this site sends no money.
+
+- You can pay part of the available balance, and you can pay less than the minimum
+  withdrawal. You cannot record more than is available.
+- Money on hold (the clearance period after an order) cannot be paid until the date shown.
+- If the vendor already has an open request, the row shows **View request**. Pay that
+  request, so the same money is not paid twice.
+- A vendor who **owes the site** (a refund after they were paid) has nothing to pay.
+  Their next sales clear it first.
 
 Automated rails are **opt-in and never required**. Payout timing defaults to
 owner-triggered: nothing leaves your account until you decide, on every rail.

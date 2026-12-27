@@ -8,6 +8,8 @@ When vendors request payouts, their requests land in your withdrawal queue. Here
 
 Go to **Sell Services > Withdrawals** in your WordPress admin. You will see summary cards at the top and a list of all withdrawal requests below. While requests wait for your approval, the Withdrawals menu shows a count, the same number as the **Withdrawals to approve** card on the WP Sell Services Dashboard.
 
+To pay a vendor who has not asked, open the **Balances** tab. See [Paying Your Vendors](../earnings-wallet/vendor-payouts.md).
+
 ### Summary Cards
 
 | Card | What It Shows |

@@ -140,8 +140,18 @@ class EarningsController extends RestController {
 				array(
 					'methods'             => WP_REST_Server::CREATABLE,
 					'callback'            => array( $this, 'request_withdrawal' ),
-					'permission_callback' => array( $this, 'check_vendor_permissions' ),
+					'permission_callback' => array( $this, 'check_withdrawal_create_permissions' ),
 					'args'                => array(
+						'vendor_id' => array(
+							'description' => __( 'Site owner only: record a payment you have already sent to this vendor. Left out, the caller requests their own withdrawal.', 'wp-sell-services' ),
+							'type'        => 'integer',
+							'minimum'     => 1,
+						),
+						'note'      => array(
+							'description'       => __( 'With vendor_id: the payment reference. The vendor sees it.', 'wp-sell-services' ),
+							'type'              => 'string',
+							'sanitize_callback' => 'sanitize_textarea_field',
+						),
 						'amount'  => array(
 							'description' => __( 'Withdrawal amount.', 'wp-sell-services' ),
 							'type'        => 'number',
@@ -246,6 +256,40 @@ class EarningsController extends RestController {
 						'details' => array(
 							'type'     => 'object',
 							'required' => true,
+						),
+					),
+				),
+			)
+		);
+
+		// GET /withdrawals/balances - What each vendor can be paid now (admin).
+		register_rest_route(
+			$this->namespace,
+			'/withdrawals/balances',
+			array(
+				array(
+					'methods'             => WP_REST_Server::READABLE,
+					'callback'            => array( $this, 'get_balances' ),
+					'permission_callback' => array( $this, 'check_admin_permissions' ),
+					'args'                => array(
+						'view'     => array(
+							'type' => 'string',
+							'enum' => array( 'ready', 'hold', 'owes' ),
+						),
+						'search'   => array(
+							'type'              => 'string',
+							'sanitize_callback' => 'sanitize_text_field',
+						),
+						'page'     => array(
+							'type'    => 'integer',
+							'default' => 1,
+							'minimum' => 1,
+						),
+						'per_page' => array(
+							'type'    => 'integer',
+							'default' => 20,
+							'minimum' => 1,
+							'maximum' => 100,
 						),
 					),
 				),
@@ -505,7 +549,53 @@ class EarningsController extends RestController {
 	}
 
 	/**
-	 * Request withdrawal.
+	 * A vendor asks for their own money; only the site owner may name a vendor.
+	 *
+	 * @since 2.1.1
+	 *
+	 * @param WP_REST_Request $request Request object.
+	 * @return bool|WP_Error
+	 */
+	public function check_withdrawal_create_permissions( WP_REST_Request $request ) {
+		return null !== $request->get_param( 'vendor_id' ) ? $this->check_admin_permissions( $request ) : $this->check_vendor_permissions( $request );
+	}
+
+	/**
+	 * What each vendor can be paid now.
+	 *
+	 * @since 2.1.1
+	 *
+	 * @param WP_REST_Request $request Request object.
+	 * @return WP_REST_Response
+	 */
+	public function get_balances( WP_REST_Request $request ): WP_REST_Response {
+		$pagination = $this->get_pagination_args( $request );
+		$result     = ( new \WPSellServices\Services\EarningsService() )->get_balances(
+			array(
+				'view'   => (string) $request->get_param( 'view' ),
+				'search' => (string) $request->get_param( 'search' ),
+				'limit'  => $pagination['per_page'],
+				'offset' => $pagination['offset'],
+			)
+		);
+		$currency   = wpss_get_currency();
+		$items      = array_map(
+			fn( $row ) => array_merge(
+				$row,
+				array(
+					'currency'        => $currency,
+					'available_minor' => wpss_amount_to_minor_units( (float) $row['available'], $currency ),
+					'hold_until'      => $this->format_datetime( $row['hold_until'] ),
+				)
+			),
+			$result['items']
+		);
+
+		return $this->paginated_response( $items, $result['total'], $pagination['page'], $pagination['per_page'] );
+	}
+
+	/**
+	 * Request withdrawal, or record a payment the site owner has already sent (vendor_id).
 	 *
 	 * @param WP_REST_Request $request Request object.
 	 * @return WP_REST_Response|WP_Error
@@ -532,8 +622,10 @@ class EarningsController extends RestController {
 		 * hook - and all three routes call it. ONE FLOW, ONE IMPLEMENTATION, as
 		 * CLAUDE.md requires; it is the rule this endpoint broke twice.
 		 */
-		$result = ( new \WPSellServices\Services\EarningsService() )
-			->request_withdrawal( $vendor_id, $amount, $method, $details );
+		$service = new \WPSellServices\Services\EarningsService();
+		$result  = null !== $request->get_param( 'vendor_id' )
+			? $service->record_payment( (int) $request->get_param( 'vendor_id' ), $amount, $method, (string) $request->get_param( 'note' ) )
+			: $service->request_withdrawal( $vendor_id, $amount, $method, $details );
 
 		if ( empty( $result['success'] ) ) {
 			return new WP_Error(

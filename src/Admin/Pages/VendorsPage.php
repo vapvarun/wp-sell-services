@@ -2074,7 +2074,7 @@ class VendorsPage {
 							<tr>
 								<td>#<?php echo esc_html( $withdrawal->id ); ?></td>
 								<td><?php echo esc_html( wpss_format_price( (float) $withdrawal->amount ) ); ?></td>
-								<td><?php echo esc_html( ucfirst( $withdrawal->method ?? 'bank' ) ); ?></td>
+								<td><?php echo esc_html( \WPSellServices\Services\EarningsService::get_manual_methods()[ $withdrawal->method ?? '' ] ?? ucfirst( $withdrawal->method ?? 'bank' ) ); ?></td>
 								<td>
 									<span class="<?php echo esc_attr( wpss_status_class( $withdrawal->status ) ); ?>">
 										<?php echo esc_html( ucfirst( $withdrawal->status ) ); ?>

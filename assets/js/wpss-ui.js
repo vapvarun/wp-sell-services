@@ -35,6 +35,10 @@
 		 *                                       textarea; {label, placeholder, maxLength,
 		 *                                       required, requiredMessage}. With required the
 		 *                                       dialog stays open until the field has text.
+		 * @param {HTMLElement} [options.body]   Extra fields, shown above the buttons.
+		 * @param {Function} [options.onConfirm] Runs on confirm and returns a Promise. The dialog
+		 *                                       stays open while it runs and shows its error in
+		 *                                       place, so nothing typed is lost; true once it resolves.
 		 * @return {Promise<boolean|string>} Without options.prompt: true on confirm, false
 		 *                                   otherwise. With it: the entered string on
 		 *                                   confirm (possibly empty), false on
@@ -118,6 +122,10 @@
 					dialog.appendChild( field );
 				}
 
+				if ( options.body ) {
+					dialog.appendChild( options.body );
+				}
+
 				var actions = document.createElement( 'div' );
 				actions.className = 'wpss-confirm__actions';
 
@@ -146,7 +154,7 @@
 				// delete by reflex. Starting only the red ones there left bulk
 				// Approve and Mark as paid one keypress from moving money
 				// (Basecamp 10372722884).
-				( field || cancelBtn ).focus();
+				( field || ( options.body && options.body.querySelector( 'input, select, textarea' ) ) || cancelBtn ).focus();
 
 				/* ---- Focus trap ---- */
 				var focusableSelectors = 'button, [href], input, select, textarea, [tabindex]:not([tabindex="-1"])';
@@ -175,7 +183,12 @@
 				dialog.addEventListener( 'keydown', trapFocus );
 
 				/* ---- Resolve helpers ---- */
+				var isBusy = false; // onConfirm is running: closing now would hide its outcome.
+
 				function teardown( result ) {
+					if ( isBusy ) {
+						return;
+					}
 					document.removeEventListener( 'keydown', onEsc );
 					dialog.removeEventListener( 'keydown', trapFocus );
 					document.body.removeChild( wrapper );
@@ -207,6 +220,30 @@
 							feedback.id = 'wpss-confirm-error';
 						}
 						field.focus();
+						return;
+					}
+					if ( options.onConfirm ) {
+						isBusy = true;
+						confirmBtn.disabled = cancelBtn.disabled = true;
+						options.onConfirm().then( function() {
+							isBusy = false;
+							teardown( true );
+						}, function( error ) {
+							isBusy = false;
+							confirmBtn.disabled = cancelBtn.disabled = false;
+							if ( ! feedback ) {
+								feedback = document.createElement( 'p' );
+								feedback.className = 'wpss-confirm__error';
+								feedback.setAttribute( 'role', 'alert' );
+							}
+							if ( error.field ) {
+								error.field.after( feedback );
+							} else {
+								dialog.insertBefore( feedback, actions );
+							}
+							feedback.textContent = error.message;
+							( error.field || confirmBtn ).focus();
+						} );
 						return;
 					}
 					teardown( field ? field.value : true );

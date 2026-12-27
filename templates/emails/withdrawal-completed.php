@@ -16,6 +16,7 @@
  * @var string  $amount         Formatted withdrawal amount.
  * @var int     $withdrawal_id  Withdrawal ID.
  * @var string  $status         Withdrawal status.
+ * @var string  $method_label   How it was paid (optional).
  * @var string  $admin_note     Admin note (optional).
  * @var string  $dashboard_url  Link to vendor earnings dashboard.
  * @var string  $base_color     Brand color.
@@ -42,7 +43,7 @@ do_action( 'wpss_email_content_before', 'withdrawal_completed', $recipient );
 	<?php
 	printf(
 		/* translators: %s: amount */
-		esc_html__( 'Your withdrawal request for %s has been paid. Allow your payment provider or bank a little time to show it.', 'wp-sell-services' ),
+		esc_html__( 'You have been paid %s. Allow your payment provider or bank a little time to show it.', 'wp-sell-services' ),
 		'<strong>' . esc_html( $amount ) . '</strong>'
 	);
 	?>
@@ -54,6 +55,12 @@ do_action( 'wpss_email_content_before', 'withdrawal_completed', $recipient );
 			<th style="padding: 12px; text-align: left; border-bottom: 1px solid #e5e5e5; width: 35%; font-weight: 600;"><?php esc_html_e( 'Amount', 'wp-sell-services' ); ?></th>
 			<td style="padding: 12px; border-bottom: 1px solid #e5e5e5; font-weight: 600; color: #28a745;"><?php echo esc_html( $amount ); ?></td>
 		</tr>
+		<?php if ( ! empty( $method_label ) ) : ?>
+		<tr>
+			<th style="padding: 12px; text-align: left; border-bottom: 1px solid #e5e5e5; font-weight: 600;"><?php esc_html_e( 'Method', 'wp-sell-services' ); ?></th>
+			<td style="padding: 12px; border-bottom: 1px solid #e5e5e5;"><?php echo esc_html( $method_label ); ?></td>
+		</tr>
+		<?php endif; ?>
 		<tr>
 			<th style="padding: 12px; text-align: left; font-weight: 600;"><?php esc_html_e( 'Status', 'wp-sell-services' ); ?></th>
 			<td style="padding: 12px; font-weight: 600; color: #28a745;"><?php esc_html_e( 'Paid', 'wp-sell-services' ); ?></td>

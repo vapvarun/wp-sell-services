@@ -2370,6 +2370,7 @@ class EmailService {
 			'amount'        => $amount,
 			'withdrawal_id' => $withdrawal_id,
 			'status'        => $status,
+			'method_label'  => EarningsService::get_manual_methods()[ $withdrawal->method ?? '' ] ?? '',
 			'admin_note'    => $withdrawal->admin_note ?? '',
 			'dashboard_url' => wpss_get_dashboard_url( 'earnings' ),
 		);

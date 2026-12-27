@@ -551,7 +551,7 @@ $show_payout_banner = empty( $payout_method ) && 'none' !== $payout_banner_state
 							<tr>
 								<td data-label="<?php esc_attr_e( 'Date', 'wp-sell-services' ); ?>"><?php echo esc_html( wpss_date_label( $withdrawal['created_at'] ) ); ?></td>
 								<td data-label="<?php esc_attr_e( 'Amount', 'wp-sell-services' ); ?>"><?php echo esc_html( wpss_format_price( $withdrawal['amount'] ) ); ?></td>
-								<td data-label="<?php esc_attr_e( 'Method', 'wp-sell-services' ); ?>"><?php echo esc_html( $methods[ $withdrawal['method'] ] ?? ucfirst( $withdrawal['method'] ) ); ?></td>
+								<td data-label="<?php esc_attr_e( 'Method', 'wp-sell-services' ); ?>"><?php echo esc_html( EarningsService::get_manual_methods()[ $withdrawal['method'] ] ?? ucfirst( $withdrawal['method'] ) ); ?></td>
 								<td data-label="<?php esc_attr_e( 'Status', 'wp-sell-services' ); ?>">
 									<?php
 									// Semantic badge tones from design-system.css; the old
@@ -573,6 +573,13 @@ $show_payout_banner = empty( $payout_method ) && 'none' !== $payout_banner_state
 											<?php
 											/* translators: %s: the reason the marketplace gave for rejecting the withdrawal */
 											echo esc_html( sprintf( __( 'Reason: %s', 'wp-sell-services' ), $withdrawal['admin_note'] ) );
+											?>
+										</p>
+									<?php elseif ( EarningsService::WITHDRAWAL_COMPLETED === $withdrawal['status'] && '' !== trim( (string) $withdrawal['admin_note'] ) ) : ?>
+										<p class="wpss-text-muted wpss-withdrawal-reason">
+											<?php
+											/* translators: %s: payment reference or note from the marketplace */
+											echo esc_html( sprintf( __( 'Note: %s', 'wp-sell-services' ), $withdrawal['admin_note'] ) );
 											?>
 										</p>
 									<?php endif; ?>

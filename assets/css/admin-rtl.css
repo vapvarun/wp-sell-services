@@ -2117,6 +2117,19 @@ h2.wpss-settings-subhead__title {
 	.wpss-withdrawals-table .wpss-vendor-avatar { display: none; }
 }
 
+/* Withdrawals > Balances */
+.wpss-withdrawals-tabs { margin-bottom: 12px; }
+.wpss-balances-intro { max-width: 46rem; margin-bottom: 12px; }
+.wpss-balances-table .column-vendor { width: 22%; }
+.wpss-balances-table .column-amount { width: 8.5em; text-align: end; }
+.wpss-balances-table th.column-amount > a { display: flex; justify-content: flex-end; }
+.wpss-balances-table th.column-amount > a > span { float: none; }
+.wpss-balances-table .column-actions { width: 11em; }
+
+@media screen and (min-width: 783px) and (max-width: 1024px) {
+	.wpss-balances-table .wpss-vendor-avatar { display: none; }
+}
+
 .wpss-withdrawals-filters {
 	display: flex;
 	align-items: center;
@@ -3796,7 +3809,8 @@ button.wpss-change-status:focus {
 		display: inline;
 	}
 
-	.wpss-list-card__filters .subsubsub {
+	/* Only Orders swaps its tabs for a select on a phone; every other list keeps its links. */
+	.wpss-list-card__filters:has(.wpss-orders-group-select) .subsubsub {
 		display: none;
 	}
 

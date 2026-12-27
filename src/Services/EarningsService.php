@@ -695,12 +695,16 @@ class EarningsService {
 				self::WITHDRAWAL_REJECTED  => __( 'Withdrawal rejected', 'wp-sell-services' ),
 				default                    => __( 'Withdrawal update', 'wp-sell-services' ),
 			},
-			sprintf(
-				/* translators: 1: amount, 2: status */
-				__( 'Your withdrawal request for %1$s has been %2$s.', 'wp-sell-services' ),
-				wpss_format_price( (float) $withdrawal->amount ),
-				strtolower( $status_labels[ $status ] ?? $status )
-			),
+			// The owner can pay without being asked, so "paid" never says "your request".
+			self::WITHDRAWAL_COMPLETED === $status
+				/* translators: %s: amount */
+				? sprintf( __( 'You have been paid %s.', 'wp-sell-services' ), wpss_format_price( (float) $withdrawal->amount ) )
+				: sprintf(
+					/* translators: 1: amount, 2: status */
+					__( 'Your withdrawal request for %1$s has been %2$s.', 'wp-sell-services' ),
+					wpss_format_price( (float) $withdrawal->amount ),
+					strtolower( $status_labels[ $status ] ?? $status )
+				),
 			array( 'withdrawal_id' => $withdrawal_id )
 		);
 	}
@@ -833,6 +837,198 @@ class EarningsService {
 	}
 
 	/**
+	 * Record money the site owner has already sent to a vendor (PayPal, bank, anything),
+	 * without waiting for the vendor to ask. Nothing is sent from the site.
+	 *
+	 * The same writer and the same mark_paid() as every other payout, so the lock, the balance
+	 * and clearance check, the ledger debit, the email and the history are the same.
+	 *
+	 * @since 2.1.1
+	 *
+	 * @param int    $vendor_id Vendor user ID.
+	 * @param float  $amount    Amount sent, up to the available balance.
+	 * @param string $method    One of get_manual_methods().
+	 * @param string $note      Payment reference; the vendor sees it.
+	 * @return array{success: bool, message: string, code?: string, withdrawal_id?: int, amount?: float}
+	 */
+	public function record_payment( int $vendor_id, float $amount, string $method, string $note = '' ): array {
+		if ( ! is_finite( $amount ) || wpss_amount_to_minor_units( $amount ) <= 0 ) {
+			return array(
+				'success' => false,
+				'code'    => 'invalid_amount',
+				'message' => __( 'Enter the amount you sent.', 'wp-sell-services' ),
+			);
+		}
+
+		if ( ! isset( self::get_manual_methods()[ $method ] ) ) {
+			return array(
+				'success' => false,
+				'code'    => 'invalid_method',
+				'message' => __( 'Choose how you paid.', 'wp-sell-services' ),
+			);
+		}
+
+		$written = $this->write_withdrawal( $vendor_id, $amount, $method, array(), false, true );
+
+		if ( empty( $written['success'] ) ) {
+			return $written;
+		}
+
+		$withdrawal_id = (int) $written['withdrawal_id'];
+		$paid          = $this->mark_paid( $withdrawal_id, $note );
+
+		if ( empty( $paid['success'] ) ) {
+			// Nothing was debited, so the row must not stay behind as an open request.
+			global $wpdb;
+			// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
+			$wpdb->update(
+				$wpdb->prefix . 'wpss_withdrawals',
+				array( 'status' => self::WITHDRAWAL_CANCELLED ),
+				array(
+					'id'     => $withdrawal_id,
+					'status' => self::WITHDRAWAL_APPROVED,
+				)
+			);
+
+			return $paid;
+		}
+
+		return array(
+			'success'       => true,
+			'message'       => $paid['message'],
+			'withdrawal_id' => $withdrawal_id,
+			'amount'        => (float) $written['amount'],
+		);
+	}
+
+	/**
+	 * What each vendor can be paid now, one row per vendor with a wallet.
+	 *
+	 * The same figures as get_summary(), read for a page of vendors in one query.
+	 *
+	 * shortcut: money inside a payout rail's batch (wpss_vendor_reserved_payouts) is taken off each
+	 * row shown, not in the filter or its counts; move it into the query if batches ever stay open long.
+	 *
+	 * @since 2.1.1
+	 *
+	 * @param array{view?: string, search?: string, orderby?: string, order?: string, limit?: int, offset?: int} $args View is 'ready', 'hold', 'owes' or '' for all.
+	 * @return array{items: array<int, array<string, mixed>>, counts: array<string, int>, total: int}
+	 */
+	public function get_balances( array $args = array() ): array {
+		global $wpdb;
+
+		$args = wp_parse_args(
+			$args,
+			array(
+				'view'    => '',
+				'search'  => '',
+				'orderby' => 'available',
+				'order'   => 'DESC',
+				'limit'   => 20,
+				'offset'  => 0,
+			)
+		);
+
+		$clearance  = self::get_clearance_days() * DAY_IN_SECONDS;
+		$debits     = wpss_get_ledger_debit_types_sql();
+		$not_earned = wpss_get_ledger_not_earned_types_sql();
+		$clearing   = "type NOT IN ({$not_earned}) AND amount > 0 AND created_at > %s";
+		$cutoff     = gmdate( 'Y-m-d H:i:s', time() - $clearance );
+
+		$from   = "(
+			SELECT l.*, COALESCE( w.requested, 0 ) AS requested, COALESCE( w.paid, 0 ) AS paid, COALESCE( w.open_id, 0 ) AS open_id,
+				l.ledger - l.on_hold - COALESCE( w.requested, 0 ) AS available, u.display_name, u.user_email
+			FROM (
+				SELECT user_id AS vendor_id,
+					SUM( CASE WHEN type IN ( {$debits} ) THEN -ABS( amount ) ELSE amount END ) AS ledger,
+					SUM( CASE WHEN {$clearing} THEN amount ELSE 0 END ) AS on_hold,
+					MIN( CASE WHEN {$clearing} THEN created_at END ) AS first_hold
+				FROM {$wpdb->prefix}wpss_wallet_transactions WHERE status = 'completed' GROUP BY user_id
+			) l
+			LEFT JOIN (
+				SELECT vendor_id,
+					SUM( CASE WHEN status IN ( 'pending', 'approved' ) THEN amount ELSE 0 END ) AS requested,
+					SUM( CASE WHEN status = 'completed' THEN amount ELSE 0 END ) AS paid,
+					MAX( CASE WHEN status IN ( 'pending', 'approved' ) THEN id END ) AS open_id
+				FROM {$wpdb->prefix}wpss_withdrawals GROUP BY vendor_id
+			) w ON w.vendor_id = l.vendor_id
+			LEFT JOIN {$wpdb->users} u ON u.ID = l.vendor_id
+		) b";
+		$where  = '1=1';
+		$values = array( $cutoff, $cutoff );
+
+		if ( '' !== $args['search'] ) {
+			$like   = '%' . $wpdb->esc_like( (string) $args['search'] ) . '%';
+			$where  = '( display_name LIKE %s OR user_email LIKE %s )';
+			$values = array_merge( $values, array( $like, $like ) );
+		}
+
+		$views   = array(
+			'ready' => 'available > 0 AND open_id = 0',
+			'hold'  => 'available <= 0 AND open_id = 0 AND ledger >= 0 AND on_hold > 0',
+			'owes'  => 'ledger < 0',
+		);
+		$columns = array(
+			'available' => 'available',
+			'on_hold'   => 'on_hold',
+			'requested' => 'requested',
+			'paid'      => 'paid',
+			'vendor'    => 'display_name',
+		);
+		$orderby = $columns[ $args['orderby'] ] ?? 'available';
+		$order   = 'ASC' === $args['order'] ? 'ASC' : 'DESC';
+		$view    = isset( $views[ $args['view'] ] ) ? $args['view'] : '';
+		$filter  = $view ? $views[ $view ] : '1=1';
+
+		// phpcs:disable WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.PreparedSQLPlaceholders.UnfinishedPrepare, WordPress.DB.PreparedSQLPlaceholders.ReplacementsWrongNumber -- fragments are hardcoded or whitelisted; every value is bound.
+		$counts = (array) $wpdb->get_row(
+			$wpdb->prepare(
+				"SELECT COUNT(*) AS `all`, COALESCE( SUM( {$views['ready']} ), 0 ) AS ready, COALESCE( SUM( {$views['hold']} ), 0 ) AS hold, COALESCE( SUM( {$views['owes']} ), 0 ) AS owes FROM {$from} WHERE {$where}",
+				$values
+			),
+			ARRAY_A
+		);
+		$rows   = (array) $wpdb->get_results(
+			$wpdb->prepare(
+				"SELECT * FROM {$from} WHERE {$where} AND {$filter} ORDER BY {$orderby} {$order}, vendor_id ASC LIMIT %d OFFSET %d",
+				array_merge( $values, array( max( 1, (int) $args['limit'] ), max( 0, (int) $args['offset'] ) ) )
+			)
+		);
+		// phpcs:enable
+
+		$counts = array_map( 'intval', $counts );
+		cache_users( array_map( static fn( $row ) => (int) $row->vendor_id, $rows ) ); // The payout profile is user meta.
+
+		$items = array();
+		foreach ( $rows as $row ) {
+			$vendor_id = (int) $row->vendor_id;
+			$profile   = self::get_payout_profile( $vendor_id );
+			$reserved  = max( 0.0, (float) apply_filters( 'wpss_vendor_reserved_payouts', 0.0, $vendor_id ) );
+
+			$items[] = array(
+				'vendor_id'     => $vendor_id,
+				'vendor_name'   => wpss_get_member_display_name( $vendor_id, __( 'Deleted user', 'wp-sell-services' ) ),
+				'vendor_email'  => (string) $row->user_email,
+				'ledger'        => (float) $row->ledger,
+				'available'     => max( 0.0, wpss_amount_from_minor_units( wpss_amount_to_minor_units( (float) $row->available - $reserved ) ) ),
+				'on_hold'       => (float) $row->on_hold,
+				'hold_until'    => $row->first_hold ? gmdate( 'Y-m-d H:i:s', strtotime( $row->first_hold . ' UTC' ) + $clearance ) : null,
+				'requested'     => (float) $row->requested + $reserved,
+				'open_request'  => (int) $row->open_id,
+				'paid'          => (float) $row->paid,
+				'payout_method' => $profile['method'],
+				'details'       => $profile['details'],
+			);
+		}
+
+		return array(
+			'items'  => $items,
+			'counts' => $counts,
+			'total'  => $counts[ $view ? $view : 'all' ] ?? 0,
+		);
+	}
+
+	/**
 	 * The one withdrawal writer: payout destination, minimum, one open request
 	 * and balance, all checked inside the same lock as the insert.
 	 *
@@ -846,14 +1042,19 @@ class EarningsService {
 	 * @param string               $method    Withdrawal method ('' = the saved profile's).
 	 * @param array<string, mixed> $details Method details; empty = the saved profile's.
 	 * @param bool                 $is_auto   Whether the auto-withdrawal run is asking.
+	 * @param bool                 $by_owner  The site owner is recording money already sent: no minimum, no saved
+	 *                                        destination needed, and the row starts approved.
 	 * @return array{success: bool, message?: string, code?: string, withdrawal_id?: int, amount?: float}
 	 */
-	private function write_withdrawal( int $vendor_id, float $amount, string $method, array $details, bool $is_auto ): array {
+	private function write_withdrawal( int $vendor_id, float $amount, string $method, array $details, bool $is_auto, bool $by_owner = false ): array {
 		// Where the money goes. Details sent with the request are checked and
 		// become the payout profile; otherwise the saved profile is used. A
 		// request with neither is refused, so the admin is never handed a
 		// payout with no destination (Basecamp 10336467884).
-		if ( $details ) {
+		if ( $by_owner ) {
+			$profile = self::get_payout_profile( $vendor_id );
+			$details = $profile['method'] === $method ? $profile['details'] : array();
+		} elseif ( $details ) {
 			$details = self::save_payout_profile( $vendor_id, $method, $details );
 		} else {
 			$profile = self::get_payout_profile( $vendor_id );
@@ -921,7 +1122,9 @@ class EarningsService {
 			return array(
 				'success' => false,
 				'code'    => 'pending_exists',
-				'message' => __( 'You already have a withdrawal in progress. You can request another once it is paid.', 'wp-sell-services' ),
+				'message' => $by_owner
+					? __( 'This vendor has an open withdrawal request. Pay that request instead, so the same money is not paid twice.', 'wp-sell-services' )
+					: __( 'You already have a withdrawal in progress. You can request another once it is paid.', 'wp-sell-services' ),
 			);
 		}
 
@@ -949,7 +1152,7 @@ class EarningsService {
 
 		$min_withdrawal = self::get_min_withdrawal_amount();
 		// In minor units: the balance is a float difference (0.30 less 0.10 is 0.19999999999999998).
-		if ( wpss_amount_to_minor_units( $amount ) < wpss_amount_to_minor_units( $min_withdrawal ) ) {
+		if ( ! $by_owner && wpss_amount_to_minor_units( $amount ) < wpss_amount_to_minor_units( $min_withdrawal ) ) {
 			$wpdb->query( 'ROLLBACK' );
 			return array(
 				'success' => false,
@@ -968,7 +1171,10 @@ class EarningsService {
 			return array(
 				'success' => false,
 				'code'    => 'insufficient_balance',
-				'message' => __( 'Insufficient balance for this withdrawal.', 'wp-sell-services' ),
+				'message' => $by_owner
+					/* translators: %s: amount available to pay out */
+					? sprintf( __( 'Only %s is available to pay out now. The balance may have changed since you opened this page.', 'wp-sell-services' ), wpss_format_price( max( 0.0, (float) $summary['available_balance'] ) ) )
+					: __( 'Insufficient balance for this withdrawal.', 'wp-sell-services' ),
 			);
 		}
 
@@ -980,7 +1186,7 @@ class EarningsService {
 				'amount'     => $amount,
 				'method'     => sanitize_key( $method ),
 				'details'    => wpss_encrypt_secret( (string) wp_json_encode( $details ) ),
-				'status'     => self::WITHDRAWAL_PENDING,
+				'status'     => $by_owner ? self::WITHDRAWAL_APPROVED : self::WITHDRAWAL_PENDING,
 				'is_auto'    => $is_auto ? 1 : 0,
 				'created_at' => current_time( 'mysql', true ),
 			),
@@ -1423,6 +1629,17 @@ class EarningsService {
 	 */
 	public static function get_withdrawal_methods(): array {
 		return wp_list_pluck( array_filter( self::get_payout_methods(), static fn( $m ) => false !== ( $m['withdrawal'] ?? true ) ), 'label' );
+	}
+
+	/**
+	 * How the owner can say they paid: the withdrawal methods, plus Other. Vendors are not offered Other.
+	 *
+	 * @since 2.1.1
+	 *
+	 * @return array<string, string> id => label.
+	 */
+	public static function get_manual_methods(): array {
+		return self::get_withdrawal_methods() + array( 'other' => __( 'Other', 'wp-sell-services' ) );
 	}
 
 	/**

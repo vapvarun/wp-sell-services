@@ -99,6 +99,69 @@
 			} );
 		} );
 
+		/* ---- Balances: record money the owner has already sent ---- */
+
+		$( '.wpss-record-payment' ).on( 'click', function() {
+			var data   = this.dataset;
+			var text   = settings.i18n.payment;
+			var body   = document.getElementById( 'wpss-payment-form' ).content.firstElementChild.cloneNode( true );
+			var amount = body.querySelector( '#wpss-payment-amount' );
+			var method = body.querySelector( '#wpss-payment-method' );
+			var saved;
+
+			amount.value = amount.max = data.available;
+			body.querySelector( '#wpss-payment-available' ).textContent = text.available.replace( '%amount%', formatMoney( data.available ) );
+			body.querySelector( '#wpss-payment-destination' ).textContent = data.destination ? text.destination.replace( '%destination%', data.destination ) : text.noDetails;
+			if ( method.querySelector( 'option[value="' + data.method + '"]' ) ) {
+				method.value = data.method;
+			}
+
+			function confirmText() {
+				return text.confirm.replace( '%amount%', formatMoney( amount.value || 0 ) );
+			}
+			amount.addEventListener( 'input', function() {
+				var error = body.querySelector( '.wpss-confirm__error' );
+				if ( error ) {
+					error.remove();
+				}
+				amount.removeAttribute( 'aria-invalid' );
+				body.closest( '.wpss-confirm' ).querySelector( '.wpss-btn--primary' ).textContent = confirmText();
+			} );
+
+			window.wpssConfirm( text.message, {
+				title: text.title.replace( '%vendor%', data.vendor ),
+				confirmText: confirmText(),
+				body: body,
+				onConfirm: function() {
+					if ( ! amount.checkValidity() ) {
+						amount.setAttribute( 'aria-invalid', 'true' );
+						return Promise.reject( {
+							message: amount.validity.rangeOverflow ? text.tooMuch.replace( '%amount%', formatMoney( data.available ) ) : text.amount,
+							field: amount
+						} );
+					}
+					return window.wp.apiFetch( {
+						path: '/wpss/v1/withdrawals',
+						method: 'POST',
+						data: {
+							vendor_id: parseInt( data.vendorId, 10 ),
+							amount: parseFloat( amount.value ),
+							method: method.value,
+							note: body.querySelector( '#wpss-payment-note' ).value
+						}
+					} ).then( function( row ) {
+						saved = row;
+					} );
+				}
+			} ).then( function( done ) {
+				if ( done ) {
+					var url = new URL( window.location.href );
+					url.searchParams.set( 'updated', saved.id );
+					window.location.assign( url );
+				}
+			} );
+		} );
+
 		/* ---- Bulk actions ---- */
 
 		$( '#cb-select-all-1, #cb-select-all-2' ).on( 'change', function() {

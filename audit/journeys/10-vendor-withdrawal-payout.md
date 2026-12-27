@@ -61,6 +61,19 @@ Refund an order after its earnings were withdrawn so the vendor ledger goes nega
 
 **Expect** the vendor cannot request a withdrawal and an approved request cannot be marked paid; the Earnings page explains the debt in words, the figure is readable at 4.5:1 in light and dark, and it matches the ledger amount the admin sees (a withdrawal in progress is named, not hidden); Admin > Vendors lists the vendor and Write off, with a reason, brings the balance to exactly zero once, leaves Total earned unchanged, and a second click does nothing.
 
+### 9. Owner pays a vendor who never asked (card:10638347068)
+Withdrawals > Balances. Use a vendor with available money, no open request and no saved payout details.
+
+**Expect**
+- The row says "No details saved" and has Mark paid. The dialog opens on Amount, filled with the full available balance; Tab stays inside it, Escape closes it and focus returns to the button.
+- An amount above the available balance is refused in the dialog and nothing typed is lost.
+- Pay part of it, method Other, with a reference: one ledger debit, the list reloads with a success notice, Paid to date goes up and Available goes down by that amount.
+- The vendor gets one email and one notification saying "You have been paid", never "your request"; the reference is in the email and in Earnings > history. The owner gets no "new withdrawal request" email.
+- A vendor with an open request shows View request, never Mark paid; a vendor whose money is in clearance shows the date; a vendor below zero shows "Owes" and no button.
+- Two tabs open on the same row: the second payment of the full balance is refused with the amount still available.
+- `POST /wpss/v1/withdrawals` with `vendor_id` as a vendor: 403. `GET /wpss/v1/withdrawals/balances` as a vendor: 403.
+- 390px: rows stack with labels, the filter links and buttons are reachable, no sideways scroll.
+
 ### Rejected withdrawal shows its reason (vendor sweep 1.9.0)
 As admin reject a withdrawal with a note; as the vendor open Earnings.
 

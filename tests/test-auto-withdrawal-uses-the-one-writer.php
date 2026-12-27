@@ -44,6 +44,7 @@ $settings  = static function ( $value ) use ( &$min, &$threshold ) {
 		'auto_withdrawal_enabled'   => 1,
 		'auto_withdrawal_threshold' => $threshold,
 		'min_withdrawal'            => $min,
+		'clearance_days'            => 0,
 	) + (array) $value;
 };
 add_filter( 'option_wpss_payouts', $settings );

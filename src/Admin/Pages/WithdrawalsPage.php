@@ -149,7 +149,7 @@ class WithdrawalsPage {
 		wp_enqueue_script(
 			'wpss-admin-withdrawals',
 			\WPSS_PLUGIN_URL . 'assets/js/admin-withdrawals.js',
-			array( 'jquery', 'wpss-ui' ),
+			array( 'jquery', 'wpss-ui', 'wp-api-fetch' ),
 			\WPSS_VERSION,
 			true
 		);
@@ -167,6 +167,21 @@ class WithdrawalsPage {
 				// localizes; wpss_format_price() always prefixes the symbol.
 				'i18n'      => array(
 					'error'        => __( 'An error occurred. Please try again.', 'wp-sell-services' ),
+					'payment'      => array(
+						/* translators: %vendor%: vendor name. Replaced in JS. */
+						'title'       => __( 'Mark %vendor% as paid', 'wp-sell-services' ),
+						'message'     => __( 'Send the money first. This only records the payment and takes it off their balance. No money is sent from this site.', 'wp-sell-services' ),
+						/* translators: %amount%: amount. Replaced in JS. */
+						'confirm'     => __( 'Mark %amount% as paid', 'wp-sell-services' ),
+						/* translators: %amount%: amount that can be paid. Replaced in JS. */
+						'available'   => __( 'Available: %amount%', 'wp-sell-services' ),
+						/* translators: %destination%: payout method and details. Replaced in JS. */
+						'destination' => __( 'Saved by the vendor: %destination%', 'wp-sell-services' ),
+						'noDetails'   => __( 'The vendor has not saved any payout details.', 'wp-sell-services' ),
+						'amount'      => __( 'Enter the amount you sent.', 'wp-sell-services' ),
+						/* translators: %amount%: amount that can be paid. Replaced in JS. */
+						'tooMuch'     => __( 'You can record up to %amount%.', 'wp-sell-services' ),
+					),
 					'selectFirst'  => __( 'Select at least one withdrawal first.', 'wp-sell-services' ),
 					/* translators: %action%: bulk action label, %count%: number of selected withdrawals. Placeholders are replaced in JS. */
 					'bulkConfirm'  => __( '%action% %count% withdrawal(s)? This applies to every selected row.', 'wp-sell-services' ),
@@ -328,6 +343,12 @@ class WithdrawalsPage {
 	 * @return void
 	 */
 	public function render_page(): void {
+		// phpcs:ignore WordPress.Security.NonceVerification.Recommended -- read-only tab.
+		if ( 'balances' === sanitize_key( $_GET['tab'] ?? '' ) ) {
+			$this->render_balances();
+			return;
+		}
+
 		// phpcs:ignore WordPress.Security.NonceVerification.Recommended
 		$current_page = isset( $_GET['paged'] ) ? absint( $_GET['paged'] ) : 1;
 		// phpcs:ignore WordPress.Security.NonceVerification.Recommended
@@ -341,7 +362,7 @@ class WithdrawalsPage {
 		// phpcs:enable
 
 		$statuses = EarningsService::get_withdrawal_statuses();
-		$methods  = EarningsService::get_withdrawal_methods();
+		$methods  = EarningsService::get_manual_methods();
 
 		// Only filter on known values — an unknown slug silently matches nothing.
 		if ( $method && ! isset( $methods[ $method ] ) ) {
@@ -385,6 +406,7 @@ class WithdrawalsPage {
 				);
 			}
 			?>
+			<?php $this->render_tabs( 'requests' ); ?>
 
 			<!-- Stats Cards -->
 			<div class="wpss-stats-grid wpss-withdrawal-stats">
@@ -554,6 +576,245 @@ class WithdrawalsPage {
 			</div><!-- .wpss-list-card -->
 		</div>
 
+		<?php
+	}
+
+	/**
+	 * Requests (what vendors asked for) and Balances (what each vendor can be paid now).
+	 *
+	 * @param string $current requests|balances.
+	 * @return void
+	 */
+	private function render_tabs( string $current ): void {
+		$url  = admin_url( 'admin.php?page=wpss-withdrawals' );
+		$tabs = array(
+			'requests' => array( $url, __( 'Withdrawal requests', 'wp-sell-services' ) ),
+			'balances' => array( add_query_arg( 'tab', 'balances', $url ), __( 'Balances', 'wp-sell-services' ) ),
+		);
+		?>
+		<nav class="nav-tab-wrapper wpss-withdrawals-tabs" aria-label="<?php esc_attr_e( 'Withdrawals', 'wp-sell-services' ); ?>">
+			<?php foreach ( $tabs as $key => $tab ) : ?>
+				<a href="<?php echo esc_url( $tab[0] ); ?>" class="nav-tab<?php echo $key === $current ? ' nav-tab-active' : ''; ?>"<?php echo $key === $current ? ' aria-current="page"' : ''; ?>><?php echo esc_html( $tab[1] ); ?></a>
+			<?php endforeach; ?>
+		</nav>
+		<?php
+	}
+
+	/**
+	 * Balances tab: every vendor with a wallet, and Mark paid for money the owner sent outside the site.
+	 *
+	 * @since 2.1.1
+	 *
+	 * @return void
+	 */
+	private function render_balances(): void {
+		// phpcs:disable WordPress.Security.NonceVerification.Recommended -- read-only list controls.
+		$view     = sanitize_key( $_GET['view'] ?? '' );
+		$search   = sanitize_text_field( wp_unslash( $_GET['s'] ?? '' ) );
+		$orderby  = sanitize_key( $_GET['orderby'] ?? 'available' );
+		$order    = 'ASC' === strtoupper( sanitize_key( $_GET['order'] ?? '' ) ) ? 'ASC' : 'DESC';
+		$paged    = max( 1, absint( $_GET['paged'] ?? 1 ) );
+		$paid_row = $this->earnings_service->get_withdrawal( absint( $_GET['updated'] ?? 0 ) );
+		// phpcs:enable
+
+		// The sort links are built from the current address; the "paid" message is for this load only.
+		$_SERVER['REQUEST_URI'] = remove_query_arg( 'updated' );
+
+		$result = $this->earnings_service->get_balances(
+			array(
+				'view'    => $view,
+				'search'  => $search,
+				'orderby' => $orderby,
+				'order'   => $order,
+				'offset'  => ( $paged - 1 ) * 20,
+			)
+		);
+		$url    = admin_url( 'admin.php?page=wpss-withdrawals&tab=balances' );
+		$views  = array(
+			''      => array( __( 'All', 'wp-sell-services' ), 'all' ),
+			'ready' => array( __( 'Ready to pay', 'wp-sell-services' ), 'ready' ),
+			'hold'  => array( __( 'On hold', 'wp-sell-services' ), 'hold' ),
+			'owes'  => array( __( 'Owes the site', 'wp-sell-services' ), 'owes' ),
+		);
+		$links  = array();
+		foreach ( $views as $key => $link ) {
+			$links[] = sprintf(
+				'<a href="%1$s"%2$s>%3$s <span class="count">(%4$s)</span></a>',
+				esc_url( array_filter( array( $key, $search ) ) ? add_query_arg( array_filter( array( 'view' => $key, 's' => rawurlencode( $search ) ) ), $url ) : $url ), // phpcs:ignore WordPress.Arrays.ArrayDeclarationSpacing.AssociativeArrayFound
+				$view === $key ? ' class="current" aria-current="page"' : '',
+				esc_html( $link[0] ),
+				esc_html( number_format_i18n( $result['counts'][ $link[1] ] ?? 0 ) )
+			);
+		}
+		?>
+		<div class="wrap wpss-listing-page wpss-withdrawals-page">
+			<h1 class="wp-heading-inline"><?php esc_html_e( 'Withdrawals', 'wp-sell-services' ); ?></h1>
+			<hr class="wp-header-end">
+			<?php if ( $paid_row && EarningsService::WITHDRAWAL_COMPLETED === $paid_row['status'] ) : ?>
+				<div class="notice notice-success is-dismissible"><p>
+					<?php
+					/* translators: 1: vendor name, 2: amount */
+					echo esc_html( sprintf( __( '%1$s is marked as paid: %2$s. The vendor has been notified.', 'wp-sell-services' ), wpss_get_member_display_name( (int) $paid_row['vendor_id'], __( 'Deleted user', 'wp-sell-services' ) ), wpss_format_price( (float) $paid_row['amount'] ) ) );
+					?>
+				</p></div>
+			<?php endif; ?>
+			<?php $this->render_tabs( 'balances' ); ?>
+			<p class="description wpss-balances-intro"><?php esc_html_e( 'What each vendor can be paid now. Pay them by PayPal, bank transfer or any other way, then mark it paid here. This site does not send the money.', 'wp-sell-services' ); ?></p>
+
+			<div class="wpss-list-card">
+				<div class="wpss-list-card__filters wpss-withdrawals-filters">
+					<ul class="subsubsub">
+						<li><?php echo implode( " |</li>\n<li>", $links ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- built escaped above. ?></li>
+					</ul>
+					<form method="get" class="wpss-withdrawals-method-filter">
+						<input type="hidden" name="page" value="wpss-withdrawals">
+						<input type="hidden" name="tab" value="balances">
+						<?php if ( $view ) : ?>
+							<input type="hidden" name="view" value="<?php echo esc_attr( $view ); ?>">
+						<?php endif; ?>
+						<label for="wpss-balances-search" class="screen-reader-text"><?php esc_html_e( 'Search vendors', 'wp-sell-services' ); ?></label>
+						<input type="search" id="wpss-balances-search" name="s" value="<?php echo esc_attr( $search ); ?>" placeholder="<?php esc_attr_e( 'Vendor name or email', 'wp-sell-services' ); ?>">
+						<button type="submit" class="button"><?php esc_html_e( 'Filter', 'wp-sell-services' ); ?></button>
+					</form>
+				</div>
+				<div class="wpss-list-card__body">
+				<?php if ( ! $result['items'] ) : ?>
+					<div class="wpss-empty-state">
+						<div class="wpss-empty-state__icon"><?php echo \WPSellServices\Services\Icon::render( 'banknote' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?></div>
+						<?php if ( $view || '' !== $search ) : ?>
+							<h2 class="wpss-empty-state__title"><?php esc_html_e( 'No vendors match this filter', 'wp-sell-services' ); ?></h2>
+							<p class="wpss-empty-state__actions"><a href="<?php echo esc_url( $url ); ?>" class="wpss-btn wpss-btn--primary"><?php esc_html_e( 'Clear filter', 'wp-sell-services' ); ?></a></p>
+						<?php else : ?>
+							<h2 class="wpss-empty-state__title"><?php esc_html_e( 'No vendor has earned anything yet', 'wp-sell-services' ); ?></h2>
+							<p class="wpss-empty-state__body"><?php esc_html_e( 'When an order is completed, the vendor and their balance appear here.', 'wp-sell-services' ); ?></p>
+						<?php endif; ?>
+					</div>
+				<?php else : ?>
+					<table class="wp-list-table widefat fixed striped wpss-balances-table wpss-stacked-table">
+						<thead>
+							<tr>
+								<?php wpss_admin_sortable_th( 'vendor', 'vendor', __( 'Vendor', 'wp-sell-services' ), $orderby, $order ); ?>
+								<th scope="col" class="column-method"><?php esc_html_e( 'Payout to', 'wp-sell-services' ); ?></th>
+								<?php wpss_admin_sortable_th( 'amount', 'available', __( 'Available', 'wp-sell-services' ), $orderby, $order ); ?>
+								<?php wpss_admin_sortable_th( 'amount', 'on_hold', __( 'On hold', 'wp-sell-services' ), $orderby, $order ); ?>
+								<?php wpss_admin_sortable_th( 'amount', 'requested', __( 'Requested', 'wp-sell-services' ), $orderby, $order ); ?>
+								<?php wpss_admin_sortable_th( 'amount', 'paid', __( 'Paid to date', 'wp-sell-services' ), $orderby, $order ); ?>
+								<th scope="col" class="column-actions"><?php esc_html_e( 'Actions', 'wp-sell-services' ); ?></th>
+							</tr>
+						</thead>
+						<tbody>
+							<?php array_map( array( $this, 'render_balance_row' ), $result['items'] ); ?>
+						</tbody>
+					</table>
+					<?php wpss_admin_list_pager( $result['total'], 20 ); ?>
+				<?php endif; ?>
+				</div>
+			</div>
+		</div>
+		<?php
+		$this->render_payment_form();
+	}
+
+	/**
+	 * One vendor's balance, with the one thing the owner can do about it.
+	 *
+	 * @param array<string, mixed> $row Row from EarningsService::get_balances().
+	 * @return void
+	 */
+	private function render_balance_row( array $row ): void {
+		$destination = $row['payout_method'] && $row['details'] ? EarningsService::format_payout_destination( $row['payout_method'], $row['details'], false ) : '';
+		$amounts     = array(
+			__( 'Available', 'wp-sell-services' )    => $row['available'],
+			__( 'On hold', 'wp-sell-services' )      => $row['on_hold'],
+			__( 'Requested', 'wp-sell-services' )    => $row['requested'],
+			__( 'Paid to date', 'wp-sell-services' ) => $row['paid'],
+		);
+		$first       = array_key_first( $amounts );
+		?>
+		<tr>
+			<td class="column-vendor">
+				<div class="wpss-vendor-info">
+					<img src="<?php echo esc_url( (string) get_avatar_url( $row['vendor_id'], array( 'size' => 64 ) ) ); ?>" alt="" class="wpss-vendor-avatar">
+					<div>
+						<div class="wpss-vendor-name"><a href="<?php echo esc_url( admin_url( 'admin.php?page=wpss-vendors&action=view&vendor_id=' . $row['vendor_id'] ) ); ?>"><?php echo esc_html( $row['vendor_name'] ); ?></a></div>
+						<div class="wpss-vendor-email"><?php echo esc_html( $row['vendor_email'] ); ?></div>
+					</div>
+				</div>
+			</td>
+			<td class="column-method" data-colname="<?php esc_attr_e( 'Payout to', 'wp-sell-services' ); ?>"><span><?php echo esc_html( $destination ? $destination : __( 'No details saved', 'wp-sell-services' ) ); ?></span></td>
+			<?php foreach ( $amounts as $label => $amount ) : ?>
+				<td class="column-amount" data-colname="<?php echo esc_attr( $label ); ?>">
+					<?php if ( $label === $first && $row['ledger'] < 0 ) : ?>
+						<strong class="wpss-withdrawal-details--missing">
+							<?php
+							/* translators: %s: amount the vendor owes the site */
+							echo esc_html( sprintf( __( 'Owes %s', 'wp-sell-services' ), wpss_format_price( abs( $row['ledger'] ) ) ) );
+							?>
+						</strong>
+					<?php elseif ( $label === $first ) : ?>
+						<strong><?php echo esc_html( wpss_format_price( $amount ) ); ?></strong>
+					<?php else : ?>
+						<span><?php echo esc_html( wpss_format_price( $amount ) ); ?></span>
+					<?php endif; ?>
+				</td>
+			<?php endforeach; ?>
+			<td class="column-actions">
+				<div class="wpss-withdrawal-actions">
+				<?php if ( $row['open_request'] ) : ?>
+					<a class="button" href="<?php echo esc_url( admin_url( 'admin.php?page=wpss-withdrawals&s=' . $row['open_request'] ) ); ?>"><?php esc_html_e( 'View request', 'wp-sell-services' ); ?></a>
+				<?php elseif ( $row['available'] > 0 ) : ?>
+					<button type="button" class="button button-primary wpss-record-payment"
+						data-vendor-id="<?php echo esc_attr( (string) $row['vendor_id'] ); ?>"
+						data-vendor="<?php echo esc_attr( $row['vendor_name'] ); ?>"
+						data-available="<?php echo esc_attr( number_format( $row['available'], wpss_get_currency_decimals( wpss_get_currency() ), '.', '' ) ); ?>"
+						data-method="<?php echo esc_attr( $row['payout_method'] ); ?>"
+						data-destination="<?php echo esc_attr( $destination ); ?>"
+						aria-label="<?php /* translators: %s: vendor name */ echo esc_attr( sprintf( __( 'Mark %s as paid', 'wp-sell-services' ), $row['vendor_name'] ) ); ?>"><?php esc_html_e( 'Mark paid', 'wp-sell-services' ); ?></button>
+				<?php elseif ( $row['ledger'] < 0 ) : ?>
+					<span class="wpss-withdrawal-details"><?php esc_html_e( 'Next sales clear this first', 'wp-sell-services' ); ?></span>
+				<?php elseif ( $row['hold_until'] ) : ?>
+					<span class="wpss-withdrawal-details">
+						<?php
+						/* translators: %s: date */
+						echo esc_html( sprintf( __( 'On hold until %s', 'wp-sell-services' ), wpss_date_label( $row['hold_until'] ) ) );
+						?>
+					</span>
+				<?php elseif ( $row['requested'] > 0 ) : ?>
+					<span class="wpss-withdrawal-details"><?php esc_html_e( 'Payout on its way', 'wp-sell-services' ); ?></span>
+				<?php else : ?>
+					<span class="wpss-withdrawal-details"><?php esc_html_e( 'Nothing to pay', 'wp-sell-services' ); ?></span>
+				<?php endif; ?>
+				</div>
+			</td>
+		</tr>
+		<?php
+	}
+
+	/**
+	 * The fields of the Mark paid dialog; admin-withdrawals.js puts them in wpssConfirm().
+	 *
+	 * @return void
+	 */
+	private function render_payment_form(): void {
+		$step = 1 / ( 10 ** wpss_get_currency_decimals( wpss_get_currency() ) ); // not-money: the input's step.
+		?>
+		<template id="wpss-payment-form">
+			<div class="wpss-confirm__fields">
+				<label class="wpss-confirm__label" for="wpss-payment-amount"><?php esc_html_e( 'Amount', 'wp-sell-services' ); ?></label>
+				<input type="number" class="wpss-confirm__input" id="wpss-payment-amount" min="<?php echo esc_attr( (string) $step ); ?>" step="<?php echo esc_attr( (string) $step ); ?>" aria-describedby="wpss-payment-available" required>
+				<p class="description" id="wpss-payment-available"></p>
+				<label class="wpss-confirm__label" for="wpss-payment-method"><?php esc_html_e( 'How you paid', 'wp-sell-services' ); ?></label>
+				<select class="wpss-confirm__input" id="wpss-payment-method" aria-describedby="wpss-payment-destination">
+					<?php foreach ( EarningsService::get_manual_methods() as $key => $label ) : ?>
+						<option value="<?php echo esc_attr( $key ); ?>"><?php echo esc_html( $label ); ?></option>
+					<?php endforeach; ?>
+				</select>
+				<p class="description" id="wpss-payment-destination"></p>
+				<label class="wpss-confirm__label" for="wpss-payment-note"><?php esc_html_e( 'Payment reference (optional)', 'wp-sell-services' ); ?></label>
+				<input type="text" class="wpss-confirm__input" id="wpss-payment-note" maxlength="191" autocomplete="off" aria-describedby="wpss-payment-note-help">
+				<p class="description" id="wpss-payment-note-help"><?php esc_html_e( 'The vendor sees this in their email and history.', 'wp-sell-services' ); ?></p>
+			</div>
+		</template>
 		<?php
 	}
 
