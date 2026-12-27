@@ -30,7 +30,7 @@ class ProExtensionHooksTest extends TestCase {
 
 	/**
 	 * 1. wpss_stripe_payment_intent_args filter
-	 * Location: StripeGateway::create_payment_intent()
+	 * Location: StripeGateway::create_payment()
 	 */
 	public function test_wpss_stripe_payment_intent_args_filter(): void {
 		$received = null;

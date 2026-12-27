@@ -41,6 +41,9 @@ $service_id = wp_insert_post(
 		'post_author' => $seller->ID,
 	)
 );
+// Published directly: a site that reviews new services would hold this one as pending.
+$wpdb->update( $wpdb->posts, array( 'post_status' => 'publish' ), array( 'ID' => $service_id ) );
+clean_post_cache( $service_id );
 update_post_meta( $service_id, '_wpss_packages', array( array( 'name' => 'Standard', 'price' => 50, 'delivery_days' => 3 ) ) );
 
 $max_qty  = static fn() => 5;
@@ -50,6 +53,9 @@ $settings = static fn() => array(
 	'test_secret_key'      => 'sk_test_qa',
 	'test_publishable_key' => 'pk_test_qa',
 );
+// Our own checkout, whatever rail this site uses: swapped in memory for this process, the setting is not touched.
+$mgr = wpss()->get_integration_manager();
+( new ReflectionProperty( $mgr, 'active_adapter' ) )->setValue( $mgr, $mgr->get_adapter( 'standalone' ) );
 add_filter( 'wpss_max_order_quantity', $max_qty );
 add_filter( 'pre_option_wpss_stripe_settings', $settings );
 add_filter( 'pre_wp_mail', '__return_true' );

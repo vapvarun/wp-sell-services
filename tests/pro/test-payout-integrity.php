@@ -118,14 +118,9 @@ $capture  = static function ( $params, $order_id, $vendor_id ) use ( &$captured 
 add_filter( 'wpss_stripe_payment_intent_args', $capture, 99, 3 );
 $no_http = static fn() => array( 'response' => array( 'code' => 401 ), 'body' => '{"error":{"message":"stubbed"}}' );
 add_filter( 'pre_http_request', $no_http, 10 );
-( new \WPSellServices\Integrations\Stripe\StripeGateway() )->create_payment_intent(
-	array(
-		'amount'     => 10.0,
-		'currency'   => 'USD',
-		'service_id' => $service_id,
-		'package_id' => 0,
-	)
-);
+if ( ! is_wp_error( $intent ) ) {
+	( new \WPSellServices\Integrations\Stripe\StripeGateway() )->rest_create_intent( $intent, array() );
+}
 remove_filter( 'pre_http_request', $no_http, 10 );
 remove_filter( 'wpss_stripe_payment_intent_args', $capture, 99 );
 wpss_t( (int) ( $captured['vendor_id'] ?? 0 ) === $author_id, 'REST create-intent path passes vendor_id to wpss_stripe_payment_intent_args' );

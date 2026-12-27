@@ -4,7 +4,7 @@ Tags: marketplace, freelance, services, standalone, fiverr
 Requires at least: 6.9
 Tested up to: 7.2
 Requires PHP: 8.1
-Stable tag: 2.1.0
+Stable tag: 2.1.1
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -273,6 +273,11 @@ Three auto-calculated levels plus one admin-granted: New Vendor (default), Risin
 * Fix      - Service grid block: "No services found." is centered; it sat in the first column.
 * Fix      - With BuddyNext active, marketplace buttons, links and tints use the community's color when it differs from the theme's.
 * Fix      - PHP warning in the block editor when a permission check passed an object.
+
+= 2.1.1 - December 2026 =
+
+* Fix      - Stripe Connect: a new card checkout tells the split what each service earns its vendor, so tax and per-service commission stay with the site.
+* Compat   - Install together with WP Sell Services Pro 2.1.1.
 
 = 2.1.0 - December 2026 =
 

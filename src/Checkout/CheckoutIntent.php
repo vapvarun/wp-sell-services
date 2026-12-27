@@ -154,6 +154,17 @@ final class CheckoutIntent {
 	public float $tax = 0.0;
 
 	/**
+	 * What the order rows will record as the vendor's earnings, in the currency's smallest unit.
+	 *
+	 * For a rail that splits the charge before an order exists (Pro's Stripe Connect). Null when the
+	 * cart spans vendors, or when an existing order already stores its own split.
+	 *
+	 * @since 2.1.1
+	 * @var int|null
+	 */
+	public ?int $vendor_earnings = null;
+
+	/**
 	 * Private constructor — use the named factories.
 	 *
 	 * @since 1.3.0

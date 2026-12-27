@@ -1068,47 +1068,23 @@ class StripeGateway extends AbstractPaymentGateway {
 	}
 
 	/**
-	 * REST: Create payment intent (called by PaymentController).
+	 * Create the PaymentIntent for a resolved checkout.
 	 *
-	 * @param array $params Validated request params (amount, currency, service_id, package_id).
-	 * @return array Result array.
+	 * Stripe alone is told the vendor's earnings: PayPal's metadata field holds 127 characters.
+	 *
+	 * @since 2.1.1
+	 *
+	 * @param \WPSellServices\Checkout\CheckoutIntent $intent Resolved checkout.
+	 * @return array<string, mixed> create_payment() result.
 	 */
-	public function create_payment_intent( array $params ): array {
-		$amount   = (float) ( $params['amount'] ?? 0 );
-		$currency = sanitize_text_field( $params['currency'] ?? wpss_get_currency() );
+	private function create_checkout_payment( \WPSellServices\Checkout\CheckoutIntent $intent ): array {
+		$metadata = $intent->metadata;
 
-		if ( $amount <= 0 ) {
-			return array(
-				'success' => false,
-				'error'   => __( 'Invalid amount.', 'wp-sell-services' ),
-			);
+		if ( null !== $intent->vendor_earnings ) {
+			$metadata['vendor_earnings'] = $intent->vendor_earnings;
 		}
 
-		$service_id = (int) ( $params['service_id'] ?? 0 );
-		$order_id   = (int) ( $params['order_id'] ?? 0 );
-
-		// The vendor the charge is for, the same way CheckoutIntentService
-		// names it on the AJAX path: the order's vendor when paying an existing
-		// order, else the service author. A split rail (Pro Connect) reads it
-		// from wpss_stripe_payment_intent_args.
-		$vendor_id = $order_id
-			? (int) ( wpss_get_order( $order_id )->vendor_id ?? 0 )
-			: (int) get_post_field( 'post_author', $service_id );
-
-		return $this->create_payment(
-			$amount,
-			$currency,
-			array(
-				'service_id'  => $service_id,
-				'package_id'  => (int) ( $params['package_id'] ?? 0 ),
-				// Carried through to the intent's metadata so a succeeded
-				// payment can be matched back to the order it paid. Dropping it
-				// here is how a charged card left an order at pending_payment.
-				'order_id'    => $order_id,
-				'customer_id' => (int) ( $params['customer_id'] ?? get_current_user_id() ),
-				'vendor_id'   => $vendor_id,
-			)
-		);
+		return $this->create_payment( $intent->amount, $intent->currency, $metadata );
 	}
 
 	/**
@@ -1222,7 +1198,7 @@ class StripeGateway extends AbstractPaymentGateway {
 			return;
 		}
 
-		$result = $this->create_payment( $intent->amount, $intent->currency, $intent->metadata );
+		$result = $this->create_checkout_payment( $intent );
 		if ( $result['success'] ) {
 			wp_send_json_success( $result );
 		} else {
@@ -2092,7 +2068,7 @@ class StripeGateway extends AbstractPaymentGateway {
 		// The resolved intent's metadata carries what the confirm leg needs to
 		// re-price the same purchase - service, package, quantity, add-ons -
 		// and the order it pays, so a succeeded charge can be matched back.
-		$result = $this->create_payment( (float) $intent->amount, (string) $intent->currency, (array) $intent->metadata );
+		$result = $this->create_checkout_payment( $intent );
 
 		if ( empty( $result['success'] ) ) {
 			return new WP_Error( 'stripe_error', $result['error'] ?? __( 'Failed to create payment intent.', 'wp-sell-services' ), array( 'status' => 400 ) );

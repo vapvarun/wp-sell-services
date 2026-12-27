@@ -226,6 +226,11 @@ class CheckoutIntentService {
 		$intent->taxable_base = $totals['subtotal'] + $totals['addons_total'];
 		$intent->tax          = $totals['tax'];
 
+		// Per line, as the rows are written: a commission rule or a flat fee can differ by service.
+		if ( 1 === count( $vendor_ids ) ) {
+			$intent->vendor_earnings = array_sum( array_map( array( self::class, 'line_vendor_earnings' ), $lines ) );
+		}
+
 		return $this->check_order_limits( $totals['total'] ) ?? $intent;
 	}
 
@@ -318,6 +323,27 @@ class CheckoutIntentService {
 			'delivery_days_extra' => (int) $addons['delivery_days_extra'],
 			'delivery_days'       => wpss_line_delivery_days( $resolved['package'], $addons['addons'] ),
 		) + $line;
+	}
+
+	/**
+	 * The vendor's earnings create_order() will store for a priced line, in the currency's smallest unit.
+	 *
+	 * @since 2.1.1
+	 *
+	 * @param array<string, mixed> $line A price_service_line() line.
+	 * @return int
+	 */
+	private static function line_vendor_earnings( array $line ): int {
+		$breakdown = \WPSellServices\Services\CommissionService::compute_breakdown(
+			(float) $line['net'],
+			(object) array(
+				'id'         => 0,
+				'vendor_id'  => (int) $line['vendor_id'],
+				'service_id' => (int) $line['service_id'],
+			)
+		);
+
+		return wpss_amount_to_minor_units( $breakdown['vendor_earnings'], wpss_get_currency() );
 	}
 
 	/**
@@ -485,7 +511,8 @@ class CheckoutIntentService {
 			$line['subtotal'] + $line['addons_total']
 		);
 
-		$intent->tax = $line['tax'];
+		$intent->tax             = $line['tax'];
+		$intent->vendor_earnings = self::line_vendor_earnings( $line );
 
 		return $this->check_order_limits( $line['total'] ) ?? $intent;
 	}

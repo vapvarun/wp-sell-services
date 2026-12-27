@@ -32,6 +32,9 @@ $tax = static fn() => array(
 	'tax_label'    => 'Tax',
 	'tax_included' => false,
 );
+// Our own checkout, whatever rail this site uses: swapped in memory for this process, the setting is not touched.
+$mgr = wpss()->get_integration_manager();
+( new ReflectionProperty( $mgr, 'active_adapter' ) )->setValue( $mgr, $mgr->get_adapter( 'standalone' ) );
 add_filter( 'pre_option_wpss_tax', $tax );
 
 $vendor  = wp_insert_user( array( 'user_login' => 'dev_f1_cart_vendor', 'user_pass' => wp_generate_password(), 'user_email' => 'dev_f1_cart_vendor@example.test' ) );

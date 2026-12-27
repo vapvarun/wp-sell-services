@@ -1963,18 +1963,6 @@ parameters:
 			path: src/Integrations/Stripe/StripeGateway.php
 
 		-
-			message: '#^Method WPSellServices\\Integrations\\Stripe\\StripeGateway\:\:create_payment_intent\(\) has parameter \$params with no value type specified in iterable type array\.$#'
-			identifier: missingType.iterableValue
-			count: 1
-			path: src/Integrations/Stripe/StripeGateway.php
-
-		-
-			message: '#^Method WPSellServices\\Integrations\\Stripe\\StripeGateway\:\:create_payment_intent\(\) return type has no value type specified in iterable type array\.$#'
-			identifier: missingType.iterableValue
-			count: 1
-			path: src/Integrations/Stripe/StripeGateway.php
-
-		-
 			message: '#^Method WPSellServices\\Integrations\\Stripe\\StripeGateway\:\:get_settings\(\) return type has no value type specified in iterable type array\.$#'
 			identifier: missingType.iterableValue
 			count: 1
