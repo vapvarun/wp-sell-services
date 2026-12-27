@@ -284,6 +284,10 @@ Three auto-calculated levels plus one admin-granted: New Vendor (default), Risin
 * Fix      - Service grid block: "No services found." is centered; it sat in the first column.
 * Fix      - With BuddyNext active, marketplace buttons, links and tints use the community's color when it differs from the theme's.
 * Fix      - PHP warning in the block editor when a permission check passed an object.
+* Fix      - Earnings: a vendor whose balance is below zero sees one amount owed. Money in its clearance period pays the debt first; the tile used to add it on top. The app's `available_balance` changes the same way.
+* Fix      - A second refund that has to be sent by hand is added to the one still waiting, instead of replacing it.
+* Fix      - A project paid in phases shows its total in the Disputes list, the Order completed email, the My orders shortcode, WooCommerce My Account and the app's `formatted_total`; it read $0.00.
+* Fix      - Cancellation request email: only the side that has to answer is told to respond. The one who asked gets a View order button.
 * Dev      - New action `wpss_stripe_split_refused`.
 * Compat   - Install together with WP Sell Services Pro 2.1.1.
 

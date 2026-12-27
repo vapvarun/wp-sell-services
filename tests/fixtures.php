@@ -53,6 +53,7 @@ if ( ! function_exists( 'wpss_test_fixtures' ) ) {
 			}
 			foreach ( $f->orders as $id ) {
 				$wpdb->delete( $f->orders_t, array( 'id' => $id ) );
+				$wpdb->delete( $wpdb->prefix . 'wpss_order_meta', array( 'order_id' => $id ) );
 			}
 			foreach ( $f->posts as $id ) {
 				wp_delete_post( $id, true );

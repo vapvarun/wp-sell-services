@@ -28,6 +28,13 @@ if ( ! class_exists( 'WP_List_Table' ) ) {
 class DisputesListTable extends \WP_List_Table {
 
 	/**
+	 * Totals of the phased projects on this page, by order ID.
+	 *
+	 * @var array<int, array<string, float|int>>
+	 */
+	private array $contracts = array();
+
+	/**
 	 * Constructor.
 	 */
 	public function __construct() {
@@ -172,7 +179,7 @@ class DisputesListTable extends \WP_List_Table {
 			return '&mdash;';
 		}
 
-		return esc_html( wpss_format_price( (float) $item->order_total, (string) $item->currency ) );
+		return esc_html( wpss_format_price( $this->contracts[ (int) $item->order_id ]['total'] ?? (float) $item->order_total, (string) $item->currency ) );
 	}
 
 	/**
@@ -486,7 +493,8 @@ class DisputesListTable extends \WP_List_Table {
 		$orderby_map = array(
 			'id'         => 'd.id',
 			'status'     => 'd.status',
-			'amount'     => 'o.total',
+			// A project paid in phases carries 0 itself: it sorts by its phases, as the column shows.
+			'amount'     => "IF( o.platform = 'request' AND o.total <= 0, ( SELECT COALESCE( SUM( p.total ), 0 ) FROM {$orders} p WHERE p.platform = 'milestone' AND p.platform_order_id = o.id AND p.status NOT IN ( 'cancelled', 'rejected' ) ), o.total )",
 			'age'        => 'd.created_at',
 			'created_at' => 'd.created_at',
 		);
@@ -505,10 +513,21 @@ class DisputesListTable extends \WP_List_Table {
 		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- fixed fragments, values bound.
 		$this->items = $wpdb->get_results(
 			$wpdb->prepare(
-				"SELECT d.*, o.order_number, o.total AS order_total, o.currency, o.customer_id, o.vendor_id,
+				"SELECT d.*, o.order_number, o.total AS order_total, o.platform, o.currency, o.customer_id, o.vendor_id,
 					( SELECT m.sender_id FROM {$messages} m WHERE m.dispute_id = d.id ORDER BY m.created_at DESC, m.id DESC LIMIT 1 ) AS last_sender
 				FROM {$from} WHERE {$where} ORDER BY {$orderby} {$order}, d.id DESC LIMIT %d OFFSET %d", // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared
 				array_merge( $params, array( $per_page, $offset ) )
+			)
+		);
+
+		$this->contracts = ( new \WPSellServices\Services\MilestoneService() )->get_contract_totals_for(
+			array_map(
+				static fn( object $item ): object => (object) array(
+					'id'       => (int) $item->order_id,
+					'platform' => $item->platform,
+					'total'    => $item->order_total,
+				),
+				$this->items
 			)
 		);
 

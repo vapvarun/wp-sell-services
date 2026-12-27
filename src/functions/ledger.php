@@ -152,6 +152,21 @@ function wpss_get_order_refunded_amount( object $order ): float {
 }
 
 /**
+ * What an order is worth, for showing: a project paid in phases carries 0 itself, so it is the sum of its phases.
+ *
+ * Not for charging or splitting money: that is `$order->total`. A list of orders reads
+ * MilestoneService::get_contract_totals_for() once instead.
+ *
+ * @since 2.1.1
+ *
+ * @param object $order Order row or ServiceOrder.
+ * @return float
+ */
+function wpss_get_order_worth( object $order ): float {
+	return ( new \WPSellServices\Services\MilestoneService() )->get_contract_totals_for( array( $order ) )[ (int) $order->id ]['total'] ?? (float) $order->total;
+}
+
+/**
  * The amount a person typed into a refund form.
  *
  * Only an empty field means everything that is left. A figure that is not an

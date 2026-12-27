@@ -1752,8 +1752,10 @@ class OrderWorkflowManager {
 		if ( ! empty( $refund_result['manual'] ) ) {
 			// No money moved. Flag the amount for the admin to send by hand;
 			// the admin notice and the order view read this meta, and "Mark
-			// refund sent" clears it.
-			wpss_get_order_provider()->update_item_meta( (int) $order->id, self::REFUND_PENDING_META, $refund_amount );
+			// refund sent" clears it. One not sent yet is added to, never replaced.
+			$provider = wpss_get_order_provider();
+			$unsent   = (float) $provider->get_item_meta( (int) $order->id, self::REFUND_PENDING_META );
+			$provider->update_item_meta( (int) $order->id, self::REFUND_PENDING_META, wpss_amount_from_minor_units( wpss_amount_to_minor_units( $unsent, (string) $order->currency ) + wpss_amount_to_minor_units( (float) $refund_amount, (string) $order->currency ), (string) $order->currency ) );
 
 			wpss_log( "Manual refund required for order {$order->id}: send {$refund_amount} {$order->currency} to the buyer via '{$order->payment_method}'. The buyer has NOT been refunded yet.", 'warning' );
 

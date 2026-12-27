@@ -809,7 +809,7 @@ class ServiceOrder {
 	 * @return string
 	 */
 	public function get_formatted_total(): string {
-		return wpss_format_price( $this->total, $this->currency );
+		return wpss_format_price( wpss_get_order_worth( $this ), $this->currency );
 	}
 
 	/**

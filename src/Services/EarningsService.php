@@ -189,7 +189,11 @@ class EarningsService {
 		// Clamping hid the debt and let the vendor start earning again as if
 		// nothing had happened, so the platform silently ate every refund on
 		// already-withdrawn money.
-		$available = $ledger_balance - $pending_withdrawal - $in_clearance;
+		//
+		// Money in clearance pays a debt first, so only what is left of it is held back: a seller
+		// $59.50 short with $40.50 clearing owes $59.50, not $100 (Basecamp 10638518547).
+		$net       = $ledger_balance - $pending_withdrawal;
+		$available = $net - min( $in_clearance, max( 0.0, $net ) );
 
 		return array(
 			'total_earned'       => $total_earned,

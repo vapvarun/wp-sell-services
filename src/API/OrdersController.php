@@ -667,7 +667,7 @@ class OrdersController extends RestController {
 			$args['vendor_id'] = $user_id;
 		} elseif ( 'customer' === $role ) {
 			$args['customer_id'] = $user_id;
-		} else {
+		} elseif ( 'all' !== $role || ! current_user_can( 'manage_options' ) ) {
 			// Default: show orders where user is either vendor or customer.
 			$args['user_id'] = $user_id;
 		}
@@ -2446,7 +2446,7 @@ class OrdersController extends RestController {
 			// old `* 100` fallback was wrong for JPY (x1) and KWD (x1000).
 			'total_minor'         => wpss_amount_to_minor_units( (float) $order->total, (string) $order->currency ),
 			'currency'            => $order->currency,
-			'formatted_total'     => wpss_format_currency( (float) $order->total, $order->currency ),
+			'formatted_total'     => wpss_format_currency( wpss_get_order_worth( $order ), $order->currency ),
 			// The tax inside `total`, from the same reader as the pay page and the
 			// emails. amount is 0 when the order carries none.
 			'tax'                 => $this->get_tax_payload( $order ),
@@ -2743,9 +2743,9 @@ class OrdersController extends RestController {
 				'maximum'     => 100,
 			),
 			'role'           => array(
-				'description' => __( 'Filter by user role (vendor or customer).', 'wp-sell-services' ),
+				'description' => __( 'Filter by user role (vendor or customer). An administrator can ask for all orders.', 'wp-sell-services' ),
 				'type'        => 'string',
-				'enum'        => array( 'vendor', 'customer' ),
+				'enum'        => array( 'vendor', 'customer', 'all' ),
 			),
 			'status'         => array(
 				'description' => __( 'Filter by order status.', 'wp-sell-services' ),

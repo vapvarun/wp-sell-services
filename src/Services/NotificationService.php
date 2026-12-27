@@ -68,6 +68,20 @@ class NotificationService {
 	public function create( int|string $user_id, string $type, string $title, string|NotificationMessage $message, array $data = array() ): int|false {
 		$user_id = (int) $user_id;
 		global $wpdb;
+
+		/**
+		 * Filter whether a notification is made at all. Demo content being added tells no real member.
+		 *
+		 * @since 2.1.1
+		 *
+		 * @param bool   $notify  Default true.
+		 * @param int    $user_id Who it is for.
+		 * @param string $type    Notification type.
+		 */
+		if ( ! apply_filters( 'wpss_create_notification', true, $user_id, $type ) ) {
+			return false;
+		}
+
 		$table = $wpdb->prefix . 'wpss_notifications';
 
 		if ( $message instanceof NotificationMessage ) {
@@ -382,7 +396,7 @@ class NotificationService {
 		$vendor       = get_user_by( 'id', $order->vendor_id );
 		$vendor_name  = wpss_get_member_display_name( (int) ( $vendor->ID ?? 0 ), __( 'Vendor', 'wp-sell-services' ) );
 		$order_number = (string) ( $order->order_number ?? '' );
-		$amount       = wpss_format_price( (float) ( $order->total ?? 0 ) );
+		$amount       = wpss_format_price( wpss_get_order_worth( $order ), (string) $order->currency );
 		$is_digital   = wpss_order_delivers_instantly( $order );
 
 		// Notify vendor with detailed message.

@@ -31,6 +31,9 @@ if ( isset( $email ) && function_exists( 'WC' ) ) {
 $base_color = $base_color ?? '#4f46e5';
 $buyer_name = $buyer_name ?? __( 'The buyer', 'wp-sell-services' );
 
+// The side that did not ask is the one that answers; the other only follows the order.
+$wpss_must_answer = ! empty( $requested_by_vendor ) === ! empty( $is_customer );
+
 /**
  * Fires before the email content for the cancellation requested email.
  *
@@ -90,7 +93,7 @@ do_action( 'wpss_email_content_before', 'cancellation_requested', $order, $recip
 		</tr>
 		<tr>
 			<th style="padding: 12px; text-align: left; border-bottom: 1px solid #e5e5e5; font-weight: 600;"><?php esc_html_e( 'Order total', 'wp-sell-services' ); ?></th>
-			<td style="padding: 12px; border-bottom: 1px solid #e5e5e5;"><?php echo esc_html( wpss_format_price( ( new \WPSellServices\Services\MilestoneService() )->get_contract_totals_for( array( $order ) )[ (int) $order->id ]['total'] ?? (float) $order->total, $order->currency ) ); ?></td>
+			<td style="padding: 12px; border-bottom: 1px solid #e5e5e5;"><?php echo esc_html( wpss_format_price( wpss_get_order_worth( $order ), $order->currency ) ); ?></td>
 		</tr>
 		<tr>
 			<th style="padding: 12px; text-align: left; font-weight: 600;"><?php esc_html_e( 'Status', 'wp-sell-services' ); ?></th>
@@ -116,18 +119,18 @@ do_action( 'wpss_email_content_before', 'cancellation_requested', $order, $recip
 		<?php
 		printf(
 			/* translators: %s: response deadline */
-			esc_html__( 'You have until %s to respond.', 'wp-sell-services' ),
+			$wpss_must_answer ? esc_html__( 'You have until %s to respond.', 'wp-sell-services' ) : esc_html__( 'The vendor has until %s to respond.', 'wp-sell-services' ),
 			esc_html( $deadline )
 		);
 		?>
 	</p>
 	<p style="margin: 8px 0 0; color: #991b1b; font-size: 14px;">
-		<?php esc_html_e( 'If you do not respond, the order will be automatically cancelled.', 'wp-sell-services' ); ?>
+		<?php $wpss_must_answer ? esc_html_e( 'If you do not respond, the order will be automatically cancelled.', 'wp-sell-services' ) : esc_html_e( 'If they do not respond, the order will be automatically cancelled.', 'wp-sell-services' ); ?>
 	</p>
 </div>
 <?php endif; ?>
 
-<?php if ( empty( $requested_by_vendor ) || ! empty( $is_customer ) ) : ?>
+<?php if ( $wpss_must_answer ) : ?>
 <p style="margin: 0 0 10px 0; font-size: 16px; color: #3c3c3c; line-height: 1.6;">
 	<?php esc_html_e( 'You can:', 'wp-sell-services' ); ?>
 </p>
@@ -144,7 +147,7 @@ do_action( 'wpss_email_content_before', 'cancellation_requested', $order, $recip
 <p style="text-align: center; margin: 30px 0;">
 	<?php
 	$button_url  = apply_filters( 'wpss_email_button_url', wpss_get_order_url( $order->id ), 'cancellation_requested', $order );
-	$button_text = apply_filters( 'wpss_email_button_text', __( 'Respond to request', 'wp-sell-services' ), 'cancellation_requested' );
+	$button_text = apply_filters( 'wpss_email_button_text', $wpss_must_answer ? __( 'Respond to request', 'wp-sell-services' ) : __( 'View order', 'wp-sell-services' ), 'cancellation_requested' );
 	?>
 	<a href="<?php echo esc_url( $button_url ); ?>" style="display: inline-block; background-color: <?php echo esc_attr( $base_color ); ?>; color: #ffffff; padding: 12px 24px; text-decoration: none; border-radius: 4px; font-weight: 600;">
 		<?php echo esc_html( $button_text ); ?>

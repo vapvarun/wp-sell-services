@@ -122,7 +122,7 @@ do_action( 'wpss_before_requirements_form', $order );
 						<dd><?php echo esc_html( $order->order_number ); ?></dd>
 
 						<dt><?php esc_html_e( 'Total', 'wp-sell-services' ); ?></dt>
-						<dd><strong><?php echo esc_html( wpss_format_price( (float) $order->total, $order->currency ) ); ?></strong></dd>
+						<dd><strong><?php echo esc_html( wpss_format_price( wpss_get_order_worth( $order ), $order->currency ) ); ?></strong></dd>
 
 						<?php if ( $order->delivery_deadline ) : ?>
 							<dt><?php esc_html_e( 'Expected delivery', 'wp-sell-services' ); ?></dt>
