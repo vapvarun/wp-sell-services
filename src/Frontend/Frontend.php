@@ -290,7 +290,7 @@ class Frontend {
 					'proposalSubmitted'              => __( 'Proposal submitted successfully!', 'wp-sell-services' ),
 					'proposalFailed'                 => __( 'Failed to submit proposal.', 'wp-sell-services' ),
 					'confirmAcceptProposal'          => __( 'Accept this proposal and create an order?', 'wp-sell-services' ),
-					'rejectProposalReason'           => __( 'Please provide a reason for rejection (optional):', 'wp-sell-services' ),
+					'rejectProposalReason'           => __( 'Reason for declining (optional):', 'wp-sell-services' ),
 					'confirmWithdrawProposal'        => __( 'Withdraw this proposal?', 'wp-sell-services' ),
 					'messageFailed'                  => __( 'Failed to send message.', 'wp-sell-services' ),
 					'revisionRequired'               => __( 'Please describe what changes you need.', 'wp-sell-services' ),

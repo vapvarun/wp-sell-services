@@ -1379,7 +1379,7 @@ select.wpss-confirm__input { max-width: none; } /* wp-admin caps every select at
 @media (max-width: 640px) {
 	/* The modal becomes a bottom sheet on a phone. */
 	.wpss-modal { padding: var(--wpss-space-3); align-items: flex-end; }
-	.wpss-modal__dialog { max-width: none; max-height: 92vh; border-radius: var(--wpss-radius-xl) var(--wpss-radius-xl) 0 0; }
+	.wpss-modal__dialog { max-width: none; max-height: 92vh; }
 	.wpss-modal__header { padding: var(--wpss-space-4) var(--wpss-space-4) var(--wpss-space-3); }
 	.wpss-modal__body { padding: var(--wpss-space-4); }
 	.wpss-modal__footer { padding: var(--wpss-space-3) var(--wpss-space-4) var(--wpss-space-4); }

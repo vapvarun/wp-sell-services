@@ -1315,7 +1315,7 @@ class StandaloneCheckoutProvider implements CheckoutProviderInterface {
 										<?php
 										printf(
 											/* translators: %d: number of items */
-											esc_html( _n( 'Your order (%d service)', 'Your Order (%d Services)', count( $enriched_items ), 'wp-sell-services' ) ),
+											esc_html( _n( 'Your order (%d service)', 'Your order (%d services)', count( $enriched_items ), 'wp-sell-services' ) ),
 											absint( count( $enriched_items ) )
 										);
 										?>

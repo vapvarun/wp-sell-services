@@ -16,6 +16,7 @@
 		type = type || 'error';
 		var cls = type === 'success' ? 'notice-success' : 'notice-error';
 		var $notice = jQuery('<div class="notice ' + cls + ' is-dismissible"><p>' + msg + '</p><button type="button" class="notice-dismiss"><span class="screen-reader-text">' + wpssUiI18n.dismiss + '</span></button></div>');
+		jQuery('#wpss-wizard-wrap > .notice').remove(); // The new message replaces the old one.
 		var $anchor = jQuery('.wrap h1, .wrap h2').first();
 		if ($anchor.length) {
 			$anchor.after($notice);

@@ -1549,7 +1549,7 @@
 			const $btn = $(this);
 			const proposalId = $btn.data('proposal-id') || $btn.data('proposal');
 			WPSS.showPrompt(
-				wpssData.i18n?.rejectProposalReason || 'Please provide a reason for rejection (optional):',
+				wpssData.i18n?.rejectProposalReason || 'Reason for declining (optional):',
 				function(reason) { WPSS.handleProposalAction($btn, proposalId, 'reject', reason); },
 				{ required: false, submitText: wpssData.i18n.decline }
 			);
