@@ -1348,7 +1348,12 @@ class StandaloneCheckoutProvider implements CheckoutProviderInterface {
 														<span>&times; <?php echo esc_html( $ei['quantity'] ); ?></span>
 													<?php endif; ?>
 													<?php if ( ! empty( $ei['addons'] ) ) : ?>
-														<span> + <?php echo esc_html( count( $ei['addons'] ) ); ?> <?php esc_html_e( 'add-on(s)', 'wp-sell-services' ); ?></span>
+														<span> +
+														<?php
+														/* translators: %s: number of add-ons */
+														echo esc_html( sprintf( _n( '%s add-on', '%s add-ons', count( $ei['addons'] ), 'wp-sell-services' ), number_format_i18n( count( $ei['addons'] ) ) ) );
+														?>
+														</span>
 													<?php endif; ?>
 												</div>
 											</div>

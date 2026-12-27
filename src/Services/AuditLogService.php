@@ -511,7 +511,7 @@ class AuditLogService {
 							'result'  => array(
 								'success' => true,
 								'manual'  => true,
-								'message' => 'Marked as sent by admin.',
+								'message' => __( 'Marked as sent by admin.', 'wp-sell-services' ),
 							),
 						),
 					)

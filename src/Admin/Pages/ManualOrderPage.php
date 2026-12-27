@@ -97,10 +97,11 @@ class ManualOrderPage {
 		);
 		wp_style_add_data( 'wpss-admin-manual-order', 'rtl', 'replace' );
 
+		ScriptRegistry::register_ui();
 		ScriptRegistry::enqueue(
 			'wpss-admin-manual-order',
 			'assets/js/admin-manual-order.js',
-			array( 'jquery', 'wpss-admin' )
+			array( 'jquery', 'wpss-admin', ScriptRegistry::HANDLE_UI )
 		);
 
 		$default_rate = CommissionService::get_global_commission_rate();

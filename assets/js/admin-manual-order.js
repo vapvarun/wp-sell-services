@@ -13,7 +13,7 @@
 	function wpssAdminNotice(msg, type) {
 		type = type || 'error';
 		var cls = type === 'success' ? 'notice-success' : 'notice-error';
-		var $notice = $('<div class="notice ' + cls + ' is-dismissible"><p>' + msg + '</p><button type="button" class="notice-dismiss"><span class="screen-reader-text">Dismiss</span></button></div>');
+		var $notice = $('<div class="notice ' + cls + ' is-dismissible"><p>' + msg + '</p><button type="button" class="notice-dismiss"><span class="screen-reader-text">' + wpssUiI18n.dismiss + '</span></button></div>');
 		$('.wrap h1, .wrap h2').first().after($notice);
 		$notice.find('.notice-dismiss').on('click', function() { $notice.fadeOut(200, function() { $notice.remove(); }); });
 		setTimeout(function() { $notice.fadeOut(400, function() { $notice.remove(); }); }, 6000);

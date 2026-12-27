@@ -852,7 +852,7 @@
 						$button.prop('disabled', false);
 					}
 				});
-			}, { confirmText: 'Delete', tone: 'danger' });
+			}, { confirmText: wpssUnifiedDashboard.i18n.deleteConfirmBtn, tone: 'danger' });
 		},
 
 		/**

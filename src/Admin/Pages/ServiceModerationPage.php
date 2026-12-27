@@ -261,6 +261,7 @@ class ServiceModerationPage {
 				'ajaxUrl' => admin_url( 'admin-ajax.php' ),
 				'nonce'   => wp_create_nonce( 'wpss_moderation' ),
 				'i18n'    => array(
+					'approve'           => __( 'Approve', 'wp-sell-services' ),
 					'confirmApprove'    => __( 'Approve this service?', 'wp-sell-services' ),
 					'editService'       => __( 'Edit service', 'wp-sell-services' ),
 					'confirmReject'     => __( 'Reject this service?', 'wp-sell-services' ),

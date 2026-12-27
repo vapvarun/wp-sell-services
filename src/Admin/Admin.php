@@ -1731,7 +1731,8 @@ class Admin {
 					'homeUrl'        => home_url( '/' ),
 					'nonce'          => wp_create_nonce( 'wpss_settings_nonce' ),
 					'noTitle'        => __( 'Page title not defined.', 'wp-sell-services' ),
-					'confirmCreate'  => __( 'Create a new page titled', 'wp-sell-services' ),
+					/* translators: %s: page title */
+					'confirmCreate'  => __( 'Create a new page titled "%s"?', 'wp-sell-services' ),
 					'creating'       => __( 'Creating...', 'wp-sell-services' ),
 					'existingLinked' => __( 'Existing page linked!', 'wp-sell-services' ),
 					'pageCreated'    => __( 'Page created!', 'wp-sell-services' ),

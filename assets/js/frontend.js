@@ -1551,7 +1551,7 @@
 			WPSS.showPrompt(
 				wpssData.i18n?.rejectProposalReason || 'Please provide a reason for rejection (optional):',
 				function(reason) { WPSS.handleProposalAction($btn, proposalId, 'reject', reason); },
-				{ required: false, submitText: 'Decline', placeholder: 'Reason (optional)...' }
+				{ required: false, submitText: wpssData.i18n.decline }
 			);
 		});
 
@@ -1565,7 +1565,7 @@
 			WPSS.showConfirm(
 				wpssData.i18n?.confirmWithdrawProposal || 'Withdraw this proposal?',
 				function() { WPSS.handleProposalAction($btn, proposalId, 'withdraw'); },
-				{ confirmText: 'Withdraw' }
+				{ confirmText: wpssData.i18n.withdraw }
 			);
 		});
 	};

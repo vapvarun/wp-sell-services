@@ -234,7 +234,7 @@ class VendorsPage {
 					'suspend'                            => __( 'Suspend', 'wp-sell-services' ),
 					'reactivate'                         => __( 'Reactivate', 'wp-sell-services' ),
 					/* translators: 1: bulk action label, 2: number of vendors. */
-					'bulkConfirm'                        => __( '%1$s %2$d vendor(s)? This applies to every selected row.', 'wp-sell-services' ),
+					'bulkConfirm'                        => __( '%1$s: %2$d selected. This applies to every selected row.', 'wp-sell-services' ),
 					'confirmStatusChange'                => __( 'Are you sure you want to change this vendor\'s status?', 'wp-sell-services' ),
 					'reject'                             => __( 'Reject', 'wp-sell-services' ),
 					'rejectTitle'                        => __( 'Reject vendor application', 'wp-sell-services' ),

@@ -26,7 +26,7 @@
 		}
 		type = type || 'error';
 		var cls     = type === 'success' ? 'notice-success' : 'notice-error';
-		var $notice = $( '<div class="notice ' + cls + ' is-dismissible"><p>' + $( '<span>' ).text( msg ).html() + '</p><button type="button" class="notice-dismiss"><span class="screen-reader-text">Dismiss</span></button></div>' );
+		var $notice = $( '<div class="notice ' + cls + ' is-dismissible"><p>' + $( '<span>' ).text( msg ).html() + '</p><button type="button" class="notice-dismiss"><span class="screen-reader-text">' + wpssUiI18n.dismiss + '</span></button></div>' );
 		$( '.wrap h1, .wrap h2' ).first().after( $notice );
 		$notice.find( '.notice-dismiss' ).on( 'click', function() {
 			$notice.fadeOut( 200, function() { $notice.remove(); } );
@@ -50,7 +50,7 @@
 				return;
 			}
 
-			window.wpssConfirm( ( l10n.confirmCreate || 'Create a new page titled' ) + ' "' + title + '"?' ).then( function( ok ) {
+			window.wpssConfirm( l10n.confirmCreate.replace( '%s', () => title ) ).then( function( ok ) {
 				if ( ! ok ) {
 					return;
 				}

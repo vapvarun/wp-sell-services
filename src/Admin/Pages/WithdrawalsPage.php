@@ -184,13 +184,13 @@ class WithdrawalsPage {
 					),
 					'selectFirst'  => __( 'Select at least one withdrawal first.', 'wp-sell-services' ),
 					/* translators: %action%: bulk action label, %count%: number of selected withdrawals. Placeholders are replaced in JS. */
-					'bulkConfirm'  => __( '%action% %count% withdrawal(s)? This applies to every selected row.', 'wp-sell-services' ),
+					'bulkConfirm'  => __( '%action%: %count% selected. This applies to every selected row.', 'wp-sell-services' ),
 					// Second confirmation, shown ONLY for bulk mark-as-paid. The
 					// plugin records the payout; it never sends the money on the
 					// manual rail, and saying so is the whole point of this step.
 					'settleTitle'  => __( 'Confirm you have already paid these vendors', 'wp-sell-services' ),
 					/* translators: %total%: formatted settlement total, %vendors%: number of distinct vendors, %count%: number of withdrawals, %methods%: payout-method breakdown such as "PayPal x3, Bank Transfer x2". Placeholders are replaced in JS. */
-					'settleBody'   => __( 'This settles %total% across %vendors% vendor(s) in %count% withdrawal(s) — %methods%. It marks the outstanding amount paid and debits each vendor wallet, but it does NOT send any money. Paying each vendor by their own method is your manual step, outside this site.', 'wp-sell-services' ),
+					'settleBody'   => __( 'This settles %total%. Withdrawals: %count%. Vendors: %vendors%. Methods: %methods%. It marks the outstanding amount paid and debits each vendor wallet, but it does NOT send any money. Paying each vendor by their own method is your manual step, outside this site.', 'wp-sell-services' ),
 					'settleAction' => __( 'Yes, mark as paid', 'wp-sell-services' ),
 					'bulkLabels'   => array(
 						'approve'  => __( 'Approve', 'wp-sell-services' ),

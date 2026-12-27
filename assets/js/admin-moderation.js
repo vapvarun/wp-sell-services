@@ -23,7 +23,7 @@
 	function wpssAdminNotice(msg, type) {
 		type = type || 'error';
 		var cls = type === 'success' ? 'notice-success' : 'notice-error';
-		var $notice = $('<div class="notice ' + cls + ' is-dismissible"><p></p><button type="button" class="notice-dismiss"><span class="screen-reader-text">Dismiss</span></button></div>');
+		var $notice = $('<div class="notice ' + cls + ' is-dismissible"><p></p><button type="button" class="notice-dismiss"><span class="screen-reader-text">' + wpssUiI18n.dismiss + '</span></button></div>');
 		$notice.find('p').text(msg);
 		$('.wrap h1, .wrap h2').first().after($notice);
 		$notice.find('.notice-dismiss').on('click', function() { $notice.fadeOut(200, function() { $notice.remove(); }); });
@@ -72,11 +72,11 @@
 						location.reload();
 					} else {
 						wpssRowNotice($btn, response.data.message || wpssModeration.i18n.error);
-						$btn.text('Approve');
+						$btn.text(wpssModeration.i18n.approve);
 					}
 				}).fail(function() {
 					wpssAdminNotice(wpssModeration.i18n.error, 'error');
-					$btn.text('Approve');
+					$btn.text(wpssModeration.i18n.approve);
 				});
 			});
 		});
@@ -115,11 +115,11 @@
 					location.reload();
 				} else {
 					wpssAdminNotice(response.data.message || wpssModeration.i18n.error, 'error');
-					$btn.text('Reject');
+					$btn.text(wpssModeration.i18n.rejectConfirm);
 				}
 			}).fail(function() {
 				wpssAdminNotice(wpssModeration.i18n.error, 'error');
-				$btn.text('Reject');
+				$btn.text(wpssModeration.i18n.rejectConfirm);
 			});
 			});
 		});

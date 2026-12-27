@@ -500,7 +500,7 @@ class PaymentController extends RestController {
 
 		$id = (int) $request->get_param( 'product_id' ) ?: (int) $request->get_param( 'service_id' );
 		if ( $required && ! $id && ! (int) $request->get_param( 'pay_order' ) ) {
-			return new WP_Error( 'rest_missing_callback_param', __( 'Missing parameter(s): product_id', 'wp-sell-services' ), array( 'status' => 400 ) );
+			return new WP_Error( 'rest_missing_callback_param', __( 'Missing parameter: product_id', 'wp-sell-services' ), array( 'status' => 400 ) );
 		}
 
 		return $id;

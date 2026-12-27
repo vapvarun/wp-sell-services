@@ -322,6 +322,7 @@ class Frontend {
 					'sellerResponse'                 => __( 'Vendor response:', 'wp-sell-services' ),
 					'justNow'                        => __( 'Just now', 'wp-sell-services' ),
 					'confirm'                        => __( 'Confirm', 'wp-sell-services' ),
+					'withdraw'                       => __( 'Withdraw', 'wp-sell-services' ),
 					'decline'                        => __( 'Decline', 'wp-sell-services' ),
 					'confirmDeclineExtension'        => __( 'Decline this extra-work quote?', 'wp-sell-services' ),
 					'declineFailed'                  => __( 'Could not decline.', 'wp-sell-services' ),
