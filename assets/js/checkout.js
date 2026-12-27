@@ -44,7 +44,7 @@
 	 */
 	window.wpssCheckoutSelection = function() {
 		var out = {};
-		['quantity', 'addon_sel'].forEach(function(name) {
+		['quantity', 'addon_sel', 'addon_ids'].forEach(function(name) {
 			var el = document.querySelector('input[name="' + name + '"]');
 			if (el && el.value) {
 				out[name] = el.value;
