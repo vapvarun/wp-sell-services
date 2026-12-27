@@ -1691,7 +1691,6 @@ class ServiceWizard {
 					'saving'                     => __( 'Saving…', 'wp-sell-services' ),
 					'saved'                      => __( 'Draft saved!', 'wp-sell-services' ),
 					'publishing'                 => __( 'Publishing...', 'wp-sell-services' ),
-					'published'                  => __( 'Service published!', 'wp-sell-services' ),
 					'error'                      => __( 'An error occurred. Please try again.', 'wp-sell-services' ),
 					'unsavedChanges'             => __( 'You have unsaved changes. Are you sure you want to leave?', 'wp-sell-services' ),
 					'confirmDelete'              => __( 'Are you sure you want to remove this item?', 'wp-sell-services' ),

@@ -1045,7 +1045,7 @@ function wpssServiceWizard(existingData = {}) {
 
 				if (result.success) {
 					this.isDirty = false;
-					this.showNotice(wpssWizard.strings.published, 'success');
+					this.showNotice(result.data.message, 'success');
 
 					// Update service ID on the DOM so any unexpected re-trigger
 					// updates the existing post instead of creating a duplicate.

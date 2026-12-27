@@ -9,7 +9,7 @@
  *
  * @package WPSellServices
  * @since   2.1.0
- * @version 2.1.0
+ * @version 2.1.1
  *
  * @var \WPSellServices\Models\ServiceOrder $wpss_order The order.
  */
@@ -78,7 +78,7 @@ $wpss_buyer_name   = trim( ( $wpss_buyer['billing_first_name'] ?? '' ) . ' ' . (
 			<dd>#<?php echo esc_html( (string) $wpss_order->order_number ); ?></dd>
 			<?php if ( '' !== (string) $wpss_order->payment_method ) : ?>
 				<dt><?php esc_html_e( 'Paid by', 'wp-sell-services' ); ?></dt>
-				<dd><?php echo esc_html( wpss_get_payment_method_label( (string) $wpss_order->payment_method ) ); ?></dd>
+				<dd><?php echo esc_html( wpss_get_payment_method_label( (string) $wpss_order->payment_method, $wpss_order ) ); ?></dd>
 			<?php endif; ?>
 		</dl>
 	</header>

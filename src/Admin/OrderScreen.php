@@ -338,7 +338,7 @@ class OrderScreen {
 
 		$nonce = wp_create_nonce( 'wpss_admin_mark_paid' );
 		// The method's own name (the Payments column's), so a bank transfer is not called Offline. Empty: none chosen yet.
-		$method_label = wpss_get_payment_method_label( (string) ( $order->payment_method ?? '' ) );
+		$method_label = wpss_get_payment_method_label( (string) ( $order->payment_method ?? '' ), $order );
 		?>
 		<div class="wpss-offline-admin-actions" style="background: #fff3cd; border: 1px solid #ffc107; padding: 16px; border-radius: 4px; margin: 16px 0;">
 			<h4 style="margin-top: 0; color: #856404;">

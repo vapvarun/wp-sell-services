@@ -270,7 +270,7 @@ class OrdersListTable extends \WP_List_Table {
 	 * @return string
 	 */
 	public function column_total( $item ): string {
-		$payment  = wpss_get_payment_status_label( (string) ( $item->payment_status ?? '' ), ! empty( $item->paid_at ), (string) ( $item->payment_method ?? '' ) );
+		$payment  = wpss_get_payment_status_label( (string) ( $item->payment_status ?? '' ), ! empty( $item->paid_at ), (string) ( $item->payment_method ?? '' ), $item );
 		$contract = $this->contracts[ (int) $item->id ] ?? null;
 
 		// A phased project's own row is marked paid from the start; its money is on the phases.

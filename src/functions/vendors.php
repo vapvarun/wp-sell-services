@@ -116,6 +116,26 @@ function wpss_get_vendor_status( int $user_id ): string {
 }
 
 /**
+ * The answers to "Ask applicants what they sell", for VendorService::register(); empty when the owner did not ask.
+ *
+ * @since 2.1.1
+ *
+ * @param array<string, mixed> $input Unslashed request input.
+ * @return array<string, string>
+ */
+function wpss_vendor_application( array $input ): array {
+	if ( ! wpss_get_option( 'vendor', 'application_fields' ) ) {
+		return array();
+	}
+
+	// The limits the form states (maxlength 100 and 1000), enforced here too.
+	return array(
+		'tagline' => mb_substr( sanitize_text_field( $input['tagline'] ?? '' ), 0, 100 ),
+		'bio'     => mb_substr( sanitize_textarea_field( $input['bio'] ?? '' ), 0, 1000 ),
+	);
+}
+
+/**
  * The notice a member sees where the "Start selling" form would be, when they cannot apply again.
  *
  * One answer for the dashboard sidebar, its Become a Vendor section and the

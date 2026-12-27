@@ -4133,6 +4133,11 @@ a.wpss-stat-card__value:focus {
 	display: inline-block;
 }
 
+/* The card clips its corners; let the open menu out of the last rows. */
+.wpss-list-card:has(.wpss-reports-account[open]) {
+	overflow: visible;
+}
+
 .wpss-reports-account > summary {
 	list-style: none;
 }

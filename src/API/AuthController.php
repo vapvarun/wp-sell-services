@@ -112,6 +112,14 @@ class AuthController extends RestController {
 							'enum'        => array( 'customer', 'vendor' ),
 							'default'     => 'customer',
 						),
+						'tagline'      => array(
+							'description' => __( 'What the vendor sells. Kept only when /config says vendor_application_fields.', 'wp-sell-services' ),
+							'type'        => 'string',
+						),
+						'bio'          => array(
+							'description' => __( 'About the vendor\'s work. Kept only when /config says vendor_application_fields.', 'wp-sell-services' ),
+							'type'        => 'string',
+						),
 					),
 				),
 			)
@@ -592,6 +600,7 @@ class AuthController extends RestController {
 				'first_name'   => sanitize_text_field( (string) $request->get_param( 'first_name' ) ),
 				'last_name'    => sanitize_text_field( (string) $request->get_param( 'last_name' ) ),
 				'intent'       => 'vendor' === $role ? 'vendor' : 'buyer',
+				'application'  => wpss_vendor_application( $request->get_params() ),
 			)
 		);
 

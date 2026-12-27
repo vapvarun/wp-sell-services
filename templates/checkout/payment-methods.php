@@ -15,7 +15,7 @@
  *
  * @package WPSellServices
  * @since   1.8.0
- * @version 2.0.0
+ * @version 2.1.1
  *
  * @var array<string,object> $wpss_gateways Enabled gateways keyed by id.
  * @var float                $wpss_amount   Amount handed to each gateway form.
@@ -46,7 +46,7 @@ $wpss_order_id = isset( $wpss_order_id ) ? (int) $wpss_order_id : 0;
 				?>
 				<div class="wpss-co-method<?php echo $wpss_first ? ' wpss-co-method--active' : ''; ?>" data-method="<?php echo esc_attr( $wpss_gateway_id ); ?>">
 					<label class="wpss-co-method__label">
-						<input type="radio" name="payment_method" value="<?php echo esc_attr( $wpss_gateway_id ); ?>" data-button-label="<?php echo esc_attr( $wpss_label ); ?>" required <?php checked( $wpss_first ); ?>>
+						<input type="radio" name="payment_method" value="<?php echo esc_attr( $wpss_gateway_id ); ?>" data-button-label="<?php echo esc_attr( $wpss_label ); ?>"<?php echo wpss_is_manual_payment_method( (string) $wpss_gateway_id ) ? ' data-manual="1"' : ''; ?> required <?php checked( $wpss_first ); ?>>
 						<?php echo esc_html( $wpss_gateway->get_name() ); ?>
 					</label>
 					<div class="wpss-co-method__form wpss-gateway-form" data-gateway="<?php echo esc_attr( $wpss_gateway_id ); ?>"<?php echo $wpss_first ? '' : ' style="display: none;"'; ?>>

@@ -946,29 +946,6 @@ class StripeGateway extends AbstractPaymentGateway {
 				'label'       => __( 'Webhook secret', 'wp-sell-services' ),
 				'description' => __( 'Webhook signing secret for verifying events.', 'wp-sell-services' ),
 			),
-			'pass_fees_to_buyer'   => array(
-				'type'        => 'checkbox',
-				'label'       => __( 'Pass gateway fees to buyer', 'wp-sell-services' ),
-				'description' => __( 'Add gateway processing fees to the buyer\'s total instead of deducting from vendor earnings.', 'wp-sell-services' ),
-			),
-			'gateway_fee_percent'  => array(
-				'type'        => 'number',
-				'label'       => __( 'Gateway fee (%)', 'wp-sell-services' ),
-				'description' => __( 'Percentage fee charged by Stripe (default: 2.9% for US cards).', 'wp-sell-services' ),
-				'default'     => '2.9',
-				'step'        => '0.01',
-				'min'         => '0',
-				'max'         => '10',
-			),
-			'gateway_fee_fixed'    => array(
-				'type'        => 'number',
-				'label'       => __( 'Gateway fee (fixed)', 'wp-sell-services' ),
-				'description' => __( 'Fixed fee per transaction in your currency (default: $0.30 for US).', 'wp-sell-services' ),
-				'default'     => '0.30',
-				'step'        => '0.01',
-				'min'         => '0',
-				'max'         => '5',
-			),
 		);
 	}
 

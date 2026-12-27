@@ -1126,6 +1126,14 @@
                                         ],
                                         "default": "customer",
                                         "description": "User role (customer or vendor)."
+                                    },
+                                    "tagline": {
+                                        "type": "string",
+                                        "description": "What the vendor sells. Kept only when /config says vendor_application_fields."
+                                    },
+                                    "bio": {
+                                        "type": "string",
+                                        "description": "About the vendor's work. Kept only when /config says vendor_application_fields."
                                     }
                                 },
                                 "required": [

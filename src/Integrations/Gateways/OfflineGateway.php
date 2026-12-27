@@ -424,7 +424,8 @@ class OfflineGateway extends AbstractPaymentGateway {
 	 * @return array{id:string,label:string,instructions:string}|null
 	 */
 	public static function get_order_method( $order ): ?array {
-		$meta = is_array( $order->meta ?? null ) ? $order->meta : array();
+		$meta = $order->meta ?? array();
+		$meta = is_string( $meta ) ? json_decode( $meta, true ) : $meta; // A list row carries it as JSON.
 		$snap = $meta['offline_method'] ?? null;
 
 		if ( is_array( $snap ) && ! empty( $snap['id'] ) ) {

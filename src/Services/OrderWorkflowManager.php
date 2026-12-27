@@ -1769,7 +1769,7 @@ class OrderWorkflowManager {
 					$order->id,
 					wpss_format_price( $refund_amount, (string) $order->currency ),
 					// "paid via , which" when no method was recorded (Basecamp 10337159668).
-					wpss_get_payment_method_label( (string) $order->payment_method ) ?: __( 'a payment method', 'wp-sell-services' )
+					wpss_get_payment_method_label( (string) $order->payment_method, $order ) ?: __( 'a payment method', 'wp-sell-services' )
 				),
 				array( 'order_id' => $order->id )
 			);

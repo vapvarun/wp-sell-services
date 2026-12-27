@@ -79,9 +79,6 @@ Card payments, and the gateway most marketplaces start with.
 | Live Secret Key | Password | -- | Starts `sk_live_` |
 | Live Publishable Key | Text | -- | Starts `pk_live_` |
 | Webhook Secret | Password | -- | Signing secret used to verify incoming events |
-| Pass Gateway Fees to Buyer | Checkbox | Off | On: the fee is added to the buyer's total. Off: it comes out of vendor earnings |
-| Gateway Fee (%) | Number, 0-10 | `2.9` | Stripe's percentage. Only used to compute the fee, never read back from Stripe |
-| Gateway Fee (Fixed) | Number, 0-5 | `0.30` | Per-transaction fixed fee, in your currency |
 
 The card includes a three-step **Stripe setup guide** covering API keys, the
 webhook endpoint to register (`/wpss-payment/stripe/callback/`, or
@@ -105,9 +102,6 @@ real rate, or the vendor's earnings line will be slightly wrong.
 | Sandbox Client ID / Client Secret | Text / Password | -- | From your PayPal sandbox app |
 | Live Client ID / Client Secret | Text / Password | -- | From your PayPal live app |
 | Webhook ID | Text | -- | Used to verify webhook signatures |
-| Pass Gateway Fees to Buyer | Checkbox | Off | Same behaviour as Stripe |
-| Gateway Fee (%) | Number, 0-10 | `2.9` | |
-| Gateway Fee (Fixed) | Number, 0-5 | `0.30` | |
 
 ---
 
@@ -183,9 +177,6 @@ Cards, UPI, netbanking and wallets, primarily for India.
 | Live Key ID / Key Secret | Text / Password | -- |
 | Webhook Secret | Password | -- |
 | Theme Color | Text (hex) | `#3399cc` |
-| Pass Gateway Fees to Buyer | Checkbox | Off |
-| Gateway Fee (%) | Number, 0-10 | `2.0` |
-| Gateway Fee (Fixed) | Number, 0-50 | `0` |
 
 ---
 

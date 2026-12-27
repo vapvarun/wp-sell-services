@@ -703,6 +703,8 @@ class API {
 			'min_order_amount'    => (float) get_option( 'wpss_min_order_amount', 5 ),
 			'max_order_amount'    => (float) get_option( 'wpss_max_order_amount', 10000 ),
 			'vendor_registration' => wpss_get_option( 'vendor', 'vendor_registration' ),
+			// Ask for tagline and bio before POST /vendors/register, as the site does.
+			'vendor_application_fields' => (bool) wpss_get_option( 'vendor', 'application_fields' ),
 			'service_moderation'  => (bool) wpss_get_option( 'vendor', 'require_service_moderation' ),
 			'review_moderation'   => (bool) wpss_get_option( 'vendor', 'moderate_reviews' ),
 			'max_file_size'       => wpss_get_max_upload_size(), // Bytes: the setting, capped by the server's PHP limit.

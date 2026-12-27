@@ -465,6 +465,7 @@ Get public marketplace settings.
   "min_order_amount": 5.00,
   "max_order_amount": 10000.00,
   "vendor_registration": true,
+  "vendor_application_fields": false,
   "service_moderation": false,
   "review_moderation": false,
   "max_file_size": 10485760,

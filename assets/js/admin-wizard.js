@@ -197,7 +197,7 @@
 			}, function(response) {
 				if (response.success) {
 					btn.text(wpssWizard.i18n.done);
-					row.find('.wpss-wizard-badge')
+					row.find('.wpss-badge-pending')
 						.removeClass('wpss-badge-pending')
 						.addClass('wpss-badge-success')
 						.text(wpssWizard.i18n.created);
@@ -235,7 +235,7 @@
 				}, function(response) {
 					if (response.success) {
 						btn.text(wpssWizard.i18n.done);
-						row.find('.wpss-wizard-badge')
+						row.find('.wpss-badge-pending')
 							.removeClass('wpss-badge-pending')
 							.addClass('wpss-badge-success')
 							.text(wpssWizard.i18n.created);

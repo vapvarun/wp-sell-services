@@ -203,7 +203,7 @@ $total_revenue = (float) ( $order_repo->get_vendor_stats( $user_id )['total_earn
 				<?php
 				printf(
 					/* translators: 1: count, 2: period label */
-					esc_html__( '%1$d orders in %2$s', 'wp-sell-services' ),
+					esc_html( _n( '%1$d order in %2$s', '%1$d orders in %2$s', (int) $total_in_period, 'wp-sell-services' ) ),
 					(int) $total_in_period,
 					esc_html( strtolower( $valid_periods[ $sales_period ]['label'] ) )
 				);

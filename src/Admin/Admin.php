@@ -3271,7 +3271,7 @@ class Admin {
 										/* translators: 1: amount, 2: payment method */
 										esc_html__( 'Send %1$s to the buyer manually. This order was paid via %2$s, which cannot refund automatically. The buyer has not been refunded yet.', 'wp-sell-services' ),
 										'<strong>' . esc_html( wpss_format_price( $wpss_refund_pending, (string) $order->currency ) ) . '</strong>',
-										esc_html( wpss_get_payment_method_label( (string) $order->payment_method ) ?: __( 'a payment method', 'wp-sell-services' ) )
+										esc_html( wpss_get_payment_method_label( (string) $order->payment_method, $order ) ?: __( 'a payment method', 'wp-sell-services' ) )
 									);
 									?>
 								</p>
@@ -3306,7 +3306,7 @@ class Admin {
 											/* translators: 1: amount, 2: payment method, 3: number of attempts */
 											: esc_html( _n( '%1$s could not be refunded via %2$s (%3$d attempt). The buyer has not been refunded and the order was not changed.', '%1$s could not be refunded via %2$s (%3$d attempts). The buyer has not been refunded and the order was not changed.', (int) $wpss_refund_failed['attempts'], 'wp-sell-services' ) ),
 										'<strong>' . esc_html( wpss_format_price( (float) $wpss_refund_failed['amount'], (string) $order->currency ) ) . '</strong>',
-										esc_html( wpss_get_payment_method_label( (string) $order->payment_method ) ?: __( 'a payment method', 'wp-sell-services' ) ),
+										esc_html( wpss_get_payment_method_label( (string) $order->payment_method, $order ) ?: __( 'a payment method', 'wp-sell-services' ) ),
 										(int) $wpss_refund_failed['attempts']
 									);
 									?>

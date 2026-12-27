@@ -1291,12 +1291,15 @@ class Shortcodes {
 							<?php
 							if ( $approval_required ) {
 								esc_html_e( 'Applications are reviewed by our team. You will be notified once approved.', 'wp-sell-services' );
+							} elseif ( wpss_get_option( 'vendor', 'application_fields' ) ) {
+								esc_html_e( 'You are signed in already. Both questions are optional.', 'wp-sell-services' );
 							} else {
 								esc_html_e( 'You are signed in already, so this is one click.', 'wp-sell-services' );
 							}
 							?>
 						</p>
 
+						<?php require wpss_locate_template( 'partials/vendor-application-fields.php' ); ?>
 						<div class="wpss-vr__actions">
 							<button type="button" class="wpss-btn wpss-btn--primary wpss-btn--lg" data-action="become-vendor" data-wpss-become-vendor
 								data-nonce="<?php echo esc_attr( wp_create_nonce( 'wpss_dashboard_nonce' ) ); ?>"

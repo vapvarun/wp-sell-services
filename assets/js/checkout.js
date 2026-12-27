@@ -191,6 +191,10 @@
 				if (selected) {
 					selected.style.display = 'block';
 				}
+				var trust = form.querySelector('.wpss-co-trust');
+				if (trust) {
+					trust.hidden = !!this.dataset.manual;
+				}
 				// The gateway's own words: "Place order" for pay-later methods.
 				setButtons(selectedLabel(), false);
 			});

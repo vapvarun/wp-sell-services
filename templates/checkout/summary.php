@@ -12,7 +12,7 @@
  *
  * @package WPSellServices
  * @since   1.8.0
- * @version 2.0.0
+ * @version 2.1.1
  *
  * @var string $wpss_title    Card title.
  * @var array  $wpss_lines    Lines, each: label (string), amount (float), and
@@ -21,6 +21,7 @@
  * @var float  $wpss_total    Payable total.
  * @var string $wpss_button_label Label for the selected gateway (wpss_checkout_button_label()).
  * @var string $wpss_currency Currency code.
+ * @var bool   $wpss_manual   Whether the method chosen first is paid outside the site.
  */
 
 defined( 'ABSPATH' ) || exit;
@@ -30,6 +31,7 @@ $wpss_lines        = isset( $wpss_lines ) && is_array( $wpss_lines ) ? $wpss_lin
 $wpss_total        = isset( $wpss_total ) ? (float) $wpss_total : 0.0;
 $wpss_currency     = isset( $wpss_currency ) ? (string) $wpss_currency : wpss_get_currency();
 $wpss_button_label = isset( $wpss_button_label ) ? (string) $wpss_button_label : '';
+$wpss_manual       = ! empty( $wpss_manual );
 ?>
 <div class="wpss-card wpss-co-card--summary">
 	<div class="wpss-card__header">
@@ -105,7 +107,8 @@ $wpss_button_label = isset( $wpss_button_label ) ? (string) $wpss_button_label :
 
 		<?php wpss_get_template_part( 'partials/legal', 'links' ); ?>
 
-		<div class="wpss-co-trust">
+		<?php // Money paid outside the site is not held here, so nothing is promised about it; checkout.js follows the chosen method. ?>
+		<div class="wpss-co-trust"<?php echo $wpss_manual ? ' hidden' : ''; ?>>
 			<div class="wpss-co-trust__item">
 				<i data-lucide="lock" class="wpss-icon wpss-co-trust__icon" aria-hidden="true"></i>
 				<span><?php esc_html_e( 'Secure payment', 'wp-sell-services' ); ?></span>

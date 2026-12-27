@@ -146,6 +146,7 @@ class PublicSignup {
 				'password'     => $password,
 				'display_name' => $display_name,
 				'intent'       => $intent,
+				'application'  => wpss_vendor_application( wp_unslash( $_POST ) ),
 			)
 		);
 
@@ -359,6 +360,7 @@ class PublicSignup {
 	 *     @type string $first_name   Optional.
 	 *     @type string $last_name    Optional.
 	 *     @type string $intent       Optional. 'buyer' (default) or 'vendor'.
+	 *     @type array  $application  Optional. A vendor's tagline and bio.
 	 *
 	 * @return int|\WP_Error New user ID.
 	 */
@@ -517,7 +519,7 @@ class PublicSignup {
 		// The one place a vendor intent is promoted, so the signup form, checkout
 		// and the REST register all follow the site's vendor registration mode.
 		if ( 'vendor' === $intent && ! wpss_email_verification_pending( $user_id ) ) {
-			( new VendorService() )->register( $user_id );
+			( new VendorService() )->register( $user_id, (array) ( $args['application'] ?? array() ) );
 			// The current user object was built before the vendor role was granted;
 			// rebuild it so this request, its hooks and the response see the new caps.
 			wp_set_current_user( $user_id );
@@ -604,6 +606,12 @@ class PublicSignup {
 				</p>
 				<p id="wpss-signup-password-error" class="wpss-form-error" hidden></p>
 			</div>
+
+			<?php
+			if ( 'vendor' === $intent ) {
+				require wpss_locate_template( 'partials/vendor-application-fields.php' );
+			}
+			?>
 
 			<input type="hidden" name="intent" value="<?php echo esc_attr( $intent ); ?>">
 			<input type="hidden" name="action" value="wpss_public_signup">

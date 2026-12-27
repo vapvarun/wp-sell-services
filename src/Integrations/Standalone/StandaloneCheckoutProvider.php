@@ -634,6 +634,12 @@ class StandaloneCheckoutProvider implements CheckoutProviderInterface {
 			$vendor           = get_user_by( 'id', $pay_order->vendor_id );
 			$vendor_name      = $vendor ? $vendor->display_name : '';
 		} else {
+			// Said on arrival; the gateways refuse it anyway once the form is filled in.
+			if ( get_current_user_id() && (int) $service->vendor_id === get_current_user_id() ) {
+				echo '<p class="wpss-alert wpss-alert-error">' . esc_html__( 'You cannot purchase your own service.', 'wp-sell-services' ) . '</p>';
+				return;
+			}
+
 			// Regular checkout flow: priced by the one pricer the gateways charge through.
 			$line = CheckoutIntentService::price_service_line( (int) $service->id, $package_id, $quantity, $selection );
 
@@ -961,6 +967,7 @@ class StandaloneCheckoutProvider implements CheckoutProviderInterface {
 									'wpss_total'        => $total,
 									'wpss_currency'     => $currency,
 									'wpss_button_label' => $enabled_gateways ? wpss_checkout_button_label( reset( $enabled_gateways ), (float) $total, (string) $currency ) : '',
+									'wpss_manual'       => wpss_is_manual_payment_method( (string) array_key_first( $enabled_gateways ) ),
 								)
 							);
 							?>
@@ -1393,6 +1400,7 @@ class StandaloneCheckoutProvider implements CheckoutProviderInterface {
 									'wpss_total'        => $grand_total,
 									'wpss_currency'     => $currency,
 									'wpss_button_label' => $enabled_gateways ? wpss_checkout_button_label( reset( $enabled_gateways ), (float) $grand_total, (string) $currency ) : '',
+									'wpss_manual'       => wpss_is_manual_payment_method( (string) array_key_first( $enabled_gateways ) ),
 								)
 							);
 							?>

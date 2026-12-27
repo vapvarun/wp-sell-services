@@ -328,11 +328,12 @@ function wpss_get_order_status_priority(): array {
  *
  * @param string $payment_status The order's payment_status.
  * @param bool   $paid_at_set    Whether the order has a paid_at time.
- * @param string $payment_method The order's payment_method slug.
+ * @param string      $payment_method The order's payment_method slug.
+ * @param object|null $order          The order, to name the offline method the buyer chose.
  * @return string
  */
-function wpss_get_payment_status_label( string $payment_status, bool $paid_at_set, string $payment_method ): string {
-	$method = wpss_get_payment_method_label( $payment_method );
+function wpss_get_payment_status_label( string $payment_status, bool $paid_at_set, string $payment_method, ?object $order = null ): string {
+	$method = wpss_get_payment_method_label( $payment_method, $order );
 
 	if ( 'refunded' === $payment_status ) {
 		/* translators: %s: payment method, e.g. Stripe. */
@@ -362,12 +363,18 @@ function wpss_get_payment_status_label( string $payment_status, bool $paid_at_se
  *
  * @since 1.8.0
  *
- * @param string $method Stored payment_method.
+ * @param string      $method Stored payment_method.
+ * @param object|null $order  The order, to name the offline method the buyer chose (Bank Transfer) instead of the group.
  * @return string Label, '' when none was recorded.
  */
-function wpss_get_payment_method_label( string $method ): string {
+function wpss_get_payment_method_label( string $method, ?object $order = null ): string {
 	if ( '' === $method ) {
 		return '';
+	}
+
+	$chosen = $order && 'offline' === $method ? \WPSellServices\Integrations\Gateways\OfflineGateway::get_order_method( $order ) : null;
+	if ( $chosen ) {
+		return $chosen['label'];
 	}
 
 	$gateway = wpss()->get_payment_gateway( $method );

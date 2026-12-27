@@ -222,13 +222,13 @@ do_action( 'wpss_before_order_view', $order );
 					} elseif ( 0 === $rev_remaining ) {
 						printf(
 							/* translators: %d: total revisions used */
-							esc_html__( 'All %d revisions used', 'wp-sell-services' ),
+							esc_html( _n( '%d revision used, none left', 'All %d revisions used', (int) $rev_used, 'wp-sell-services' ) ),
 							(int) $rev_used
 						);
 					} else {
 						printf(
 							/* translators: 1: revisions remaining, 2: total included */
-							esc_html__( '%1$d of %2$d revisions left', 'wp-sell-services' ),
+							esc_html( _n( '%1$d of %2$d revision left', '%1$d of %2$d revisions left', (int) $rev_included, 'wp-sell-services' ) ),
 							(int) $rev_remaining,
 							(int) $rev_included
 						);

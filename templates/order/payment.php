@@ -11,7 +11,7 @@
  *
  * @package WPSellServices
  * @since   1.8.0
- * @version 2.1.0
+ * @version 2.1.1
  *
  * @var \WPSellServices\Models\ServiceOrder $wpss_order The order.
  */
@@ -22,7 +22,7 @@ if ( empty( $wpss_order ) ) {
 	return;
 }
 
-$wpss_payment = wpss_get_payment_status_label( (string) $wpss_order->payment_status, null !== $wpss_order->paid_at, (string) $wpss_order->payment_method );
+$wpss_payment = wpss_get_payment_status_label( (string) $wpss_order->payment_status, null !== $wpss_order->paid_at, (string) $wpss_order->payment_method, $wpss_order );
 // A phased contract's parent is stamped paid so work can start, but money moves one phase at a time: say so
 // rather than "Paid" beside a Paid so far of $0.00.
 $wpss_by_phase = ( new \WPSellServices\Services\MilestoneService() )->get_contract_totals( (int) $wpss_order->id )['count'] > 0;

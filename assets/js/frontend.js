@@ -127,7 +127,11 @@
 					btn.textContent = label;
 				}
 			};
-			xhr.send( 'action=wpss_become_vendor&nonce=' + encodeURIComponent( btn.dataset.nonce ) );
+			var body = 'action=wpss_become_vendor&nonce=' + encodeURIComponent( btn.dataset.nonce );
+			document.querySelectorAll( '.wpss-vr .wpss-application-fields [name]' ).forEach( function( field ) {
+				body += '&' + field.name + '=' + encodeURIComponent( field.value );
+			} );
+			xhr.send( body );
 		} );
 	};
 
