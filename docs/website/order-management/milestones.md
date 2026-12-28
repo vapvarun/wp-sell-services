@@ -74,7 +74,8 @@ When the buyer pays a phase:
 1. You receive an email and in-app notification to start work.
 2. The phase moves to **In progress**. Its days start now, so the due date
    counts from the payment, not from the day the project was accepted.
-   If you miss it, the phase shows **Late** and you can still deliver it.
+   If you miss it, the phase shows **Late**, you and the buyer are told
+   once, and you can still deliver it.
 3. When you're done, hit **Submit Delivery** on that phase row. Attach
    files or notes the buyer needs.
 4. The phase moves to **Awaiting approval**.
@@ -232,14 +233,12 @@ milestone project reads as **"nothing left outstanding"**, not
 necessarily "everything was delivered". Check the phase list, not just the
 order status.
 
-Two ways a project does **not** auto-complete, worth knowing:
+The same check runs when the vendor deletes the last unpaid phase, and when
+the 48-hour abandon job cancels it: if at least one phase was approved and
+nothing else is open, the project completes.
 
-- **The vendor deletes the last unpaid phase.** The phase is cancelled, but
-  the completion check does not re-run, so the parent stays open until
-  something else is approved or declined.
-- **The last phase is swept by the 48-hour abandon job.** Same reason.
-
-In both cases the order can still be completed by hand from the order page.
+A project whose phases were all cancelled or declined stays open, so the
+vendor can propose a new phase.
 
 ## The 48-hour abandon sweep
 

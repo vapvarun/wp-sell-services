@@ -85,7 +85,11 @@ $check( 'and says it after the first payment', str_contains( $timeline( $parent 
 $set( $one, array( 'delivery_deadline' => $ago( 1 ) ) );
 ( new OrderWorkflowManager() )->check_late_orders();
 $check( 'the overdue phase is late', 'late' === wpss_get_order( $one )->status );
+$notices = $wpdb->get_results( $wpdb->prepare( "SELECT user_id, message FROM {$wpdb->prefix}wpss_notifications WHERE type = 'order_late' AND user_id IN ( %d, %d )", $f->vendor, $f->buyer ) ); // phpcs:ignore WordPress.DB
+$check( 'seller and buyer are each told once, with the phase name', 2 === count( $notices ) && 2 === count( array_unique( array_column( $notices, 'user_id' ) ) ) && 2 === count( preg_grep( '/Phase 1/', array_column( $notices, 'message' ) ) ) );
 $check( 'the seller can still deliver it', ! empty( $ms->submit( $one, $f->vendor, 'Here it is' )['success'] ) && 'pending_approval' === wpss_get_order( $one )->status );
+
+$check( 'a delivered phase waits for the buyer: the project has no due date and is not late', null === wpss_get_order( $parent )->delivery_deadline && ! wpss_is_order_late( wpss_get_order( $parent ) ) );
 
 $ms->request_revision( $one, $f->buyer, 'Please change the colour' );
 $check( 'a revision gets the days of the phase again', wpss_get_order( $one )->delivery_deadline->getTimestamp() > time() + 2 * DAY_IN_SECONDS );
@@ -99,6 +103,7 @@ $set( $parent, array( 'status' => 'late' ) );
 $ms->submit( $two, $f->vendor, 'Phase two' );
 $ms->approve( $two, $f->buyer );
 $check( 'the last approval completes even a late project', 'completed' === wpss_get_order( $parent )->status );
+$check( 'and the closed project counts as on time', wpss_get_order( $parent )->delivery_deadline >= wpss_get_order( $parent )->completed_at );
 
 // 4. A fixed-price project with an extra phase is delivered itself: the extra phase does not complete it.
 $fixed = $project( array( 'total' => 200, 'subtotal' => 200 ) );

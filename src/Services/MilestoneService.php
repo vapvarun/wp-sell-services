@@ -566,6 +566,8 @@ class MilestoneService {
 		);
 		OrderService::write_meta_keys( $milestone_id, array_intersect_key( $meta, array_flip( array( 'submit_note', 'submitted_at' ) ) ) );
 
+		$this->sync_contract( (int) $sub->platform_order_id );
+
 		do_action( 'wpss_milestone_submitted', $milestone_id, (int) $sub->platform_order_id, $vendor_id, (int) $sub->customer_id );
 
 		return array(
@@ -1211,8 +1213,8 @@ class MilestoneService {
 	/**
 	 * Bring a phased project in line with its phases: completed when they all are, else due when the paid one is.
 	 *
-	 * With no paid phase open the project waits for the buyer, so it has no due date and cannot be late. At least
-	 * one phase must have been approved: a project whose phases were all cancelled stays open for a new proposal.
+	 * While no phase is being worked on, the project waits for the buyer (payment or approval), so it has no due date
+	 * and cannot be late. At least one phase must have been approved: a project whose phases were all cancelled stays open for a new proposal.
 	 *
 	 * @since 2.1.1
 	 *
@@ -1230,7 +1232,11 @@ class MilestoneService {
 		$phase = $this->get_current_phase( $parent_order_id );
 
 		if ( null === $phase ) {
-			if ( in_array( 'completed', array_column( $this->get_for_parent( $parent_order_id ), 'status' ), true ) ) {
+			$approved = array_filter( $this->get_for_parent( $parent_order_id ), static fn( array $row ): bool => ServiceOrder::STATUS_COMPLETED === $row['status'] );
+			if ( $approved ) {
+				// The vendor's on-time rate compares the due date with the completion, so the closed project gets its last one back.
+				// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
+				$wpdb->update( $wpdb->prefix . 'wpss_orders', array( 'delivery_deadline' => max( array_column( $approved, 'delivery_deadline' ) ) ), array( 'id' => $parent_order_id ) );
 				( new OrderService() )->update_status( $parent_order_id, ServiceOrder::STATUS_COMPLETED, __( 'All milestones on this custom-project order are complete.', 'wp-sell-services' ) );
 			}
 			return;
@@ -1239,7 +1245,7 @@ class MilestoneService {
 		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
 		$wpdb->update(
 			$wpdb->prefix . 'wpss_orders',
-			array( 'delivery_deadline' => in_array( $phase['status'], array( ServiceOrder::STATUS_IN_PROGRESS, ServiceOrder::STATUS_LATE, ServiceOrder::STATUS_REVISION_REQUESTED, ServiceOrder::STATUS_PENDING_APPROVAL ), true ) ? $phase['delivery_deadline'] : null ),
+			array( 'delivery_deadline' => in_array( $phase['status'], array( ServiceOrder::STATUS_IN_PROGRESS, ServiceOrder::STATUS_LATE, ServiceOrder::STATUS_REVISION_REQUESTED ), true ) ? $phase['delivery_deadline'] : null ),
 			array( 'id' => $parent_order_id )
 		);
 	}

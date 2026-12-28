@@ -557,11 +557,13 @@ class NotificationService {
 		// the buyer a "your order is complete" notice for what they just
 		// paid as a tip or an extension — noise. Bail here; the feature-
 		// specific notify_* methods own those surfaces.
+		// A late phase is the exception: only the phase becomes late, not its project, so this is the one notice of it.
 		$platform = $order->platform ?? '';
+		$is_phase = \WPSellServices\Services\MilestoneService::ORDER_TYPE === $platform;
 		if (
 			\WPSellServices\Services\TippingService::ORDER_TYPE === $platform
 			|| \WPSellServices\Services\ExtensionOrderService::ORDER_TYPE === $platform
-			|| \WPSellServices\Services\MilestoneService::ORDER_TYPE === $platform
+			|| ( $is_phase && \WPSellServices\Models\ServiceOrder::STATUS_LATE !== $new_status )
 		) {
 			return;
 		}
@@ -594,15 +596,21 @@ class NotificationService {
 				$this->create(
 					(int) $order->vendor_id,
 					'order_late',
-					__( 'Order overdue', 'wp-sell-services' ),
-					__( 'Your order is past the delivery deadline. Please deliver as soon as possible.', 'wp-sell-services' ),
+					$is_phase ? __( 'Phase overdue', 'wp-sell-services' ) : __( 'Order overdue', 'wp-sell-services' ),
+					$is_phase
+						/* translators: %s: phase title */
+						? sprintf( __( 'The phase "%s" is past its due date. Please deliver it as soon as possible.', 'wp-sell-services' ), $service_name )
+						: __( 'Your order is past the delivery deadline. Please deliver as soon as possible.', 'wp-sell-services' ),
 					array( 'order_id' => $order_id )
 				);
 				$this->create(
 					(int) $order->customer_id,
 					'order_late',
-					__( 'Order delayed', 'wp-sell-services' ),
-					__( 'Your order is past the expected delivery date. We have notified the vendor.', 'wp-sell-services' ),
+					$is_phase ? __( 'Phase delayed', 'wp-sell-services' ) : __( 'Order delayed', 'wp-sell-services' ),
+					$is_phase
+						/* translators: %s: phase title */
+						? sprintf( __( 'The phase "%s" is past its due date. We have notified the vendor.', 'wp-sell-services' ), $service_name )
+						: __( 'Your order is past the expected delivery date. We have notified the vendor.', 'wp-sell-services' ),
 					array( 'order_id' => $order_id )
 				);
 				break;
