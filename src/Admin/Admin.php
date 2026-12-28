@@ -2891,7 +2891,7 @@ class Admin {
 									</span>
 								</div>
 								<div class="wpss-order-detail-item">
-									<span class="wpss-order-detail-item__label"><?php echo 'project' === $subject['kind'] ? esc_html__( 'Project', 'wp-sell-services' ) : esc_html__( 'Service', 'wp-sell-services' ); ?></span>
+									<span class="wpss-order-detail-item__label"><?php echo 'project' === $subject['kind'] || \WPSellServices\Models\ServiceOrder::SUB_ORDER_TYPE_MILESTONE === $order->platform ? esc_html__( 'Project', 'wp-sell-services' ) : esc_html__( 'Service', 'wp-sell-services' ); ?></span>
 									<span class="wpss-order-detail-item__value">
 										<?php if ( '' !== $subject['url'] ) : ?>
 											<a href="<?php echo esc_url( $subject['url'] ); ?>"><?php echo esc_html( $subject['label'] ); ?></a>
@@ -2901,7 +2901,7 @@ class Admin {
 									</span>
 								</div>
 								<?php $wpss_package_name = $order->get_package_name(); ?>
-								<?php if ( '' !== $wpss_package_name && 'project' !== $subject['kind'] ) : ?>
+								<?php if ( '' !== $wpss_package_name && 'service' === $subject['kind'] ) : ?>
 									<div class="wpss-order-detail-item">
 										<span class="wpss-order-detail-item__label"><?php esc_html_e( 'Package', 'wp-sell-services' ); ?></span>
 										<span class="wpss-order-detail-item__value"><?php echo esc_html( $wpss_package_name ); ?></span>
@@ -2911,7 +2911,8 @@ class Admin {
 									<span class="wpss-order-detail-item__label"><?php esc_html_e( 'Created', 'wp-sell-services' ); ?></span>
 									<span class="wpss-order-detail-item__value"><?php echo esc_html( $order->created_at ? wpss_datetime_label( $order->created_at->getTimestamp() ) : '—' ); ?></span>
 								</div>
-								<?php if ( $order->delivery_deadline ) : ?>
+								<?php // The days of a phase count from its payment, so an unpaid one has no due date yet. ?>
+								<?php if ( $order->delivery_deadline && ! ( \WPSellServices\Models\ServiceOrder::SUB_ORDER_TYPE_MILESTONE === $order->platform && \WPSellServices\Models\ServiceOrder::STATUS_PENDING_PAYMENT === $order->status ) ) : ?>
 									<div class="wpss-order-detail-item">
 										<span class="wpss-order-detail-item__label"><?php esc_html_e( 'Due date', 'wp-sell-services' ); ?></span>
 										<span class="wpss-order-detail-item__value"><?php echo esc_html( wpss_deadline_label( $order->delivery_deadline->getTimestamp() ) ); ?></span>

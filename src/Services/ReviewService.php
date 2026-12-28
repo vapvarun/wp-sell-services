@@ -130,7 +130,7 @@ class ReviewService {
 	 *
 	 * @param int                  $vendor_id  Vendor user ID.
 	 * @param int                  $service_id Service the review is about; must be the vendor's.
-	 * @param array<string, mixed> $data       reviewer_name, rating (1-5), content, date (optional, read in the site timezone).
+	 * @param array<string, mixed> $data       reviewer_name, rating (1-5), content, date (optional, Y-m-d in the site timezone, not in the future).
 	 * @param bool                 $dry_run    Run every check and save nothing.
 	 * @return Review|true|\WP_Error The review, true for a dry run that would succeed, or why not.
 	 */
@@ -149,8 +149,18 @@ class ReviewService {
 		}
 
 		// A CSV date has no zone: it is the site's local day, stored in UTC.
-		$when    = ! empty( $data['date'] ) ? wpss_datetime_input_to_utc( (string) $data['date'] ) : null;
-		$now     = current_time( 'mysql', true );
+		$date = trim( (string) ( $data['date'] ?? '' ) );
+		$when = wpss_datetime_input_to_utc( $date );
+		$now  = current_time( 'mysql', true );
+
+		// Only year-month-day: 12/05/2026 is May in one country and December in another, and a guess would be stored for good.
+		if ( '' !== $date && ( null === $when || ! preg_match( '/^(\d{4})-(\d{2})-(\d{2})(?!\d)/', $date, $part ) || ! checkdate( (int) $part[2], (int) $part[3], (int) $part[1] ) ) ) {
+			return new \WP_Error( 'wpss_import_review_date', __( 'This date cannot be read. Write it as year-month-day, for example 2026-05-12, or leave it empty for today.', 'wp-sell-services' ), array( 'status' => 400 ) );
+		}
+		if ( null !== $when && $when > $now ) {
+			return new \WP_Error( 'wpss_import_review_date', __( 'This date is in the future. Write the day the review was given as year-month-day, for example 2026-05-12, or leave it empty for today.', 'wp-sell-services' ), array( 'status' => 400 ) );
+		}
+
 		$content = wp_kses_post( (string) ( $data['content'] ?? '' ) );
 		$repo    = new ReviewRepository();
 
@@ -173,7 +183,7 @@ class ReviewService {
 				'rating'        => $rating,
 				'review'        => $content,
 				'status'        => Review::STATUS_APPROVED,
-				'created_at'    => null !== $when && $when <= $now ? $when : $now,
+				'created_at'    => $when ?? $now,
 			)
 		);
 

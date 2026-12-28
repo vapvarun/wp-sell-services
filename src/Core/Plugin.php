@@ -554,6 +554,10 @@ final class Plugin {
 				static function () use ( $installed_version ): void {
 					Activator::create_pages( '' === (string) $installed_version );
 
+					if ( $installed_version && version_compare( (string) $installed_version, '2.1.1', '<' ) ) {
+						( new \WPSellServices\Services\MilestoneService() )->repair_contracts();
+					}
+
 					// 2.0.0 latched demo payments off on sites whose only orders were pre-2.0.0 sample data, leaving
 					// checkout with no payment method (Basecamp 10560538394). 2.0.0 wrote the owner's own 'no', so
 					// the repair runs only where those sample rows exist (the sites the bug hit) and the store has
@@ -2129,47 +2133,11 @@ final class Plugin {
 		// updates vendor stats, fires wpss_order_completed — same treatment
 		// a regular catalog order would get when the vendor clicks Deliver.
 		// A raw $wpdb->update would silently bypass all of that.
+		// Only a phased project closes this way: a fixed-price project with an extra phase is delivered and accepted
+		// itself, so approving the extra phase must not complete it and pay the seller for undelivered work.
 		$auto_complete_parent = static function ( int $milestone_id, int $parent_order_id ): void {
 			unset( $milestone_id );
-			$parent = wpss_get_order( $parent_order_id );
-			if ( ! $parent || 'request' !== $parent->platform ) {
-				return;
-			}
-			if ( 'completed' === $parent->status || 'cancelled' === $parent->status ) {
-				return;
-			}
-			$ms_list = ( new \WPSellServices\Services\MilestoneService() )->get_for_parent( $parent_order_id );
-			if ( empty( $ms_list ) ) {
-				return;
-			}
-
-			// Every phase must have finished, and at least one of them must have
-			// actually been delivered. Counting a cancelled phase as finished on
-			// its own meant a project where the vendor cancelled one phase and
-			// the buyer declined the other - nothing delivered, nothing paid -
-			// was marked Completed, and because a completed parent is closed the
-			// vendor could no longer propose a replacement phase. Such a project
-			// stays open so the work can be re-proposed.
-			$delivered = false;
-
-			foreach ( $ms_list as $ms ) {
-				if ( ! in_array( $ms['status'], array( 'completed', 'cancelled' ), true ) ) {
-					return;
-				}
-
-				if ( 'completed' === $ms['status'] ) {
-					$delivered = true;
-				}
-			}
-
-			if ( ! $delivered ) {
-				return;
-			}
-			( new \WPSellServices\Services\OrderService() )->update_status(
-				$parent_order_id,
-				\WPSellServices\Models\ServiceOrder::STATUS_COMPLETED,
-				__( 'All milestones on this custom-project order are complete.', 'wp-sell-services' )
-			);
+			( new \WPSellServices\Services\MilestoneService() )->sync_contract( $parent_order_id );
 		};
 		$this->loader->add_action( 'wpss_milestone_approved', $auto_complete_parent, null, 20, 2 );
 		$this->loader->add_action( 'wpss_milestone_declined', $auto_complete_parent, null, 20, 2 );

@@ -101,6 +101,12 @@ class DeliveryService {
 			return false;
 		}
 
+		// A phased project is paid and delivered phase by phase: delivering it as a whole completed it with nothing paid.
+		if ( ( new MilestoneService() )->is_contract( $order ) ) {
+			$this->last_error = __( 'This project is delivered phase by phase. Open the paid phase and deliver it there.', 'wp-sell-services' );
+			return false;
+		}
+
 		// Check every file before anything is stored, so a refusal leaves no half delivery.
 		foreach ( $files as $file ) {
 			$refused = wpss_check_upload( $file, 'delivery' );
@@ -240,7 +246,7 @@ class DeliveryService {
 	public function accept( int $order_id ): bool {
 		$order = wpss_get_order( $order_id );
 
-		if ( ! $order || ServiceOrder::STATUS_PENDING_APPROVAL !== $order->status ) {
+		if ( ! $order || ServiceOrder::STATUS_PENDING_APPROVAL !== $order->status || ( new MilestoneService() )->is_contract( $order ) ) {
 			return false;
 		}
 

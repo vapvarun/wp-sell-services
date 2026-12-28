@@ -12,6 +12,7 @@
 use WPSellServices\Database\SchemaManager;
 use WPSellServices\Services\ReviewService;
 
+require_once __DIR__ . '/fixtures.php';
 require_once __DIR__ . '/exit-on-fail.php';
 
 $fails = 0;
@@ -37,14 +38,8 @@ $nullable = $wpdb->get_var( "SELECT IS_NULLABLE FROM information_schema.COLUMNS 
 $check( 'order_id is nullable after the migration', 'YES' === $nullable );
 $check( 'an old order-0 review moves to NULL and survives', null === $wpdb->get_var( $wpdb->prepare( "SELECT order_id FROM {$t} WHERE id = %d", $legacy ) ) && $legacy ); // phpcs:ignore WordPress.DB
 
-$services = get_posts( array( 'post_type' => 'wpss_service', 'post_status' => 'publish', 'numberposts' => 50 ) );
-$svc      = null;
-foreach ( $services as $p ) {
-	if ( wpss_is_vendor( (int) $p->post_author ) ) {
-		$svc = $p;
-		break;
-	}
-}
+$fx     = wpss_test_fixtures();
+$svc    = get_post( ( $fx->service )( 'publish' ) );
 $vendor = (int) $svc->post_author;
 $rs     = new ReviewService();
 $sent   = 0;
@@ -71,6 +66,12 @@ $other = $rs->create_imported( $vendor + 999999, $svc->ID, array( 'reviewer_name
 $check( 'a service that is not the vendor\'s is refused', is_wp_error( $other ) && 'wpss_import_review_service' === $other->get_error_code() );
 $bad = $rs->create_imported( $vendor, $svc->ID, array( 'reviewer_name' => 'QA-IMPORT Y', 'rating' => 9 ) );
 $check( 'a rating outside 1-5 is refused', is_wp_error( $bad ) && 'wpss_import_review_data' === $bad->get_error_code() );
+
+foreach ( array( '25/12/2025', '12/05/2026', '12.13.2026', '2026-02-31', gmdate( 'Y-m-d', time() + 3 * DAY_IN_SECONDS ) ) as $n => $day ) {
+	$res = $rs->create_imported( $vendor, $svc->ID, array( 'reviewer_name' => "QA-IMPORT date {$n}", 'rating' => 5, 'content' => 'x', 'date' => $day ), true );
+	$check( "the date {$day} is refused, not stored as another day", is_wp_error( $res ) && 'wpss_import_review_date' === $res->get_error_code() );
+}
+$check( 'an empty date is still accepted', true === $rs->create_imported( $vendor, $svc->ID, array( 'reviewer_name' => 'QA-IMPORT nodate', 'rating' => 5, 'content' => 'x', 'date' => '' ), true ) );
 
 $wpdb->query( "DELETE FROM {$t} WHERE reviewer_name LIKE 'QA-IMPORT%'" ); // phpcs:ignore WordPress.DB
 wpss_recount_service_rating( $svc->ID );

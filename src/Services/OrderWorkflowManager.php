@@ -290,13 +290,14 @@ class OrderWorkflowManager {
 		global $wpdb;
 		$table = $wpdb->prefix . 'wpss_orders';
 
-		// Find orders past deadline that are still in progress.
+		// Find orders past deadline that are still in progress. A phased project carries no money: its paid phase is late, not both.
 		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
 		$late_orders = $wpdb->get_results(
 			$wpdb->prepare(
 				"SELECT id, vendor_id, customer_id, status FROM {$table}
 				WHERE status IN (%s, %s)
 				AND delivery_deadline < %s
+				AND NOT ( COALESCE( platform, '' ) = 'request' AND total <= 0 )
 				ORDER BY delivery_deadline ASC
 				LIMIT %d",
 				ServiceOrder::STATUS_IN_PROGRESS,
@@ -348,6 +349,7 @@ class OrderWorkflowManager {
 				"SELECT o.id, o.customer_id, o.vendor_id, o.status
 				FROM {$table} o
 				WHERE o.status IN (%s, %s)
+				AND NOT ( COALESCE( o.platform, '' ) = 'request' AND o.total <= 0 )
 				AND ( SELECT MAX( d.created_at ) FROM {$deliveries_table} d WHERE d.order_id = o.id ) < DATE_SUB(%s, INTERVAL %d DAY)
 				ORDER BY o.id ASC
 				LIMIT %d",
@@ -485,7 +487,8 @@ class OrderWorkflowManager {
 			$wpdb->prepare(
 				"SELECT id, vendor_id, delivery_deadline FROM {$table}
 				WHERE status = %s
-				AND delivery_deadline BETWEEN %s AND DATE_ADD(%s, INTERVAL 24 HOUR)",
+				AND delivery_deadline BETWEEN %s AND DATE_ADD(%s, INTERVAL 24 HOUR)
+				AND NOT ( COALESCE( platform, '' ) = 'request' AND total <= 0 )",
 				ServiceOrder::STATUS_IN_PROGRESS,
 				current_time( 'mysql', true ),
 				current_time( 'mysql', true )

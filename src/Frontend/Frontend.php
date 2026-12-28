@@ -276,7 +276,7 @@ class Frontend {
 					'confirmAcceptFixedProposal'     => __( 'Accept this fixed-price proposal ({total})?', 'wp-sell-services' ),
 					/* translators: {phases} is the number of milestone phases, {total} the formatted price; both are filled by the script. */
 					'confirmAcceptMilestoneProposal' => __( 'Accept this {phases}-phase milestone plan ({total} total)?', 'wp-sell-services' ),
-					'milestoneLockstepNote'          => __( 'You pay each phase as the vendor finishes the one before it. No parent payment: every phase is its own payment.', 'wp-sell-services' ),
+					'milestoneLockstepNote'          => __( 'You pay each phase as the vendor finishes the one before it. There is no other payment for the project.', 'wp-sell-services' ),
 					'milestonePhaseRequired'         => __( 'Add at least one milestone phase.', 'wp-sell-services' ),
 					'milestonePhaseInvalid'          => __( 'Each phase needs a title and an amount greater than zero.', 'wp-sell-services' ),
 					'sendMessage'                    => __( 'Send', 'wp-sell-services' ),

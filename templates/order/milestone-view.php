@@ -52,7 +52,7 @@ $status = (string) $current_order->status;
 // 10305169436).
 $awaiting_confirmation = wpss_order_awaits_payment_confirmation( $current_order );
 $is_unpaid             = 'pending_payment' === $status && ! $awaiting_confirmation;
-$is_working            = 'in_progress' === $status;
+$is_working            = in_array( $status, array( 'in_progress', 'late' ), true );
 $is_submitted          = 'pending_approval' === $status;
 // A phase the buyer sent back. submit() has always accepted this as a
 // from-state; until 1.7.0 nothing could put a phase into it, so the template
@@ -182,6 +182,18 @@ do_action( 'wpss_before_milestone_view', $current_order );
 				<dt><?php esc_html_e( 'Phase order #', 'wp-sell-services' ); ?></dt>
 				<dd><?php echo esc_html( $current_order->order_number ); ?></dd>
 			</div>
+
+			<?php if ( $current_order->delivery_deadline && ( $is_working || $in_revision ) ) : ?>
+				<div>
+					<dt><?php esc_html_e( 'Due date', 'wp-sell-services' ); ?></dt>
+					<dd>
+						<?php echo esc_html( wpss_deadline_label( $current_order->delivery_deadline->getTimestamp() ) ); ?>
+						<?php if ( wpss_is_order_late( $current_order ) ) : ?>
+							<span class="wpss-badge wpss-badge--danger"><?php esc_html_e( 'Late', 'wp-sell-services' ); ?></span>
+						<?php endif; ?>
+					</dd>
+				</div>
+			<?php endif; ?>
 
 			<?php if ( '' !== $wpss_refund['label'] ) : ?>
 				<div>

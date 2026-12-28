@@ -1111,6 +1111,8 @@ class OrderService {
 				ServiceOrder::STATUS_DELIVERED,
 				// The seller may ask the buyer to cancel (request_seller_cancellation()).
 				ServiceOrder::STATUS_CANCELLATION_REQUESTED,
+				// A phased project closes with its last phase, late or not (MilestoneService::sync_contract()).
+				ServiceOrder::STATUS_COMPLETED,
 			),
 			ServiceOrder::STATUS_ON_HOLD                => array(
 				ServiceOrder::STATUS_IN_PROGRESS,

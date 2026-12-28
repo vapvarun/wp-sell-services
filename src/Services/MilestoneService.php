@@ -334,20 +334,25 @@ class MilestoneService {
 
 		$commission      = ( new CommissionService() )->calculate( $milestone_id );
 		$vendor_earnings = (float) ( $commission['vendor_earnings'] ?? $sub->total );
+		// The agreed days count from the payment, not from the day the phase was planned.
+		$deadline = $this->deadline_from_now( $sub );
 
 		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
 		$wpdb->update(
 			$wpdb->prefix . 'wpss_orders',
 			array(
-				'status'          => ServiceOrder::STATUS_IN_PROGRESS,
-				'started_at'      => current_time( 'mysql', true ),
-				'updated_at'      => current_time( 'mysql', true ),
-				'commission_rate' => $commission['commission_rate'] ?? 0.0,
-				'platform_fee'    => $commission['platform_fee'] ?? 0.0,
-				'vendor_earnings' => $vendor_earnings,
+				'status'            => ServiceOrder::STATUS_IN_PROGRESS,
+				'started_at'        => current_time( 'mysql', true ),
+				'updated_at'        => current_time( 'mysql', true ),
+				'delivery_deadline' => $deadline,
+				'original_deadline' => $deadline,
+				'commission_rate'   => $commission['commission_rate'] ?? 0.0,
+				'platform_fee'      => $commission['platform_fee'] ?? 0.0,
+				'vendor_earnings'   => $vendor_earnings,
 			),
 			array( 'id' => $milestone_id )
 		);
+		$this->sync_contract( (int) $sub->platform_order_id );
 
 		/**
 		 * Fires after a milestone phase has been paid. The phase is now
@@ -531,8 +536,10 @@ class MilestoneService {
 			);
 		}
 
+		// Late work is still work: the buyer has paid and waits for it.
 		$allowed_submit_from = array(
 			ServiceOrder::STATUS_IN_PROGRESS,
+			ServiceOrder::STATUS_LATE,
 			ServiceOrder::STATUS_REVISION_REQUESTED,
 		);
 		if ( ! in_array( $sub->status, $allowed_submit_from, true ) ) {
@@ -682,11 +689,14 @@ class MilestoneService {
 		$updated = $wpdb->update(
 			$wpdb->prefix . 'wpss_orders',
 			array(
-				'status'     => ServiceOrder::STATUS_REVISION_REQUESTED,
-				'updated_at' => current_time( 'mysql', true ),
+				'status'            => ServiceOrder::STATUS_REVISION_REQUESTED,
+				// A revision gets the phase's own time again, as on any order (Basecamp 10336731826).
+				'delivery_deadline' => $this->deadline_from_now( $sub ),
+				'updated_at'        => current_time( 'mysql', true ),
 			),
 			array( 'id' => $milestone_id )
 		);
+		$this->sync_contract( (int) $sub->platform_order_id );
 		if ( false !== $updated && ! OrderService::write_meta_keys( $milestone_id, array_intersect_key( $meta, array_flip( array( 'revision_reason', 'revision_requested_at' ) ) ) ) ) {
 			$updated = false;
 		}
@@ -1164,6 +1174,121 @@ class MilestoneService {
 		unset( $ms );
 
 		return $decorated;
+	}
+
+	/**
+	 * Whether an order is a phased project: it carries no money and no delivery itself, its phases do.
+	 *
+	 * A fixed-price project with an extra phase is not one: it is paid and delivered like any order.
+	 *
+	 * @since 2.1.1
+	 *
+	 * @param object $order Order model or row.
+	 * @return bool
+	 */
+	public function is_contract( object $order ): bool {
+		return 'request' === ( $order->platform ?? '' ) && (float) $order->total <= 0 && array() !== $this->get_for_parent( (int) $order->id );
+	}
+
+	/**
+	 * The phase a project is at: the first one that is not finished, with its number.
+	 *
+	 * @since 2.1.1
+	 *
+	 * @param int $parent_order_id Parent service order ID.
+	 * @return array<string, mixed>|null A get_for_parent() row plus `number`; null when every phase is finished.
+	 */
+	public function get_current_phase( int $parent_order_id ): ?array {
+		foreach ( $this->get_for_parent( $parent_order_id ) as $index => $phase ) {
+			if ( ! in_array( $phase['status'], array( 'completed', 'cancelled' ), true ) ) {
+				return $phase + array( 'number' => $index + 1 );
+			}
+		}
+
+		return null;
+	}
+
+	/**
+	 * Bring a phased project in line with its phases: completed when they all are, else due when the paid one is.
+	 *
+	 * With no paid phase open the project waits for the buyer, so it has no due date and cannot be late. At least
+	 * one phase must have been approved: a project whose phases were all cancelled stays open for a new proposal.
+	 *
+	 * @since 2.1.1
+	 *
+	 * @param int $parent_order_id Parent service order ID.
+	 * @return void
+	 */
+	public function sync_contract( int $parent_order_id ): void {
+		global $wpdb;
+
+		$parent = wpss_get_order( $parent_order_id );
+		if ( ! $parent || in_array( $parent->status, array( ServiceOrder::STATUS_COMPLETED, ServiceOrder::STATUS_CANCELLED ), true ) || ! $this->is_contract( $parent ) ) {
+			return;
+		}
+
+		$phase = $this->get_current_phase( $parent_order_id );
+
+		if ( null === $phase ) {
+			if ( in_array( 'completed', array_column( $this->get_for_parent( $parent_order_id ), 'status' ), true ) ) {
+				( new OrderService() )->update_status( $parent_order_id, ServiceOrder::STATUS_COMPLETED, __( 'All milestones on this custom-project order are complete.', 'wp-sell-services' ) );
+			}
+			return;
+		}
+
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
+		$wpdb->update(
+			$wpdb->prefix . 'wpss_orders',
+			array( 'delivery_deadline' => in_array( $phase['status'], array( ServiceOrder::STATUS_IN_PROGRESS, ServiceOrder::STATUS_LATE, ServiceOrder::STATUS_REVISION_REQUESTED, ServiceOrder::STATUS_PENDING_APPROVAL ), true ) ? $phase['delivery_deadline'] : null ),
+			array( 'id' => $parent_order_id )
+		);
+	}
+
+	/**
+	 * Set phased projects from before 2.1.1 free: marked late or delivered as a whole, they could not go on.
+	 *
+	 * @since 2.1.1
+	 *
+	 * @return void
+	 */
+	public function repair_contracts(): void {
+		global $wpdb;
+
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
+		$parents = $wpdb->get_results( "SELECT id, status, platform, total FROM {$wpdb->prefix}wpss_orders WHERE platform = 'request' AND total <= 0 AND status IN ( 'in_progress', 'late', 'pending_approval', 'delivered', 'revision_requested' )" );
+
+		foreach ( $parents as $parent ) {
+			if ( ! $this->is_contract( $parent ) ) {
+				continue;
+			}
+
+			// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
+			$wpdb->update( $wpdb->prefix . 'wpss_orders', array( 'status' => ServiceOrder::STATUS_IN_PROGRESS ), array( 'id' => (int) $parent->id ) );
+			$this->sync_contract( (int) $parent->id );
+		}
+	}
+
+	/**
+	 * A phase's due date when its agreed days start now.
+	 *
+	 * The days are read back from the dates the phase already has: planned to due, or started to first due.
+	 *
+	 * @since 2.1.1
+	 *
+	 * @param ServiceOrder $sub Phase sub-order.
+	 * @return string|null UTC datetime; null for a phase without a delivery time.
+	 */
+	private function deadline_from_now( ServiceOrder $sub ): ?string {
+		$from = $sub->original_deadline ? $sub->started_at : $sub->created_at;
+		$due  = $sub->original_deadline ?? $sub->delivery_deadline;
+
+		if ( ! $from || ! $due ) {
+			return null;
+		}
+
+		$days = max( 1, (int) round( ( $due->getTimestamp() - $from->getTimestamp() ) / DAY_IN_SECONDS ) );
+
+		return gmdate( 'Y-m-d H:i:s', time() + $days * DAY_IN_SECONDS );
 	}
 
 	/**

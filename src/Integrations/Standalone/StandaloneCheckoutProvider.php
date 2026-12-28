@@ -557,13 +557,7 @@ class StandaloneCheckoutProvider implements CheckoutProviderInterface {
 	 * @return \WPSellServices\Models\Service|null Placeholder service or null.
 	 */
 	private function build_proposal_service_placeholder( ServiceOrder $order ): ?\WPSellServices\Models\Service {
-		// Extract request title from order meta → proposal_snapshot.
-		$title = '';
-		$meta  = $order->meta;
-
-		if ( ! empty( $meta['proposal_snapshot']['request_title'] ) ) {
-			$title = $meta['proposal_snapshot']['request_title'];
-		}
+		$title = wpss_get_order_title( $order );
 
 		if ( ! $title ) {
 			/* translators: %s: order number */
@@ -864,7 +858,17 @@ class StandaloneCheckoutProvider implements CheckoutProviderInterface {
 										<?php endif; ?>
 
 										<div class="wpss-co-service__details">
-											<h4 class="wpss-co-service__title"><?php echo esc_html( $service->title ); ?></h4>
+											<h4 class="wpss-co-service__title"><?php echo esc_html( $is_sub_order ? ( wpss_get_order_title( $pay_order ) ?: $service->title ) : $service->title ); ?></h4>
+											<?php $wpss_project = $is_sub_order ? wpss_get_order( (int) $pay_order->platform_order_id ) : null; ?>
+											<?php if ( $wpss_project && \WPSellServices\Services\MilestoneService::ORDER_TYPE === $pay_order->platform ) : ?>
+												<?php $wpss_phase_number = array_search( (int) $pay_order->id, array_map( 'intval', array_column( ( new \WPSellServices\Services\MilestoneService() )->get_for_parent( (int) $wpss_project->id ), 'id' ) ), true ); ?>
+												<p class="wpss-caption">
+													<?php
+													/* translators: 1: phase number, 2: project name */
+													echo esc_html( sprintf( __( 'Phase %1$d of the project "%2$s"', 'wp-sell-services' ), (int) $wpss_phase_number + 1, wpss_get_order_title( $wpss_project ) ?: $wpss_project->order_number ) );
+													?>
+												</p>
+											<?php endif; ?>
 
 											<?php if ( $vendor_name ) : ?>
 												<div class="wpss-co-vendor">

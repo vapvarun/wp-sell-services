@@ -270,6 +270,46 @@ do_action( 'wpss_before_order_view', $order );
 			// Build actions array for filtering.
 			$actions = array();
 
+			// A phased project has one next step, and it is on a phase: named at the top, with the button that does it.
+			$wpss_is_contract = ( new \WPSellServices\Services\MilestoneService() )->is_contract( $order );
+			$wpss_phase       = $wpss_is_contract && in_array( $order->status, array( 'in_progress', 'late' ), true ) ? ( new \WPSellServices\Services\MilestoneService() )->get_current_phase( (int) $order_id ) : null;
+			$wpss_next_step   = '';
+		if ( $wpss_phase && ( $is_customer || $is_vendor ) ) {
+			$wpss_waiting = 'pending_payment' === $wpss_phase['status'] && wpss_order_awaits_payment_confirmation( $wpss_phase['id'] );
+			$wpss_steps   = array(
+				/* translators: 1: phase number, 2: phase title, 3: price */
+				'pending_payment'    => $is_customer ? __( 'Next step: pay phase %1$d, "%2$s" (%3$s). The work on it starts after your payment.', 'wp-sell-services' ) : __( 'Phase %1$d, "%2$s" (%3$s), is waiting for the buyer\'s payment. We tell you when you can start.', 'wp-sell-services' ),
+				/* translators: 1: phase number, 2: phase title */
+				'in_progress'        => $is_customer ? __( 'Phase %1$d, "%2$s", is paid. The vendor is working on it.', 'wp-sell-services' ) : __( 'Next step: phase %1$d, "%2$s", is paid. Do the work and deliver it.', 'wp-sell-services' ),
+				/* translators: 1: phase number, 2: phase title */
+				'revision_requested' => $is_customer ? __( 'You asked for changes to phase %1$d, "%2$s". The vendor is working on them.', 'wp-sell-services' ) : __( 'Next step: the buyer asked for changes to phase %1$d, "%2$s".', 'wp-sell-services' ),
+				/* translators: 1: phase number, 2: phase title */
+				'pending_approval'   => $is_customer ? __( 'Next step: phase %1$d, "%2$s", is delivered. Check it, then approve it or ask for changes.', 'wp-sell-services' ) : __( 'Phase %1$d, "%2$s", is delivered and waiting for the buyer.', 'wp-sell-services' ),
+			);
+
+			$wpss_steps['late'] = $wpss_steps['in_progress'];
+			if ( $wpss_waiting ) {
+				/* translators: 1: phase number, 2: phase title, 3: price */
+				$wpss_steps['pending_payment'] = __( 'The payment for phase %1$d, "%2$s" (%3$s), is waiting to be confirmed.', 'wp-sell-services' );
+			}
+
+			$wpss_next_step = sprintf( $wpss_steps[ $wpss_phase['status'] ] ?? '', $wpss_phase['number'], $wpss_phase['title'], wpss_format_price( (float) $wpss_phase['amount'], $wpss_phase['currency'] ) );
+			$wpss_todo      = $is_customer
+				? array(
+					'pending_payment'  => __( 'Pay this phase', 'wp-sell-services' ),
+					'pending_approval' => __( 'Review the phase', 'wp-sell-services' ),
+				)
+				: array_fill_keys( array( 'in_progress', 'late', 'revision_requested' ), __( 'Deliver this phase', 'wp-sell-services' ) );
+			$wpss_todo_url  = $is_customer && 'pending_payment' === $wpss_phase['status'] ? wpss_get_pay_order_url( (int) $wpss_phase['id'] ) : wpss_get_order_url( (int) $wpss_phase['id'] );
+			if ( isset( $wpss_todo[ $wpss_phase['status'] ] ) && ! $wpss_waiting && '' !== $wpss_todo_url ) {
+				$actions['phase'] = array(
+					'label' => $wpss_todo[ $wpss_phase['status'] ],
+					'class' => 'wpss-btn wpss-btn--success',
+					'url'   => $wpss_todo_url,
+				);
+			}
+		}
+
 		if ( $is_vendor ) {
 			// No Accept / Decline buttons here. They only ever rendered for
 			// status 'pending', which nothing in the plugin writes - orders
@@ -286,7 +326,7 @@ do_action( 'wpss_before_order_view', $order );
 				);
 			}
 
-			if ( in_array( $order->status, array( 'in_progress', 'revision_requested', 'late' ), true ) ) {
+			if ( ! $wpss_is_contract && in_array( $order->status, array( 'in_progress', 'revision_requested', 'late' ), true ) ) {
 				$actions['deliver'] = array(
 					'label' => 'revision_requested' === $order->status ? __( 'Deliver revision', 'wp-sell-services' ) : __( 'Deliver work', 'wp-sell-services' ),
 					'class' => 'wpss-btn wpss-btn--success wpss-deliver-btn',
@@ -509,6 +549,10 @@ do_action( 'wpss_before_order_view', $order );
 			}
 		}
 		?>
+
+			<?php if ( '' !== $wpss_next_step ) : ?>
+				<p class="wpss-notice wpss-notice--info"><?php echo esc_html( $wpss_next_step ); ?></p>
+			<?php endif; ?>
 
 			<?php if ( ! empty( $actions ) ) : ?>
 				<div class="wpss-order-view__actions">
@@ -1336,6 +1380,7 @@ do_action( 'wpss_before_order_view', $order );
 									}
 									break;
 								case 'in_progress':
+								case 'late':
 									$ms_state_label = $is_vendor ? __( 'Paid · ready for delivery', 'wp-sell-services' ) : __( 'Paid · vendor working', 'wp-sell-services' );
 									break;
 								case 'pending_approval':
@@ -1352,13 +1397,21 @@ do_action( 'wpss_before_order_view', $order );
 									break;
 							}
 
+							if ( in_array( $ms_status, array( 'in_progress', 'late', 'revision_requested' ), true ) && $m['delivery_deadline'] ) {
+								$ms_state_label .= ' · ' . sprintf(
+									/* translators: %s: due date */
+									wpss_is_order_late( (object) $m ) ? __( 'Late, was due %s', 'wp-sell-services' ) : __( 'Due %s', 'wp-sell-services' ),
+									wpss_deadline_label( $m['delivery_deadline'] )
+								);
+							}
+
 							// Only these can carry a refund, so no extra read for the other phases.
 							if ( in_array( $ms_status, array( 'refunded', 'partially_refunded', 'cancelled' ), true ) ) {
 								$ms_refund      = wpss_get_order_refund_notice( wpss_get_order( $ms_sub_id ) );
 								$ms_state_label = implode( ' · ', array_filter( array( $ms_state_label, trim( $ms_refund['label'] . ' ' . $ms_refund['amount'] ) ) ) );
 							}
 
-							$ms_show_amount = $is_vendor && in_array( $ms_status, array( 'in_progress', 'pending_approval', 'completed' ), true ) && null !== $m['vendor_earnings']
+							$ms_show_amount = $is_vendor && in_array( $ms_status, array( 'in_progress', 'late', 'revision_requested', 'pending_approval', 'completed' ), true ) && null !== $m['vendor_earnings']
 								? (float) $m['vendor_earnings']
 								: (float) $m['amount'];
 							?>
@@ -1368,7 +1421,7 @@ do_action( 'wpss_before_order_view', $order );
 									<span class="wpss-milestone-item__title"><?php echo esc_html( '' !== $m['title'] ? $m['title'] : __( 'Untitled phase', 'wp-sell-services' ) ); ?></span>
 									<span class="wpss-milestone-item__amount">
 										<?php echo esc_html( wpss_format_price( $ms_show_amount, $milestone_currency ) ); ?>
-										<?php if ( $is_vendor && in_array( $ms_status, array( 'in_progress', 'pending_approval', 'completed' ), true ) && null !== $m['vendor_earnings'] && abs( (float) $m['amount'] - (float) $m['vendor_earnings'] ) > 0.005 ) : ?>
+										<?php if ( $is_vendor && in_array( $ms_status, array( 'in_progress', 'late', 'revision_requested', 'pending_approval', 'completed' ), true ) && null !== $m['vendor_earnings'] && abs( (float) $m['amount'] - (float) $m['vendor_earnings'] ) > 0.005 ) : ?>
 											<small class="wpss-milestone-item__gross">
 												<?php
 												printf(
@@ -1430,7 +1483,7 @@ do_action( 'wpss_before_order_view', $order );
 											<?php esc_html_e( 'Cancel proposal', 'wp-sell-services' ); ?>
 										</button>
 									<?php endif; ?>
-									<?php if ( $is_vendor && in_array( $ms_status, array( 'in_progress', 'pending_approval' ), true ) ) : ?>
+									<?php if ( $is_vendor && in_array( $ms_status, array( 'in_progress', 'late', 'revision_requested', 'pending_approval' ), true ) ) : ?>
 										<a href="<?php echo esc_url( $ms_sub_url ); ?>" class="wpss-btn wpss-btn--primary wpss-btn--sm">
 											<?php echo esc_html( 'pending_approval' === $ms_status ? __( 'View / resubmit', 'wp-sell-services' ) : __( 'Submit delivery', 'wp-sell-services' ) ); ?>
 										</a>
@@ -1772,7 +1825,7 @@ do_action( 'wpss_before_order_view', $order );
 
 <?php
 // Check if delivery modal should be available.
-$can_deliver = $is_vendor && in_array( $order->status, array( 'in_progress', 'revision_requested', 'late' ), true );
+$can_deliver = $is_vendor && ! $wpss_is_contract && in_array( $order->status, array( 'in_progress', 'revision_requested', 'late' ), true );
 
 // Whether the review modal should be available. Reuses the SAME gate the CTA
 // above used, rather than re-deriving the condition: this line was a third copy

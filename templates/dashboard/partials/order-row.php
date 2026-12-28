@@ -82,7 +82,8 @@ $next_actions = $wpss_is_seller
 		'pending_requirements' => wpss_brief_action_label( $order_item ),
 		'pending_approval'     => __( 'Review delivery', 'wp-sell-services' ),
 	);
-$next_action  = $is_sub_order ? '' : ( $next_actions[ $order_item->status ] ?? '' );
+// A phased project is delivered on its phases, which have their own rows.
+$next_action  = $is_sub_order || ( $wpss_is_seller && ! empty( $wpss_contract ) ) ? '' : ( $next_actions[ $order_item->status ] ?? '' );
 // Paid by bank transfer or another offline method: the buyer has nothing to
 // pay here, the order page shows how to pay and the owner confirms it.
 if ( '' !== $next_action && 'pending_payment' === $order_item->status && wpss_order_awaits_payment_confirmation( $order_item ) ) {

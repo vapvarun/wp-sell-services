@@ -1055,7 +1055,7 @@ class ServiceOrder {
 		// in has_package() so callers can branch on it without string-matching
 		// this localised label.
 		if ( ! $this->has_package() ) {
-			return __( 'Custom order', 'wp-sell-services' );
+			return self::SUB_ORDER_TYPE_MILESTONE === $this->platform ? __( 'Project phase', 'wp-sell-services' ) : __( 'Custom order', 'wp-sell-services' );
 		}
 
 		// get_package_snapshot() resolves the frozen snapshot first and falls

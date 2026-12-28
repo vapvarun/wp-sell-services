@@ -1083,6 +1083,9 @@ class BuyerRequestService {
 		// through the standard pay_order checkout.
 		$is_milestone_contract = isset( $proposal->contract_type ) && ProposalService::CONTRACT_TYPE_MILESTONE === $proposal->contract_type;
 
+		// A phased project is due when its paid phase is (MilestoneService::sync_contract()); nothing is paid yet.
+		$deadline = $is_milestone_contract ? null : $deadline;
+
 		// Priced and split the way a catalog order is: tax through the checkout
 		// intent's line pricing, commission locked at creation through the one
 		// breakdown authority. Both used to be skipped here, so a proposal

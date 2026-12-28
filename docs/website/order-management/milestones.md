@@ -66,10 +66,15 @@ A phase stays locked until the previous phase is approved. Its page says so inst
 
 ### Delivering a phase
 
+The project is delivered phase by phase: there is no delivery button on the
+project itself. The top of the order page always names the next step.
+
 When the buyer pays a phase:
 
 1. You receive an email and in-app notification to start work.
-2. The phase moves to **In progress**.
+2. The phase moves to **In progress**. Its days start now, so the due date
+   counts from the payment, not from the day the project was accepted.
+   If you miss it, the phase shows **Late** and you can still deliver it.
 3. When you're done, hit **Submit Delivery** on that phase row. Attach
    files or notes the buyer needs.
 4. The phase moves to **Awaiting approval**.
@@ -85,7 +90,7 @@ the order conversation. Fix the work and use **Resubmit delivery**; the
 phase returns to awaiting approval.
 
 Revisions on a phase aren't counted against the main order's revision
-limit - a phase carries no revision allowance of its own, so there is no
+limit, and each one gives the phase its days again - a phase carries no revision allowance of its own, so there is no
 counter to run down.
 
 ## The buyer journey

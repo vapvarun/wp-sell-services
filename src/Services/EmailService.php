@@ -1134,7 +1134,7 @@ class EmailService {
 
 		$content = sprintf(
 			/* translators: 1: vendor name, 2: number of phases, 3: contract total */
-			__( '%1$s accepted your project and split it into %2$d phases, %3$s in total. Phases are paid one at a time, in this order.', 'wp-sell-services' ),
+			_n( 'Your project with %1$s has %2$d phase, %3$s in total.', 'Your project with %1$s has %2$d phases, %3$s in total. You pay one phase at a time, in this order.', count( $milestone_ids ), 'wp-sell-services' ),
 			esc_html( wpss_get_member_display_name( (int) ( $vendor->ID ?? 0 ), __( 'Your vendor', 'wp-sell-services' ) ) ),
 			count( $milestone_ids ),
 			esc_html( wpss_format_price( $total, $currency ) )
@@ -2493,6 +2493,7 @@ class EmailService {
 			return false;
 		}
 
+		$order_id = (int) ( ( new ProposalService() )->get( $proposal_id )->order_id ?? 0 );
 		$is_offer = wpss_is_private_offer( (int) ( $request->ID ?? 0 ) );
 		$subject  = sprintf(
 			/* translators: 1: platform name, 2: request title */
@@ -2505,13 +2506,16 @@ class EmailService {
 			'recipient'      => $vendor,
 			'email_heading'  => $is_offer ? __( 'Private offer accepted', 'wp-sell-services' ) : __( 'Proposal accepted!', 'wp-sell-services' ),
 			'content'        => sprintf(
-				/* translators: 1: buyer name, 2: request title */
-				__( 'Congratulations! %1$s has accepted your proposal for "%2$s". An order will be created automatically.', 'wp-sell-services' ),
+				ProposalService::CONTRACT_TYPE_MILESTONE === ( $proposal->contract_type ?? '' )
+					/* translators: 1: buyer name, 2: request title */
+					? __( 'Congratulations! %1$s has accepted your proposal for "%2$s". Wait for the payment of the first phase before you start: we tell you when it is paid.', 'wp-sell-services' )
+					/* translators: 1: buyer name, 2: request title */
+					: __( 'Congratulations! %1$s has accepted your proposal for "%2$s". Wait for the payment before you start: we tell you when it is paid.', 'wp-sell-services' ),
 				$buyer->display_name,
 				$request->post_title
 			),
-			'button_url'     => wpss_get_dashboard_url( 'sales' ),
-			'button_text'    => __( 'View orders', 'wp-sell-services' ),
+			'button_url'     => $order_id ? wpss_get_order_url( $order_id ) : wpss_get_dashboard_url( 'sales' ),
+			'button_text'    => $order_id ? __( 'View the order', 'wp-sell-services' ) : __( 'View orders', 'wp-sell-services' ),
 			'reply_to_email' => $buyer->user_email,
 			'reply_to_name'  => $buyer->display_name,
 		);

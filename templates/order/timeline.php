@@ -37,12 +37,20 @@ if ( empty( $wpss_order ) ) {
 				</div>
 			</div>
 
-			<?php if ( $wpss_order->started_at ) : ?>
+			<?php
+			// On a phased project work starts with the first payment, not with the agreement.
+			$wpss_started_ts = $wpss_order->started_at ? $wpss_order->started_at->getTimestamp() : 0;
+			if ( 'request' === ( $wpss_order->platform ?? '' ) && (float) $wpss_order->total <= 0 ) {
+				$wpss_paid_dates = array_filter( array_column( ( new \WPSellServices\Services\MilestoneService() )->get_for_parent( (int) $wpss_order->id ), 'paid_at' ) );
+				$wpss_started_ts = $wpss_paid_dates ? (int) wpss_utc_timestamp( min( $wpss_paid_dates ) ) : 0;
+			}
+			?>
+			<?php if ( $wpss_started_ts ) : ?>
 				<div class="wpss-timeline__item wpss-timeline__item--completed">
 					<div class="wpss-timeline__marker"></div>
 					<div class="wpss-timeline__content">
 						<span class="wpss-timeline__title"><?php esc_html_e( 'Work started', 'wp-sell-services' ); ?></span>
-						<span class="wpss-timeline__date"><?php echo esc_html( wpss_datetime_label( $wpss_order->started_at->getTimestamp(), '—' ) ); ?></span>
+						<span class="wpss-timeline__date"><?php echo esc_html( wpss_datetime_label( $wpss_started_ts, '—' ) ); ?></span>
 					</div>
 				</div>
 			<?php endif; ?>

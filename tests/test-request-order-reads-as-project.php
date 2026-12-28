@@ -48,7 +48,7 @@ $view  = (string) file_get_contents( WP_PLUGIN_DIR . '/wp-sell-services/template
 $admin_src = (string) file_get_contents( WP_PLUGIN_DIR . '/wp-sell-services/src/Admin/Admin.php' );
 $mail  = (string) file_get_contents( WP_PLUGIN_DIR . '/wp-sell-services/templates/emails/new-order.php' );
 $check( 'buyer order page heads a project "Project"', str_contains( $view, "'project' === \$wpss_subject['kind']" ) && str_contains( $view, "esc_html__( 'Project'" ) );
-$check( 'admin order screen drops the Package row for a project', str_contains( $admin_src, "'project' !== \$subject['kind']" ) );
+$check( 'admin order screen drops the Package row for a project', str_contains( $admin_src, "'service' === \$subject['kind']" ) );
 $check( 'new-order email drops the Package row for a project', str_contains( $mail, "is_request_order()" ) );
 
 echo $fails ? "FAILED: {$fails}\n" : "OK\n";

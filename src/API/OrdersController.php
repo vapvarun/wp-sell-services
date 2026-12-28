@@ -2625,7 +2625,7 @@ class OrdersController extends RestController {
 
 			case 'in_progress':
 			case 'late':
-				if ( $is_vendor || $is_admin ) {
+				if ( ( $is_vendor || $is_admin ) && ! ( new \WPSellServices\Services\MilestoneService() )->is_contract( $order ) ) {
 					$actions[] = 'deliver';
 				}
 				if ( $is_admin && 'in_progress' === $order->status ) {

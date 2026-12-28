@@ -296,6 +296,12 @@ Three auto-calculated levels plus one admin-granted: New Vendor (default), Risin
 * Fix      - Orders from a buyer request: the reminder and the vendor's mail speak of confirming the brief, once.
 * Fix      - Admin lists of orders, disputes and services to approve: every check box and filter has a label for screen readers.
 * Fix      - Settings on a phone: the Stripe permissions table scrolls inside its box, not the whole card.
+* Fix      - Projects in phases: the project itself can no longer be delivered and completed with nothing paid. Each phase is paid, delivered and approved on its own.
+* Fix      - Projects in phases: a late phase can be delivered, and the project completes after its last phase. Projects that were stuck are repaired once by this update.
+* Fix      - Projects in phases: the days of a phase start with its payment, so a seller is not late before the buyer has paid.
+* Fix      - Projects in phases: the order page names the next step, and the pay page, order screen and emails name the phase.
+* Fix      - A fixed-price project with an extra phase no longer completes when only the extra phase is approved.
+* Fix      - Imported reviews: a date that cannot be read or is in the future is refused with the right format, not saved as today.
 * Fix      - Vendor screen: a changed vacation message is saved, and the Earnings tab says that its totals include open orders.
 * Fix      - Dashboard tour: every step matches the seller's screens and shows its icon.
 * Fix      - Dark mode: white text on green, such as "Published" on My services, is readable.

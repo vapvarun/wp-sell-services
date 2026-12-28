@@ -114,19 +114,32 @@ function wpss_is_extension_on_hold( $order ): bool {
  */
 function wpss_get_order_title( object $order ): string {
 	$service_id = (int) ( $order->service_id ?? 0 );
+	$platform   = (string) ( $order->platform ?? '' );
+
+	$meta = $order->meta ?? array();
+	$meta = is_string( $meta ) ? (array) json_decode( $meta, true ) : (array) $meta;
+
+	// A phase has its own name.
+	if ( \WPSellServices\Services\MilestoneService::ORDER_TYPE === $platform && ! empty( $meta['title'] ) ) {
+		return (string) $meta['title'];
+	}
 
 	if ( $service_id > 0 ) {
 		return (string) get_the_title( $service_id );
 	}
 
-	$meta = $order->meta ?? array();
-	$meta = is_string( $meta ) ? (array) json_decode( $meta, true ) : (array) $meta;
-
 	if ( ! empty( $meta['proposal_snapshot']['request_title'] ) ) {
 		return (string) $meta['proposal_snapshot']['request_title'];
 	}
 
-	$request_id = 'request' === ( $order->platform ?? '' ) ? (int) ( $order->platform_order_id ?? 0 ) : 0;
+	// A tip or extra on a custom project is named after the project.
+	if ( in_array( $platform, \WPSellServices\Models\ServiceOrder::get_sub_order_types(), true ) ) {
+		$parent = wpss_get_order( (int) ( $order->platform_order_id ?? 0 ) );
+
+		return $parent ? wpss_get_order_title( $parent ) : '';
+	}
+
+	$request_id = 'request' === $platform ? (int) ( $order->platform_order_id ?? 0 ) : 0;
 
 	return $request_id > 0 ? (string) get_the_title( $request_id ) : '';
 }
@@ -1000,7 +1013,13 @@ function wpss_get_order_subject( object $order, string $context = 'public' ): ar
 	if ( isset( $sub_order_labels[ $platform ] ) ) {
 		$subject['kind'] = 'sub';
 		if ( $parent_id > 0 ) {
-			$subject['label'] = sprintf( $sub_order_labels[ $platform ], $parent_id );
+			// One read per tip, extra or phase row; an orders page shows 20 rows.
+			$parent_number    = wpss_get_order( $parent_id )->order_number ?? $parent_id;
+			$phase_title      = 'milestone' === $platform ? wpss_get_order_title( $order ) : '';
+			$subject['label'] = '' !== $phase_title
+				/* translators: 1: phase title, 2: parent order number */
+				? sprintf( __( 'Phase "%1$s" of order #%2$s', 'wp-sell-services' ), $phase_title, $parent_number )
+				: sprintf( $sub_order_labels[ $platform ], $parent_number );
 			$subject['url']   = $is_admin
 				? admin_url( 'admin.php?page=wpss-orders&action=view&order_id=' . $parent_id )
 				: wpss_get_order_url( $parent_id );
