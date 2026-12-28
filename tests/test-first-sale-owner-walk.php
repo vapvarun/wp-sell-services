@@ -81,15 +81,27 @@ $check( 'the buyer is not pointed at details that are not there', ! str_contains
 $check( 'the buyer reads that the owner will write', str_contains( $mails[ $to_buyer ] ?? '', $stand_in ) );
 $check( 'the dashboard asks for instructions', ( new $gateway() )->needs_instructions() );
 
-update_option( 'wpss_offline_settings', array( 'enabled' => '1', 'title' => 'Offline', 'instructions' => 'Pay to IBAN QA-123.' ) );
+$screen = static function ( object $order ): string {
+	ob_start();
+	( new \ReflectionClass( '\WPSellServices\Admin\OrderScreen' ) )->newInstanceWithoutConstructor()->render_admin_order_actions( $order, $order->status );
+	return (string) ob_get_clean();
+};
+$check( 'the order screen asks for instructions', str_contains( $screen( $order ), 'You have not written payment instructions yet' ) );
+// The first save in Settings: the sanitizer gives each method its id, as the form does.
+$row  = array( 'label' => 'Manual / Offline payment', 'instructions' => 'Pay to IBAN QA-123.', 'enabled' => '1' );
+$save = static fn( array $rows ) => update_option( 'wpss_offline_settings', ( new $gateway() )->sanitize_settings( array( 'enabled' => '1', 'title' => 'Offline', 'methods' => $rows ) ) );
+$save( array( $row ) );
 $check( 'the order placed before now shows the real instructions', str_contains( ( new $gateway() )->render_buyer_instructions( (int) $order->id ), 'IBAN QA-123' ) );
+$check( 'the order screen stops asking', ! str_contains( $screen( $order ), 'You have not written payment instructions yet' ) );
 $check( 'the dashboard stops asking', ! ( new $gateway() )->needs_instructions() );
-$place( null );
+$place( $gateway::get_methods()[0] ); // What checkout records on the order.
 $check( 'with instructions the buyer email carries them', str_contains( $mails[ $to_buyer ] ?? '', 'details below' ) && str_contains( $mails[ $to_buyer ] ?? '', 'IBAN QA-123' ) );
 $check( 'and the owner email no longer asks', ! str_contains( $mails[ $admin ] ?? 'You have not written', 'You have not written' ) );
 
 update_option( 'wpss_offline_settings', array( 'enabled' => '1', 'methods' => array( array( 'id' => 'bank', 'label' => 'Bank', 'instructions' => 'IBAN X', 'enabled' => true ), array( 'id' => 'cash', 'label' => 'Cash', 'instructions' => '', 'enabled' => true ) ) ) );
 $check( 'one named method without instructions still asks', ( new $gateway() )->needs_instructions() );
+
+$check( 'an order whose method was removed still says the owner will write', str_contains( ( new $gateway() )->render_buyer_instructions( (int) $order->id ), $stand_in ) );
 
 // 3. The publish check uses the package's own name.
 $errors = implode( ' ', wpss_validate_service_publishable( array( 'packages' => array( array( 'name' => 'Standard', 'price' => 1, 'delivery_days' => 3 ) ) ) ) );

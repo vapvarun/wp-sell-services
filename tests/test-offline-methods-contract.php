@@ -58,7 +58,8 @@ $clean = $save(
 $check( 'blank rows are dropped', 2 === count( $clean['methods'] ) );
 $check( 'legacy instructions key is gone after migration', ! array_key_exists( 'instructions', $clean ) );
 $check( 'title survives as the group heading', 'Offline Payment' === $clean['title'] );
-$check( 'id is readable, not squashed', 'bank-transfer' === $clean['methods'][0]['id'] );
+$check( 'row one keeps the id that waiting orders carry', $seed[0]['id'] === $clean['methods'][0]['id'] );
+$check( 'id is readable, not squashed', 'cheque-by-post' === $clean['methods'][1]['id'] );
 $check( 'multi-line instructions survive', false !== strpos( $clean['methods'][1]['instructions'], "\n" ) );
 
 $frozen = $clean['methods'][0]['id'];

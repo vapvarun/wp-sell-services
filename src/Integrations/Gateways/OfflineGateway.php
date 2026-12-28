@@ -1207,7 +1207,9 @@ class OfflineGateway extends AbstractPaymentGateway {
 	 * @return array<int,array<string,mixed>> Clean methods, blank rows dropped.
 	 */
 	private function sanitize_methods( array $rows ): array {
-		$existing = (array) ( get_option( self::OPTION_NAME, array() )['methods'] ?? array() );
+		// Before the first save row one is the unnamed method get_methods() offers, and orders already carry
+		// its id: a new id there cut them off from the instructions the owner is saving now.
+		$existing = (array) ( get_option( self::OPTION_NAME, array() )['methods'] ?? array() ) ?: self::get_methods( false );
 		$clean    = array();
 		$used     = array();
 
