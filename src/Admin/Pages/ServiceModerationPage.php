@@ -420,6 +420,7 @@ class ServiceModerationPage {
 
 						<!-- Bulk actions sit alongside filter tabs in the filter row -->
 						<div class="alignleft actions bulkactions">
+							<label class="screen-reader-text" for="bulk-action-selector"><?php esc_html_e( 'Select bulk action', 'wp-sell-services' ); ?></label>
 							<select name="bulk_action" id="bulk-action-selector">
 								<option value=""><?php esc_html_e( 'Bulk actions', 'wp-sell-services' ); ?></option>
 								<option value="approve"><?php esc_html_e( 'Approve', 'wp-sell-services' ); ?></option>
@@ -532,7 +533,13 @@ class ServiceModerationPage {
 		?>
 		<tr>
 			<th scope="row" class="check-column">
-				<input type="checkbox" name="service_ids[]" value="<?php echo esc_attr( $service->ID ); ?>">
+				<label class="screen-reader-text" for="cb-select-<?php echo esc_attr( (string) $service->ID ); ?>">
+					<?php
+					/* translators: %s: service title */
+					echo esc_html( sprintf( __( 'Select %s', 'wp-sell-services' ), $service->post_title ) );
+					?>
+				</label>
+				<input type="checkbox" id="cb-select-<?php echo esc_attr( (string) $service->ID ); ?>" name="service_ids[]" value="<?php echo esc_attr( $service->ID ); ?>">
 			</th>
 			<?php // An empty cell is marked so the phone layout can drop it (Basecamp 10337190248). ?>
 			<td class="column-thumbnail<?php echo $thumbnail ? '' : ' column-thumbnail--empty'; ?>">

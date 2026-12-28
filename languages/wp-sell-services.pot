@@ -585,9 +585,9 @@ msgstr ""
 #: src/Admin/Pages/ManualOrderPage.php:483
 #: src/Admin/Pages/ManualOrderPage.php:892
 #: src/Admin/Pages/ReviewModerationPage.php:662
-#: src/Admin/Pages/ServiceModerationPage.php:662
-#: src/Admin/Pages/ServiceModerationPage.php:689
-#: src/Admin/Pages/ServiceModerationPage.php:717
+#: src/Admin/Pages/ServiceModerationPage.php:669
+#: src/Admin/Pages/ServiceModerationPage.php:696
+#: src/Admin/Pages/ServiceModerationPage.php:724
 #: src/Admin/Pages/SetupWizardPage.php:282
 #: src/Admin/Pages/SetupWizardPage.php:393
 #: src/Admin/Pages/SetupWizardPage.php:431
@@ -948,8 +948,8 @@ msgstr ""
 #: src/Admin/Pages/WithdrawalsPage.php:487
 #: src/Admin/Pages/WithdrawalsPage.php:681
 #: src/Admin/Settings.php:2784
-#: src/Admin/Tables/DisputesListTable.php:361
-#: src/Admin/Tables/DisputesListTable.php:381
+#: src/Admin/Tables/DisputesListTable.php:363
+#: src/Admin/Tables/DisputesListTable.php:383
 #: src/functions/order-status.php:127
 #: src/functions/order-status.php:236
 msgid "All"
@@ -1260,8 +1260,8 @@ msgstr ""
 #: src/Admin/Pages/ManualOrderPage.php:175
 #: src/Admin/Pages/ReviewModerationPage.php:360
 #: src/Admin/Pages/ReviewModerationPage.php:474
-#: src/Admin/Pages/ServiceModerationPage.php:457
-#: src/Admin/Pages/ServiceModerationPage.php:478
+#: src/Admin/Pages/ServiceModerationPage.php:458
+#: src/Admin/Pages/ServiceModerationPage.php:479
 #: src/Admin/Pages/VendorsPage.php:1718
 #: src/Admin/Pages/VendorsPage.php:1873
 #: src/Admin/Tables/OrdersListTable.php:59
@@ -1316,10 +1316,10 @@ msgstr ""
 #: src/Admin/Metaboxes/BuyerRequestMetabox.php:179
 #: src/Admin/Pages/ReviewModerationPage.php:362
 #: src/Admin/Pages/ReviewModerationPage.php:482
-#: src/Admin/Pages/ServiceModerationPage.php:462
-#: src/Admin/Pages/ServiceModerationPage.php:483
-#: src/Admin/Pages/ServiceModerationPage.php:590
-#: src/Admin/Pages/ServiceModerationPage.php:1149
+#: src/Admin/Pages/ServiceModerationPage.php:463
+#: src/Admin/Pages/ServiceModerationPage.php:484
+#: src/Admin/Pages/ServiceModerationPage.php:597
+#: src/Admin/Pages/ServiceModerationPage.php:1156
 #: src/Admin/Pages/VendorsPage.php:789
 #: src/Admin/Pages/VendorsPage.php:808
 #: src/Admin/Pages/VendorsPage.php:1110
@@ -1391,7 +1391,7 @@ msgid "Date"
 msgstr ""
 
 #: src/Admin/Admin.php:2273
-#: src/Admin/Tables/OrdersListTable.php:878
+#: src/Admin/Tables/OrdersListTable.php:881
 #: src/Frontend/Shortcodes.php:876
 #: templates/dashboard/sections/orders.php:195
 msgid "No orders yet"
@@ -1518,7 +1518,7 @@ msgstr ""
 #: src/Frontend/Shortcodes.php:921
 #: src/Integrations/PayPal/PayPalGateway.php:1546
 #: src/Integrations/Standalone/StandaloneCheckoutProvider.php:491
-#: src/Integrations/Stripe/StripeGateway.php:2103
+#: src/Integrations/Stripe/StripeGateway.php:2105
 #: src/Services/DisputeService.php:254
 #: src/Services/ExtensionOrderService.php:171
 #: src/Services/ManualPaymentService.php:46
@@ -1744,7 +1744,7 @@ msgstr ""
 #: src/Admin/Admin.php:3130
 #: src/Admin/Admin.php:3867
 #: src/Admin/Metaboxes/BuyerRequestMetabox.php:193
-#: src/Admin/Pages/ServiceModerationPage.php:571
+#: src/Admin/Pages/ServiceModerationPage.php:578
 #: src/Admin/Pages/WithdrawalsPage.php:908
 #: src/API/EarningsController.php:755
 #: src/Models/Message.php:176
@@ -2169,8 +2169,8 @@ msgstr ""
 
 #: src/Admin/Admin.php:3841
 #: src/Admin/Metaboxes/BuyerRequestMetabox.php:176
-#: src/Admin/Pages/ServiceModerationPage.php:458
-#: src/Admin/Pages/ServiceModerationPage.php:479
+#: src/Admin/Pages/ServiceModerationPage.php:459
+#: src/Admin/Pages/ServiceModerationPage.php:480
 #: src/Admin/Pages/VendorsPage.php:781
 #: src/Admin/Pages/VendorsPage.php:803
 #: src/Admin/Pages/WithdrawalsPage.php:590
@@ -2417,9 +2417,9 @@ msgstr ""
 #: src/Admin/Metaboxes/ServiceMetabox.php:357
 #: src/Admin/Metaboxes/ServiceMetabox.php:648
 #: src/Admin/Metaboxes/ServiceMetabox.php:1854
-#: src/Admin/Pages/ServiceModerationPage.php:460
-#: src/Admin/Pages/ServiceModerationPage.php:481
-#: src/Admin/Pages/ServiceModerationPage.php:584
+#: src/Admin/Pages/ServiceModerationPage.php:461
+#: src/Admin/Pages/ServiceModerationPage.php:482
+#: src/Admin/Pages/ServiceModerationPage.php:591
 #: src/Admin/Pages/VendorsPage.php:1720
 #: src/Frontend/ServiceWizard.php:705
 #: src/Frontend/ServiceWizard.php:1174
@@ -3193,8 +3193,8 @@ msgstr ""
 #: src/Admin/OrderScreen.php:485
 #: src/Admin/Pages/ReviewModerationPage.php:498
 #: src/Admin/Pages/ServiceModerationPage.php:269
-#: src/Admin/Pages/ServiceModerationPage.php:426
-#: src/Admin/Pages/ServiceModerationPage.php:608
+#: src/Admin/Pages/ServiceModerationPage.php:427
+#: src/Admin/Pages/ServiceModerationPage.php:615
 #: src/Admin/Pages/VendorsPage.php:239
 #: src/Admin/Pages/VendorsPage.php:1077
 #: src/Admin/Pages/VendorsPage.php:1206
@@ -3310,8 +3310,8 @@ msgstr ""
 #: src/Admin/Pages/AuditLogPage.php:266
 #: src/Admin/Pages/WithdrawalsPage.php:524
 #: src/Admin/Pages/WithdrawalsPage.php:724
-#: src/Admin/Tables/DisputesListTable.php:337
-#: src/Admin/Tables/OrdersListTable.php:652
+#: src/Admin/Tables/DisputesListTable.php:339
+#: src/Admin/Tables/OrdersListTable.php:655
 #: templates/partials/notifications-list.php:154
 msgid "Filter"
 msgstr ""
@@ -3641,7 +3641,7 @@ msgstr ""
 #: src/Admin/Pages/ReviewModerationPage.php:291
 #: src/Admin/Pages/ServiceModerationPage.php:372
 #: src/Admin/Pages/ServiceModerationPage.php:401
-#: src/Admin/Pages/ServiceModerationPage.php:938
+#: src/Admin/Pages/ServiceModerationPage.php:945
 #: src/Admin/Pages/VendorsPage.php:697
 #: src/Admin/Pages/WithdrawalsPage.php:462
 #: src/Admin/Pages/WithdrawalsPage.php:488
@@ -3755,8 +3755,8 @@ msgstr ""
 
 #: src/Admin/Pages/ManualOrderPage.php:530
 #: src/Admin/Pages/ManualOrderPage.php:899
-#: src/Admin/Pages/ServiceModerationPage.php:668
-#: src/Admin/Pages/ServiceModerationPage.php:696
+#: src/Admin/Pages/ServiceModerationPage.php:675
+#: src/Admin/Pages/ServiceModerationPage.php:703
 #: src/Checkout/CheckoutIntentService.php:497
 #: src/Frontend/AjaxHandlers.php:2194
 #: src/Integrations/Gateways/OfflineGateway.php:789
@@ -3912,8 +3912,8 @@ msgstr ""
 #: src/Admin/Pages/ReportsPage.php:329
 #: src/Admin/Pages/ReportsPage.php:368
 #: src/Admin/Pages/ReviewModerationPage.php:363
-#: src/Admin/Pages/ServiceModerationPage.php:463
-#: src/Admin/Pages/ServiceModerationPage.php:484
+#: src/Admin/Pages/ServiceModerationPage.php:464
+#: src/Admin/Pages/ServiceModerationPage.php:485
 #: src/Admin/Pages/VendorsPage.php:1723
 #: src/Admin/Pages/VendorsPage.php:2427
 #: src/Admin/Pages/WithdrawalsPage.php:595
@@ -4010,8 +4010,8 @@ msgstr ""
 #: src/Admin/Pages/ReviewModerationPage.php:292
 #: src/Admin/Pages/ServiceModerationPage.php:376
 #: src/Admin/Pages/ServiceModerationPage.php:408
-#: src/Admin/Pages/ServiceModerationPage.php:939
-#: src/Admin/Pages/ServiceModerationPage.php:1127
+#: src/Admin/Pages/ServiceModerationPage.php:946
+#: src/Admin/Pages/ServiceModerationPage.php:1134
 #: src/Admin/Pages/WithdrawalsPage.php:489
 #: src/Admin/ServiceListScreen.php:335
 #: src/Models/ExtensionRequest.php:283
@@ -4029,8 +4029,8 @@ msgstr ""
 #: src/Admin/Pages/ReviewModerationPage.php:293
 #: src/Admin/Pages/ServiceModerationPage.php:380
 #: src/Admin/Pages/ServiceModerationPage.php:415
-#: src/Admin/Pages/ServiceModerationPage.php:940
-#: src/Admin/Pages/ServiceModerationPage.php:1128
+#: src/Admin/Pages/ServiceModerationPage.php:947
+#: src/Admin/Pages/ServiceModerationPage.php:1135
 #: src/Admin/Pages/WithdrawalsPage.php:477
 #: src/Admin/Pages/WithdrawalsPage.php:491
 #: src/Admin/ServiceListScreen.php:336
@@ -4096,9 +4096,9 @@ msgstr ""
 
 #: src/Admin/Pages/ReviewModerationPage.php:361
 #: src/Admin/Pages/ReviewModerationPage.php:481
-#: src/Admin/Pages/ServiceModerationPage.php:461
-#: src/Admin/Pages/ServiceModerationPage.php:482
-#: src/Admin/Pages/ServiceModerationPage.php:587
+#: src/Admin/Pages/ServiceModerationPage.php:462
+#: src/Admin/Pages/ServiceModerationPage.php:483
+#: src/Admin/Pages/ServiceModerationPage.php:594
 #: src/Privacy/PersonalData.php:423
 msgid "Submitted"
 msgstr ""
@@ -4124,8 +4124,8 @@ msgstr ""
 
 #: src/Admin/Pages/ReviewModerationPage.php:491
 #: src/Admin/Pages/ServiceModerationPage.php:264
-#: src/Admin/Pages/ServiceModerationPage.php:425
-#: src/Admin/Pages/ServiceModerationPage.php:603
+#: src/Admin/Pages/ServiceModerationPage.php:426
+#: src/Admin/Pages/ServiceModerationPage.php:610
 #: src/Admin/Pages/VendorsPage.php:233
 #: src/Admin/Pages/VendorsPage.php:1072
 #: src/Admin/Pages/WithdrawalsPage.php:196
@@ -4153,7 +4153,7 @@ msgid "Review rejected"
 msgstr ""
 
 #: src/Admin/Pages/ServiceModerationPage.php:132
-#: src/Admin/Pages/ServiceModerationPage.php:916
+#: src/Admin/Pages/ServiceModerationPage.php:923
 msgid "Moderation"
 msgstr ""
 
@@ -4213,7 +4213,7 @@ msgid "Service approved!"
 msgstr ""
 
 #: src/Admin/Pages/ServiceModerationPage.php:274
-#: src/Admin/Pages/ServiceModerationPage.php:705
+#: src/Admin/Pages/ServiceModerationPage.php:712
 #: src/functions/notifications.php:673
 #: src/functions/notifications.php:674
 #: src/Services/AuditLogService.php:84
@@ -4238,54 +4238,60 @@ msgstr ""
 msgid "Total services"
 msgstr ""
 
-#: src/Admin/Pages/ServiceModerationPage.php:424
+#: src/Admin/Pages/ServiceModerationPage.php:423
+#: src/Admin/Pages/VendorsPage.php:753
+#: src/Admin/Pages/WithdrawalsPage.php:571
+msgid "Select bulk action"
+msgstr ""
+
+#: src/Admin/Pages/ServiceModerationPage.php:425
 #: src/Admin/Pages/VendorsPage.php:755
 #: src/Admin/Pages/WithdrawalsPage.php:573
 msgid "Bulk actions"
 msgstr ""
 
-#: src/Admin/Pages/ServiceModerationPage.php:429
+#: src/Admin/Pages/ServiceModerationPage.php:430
 #: src/Admin/Pages/VendorsPage.php:760
 #: src/Admin/Pages/WithdrawalsPage.php:578
 #: templates/dashboard/sections/sales.php:198
 msgid "Apply"
 msgstr ""
 
-#: src/Admin/Pages/ServiceModerationPage.php:441
+#: src/Admin/Pages/ServiceModerationPage.php:442
 msgid "No services awaiting moderation"
 msgstr ""
 
-#: src/Admin/Pages/ServiceModerationPage.php:442
+#: src/Admin/Pages/ServiceModerationPage.php:443
 msgid "Services vendors submit wait here for your review before they go live."
 msgstr ""
 
-#: src/Admin/Pages/ServiceModerationPage.php:444
+#: src/Admin/Pages/ServiceModerationPage.php:445
 msgid "View all services"
 msgstr ""
 
-#: src/Admin/Pages/ServiceModerationPage.php:445
+#: src/Admin/Pages/ServiceModerationPage.php:446
 #: src/Admin/Pages/VendorsPage.php:745
 #: src/Admin/Pages/WithdrawalsPage.php:563
 #: src/Admin/ProTeaser.php:209
-#: src/Admin/Tables/DisputesListTable.php:576
-#: src/Admin/Tables/OrdersListTable.php:882
+#: src/Admin/Tables/DisputesListTable.php:578
+#: src/Admin/Tables/OrdersListTable.php:885
 msgid "Learn more"
 msgstr ""
 
-#: src/Admin/Pages/ServiceModerationPage.php:453
-#: src/Admin/Pages/ServiceModerationPage.php:474
+#: src/Admin/Pages/ServiceModerationPage.php:454
+#: src/Admin/Pages/ServiceModerationPage.php:475
 msgid "Select all"
 msgstr ""
 
-#: src/Admin/Pages/ServiceModerationPage.php:456
-#: src/Admin/Pages/ServiceModerationPage.php:477
+#: src/Admin/Pages/ServiceModerationPage.php:457
+#: src/Admin/Pages/ServiceModerationPage.php:478
 #: src/Admin/ServiceListScreen.php:229
 msgid "Image"
 msgstr ""
 
-#: src/Admin/Pages/ServiceModerationPage.php:459
-#: src/Admin/Pages/ServiceModerationPage.php:480
-#: src/Admin/Pages/ServiceModerationPage.php:574
+#: src/Admin/Pages/ServiceModerationPage.php:460
+#: src/Admin/Pages/ServiceModerationPage.php:481
+#: src/Admin/Pages/ServiceModerationPage.php:581
 #: src/Blocks/BlocksManager.php:148
 #: src/Frontend/BuyerRequestArchiveView.php:409
 #: src/Frontend/ServiceArchiveView.php:370
@@ -4297,7 +4303,13 @@ msgstr ""
 msgid "Category"
 msgstr ""
 
-#: src/Admin/Pages/ServiceModerationPage.php:554
+#. translators: %s: service title
+#: src/Admin/Pages/ServiceModerationPage.php:539
+#, php-format
+msgid "Select %s"
+msgstr ""
+
+#: src/Admin/Pages/ServiceModerationPage.php:561
 #: src/Admin/Pages/VendorsPage.php:1760
 #: templates/dashboard/sections/portfolio.php:134
 #: templates/dashboard/sections/requests.php:182
@@ -4307,13 +4319,13 @@ msgstr ""
 msgid "Edit"
 msgstr ""
 
-#: src/Admin/Pages/ServiceModerationPage.php:560
+#: src/Admin/Pages/ServiceModerationPage.php:567
 #: src/Admin/Pages/VendorsPage.php:1031
 #: src/Admin/Pages/VendorsPage.php:1763
 #: src/Admin/Settings.php:4385
 #: src/Admin/Settings.php:4390
-#: src/Admin/Tables/DisputesListTable.php:129
-#: src/Admin/Tables/OrdersListTable.php:126
+#: src/Admin/Tables/DisputesListTable.php:131
+#: src/Admin/Tables/OrdersListTable.php:128
 #: src/Frontend/Shortcodes.php:851
 #: templates/dashboard/partials/order-row.php:215
 #: templates/dashboard/sections/disputes.php:421
@@ -4322,7 +4334,7 @@ msgstr ""
 msgid "View"
 msgstr ""
 
-#: src/Admin/Pages/ServiceModerationPage.php:677
+#: src/Admin/Pages/ServiceModerationPage.php:684
 #: src/functions/notifications.php:433
 #: src/functions/notifications.php:671
 #: src/functions/notifications.php:672
@@ -4330,27 +4342,27 @@ msgstr ""
 msgid "Service approved"
 msgstr ""
 
-#: src/Admin/Pages/ServiceModerationPage.php:725
+#: src/Admin/Pages/ServiceModerationPage.php:732
 msgid "No services selected."
 msgstr ""
 
 #. translators: 1: number of services processed, 2: the services that were not, with why.
-#: src/Admin/Pages/ServiceModerationPage.php:754
+#: src/Admin/Pages/ServiceModerationPage.php:761
 #, php-format
 msgid "%1$d services processed. Not processed: %2$s"
 msgstr ""
 
 #. translators: %d: number of services processed
-#: src/Admin/Pages/ServiceModerationPage.php:765
+#: src/Admin/Pages/ServiceModerationPage.php:772
 #, php-format
 msgid "%d services processed."
 msgstr ""
 
-#: src/Admin/Pages/ServiceModerationPage.php:1108
+#: src/Admin/Pages/ServiceModerationPage.php:1115
 msgid "Moderation status"
 msgstr ""
 
-#: src/Admin/Pages/ServiceModerationPage.php:1126
+#: src/Admin/Pages/ServiceModerationPage.php:1133
 #: src/Admin/ServiceListScreen.php:334
 #: src/Frontend/UnifiedDashboard.php:248
 #: src/functions/templates.php:65
@@ -4361,19 +4373,19 @@ msgstr ""
 msgid "Pending review"
 msgstr ""
 
-#: src/Admin/Pages/ServiceModerationPage.php:1141
+#: src/Admin/Pages/ServiceModerationPage.php:1148
 msgid "Not submitted (draft)"
 msgstr ""
 
-#: src/Admin/Pages/ServiceModerationPage.php:1161
+#: src/Admin/Pages/ServiceModerationPage.php:1168
 msgid "Reason for the vendor (when rejecting)"
 msgstr ""
 
-#: src/Admin/Pages/ServiceModerationPage.php:1166
+#: src/Admin/Pages/ServiceModerationPage.php:1173
 msgid "Note: Service moderation is currently disabled in settings."
 msgstr ""
 
-#: src/Admin/Pages/ServiceModerationPage.php:1168
+#: src/Admin/Pages/ServiceModerationPage.php:1175
 msgid "This decision sets the service status: Approved publishes it, Rejected moves it to draft and tells the vendor, Pending holds it for review."
 msgstr ""
 
@@ -5183,7 +5195,7 @@ msgstr ""
 #: src/Admin/Pages/VendorsPage.php:725
 #: src/Admin/Pages/WithdrawalsPage.php:522
 #: src/Admin/Pages/WithdrawalsPage.php:722
-#: src/Admin/Tables/OrdersListTable.php:634
+#: src/Admin/Tables/OrdersListTable.php:637
 #: src/Frontend/Shortcodes.php:425
 msgid "Search vendors"
 msgstr ""
@@ -5203,11 +5215,6 @@ msgstr ""
 
 #: src/Admin/Pages/VendorsPage.php:744
 msgid "Open vendor registration"
-msgstr ""
-
-#: src/Admin/Pages/VendorsPage.php:753
-#: src/Admin/Pages/WithdrawalsPage.php:571
-msgid "Select bulk action"
 msgstr ""
 
 #: src/Admin/Pages/VendorsPage.php:756
@@ -5584,7 +5591,7 @@ msgstr[1] ""
 
 #: src/Admin/Pages/VendorsPage.php:1851
 #: src/Admin/RequestListScreen.php:155
-#: src/Admin/Tables/OrdersListTable.php:616
+#: src/Admin/Tables/OrdersListTable.php:619
 msgid "All statuses"
 msgstr ""
 
@@ -7345,7 +7352,7 @@ msgstr ""
 
 #: src/Admin/Settings.php:2411
 #: src/Integrations/Gateways/OfflineGateway.php:1313
-#: src/Integrations/Stripe/StripeGateway.php:1815
+#: src/Integrations/Stripe/StripeGateway.php:1816
 msgid "Payment methods"
 msgstr ""
 
@@ -8274,70 +8281,76 @@ msgstr ""
 msgid "Open for"
 msgstr ""
 
+#. translators: %d: dispute number
+#: src/Admin/Tables/DisputesListTable.php:107
+#, php-format
+msgid "Select dispute #%d"
+msgstr ""
+
 #. translators: %s: order number link.
 #. translators: %s: order number
-#: src/Admin/Tables/DisputesListTable.php:147
+#: src/Admin/Tables/DisputesListTable.php:149
 #: src/Integrations/Standalone/StandaloneCheckoutProvider.php:570
 #: src/Services/ConversationService.php:87
 #, php-format
 msgid "Order %s"
 msgstr ""
 
-#: src/Admin/Tables/DisputesListTable.php:161
+#: src/Admin/Tables/DisputesListTable.php:163
 msgid "Deleted"
 msgstr ""
 
-#: src/Admin/Tables/DisputesListTable.php:197
+#: src/Admin/Tables/DisputesListTable.php:199
 msgid "opened it"
 msgstr ""
 
-#: src/Admin/Tables/DisputesListTable.php:270
+#: src/Admin/Tables/DisputesListTable.php:272
 msgid "Waiting on you"
 msgstr ""
 
-#: src/Admin/Tables/DisputesListTable.php:276
+#: src/Admin/Tables/DisputesListTable.php:278
 msgid "Waiting on the vendor"
 msgstr ""
 
-#: src/Admin/Tables/DisputesListTable.php:280
+#: src/Admin/Tables/DisputesListTable.php:282
 msgid "Waiting on the buyer"
 msgstr ""
 
-#: src/Admin/Tables/DisputesListTable.php:284
+#: src/Admin/Tables/DisputesListTable.php:286
 msgid "Waiting on both parties"
 msgstr ""
 
 #. translators: %s: date the dispute was opened.
-#: src/Admin/Tables/DisputesListTable.php:302
+#: src/Admin/Tables/DisputesListTable.php:304
 #, php-format
 msgid "Opened %s"
 msgstr ""
 
 #. translators: %s: number of days.
-#: src/Admin/Tables/DisputesListTable.php:304
+#: src/Admin/Tables/DisputesListTable.php:306
 #, php-format
 msgid "%s day"
 msgid_plural "%s days"
 msgstr[0] ""
 msgstr[1] ""
 
-#: src/Admin/Tables/DisputesListTable.php:330
+#: src/Admin/Tables/DisputesListTable.php:332
 msgid "Filter by reason"
 msgstr ""
 
-#: src/Admin/Tables/DisputesListTable.php:332
+#: src/Admin/Tables/DisputesListTable.php:334
 msgid "All reasons"
 msgstr ""
 
-#: src/Admin/Tables/DisputesListTable.php:410
+#: src/Admin/Tables/DisputesListTable.php:412
 msgid "Mark pending review"
 msgstr ""
 
-#: src/Admin/Tables/DisputesListTable.php:411
+#: src/Admin/Tables/DisputesListTable.php:413
 msgid "Escalate"
 msgstr ""
 
-#: src/Admin/Tables/DisputesListTable.php:412
+#: src/Admin/Tables/DisputesListTable.php:414
 #: src/Frontend/Frontend.php:346
 #: src/Frontend/SingleServiceView.php:148
 #: src/Frontend/SingleServiceView.php:859
@@ -8360,119 +8373,129 @@ msgstr ""
 msgid "Close"
 msgstr ""
 
-#: src/Admin/Tables/DisputesListTable.php:561
+#: src/Admin/Tables/DisputesListTable.php:563
 msgid "No disputes match these filters."
 msgstr ""
 
-#: src/Admin/Tables/DisputesListTable.php:563
+#: src/Admin/Tables/DisputesListTable.php:565
 msgid "Show all disputes"
 msgstr ""
 
-#: src/Admin/Tables/DisputesListTable.php:572
+#: src/Admin/Tables/DisputesListTable.php:574
 msgid "No disputes"
 msgstr ""
 
-#: src/Admin/Tables/DisputesListTable.php:573
+#: src/Admin/Tables/DisputesListTable.php:575
 msgid "If a buyer and vendor can't resolve an issue, a dispute opens here for admin mediation."
 msgstr ""
 
-#: src/Admin/Tables/DisputesListTable.php:575
+#: src/Admin/Tables/DisputesListTable.php:577
 msgid "Dispute settings"
 msgstr ""
 
+#. translators: %s: order number
+#: src/Admin/Tables/OrdersListTable.php:104
+#, php-format
+msgid "Select order #%s"
+msgstr ""
+
 #. translators: %d: parent order ID
-#: src/Admin/Tables/OrdersListTable.php:154
+#: src/Admin/Tables/OrdersListTable.php:156
 #, php-format
 msgid "View parent #%d"
 msgstr ""
 
-#: src/Admin/Tables/OrdersListTable.php:167
+#: src/Admin/Tables/OrdersListTable.php:169
 msgid "Email buyer"
 msgstr ""
 
 #. translators: %s: amount paid so far on a project with phases
-#: src/Admin/Tables/OrdersListTable.php:279
+#: src/Admin/Tables/OrdersListTable.php:281
 #, php-format
 msgid "%s paid so far"
 msgstr ""
 
 #. translators: %s: due date.
-#: src/Admin/Tables/OrdersListTable.php:319
+#: src/Admin/Tables/OrdersListTable.php:321
 #, php-format
 msgid "Was due %s"
 msgstr ""
 
 #. translators: %s: due date.
 #. translators: %s: delivery due date
-#: src/Admin/Tables/OrdersListTable.php:319
+#: src/Admin/Tables/OrdersListTable.php:321
 #: templates/dashboard/partials/order-row.php:187
 #, php-format
 msgid "Due %s"
 msgstr ""
 
-#: src/Admin/Tables/OrdersListTable.php:394
+#: src/Admin/Tables/OrdersListTable.php:396
 msgid "Show orders"
 msgstr ""
 
-#: src/Admin/Tables/OrdersListTable.php:545
+#: src/Admin/Tables/OrdersListTable.php:547
 msgid "Mark as completed"
 msgstr ""
 
-#: src/Admin/Tables/OrdersListTable.php:546
+#: src/Admin/Tables/OrdersListTable.php:548
 msgid "Mark as cancelled"
 msgstr ""
 
-#: src/Admin/Tables/OrdersListTable.php:576
+#: src/Admin/Tables/OrdersListTable.php:577
+msgid "Filter by date"
+msgstr ""
+
+#: src/Admin/Tables/OrdersListTable.php:579
 msgid "All dates"
 msgstr ""
 
-#: src/Admin/Tables/OrdersListTable.php:597
+#: src/Admin/Tables/OrdersListTable.php:600
 msgid "Filter by sub-order type"
 msgstr ""
 
-#: src/Admin/Tables/OrdersListTable.php:599
+#: src/Admin/Tables/OrdersListTable.php:602
 #: src/Integrations/Standalone/StandaloneAccountProvider.php:42
 #: src/Integrations/Standalone/StandaloneAccountProvider.php:198
 msgid "Service orders"
 msgstr ""
 
-#: src/Admin/Tables/OrdersListTable.php:600
+#: src/Admin/Tables/OrdersListTable.php:603
 msgid "All order types"
 msgstr ""
 
-#: src/Admin/Tables/OrdersListTable.php:614
+#: src/Admin/Tables/OrdersListTable.php:617
 #: src/API/EarningsController.php:197
 msgid "Filter by status"
 msgstr ""
 
-#: src/Admin/Tables/OrdersListTable.php:633
+#: src/Admin/Tables/OrdersListTable.php:636
 #: src/Frontend/Shortcodes.php:437
 msgid "All vendors"
 msgstr ""
 
-#: src/Admin/Tables/OrdersListTable.php:644
+#: src/Admin/Tables/OrdersListTable.php:647
 msgid "All buyers"
 msgstr ""
 
-#: src/Admin/Tables/OrdersListTable.php:645
+#: src/Admin/Tables/OrdersListTable.php:648
 msgid "Search buyers"
 msgstr ""
 
-#: src/Admin/Tables/OrdersListTable.php:858
+#: src/Admin/Tables/OrdersListTable.php:861
 msgid "No orders match these filters."
 msgstr ""
 
-#: src/Admin/Tables/OrdersListTable.php:860
+#: src/Admin/Tables/OrdersListTable.php:863
 #: templates/dashboard/sections/orders.php:191
 #: templates/dashboard/sections/sales.php:254
 msgid "Show all orders"
 msgstr ""
 
-#: src/Admin/Tables/OrdersListTable.php:879
+#: src/Admin/Tables/OrdersListTable.php:882
 msgid "When buyers purchase services, their orders appear here with full lifecycle tracking."
 msgstr ""
 
-#: src/Admin/Tables/OrdersListTable.php:881
+#: src/Admin/Tables/OrdersListTable.php:884
 #: templates/myaccount/vendor-dashboard.php:47
 msgid "Manage services"
 msgstr ""
@@ -17057,7 +17080,7 @@ msgid "Vendor intro video"
 msgstr ""
 
 #: src/functions/templates.php:829
-#: src/Integrations/Stripe/StripeGateway.php:1796
+#: src/Integrations/Stripe/StripeGateway.php:1797
 msgid "Read"
 msgstr ""
 
@@ -17695,7 +17718,7 @@ msgid "Scope"
 msgstr ""
 
 #: src/Integrations/PayPal/PayPalGateway.php:1261
-#: src/Integrations/Stripe/StripeGateway.php:1798
+#: src/Integrations/Stripe/StripeGateway.php:1799
 msgid "Used for"
 msgstr ""
 
@@ -18005,7 +18028,7 @@ msgid "Go to your cart to remove it"
 msgstr ""
 
 #: src/Integrations/Stripe/StripeGateway.php:90
-#: src/Integrations/Stripe/StripeGateway.php:2188
+#: src/Integrations/Stripe/StripeGateway.php:2190
 msgid "Stripe"
 msgstr ""
 
@@ -18014,7 +18037,7 @@ msgid "Pay securely using your credit or debit card via Stripe."
 msgstr ""
 
 #: src/Integrations/Stripe/StripeGateway.php:327
-#: src/Integrations/Stripe/StripeGateway.php:2072
+#: src/Integrations/Stripe/StripeGateway.php:2074
 msgid "Failed to create payment intent."
 msgstr ""
 
@@ -18211,67 +18234,67 @@ msgstr ""
 msgid "If you use a restricted API key instead of a standard (unrestricted) key, enable these Core resource permissions in your Stripe Dashboard:"
 msgstr ""
 
-#: src/Integrations/Stripe/StripeGateway.php:1795
+#: src/Integrations/Stripe/StripeGateway.php:1796
 msgid "Resource"
 msgstr ""
 
-#: src/Integrations/Stripe/StripeGateway.php:1797
+#: src/Integrations/Stripe/StripeGateway.php:1798
 msgid "Write"
 msgstr ""
 
-#: src/Integrations/Stripe/StripeGateway.php:1803
+#: src/Integrations/Stripe/StripeGateway.php:1804
 msgid "Payment Intents"
 msgstr ""
 
-#: src/Integrations/Stripe/StripeGateway.php:1806
+#: src/Integrations/Stripe/StripeGateway.php:1807
 msgid "Create and retrieve payment intents"
 msgstr ""
 
-#: src/Integrations/Stripe/StripeGateway.php:1809
+#: src/Integrations/Stripe/StripeGateway.php:1810
 msgid "Charges and refunds"
 msgstr ""
 
-#: src/Integrations/Stripe/StripeGateway.php:1812
+#: src/Integrations/Stripe/StripeGateway.php:1813
 msgid "Process charge webhooks and create refunds"
 msgstr ""
 
-#: src/Integrations/Stripe/StripeGateway.php:1818
+#: src/Integrations/Stripe/StripeGateway.php:1819
 msgid "Required by automatic payment methods"
 msgstr ""
 
-#: src/Integrations/Stripe/StripeGateway.php:1823
+#: src/Integrations/Stripe/StripeGateway.php:1825
 msgid "Standard (unrestricted) API keys include all permissions by default. Webhook signature verification uses the Signing Secret — no additional API key permission is needed."
 msgstr ""
 
-#: src/Integrations/Stripe/StripeGateway.php:1826
+#: src/Integrations/Stripe/StripeGateway.php:1828
 msgid "Stripe documentation: Restricted keys &rarr;"
 msgstr ""
 
 #. translators: 1: HTTP status code, 2: HTTP status message.
-#: src/Integrations/Stripe/StripeGateway.php:1995
+#: src/Integrations/Stripe/StripeGateway.php:1997
 #, php-format
 msgid "Stripe API request failed (HTTP %1$d: %2$s)."
 msgstr ""
 
-#: src/Integrations/Stripe/StripeGateway.php:1997
+#: src/Integrations/Stripe/StripeGateway.php:1999
 #: src/Services/OrderWorkflowManager.php:1851
 msgid "Unknown error"
 msgstr ""
 
-#: src/Integrations/Stripe/StripeGateway.php:2006
+#: src/Integrations/Stripe/StripeGateway.php:2008
 msgid "Stripe returned an empty or invalid response."
 msgstr ""
 
-#: src/Integrations/Stripe/StripeGateway.php:2121
-#: src/Integrations/Stripe/StripeGateway.php:2170
+#: src/Integrations/Stripe/StripeGateway.php:2123
+#: src/Integrations/Stripe/StripeGateway.php:2172
 msgid "Payment confirmation failed."
 msgstr ""
 
-#: src/Integrations/Stripe/StripeGateway.php:2131
+#: src/Integrations/Stripe/StripeGateway.php:2133
 msgid "This payment was not made for this order."
 msgstr ""
 
-#: src/Integrations/Stripe/StripeGateway.php:2189
+#: src/Integrations/Stripe/StripeGateway.php:2191
 msgid "Accept credit card payments via Stripe."
 msgstr ""
 

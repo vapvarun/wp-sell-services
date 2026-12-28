@@ -1789,7 +1789,8 @@ class StripeGateway extends AbstractPaymentGateway {
 			<p style="margin-left: 20px; margin-bottom: 5px;">
 				<?php esc_html_e( 'If you use a restricted API key instead of a standard (unrestricted) key, enable these Core resource permissions in your Stripe Dashboard:', 'wp-sell-services' ); ?>
 			</p>
-			<table style="margin: 5px 0 0 20px; border-collapse: collapse; width: auto;">
+			<div style="margin: 5px 0 0 20px; overflow-x: auto;">
+			<table style="border-collapse: collapse; width: auto;">
 				<thead>
 					<tr>
 						<th style="text-align: left; padding: 6px 12px; border: 1px solid #ddd; background: #f6f7f7;"><?php esc_html_e( 'Resource', 'wp-sell-services' ); ?></th>
@@ -1819,6 +1820,7 @@ class StripeGateway extends AbstractPaymentGateway {
 					</tr>
 				</tbody>
 			</table>
+			</div>
 			<p style="margin: 10px 0 0 20px; color: #646970;">
 				<?php esc_html_e( 'Standard (unrestricted) API keys include all permissions by default. Webhook signature verification uses the Signing Secret — no additional API key permission is needed.', 'wp-sell-services' ); ?>
 			</p>

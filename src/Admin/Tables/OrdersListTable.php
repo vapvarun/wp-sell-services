@@ -98,8 +98,10 @@ class OrdersListTable extends \WP_List_Table {
 	 */
 	public function column_cb( $item ): string {
 		return sprintf(
-			'<input type="checkbox" name="order_ids[]" value="%d" />',
-			$item->id
+			'<label class="screen-reader-text" for="cb-select-%1$d">%2$s</label><input type="checkbox" id="cb-select-%1$d" name="order_ids[]" value="%1$d" />',
+			$item->id,
+			/* translators: %s: order number */
+			esc_html( sprintf( __( 'Select order #%s', 'wp-sell-services' ), $item->order_number ) )
 		);
 	}
 
@@ -572,7 +574,8 @@ class OrdersListTable extends \WP_List_Table {
 				// phpcs:ignore WordPress.Security.NonceVerification.Recommended
 				$selected_month = isset( $_GET['m'] ) ? sanitize_text_field( wp_unslash( $_GET['m'] ) ) : '';
 				?>
-				<select name="m">
+				<label class="screen-reader-text" for="filter-by-date"><?php esc_html_e( 'Filter by date', 'wp-sell-services' ); ?></label>
+				<select name="m" id="filter-by-date">
 					<option value=""><?php esc_html_e( 'All dates', 'wp-sell-services' ); ?></option>
 					<?php foreach ( $months as $month ) : ?>
 						<option value="<?php echo esc_attr( $month->month ); ?>" <?php selected( $selected_month, $month->month ); ?>>

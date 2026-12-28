@@ -294,6 +294,8 @@ Three auto-calculated levels plus one admin-granted: New Vendor (default), Risin
 * Fix      - Services list on a phone: the filter drawer opens above the dark layer, so filters can be used.
 * Fix      - Buyer requests: "Posted ... ago" is right on sites that do not use UTC.
 * Fix      - Orders from a buyer request: the reminder and the vendor's mail speak of confirming the brief, once.
+* Fix      - Admin lists of orders, disputes and services to approve: every check box and filter has a label for screen readers.
+* Fix      - Settings on a phone: the Stripe permissions table scrolls inside its box, not the whole card.
 * Fix      - Vendor screen: a changed vacation message is saved, and the Earnings tab says that its totals include open orders.
 * Fix      - Dashboard tour: every step matches the seller's screens and shows its icon.
 * Fix      - Dark mode: white text on green, such as "Published" on My services, is readable.

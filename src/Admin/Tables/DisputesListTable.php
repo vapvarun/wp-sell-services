@@ -101,8 +101,10 @@ class DisputesListTable extends \WP_List_Table {
 	 */
 	public function column_cb( $item ): string {
 		return sprintf(
-			'<input type="checkbox" name="dispute_ids[]" value="%d" />',
-			$item->id
+			'<label class="screen-reader-text" for="cb-select-%1$d">%2$s</label><input type="checkbox" id="cb-select-%1$d" name="dispute_ids[]" value="%1$d" />',
+			$item->id,
+			/* translators: %d: dispute number */
+			esc_html( sprintf( __( 'Select dispute #%d', 'wp-sell-services' ), $item->id ) )
 		);
 	}
 
