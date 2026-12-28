@@ -63,7 +63,7 @@
 			$(document).on('click', '.wpss-delete-service', this.handleDeleteService.bind(this));
 			$(document).on('click', '[data-wpss-rest-action]', this.handleRestAction.bind(this));
 			$(document).on('change', '#withdrawal_method', this.handlePayoutMethod.bind(this));
-			$(document).on('submit', '#wpss-withdrawal-form', this.handleWithdrawalSubmit.bind(this));
+			$(document).on('submit', '#wpss-withdrawal-form, #wpss-payout-form', this.handleWithdrawalSubmit.bind(this));
 
 			// Avatar upload
 			$(document).on('click', '#wpss-avatar-upload-btn', this.handleAvatarUpload.bind(this));
@@ -717,8 +717,10 @@
 		},
 
 		/**
-		 * Request a withdrawal (POST /withdrawals). The details sent become
-		 * the vendor's payout profile; the server checks they are complete.
+		 * Request a withdrawal (POST /withdrawals), or save only the payout
+		 * details (PUT /withdrawals/profile) while there is nothing to request.
+		 * The details sent become the vendor's payout profile; the server checks
+		 * they are complete.
 		 *
 		 * @param {Event} e Submit event.
 		 */
@@ -726,12 +728,13 @@
 			e.preventDefault();
 
 			var $form = $(e.currentTarget);
-			var $button = $form.find('#wpss-withdrawal-submit');
-			var $message = $form.find('#wpss-withdrawal-message');
+			var saveOnly = 'wpss-payout-form' === $form.attr('id');
+			var $button = $form.find('[type="submit"]');
+			var $message = $form.find('#wpss-withdrawal-message, [data-payout-message]');
 			var method = $form.find('#withdrawal_method').val();
 			var amount = parseFloat($form.find('#withdrawal_amount').val());
 			var details = {};
-			var missing = !amount || !method;
+			var missing = (!saveOnly && !amount) || !method;
 
 			$form.find('.wpss-payout-fields[data-payout-method="' + method + '"] [data-detail]').each(function () {
 				var value = $.trim($(this).val());
@@ -746,21 +749,27 @@
 			};
 
 			if (missing) {
-				show(wpssUnifiedDashboard.i18n.withdrawalFillRequired, 'error');
+				show(saveOnly ? wpssUnifiedDashboard.i18n.payoutFillRequired : wpssUnifiedDashboard.i18n.withdrawalFillRequired, 'error');
 				return;
 			}
 
 			$button.prop('disabled', true);
 
 			$.ajax({
-				url: wpssUnifiedDashboard.restUrl + 'withdrawals',
-				method: 'POST',
+				url: wpssUnifiedDashboard.restUrl + (saveOnly ? 'withdrawals/profile' : 'withdrawals'),
+				method: saveOnly ? 'PUT' : 'POST',
 				contentType: 'application/json',
-				data: JSON.stringify({ amount: amount, method: method, details: details }),
+				data: JSON.stringify(saveOnly ? { method: method, details: details } : { amount: amount, method: method, details: details }),
 				beforeSend: function (xhr) {
 					xhr.setRequestHeader('X-WP-Nonce', wpssUnifiedDashboard.restNonce);
 				},
 				success: function () {
+					if (saveOnly) {
+						show(wpssUnifiedDashboard.i18n.payoutSaved, 'success');
+						$('.wpss-dashboard__payout-banner').remove();
+						$button.prop('disabled', false);
+						return;
+					}
 					show(wpssUnifiedDashboard.i18n.withdrawalSubmitted, 'success');
 					// The reload refreshes the history list; the reloaded page shows the confirmation again.
 					try {

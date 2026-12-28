@@ -53,6 +53,7 @@ function wpssServiceWizard(existingData = {}) {
 
 		// Validation errors
 		validationErrors: [],
+		errorFields: ['service_title', 'service_category', 'service_description', 'service_tags', 'wpss-wizard-main-image'],
 
 		// Comparisons live here, not in the markup: a raw '>' in an attribute lets wptexturize treat the
 		// rest of the attribute as text and curl its quotes on some themes (QA 10618363608).
@@ -159,6 +160,7 @@ function wpssServiceWizard(existingData = {}) {
 			// Watch for changes
 			this.$watch('data', () => {
 				this.isDirty = true;
+				this.dropFixedErrors();
 			}, { deep: true });
 
 			// Warn on page leave if dirty
@@ -270,34 +272,31 @@ function wpssServiceWizard(existingData = {}) {
 		},
 
 		/**
-		 * Validate a step.
+		 * What is still missing on a step.
 		 *
 		 * @param {string} step - Step key.
-		 * @return {boolean} Is valid.
+		 * @return {{errors: string[], fieldErrors: Object}} Messages, and the field id each belongs to.
 		 */
-		validateStep(step) {
-			this.validationErrors = [];
-
-			// Field-level error tracking — used by the WpssFormError primitive.
-			// Maps field id to error message so we can render inline AND in the summary.
+		stepErrors(step) {
+			const errors = [];
 			const fieldErrors = {};
 
 				switch (step) {
 					case 'basic':
 						const title = (this.data.title || '').trim();
 						if (!title) {
-							this.validationErrors.push(wpssWizard.strings.validationTitle);
+							errors.push(wpssWizard.strings.validationTitle);
 							fieldErrors['service_title'] = wpssWizard.strings.validationTitle;
 						} else if (title.length < 10) {
-							this.validationErrors.push(wpssWizard.strings.validationTitleMin);
+							errors.push(wpssWizard.strings.validationTitleMin);
 							fieldErrors['service_title'] = wpssWizard.strings.validationTitleMin;
 						}
 						if (!this.data.category) {
-							this.validationErrors.push(wpssWizard.strings.validationCat);
+							errors.push(wpssWizard.strings.validationCat);
 							fieldErrors['service_category'] = wpssWizard.strings.validationCat;
 						}
 					if (!this.data.description || this.data.description.length < 120) {
-						this.validationErrors.push(wpssWizard.strings.validationDesc);
+						errors.push(wpssWizard.strings.validationDesc);
 						fieldErrors['service_description'] = wpssWizard.strings.validationDesc;
 					}
 					// The save paths cut the list to max_tags, so without this the
@@ -309,7 +308,7 @@ function wpssServiceWizard(existingData = {}) {
 						.map((t) => t.trim())
 						.filter((t) => t.length).length;
 					if (maxTags > 0 && tagCount > maxTags) {
-						this.validationErrors.push(wpssWizard.strings.validationTags);
+						errors.push(wpssWizard.strings.validationTags);
 						fieldErrors['service_tags'] = wpssWizard.strings.validationTags;
 					}
 					break;
@@ -317,37 +316,67 @@ function wpssServiceWizard(existingData = {}) {
 				case 'pricing':
 					// Description is not required — vendors describe a tier via the
 					// Features list (bullets sell better than prose).
-					this.validationErrors.push(...this.pricingErrors());
+					errors.push(...this.pricingErrors());
 					break;
 
 				case 'file':
 					if (!this.data.product_file) {
-						this.validationErrors.push(wpssWizard.strings.validationFile);
+						errors.push(wpssWizard.strings.validationFile);
 					}
 					break;
 
 				case 'gallery':
 					if (!this.data.gallery.main) {
-						this.validationErrors.push(wpssWizard.strings.validationImage);
+						errors.push(wpssWizard.strings.validationImage);
 						fieldErrors['wpss-wizard-main-image'] = wpssWizard.strings.validationImage;
 					}
 					break;
 
 				case 'requirements':
-					this.validationErrors.push(...this.requirementsErrors());
+					errors.push(...this.requirementsErrors());
 					break;
 
 				case 'extras':
-					this.validationErrors.push(...this.extrasErrors());
+					errors.push(...this.extrasErrors());
 					break;
 			}
+
+			return { errors, fieldErrors };
+		},
+
+		/**
+		 * Take away the messages the vendor has just answered. Never adds one: that waits for Continue.
+		 */
+		dropFixedErrors() {
+			if (!this.validationErrors.length) {
+				return;
+			}
+
+			const { errors, fieldErrors } = this.stepErrors(this.currentStep);
+			this.validationErrors = this.validationErrors.filter((message) => errors.includes(message));
+
+			if (typeof window.WpssFormError !== 'undefined') {
+				this.errorFields.filter((id) => !fieldErrors[id]).forEach((id) => window.WpssFormError.clear(id));
+				window.WpssFormError.summary(document.querySelector('.wpss-wizard__step[data-step="' + this.currentStep + '"]'), this.validationErrors);
+			}
+		},
+
+		/**
+		 * Validate a step.
+		 *
+		 * @param {string} step - Step key.
+		 * @return {boolean} Is valid.
+		 */
+		validateStep(step) {
+			const { errors, fieldErrors } = this.stepErrors(step);
+			this.validationErrors = errors;
 
 			// Apply errors via the wpss-form-error primitive — inline on each field
 			// PLUS a summary at the top of the step body. Falls back gracefully if
 			// the primitive script hasn't loaded yet (older builds, dev cache).
 			if (typeof window.WpssFormError !== 'undefined') {
 				// Clear all known fields first so we don't leave stale errors behind.
-				['service_title', 'service_category', 'service_description', 'service_tags', 'wpss-wizard-main-image'].forEach((id) => {
+				this.errorFields.forEach((id) => {
 					window.WpssFormError.clear(id);
 				});
 
@@ -532,7 +561,6 @@ function wpssServiceWizard(existingData = {}) {
 
 				this.data.product_file = result;
 				this.refreshIcons();
-				this.validationErrors  = this.validationErrors.filter((e) => e !== wpssWizard.strings.validationFile);
 			} catch (error) {
 				this.fileError = error.message || wpssWizard.strings.uploadFailed;
 			} finally {

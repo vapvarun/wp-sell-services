@@ -213,6 +213,12 @@ class Frontend {
 			)
 		);
 
+		$wpss_dispute_days = wpss_post_completion_dispute_days();
+		$wpss_dispute_note = $wpss_dispute_days
+			/* translators: %d: number of days. */
+			? sprintf( _n( 'If something is wrong, you can still open a dispute for %d day.', 'If something is wrong, you can still open a dispute for %d days.', $wpss_dispute_days, 'wp-sell-services' ), $wpss_dispute_days )
+			: '';
+
 		// Primary 'wpssData' object used by frontend.js.
 		$cart_count = is_user_logged_in() ? wpss_get_cart_count( get_current_user_id() ) : 0;
 
@@ -297,7 +303,8 @@ class Frontend {
 					'confirmAcceptOrder'             => __( 'Are you sure you want to accept this order?', 'wp-sell-services' ),
 					'confirmStartOrder'              => __( 'Are you sure you want to start working on this order?', 'wp-sell-services' ),
 					'confirmDeliverOrder'            => __( 'Are you sure you want to mark this order as delivered?', 'wp-sell-services' ),
-					'confirmCompleteOrder'           => __( 'Are you sure you want to mark this order as complete?', 'wp-sell-services' ),
+					'confirmCompleteOrder'           => trim( __( 'Accept this delivery? The seller will be paid, and you can no longer ask for changes.', 'wp-sell-services' ) . ' ' . $wpss_dispute_note ),
+					'acceptDelivery'                 => __( 'Accept delivery', 'wp-sell-services' ),
 					'confirmAcceptCancellation'      => __( 'Are you sure you want to accept this cancellation request? The order will be cancelled.', 'wp-sell-services' ),
 					'confirmRejectCancellation'      => __( 'Are you sure you want to dispute this cancellation? The order will be escalated for admin review.', 'wp-sell-services' ),
 					'promptReject'                   => __( 'Please provide a reason for declining:', 'wp-sell-services' ),

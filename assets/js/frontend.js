@@ -584,7 +584,7 @@
 			} else {
 				WPSS.showConfirm($btn.data('confirm') || WPSS.getActionConfirm(action), function() {
 					WPSS.performOrderAction(orderId, action);
-				});
+				}, { confirmText: 'complete' === action ? wpssData.i18n.acceptDelivery : '' });
 			}
 		});
 

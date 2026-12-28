@@ -223,6 +223,8 @@ class UnifiedDashboard {
 					'processing'             => __( 'Processing...', 'wp-sell-services' ),
 					'confirmDelete'          => __( 'Are you sure you want to delete this service? This action cannot be undone.', 'wp-sell-services' ),
 					'withdrawalFillRequired' => __( 'Enter an amount, choose a payout method and fill in its details.', 'wp-sell-services' ),
+					'payoutFillRequired'     => __( 'Choose a payout method and fill in its details.', 'wp-sell-services' ),
+					'payoutSaved'            => __( 'Payout details saved.', 'wp-sell-services' ),
 					'withdrawalSubmitted'    => __( 'Withdrawal request submitted.', 'wp-sell-services' ),
 					'pause'                  => __( 'Pause', 'wp-sell-services' ),
 					// The same button toggles between these two labels, but only

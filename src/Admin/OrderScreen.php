@@ -138,7 +138,7 @@ class OrderScreen {
 					'refundAmountInvalid'  => __( 'Enter a refund amount above zero and no more than %s, or leave it blank for a full refund.', 'wp-sell-services' ),
 					'refund'               => __( 'Refund', 'wp-sell-services' ),
 					'error'                => __( 'An error occurred. Please try again.', 'wp-sell-services' ),
-					'confirmMarkPaid'      => __( 'Are you sure you want to mark this order as paid?', 'wp-sell-services' ),
+					'confirmMarkPaid'      => __( 'Mark this order as paid? Do this once the money has reached you. The order then goes ahead, and the buyer and the seller each get an email.', 'wp-sell-services' ),
 					'processing'           => __( 'Processing...', 'wp-sell-services' ),
 					'markPaid'             => __( 'Mark as paid', 'wp-sell-services' ),
 					'requestFailed'        => __( 'Request failed. Please try again.', 'wp-sell-services' ),

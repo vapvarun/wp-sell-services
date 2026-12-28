@@ -123,7 +123,55 @@ $payout_banner_state = (string) apply_filters(
 
 // Only prompt when there is no payout method yet -- the banner exists to get one
 // configured, not to report a balance the stat cards already show.
-$show_payout_banner = empty( $payout_method ) && 'none' !== $payout_banner_state;
+$show_payout_banner = empty( $payout_method ) && $methods && 'none' !== $payout_banner_state;
+
+// Two forms ask where the money goes, never both on one page: the withdrawal request, and the
+// payout details below it when there is nothing to request yet.
+$wpss_payout_method_select = static function () use ( $methods, $payout_method ): void {
+	?>
+	<div class="wpss-form-group">
+		<label for="withdrawal_method"><?php esc_html_e( 'Payment method', 'wp-sell-services' ); ?></label>
+		<select name="method" id="withdrawal_method" class="wpss-select" required>
+			<option value=""><?php esc_html_e( 'Select method', 'wp-sell-services' ); ?></option>
+			<?php foreach ( $methods as $key => $label ) : ?>
+				<option value="<?php echo esc_attr( $key ); ?>" <?php selected( $payout_method, $key ); ?>><?php echo esc_html( $label ); ?></option>
+			<?php endforeach; ?>
+		</select>
+	</div>
+	<?php
+};
+$wpss_payout_method_fields = static function () use ( $methods, $payout_method, $payout_profile ): void {
+	// Where the money goes: the payout profile, one field set per
+	// method, prefilled from what the vendor saved. The request saves
+	// any change (Basecamp 10336467884).
+	foreach ( $methods as $wpss_method => $wpss_method_label ) :
+		?>
+		<fieldset class="wpss-payout-fields" data-payout-method="<?php echo esc_attr( $wpss_method ); ?>"<?php echo $payout_method === $wpss_method ? '' : ' hidden'; ?>>
+			<legend class="screen-reader-text">
+				<?php
+				/* translators: %s: payout method */
+				echo esc_html( sprintf( __( '%s details', 'wp-sell-services' ), $wpss_method_label ) );
+				?>
+			</legend>
+			<?php foreach ( EarningsService::get_payout_fields( $wpss_method ) as $wpss_key => $wpss_field ) : ?>
+				<?php $wpss_id = 'payout_' . $wpss_method . '_' . $wpss_key; ?>
+				<div class="wpss-form-group">
+					<label for="<?php echo esc_attr( $wpss_id ); ?>"><?php echo esc_html( $wpss_field['label'] ); ?><?php echo ! empty( $wpss_field['required'] ) ? ' <span class="wpss-required" aria-hidden="true">*</span>' : ''; ?></label>
+					<?php
+					$wpss_value = $payout_method === $wpss_method ? ( $payout_profile['details'][ $wpss_key ] ?? '' ) : '';
+					if ( 'textarea' === $wpss_field['type'] ) :
+						?>
+						<textarea id="<?php echo esc_attr( $wpss_id ); ?>" class="wpss-textarea" rows="3" data-detail="<?php echo esc_attr( $wpss_key ); ?>"<?php echo ! empty( $wpss_field['required'] ) ? ' data-required="1"' : ''; ?>><?php echo esc_textarea( $wpss_value ); ?></textarea>
+					<?php else : ?>
+						<input type="<?php echo esc_attr( $wpss_field['type'] ); ?>" id="<?php echo esc_attr( $wpss_id ); ?>" class="wpss-input" value="<?php echo esc_attr( $wpss_value ); ?>" data-detail="<?php echo esc_attr( $wpss_key ); ?>"<?php echo ! empty( $wpss_field['required'] ) ? ' data-required="1"' : ''; ?>>
+					<?php endif; ?>
+				</div>
+			<?php endforeach; ?>
+		</fieldset>
+	<?php endforeach; ?>
+	<?php
+};
+$wpss_can_request = wpss_amount_to_minor_units( $available_balance ) >= wpss_amount_to_minor_units( (float) $min_withdrawal ) && (float) $earnings['pending_withdrawal'] <= 0;
 ?>
 
 <div class="wpss-section wpss-section--earnings wpss-card">
@@ -156,7 +204,7 @@ $show_payout_banner = empty( $payout_method ) && 'none' !== $payout_banner_state
 					?>
 				</span>
 			</div>
-			<a href="#wpss-withdrawal" class="wpss-btn wpss-btn--primary wpss-payout-banner__btn">
+			<a href="<?php echo $wpss_can_request ? '#wpss-withdrawal' : '#wpss-payout-form'; ?>" class="wpss-btn wpss-btn--primary wpss-payout-banner__btn">
 				<?php esc_html_e( 'Set up payouts', 'wp-sell-services' ); ?>
 			</a>
 		</div>
@@ -305,7 +353,7 @@ $show_payout_banner = empty( $payout_method ) && 'none' !== $payout_banner_state
 		<h3><?php esc_html_e( 'Request withdrawal', 'wp-sell-services' ); ?></h3>
 
 		<?php // One withdrawal at a time: say so up front instead of offering a form the service refuses after submit. ?>
-		<?php if ( wpss_amount_to_minor_units( (float) $earnings['available_balance'] ) >= wpss_amount_to_minor_units( (float) $min_withdrawal ) && (float) $earnings['pending_withdrawal'] <= 0 ) : ?>
+		<?php if ( $wpss_can_request ) : ?>
 			<form id="wpss-withdrawal-form" class="wpss-form">
 				<?php wp_nonce_field( 'wpss_request_withdrawal', 'wpss_withdrawal_nonce' ); ?>
 
@@ -333,46 +381,10 @@ $show_payout_banner = empty( $payout_method ) && 'none' !== $payout_banner_state
 						</span>
 					</div>
 
-					<div class="wpss-form-group">
-						<label for="withdrawal_method"><?php esc_html_e( 'Payment method', 'wp-sell-services' ); ?></label>
-						<select name="method" id="withdrawal_method" class="wpss-select" required>
-							<option value=""><?php esc_html_e( 'Select method', 'wp-sell-services' ); ?></option>
-							<?php foreach ( $methods as $key => $label ) : ?>
-								<option value="<?php echo esc_attr( $key ); ?>" <?php selected( $payout_method, $key ); ?>><?php echo esc_html( $label ); ?></option>
-							<?php endforeach; ?>
-						</select>
-					</div>
+					<?php $wpss_payout_method_select(); ?>
 				</div>
 
-				<?php
-				// Where the money goes: the payout profile, one field set per
-				// method, prefilled from what the vendor saved. The request saves
-				// any change (Basecamp 10336467884).
-				foreach ( $methods as $wpss_method => $wpss_method_label ) :
-					?>
-					<fieldset class="wpss-payout-fields" data-payout-method="<?php echo esc_attr( $wpss_method ); ?>"<?php echo $payout_method === $wpss_method ? '' : ' hidden'; ?>>
-						<legend class="screen-reader-text">
-							<?php
-							/* translators: %s: payout method */
-							echo esc_html( sprintf( __( '%s details', 'wp-sell-services' ), $wpss_method_label ) );
-							?>
-						</legend>
-						<?php foreach ( EarningsService::get_payout_fields( $wpss_method ) as $wpss_key => $wpss_field ) : ?>
-							<?php $wpss_id = 'payout_' . $wpss_method . '_' . $wpss_key; ?>
-							<div class="wpss-form-group">
-								<label for="<?php echo esc_attr( $wpss_id ); ?>"><?php echo esc_html( $wpss_field['label'] ); ?><?php echo ! empty( $wpss_field['required'] ) ? ' <span class="wpss-required" aria-hidden="true">*</span>' : ''; ?></label>
-								<?php
-								$wpss_value = $payout_method === $wpss_method ? ( $payout_profile['details'][ $wpss_key ] ?? '' ) : '';
-								if ( 'textarea' === $wpss_field['type'] ) :
-									?>
-									<textarea id="<?php echo esc_attr( $wpss_id ); ?>" class="wpss-textarea" rows="3" data-detail="<?php echo esc_attr( $wpss_key ); ?>"<?php echo ! empty( $wpss_field['required'] ) ? ' data-required="1"' : ''; ?>><?php echo esc_textarea( $wpss_value ); ?></textarea>
-								<?php else : ?>
-									<input type="<?php echo esc_attr( $wpss_field['type'] ); ?>" id="<?php echo esc_attr( $wpss_id ); ?>" class="wpss-input" value="<?php echo esc_attr( $wpss_value ); ?>" data-detail="<?php echo esc_attr( $wpss_key ); ?>"<?php echo ! empty( $wpss_field['required'] ) ? ' data-required="1"' : ''; ?>>
-								<?php endif; ?>
-							</div>
-						<?php endforeach; ?>
-					</fieldset>
-				<?php endforeach; ?>
+				<?php $wpss_payout_method_fields(); ?>
 
 				<div class="wpss-form-group">
 					<button type="submit" class="wpss-btn wpss-btn--primary" id="wpss-withdrawal-submit">
@@ -433,6 +445,21 @@ $show_payout_banner = empty( $payout_method ) && 'none' !== $payout_banner_state
 					<?php esc_html_e( 'Manage your services', 'wp-sell-services' ); ?>
 				</a>
 			</div>
+		<?php endif; ?>
+
+		<?php if ( ! $wpss_can_request && $methods ) : ?>
+			<form id="wpss-payout-form" class="wpss-form" style="margin-top: 1.5rem;">
+				<h4><?php esc_html_e( 'Where we send your money', 'wp-sell-services' ); ?></h4>
+				<p class="wpss-form-hint"><?php esc_html_e( 'Save this now, and it is filled in when you request a withdrawal.', 'wp-sell-services' ); ?></p>
+				<div class="wpss-form-row" style="margin-top: 1rem;">
+					<?php $wpss_payout_method_select(); ?>
+				</div>
+				<?php $wpss_payout_method_fields(); ?>
+				<div class="wpss-form-group">
+					<button type="submit" class="wpss-btn wpss-btn--primary"><?php esc_html_e( 'Save payout details', 'wp-sell-services' ); ?></button>
+				</div>
+				<div class="wpss-notice" data-payout-message role="status" style="display: none;"></div>
+			</form>
 		<?php endif; ?>
 	</div>
 

@@ -745,10 +745,10 @@
 	align-items: flex-start;
 	gap: 0.75rem;
 	padding: 1rem;
-	background: rgba(59, 130, 246, 0.1);
-	border: 1px solid rgba(59, 130, 246, 0.2);
+	background: var(--wpss-info-light, #eff6ff);
+	border: 1px solid var(--wpss-info-border, #bfdbfe);
 	border-radius: 8px;
-	color: var(--wpss-primary-accent);
+	color: var(--wpss-info-dark, #1e40af);
 }
 
 .wpss-alert--info svg {

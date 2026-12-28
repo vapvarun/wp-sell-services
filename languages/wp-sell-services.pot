@@ -20,7 +20,7 @@ msgstr ""
 #: src/Admin/Pages/SetupWizardPage.php:482
 #: src/Blocks/BlocksManager.php:135
 #: src/Blocks/BlocksManager.php:221
-#: src/Frontend/UnifiedDashboard.php:982
+#: src/Frontend/UnifiedDashboard.php:984
 #: wp-sell-services.php:407
 msgid "WP Sell Services"
 msgstr ""
@@ -855,7 +855,7 @@ msgid "Use image"
 msgstr ""
 
 #: src/Admin/Admin.php:1665
-#: src/Frontend/Frontend.php:278
+#: src/Frontend/Frontend.php:284
 msgid "Are you sure?"
 msgstr ""
 
@@ -899,10 +899,10 @@ msgstr ""
 #: src/Admin/Pages/ServiceModerationPage.php:275
 #: src/Admin/Pages/VendorsPage.php:247
 #: src/Admin/Pages/WithdrawalsPage.php:169
-#: src/Frontend/Frontend.php:262
-#: src/Frontend/Frontend.php:266
+#: src/Frontend/Frontend.php:268
+#: src/Frontend/Frontend.php:272
 #: src/Frontend/ServiceWizard.php:1694
-#: src/Frontend/UnifiedDashboard.php:241
+#: src/Frontend/UnifiedDashboard.php:243
 #: src/Integrations/PayPal/PayPalGateway.php:668
 #: src/Integrations/Standalone/StandaloneCheckoutProvider.php:1518
 #: src/Integrations/Stripe/StripeGateway.php:1055
@@ -1019,7 +1019,7 @@ msgstr ""
 
 #: src/Admin/Admin.php:1860
 #: src/Admin/Admin.php:1861
-#: src/Frontend/UnifiedDashboard.php:1043
+#: src/Frontend/UnifiedDashboard.php:1045
 #: src/functions/urls.php:482
 #: src/Integrations/Standalone/StandaloneAccountProvider.php:193
 msgid "Dashboard"
@@ -1077,8 +1077,8 @@ msgstr ""
 #: src/Admin/Pages/AuditLogPage.php:377
 #: src/Admin/Settings.php:3959
 #: src/Frontend/MenuVisibility.php:89
-#: src/Frontend/UnifiedDashboard.php:651
-#: src/Frontend/UnifiedDashboard.php:1021
+#: src/Frontend/UnifiedDashboard.php:653
+#: src/Frontend/UnifiedDashboard.php:1023
 #: src/functions/notifications.php:84
 msgid "Disputes"
 msgstr ""
@@ -1143,8 +1143,8 @@ msgid "WP Sell Services dashboard"
 msgstr ""
 
 #: src/Admin/Admin.php:2108
-#: src/Frontend/UnifiedDashboard.php:772
-#: src/Frontend/UnifiedDashboard.php:940
+#: src/Frontend/UnifiedDashboard.php:774
+#: src/Frontend/UnifiedDashboard.php:942
 msgid "Replay tour"
 msgstr ""
 
@@ -1218,8 +1218,8 @@ msgstr ""
 #: src/Frontend/BuyerRequestArchiveView.php:203
 #: src/Frontend/MenuVisibility.php:81
 #: src/Frontend/Tour.php:554
-#: src/Frontend/UnifiedDashboard.php:568
-#: src/Frontend/UnifiedDashboard.php:1006
+#: src/Frontend/UnifiedDashboard.php:570
+#: src/Frontend/UnifiedDashboard.php:1008
 #: src/functions/templates.php:426
 msgid "Buyer requests"
 msgstr ""
@@ -1344,8 +1344,8 @@ msgstr ""
 #: src/Privacy/PersonalData.php:666
 #: templates/dashboard/sections/disputes.php:376
 #: templates/dashboard/sections/disputes.php:412
-#: templates/dashboard/sections/earnings.php:545
-#: templates/dashboard/sections/earnings.php:555
+#: templates/dashboard/sections/earnings.php:572
+#: templates/dashboard/sections/earnings.php:582
 #: templates/dashboard/sections/edit-request.php:179
 #: templates/emails/cancellation-requested.php:99
 #: templates/emails/dispute-escalated.php:59
@@ -1381,8 +1381,8 @@ msgstr ""
 #: src/Frontend/UnifiedDashboard.php:213
 #: src/functions/requirements.php:137
 #: src/Privacy/PersonalData.php:843
-#: templates/dashboard/sections/earnings.php:542
-#: templates/dashboard/sections/earnings.php:552
+#: templates/dashboard/sections/earnings.php:569
+#: templates/dashboard/sections/earnings.php:579
 #: templates/order/invoice.php:75
 #: assets/js/blocks.js:101
 #: assets/js/blocks.js:609
@@ -1713,8 +1713,8 @@ msgstr ""
 #: src/Admin/Admin.php:3073
 #: src/Frontend/MenuVisibility.php:87
 #: src/Frontend/Tour.php:612
-#: src/Frontend/UnifiedDashboard.php:643
-#: src/Frontend/UnifiedDashboard.php:1015
+#: src/Frontend/UnifiedDashboard.php:645
+#: src/Frontend/UnifiedDashboard.php:1017
 #: templates/myaccount/vendor-dashboard.php:204
 msgid "Messages"
 msgstr ""
@@ -2169,7 +2169,7 @@ msgstr ""
 #: src/Admin/ServiceListScreen.php:242
 #: src/Admin/Tables/OrdersListTable.php:61
 #: src/Blocks/BlocksManager.php:140
-#: src/Frontend/UnifiedDashboard.php:790
+#: src/Frontend/UnifiedDashboard.php:792
 #: src/Privacy/PersonalData.php:663
 #: src/Services/EmailService.php:3129
 #: src/Services/NotificationService.php:397
@@ -2348,8 +2348,8 @@ msgstr ""
 
 #: src/Admin/Metaboxes/BuyerRequestMetabox.php:55
 #: src/Admin/RequestListScreen.php:62
-#: src/Frontend/UnifiedDashboard.php:620
-#: src/Frontend/UnifiedDashboard.php:1009
+#: src/Frontend/UnifiedDashboard.php:622
+#: src/Frontend/UnifiedDashboard.php:1011
 #: templates/content-request-card.php:262
 #: templates/single-request.php:465
 msgid "Proposals"
@@ -2470,7 +2470,7 @@ msgstr ""
 #: src/Frontend/Tour.php:509
 #: templates/dashboard/sections/disputes.php:454
 #: templates/dashboard/sections/downloads.php:96
-#: templates/dashboard/sections/earnings.php:619
+#: templates/dashboard/sections/earnings.php:646
 #: templates/dashboard/sections/favorites.php:152
 #: templates/dashboard/sections/orders.php:281
 #: templates/dashboard/sections/proposals.php:196
@@ -2491,7 +2491,7 @@ msgstr ""
 #: src/Frontend/Shortcodes.php:515
 #: templates/dashboard/sections/disputes.php:439
 #: templates/dashboard/sections/downloads.php:85
-#: templates/dashboard/sections/earnings.php:604
+#: templates/dashboard/sections/earnings.php:631
 #: templates/dashboard/sections/favorites.php:137
 #: templates/dashboard/sections/orders.php:266
 #: templates/dashboard/sections/proposals.php:181
@@ -2547,7 +2547,7 @@ msgstr ""
 #: src/Admin/Pages/VendorsPage.php:2471
 #: src/Admin/Settings.php:2724
 #: src/Admin/Settings.php:3586
-#: src/Frontend/UnifiedDashboard.php:270
+#: src/Frontend/UnifiedDashboard.php:272
 #: src/Services/GalleryService.php:433
 #: templates/dashboard/sections/profile.php:68
 #: templates/dashboard/sections/profile.php:99
@@ -2744,8 +2744,8 @@ msgstr ""
 #: src/Admin/Metaboxes/ServiceMetabox.php:1559
 #: src/Admin/Pages/AuditLogPage.php:383
 #: src/Admin/Pages/VendorsPage.php:1275
-#: src/Frontend/UnifiedDashboard.php:624
-#: src/Frontend/UnifiedDashboard.php:1010
+#: src/Frontend/UnifiedDashboard.php:626
+#: src/Frontend/UnifiedDashboard.php:1012
 #: templates/dashboard/sections/reviews.php:51
 #: templates/partials/service-reviews.php:73
 msgid "Reviews"
@@ -2886,7 +2886,7 @@ msgid "Accepting orders"
 msgstr ""
 
 #: src/Admin/Metaboxes/ServiceMetabox.php:1415
-#: src/Frontend/UnifiedDashboard.php:243
+#: src/Frontend/UnifiedDashboard.php:245
 #: src/functions/templates.php:66
 msgid "Paused"
 msgstr ""
@@ -3060,12 +3060,12 @@ msgid "Enter a refund amount above zero and no more than %s, or leave it blank f
 msgstr ""
 
 #: src/Admin/OrderScreen.php:141
-msgid "Are you sure you want to mark this order as paid?"
+msgid "Mark this order as paid? Do this once the money has reached you. The order then goes ahead, and the buyer and the seller each get an email."
 msgstr ""
 
 #: src/Admin/OrderScreen.php:142
 #: src/Admin/Pages/ServiceModerationPage.php:272
-#: src/Frontend/Frontend.php:286
+#: src/Frontend/Frontend.php:292
 #: src/Frontend/UnifiedDashboard.php:223
 #: src/Integrations/PayPal/PayPalGateway.php:667
 #: src/Integrations/Standalone/StandaloneCheckoutProvider.php:1516
@@ -3517,8 +3517,8 @@ msgstr ""
 
 #: src/Admin/Pages/ManualOrderPage.php:154
 #: src/Core/AbilitiesRegistrar.php:641
-#: src/Frontend/UnifiedDashboard.php:929
-#: src/Frontend/UnifiedDashboard.php:1029
+#: src/Frontend/UnifiedDashboard.php:931
+#: src/Frontend/UnifiedDashboard.php:1031
 msgid "Create service"
 msgstr ""
 
@@ -3653,7 +3653,7 @@ msgid "Paid"
 msgstr ""
 
 #: src/Admin/Pages/ManualOrderPage.php:346
-#: src/Frontend/UnifiedDashboard.php:255
+#: src/Frontend/UnifiedDashboard.php:257
 msgid "Failed"
 msgstr ""
 
@@ -3673,7 +3673,7 @@ msgstr ""
 
 #: src/Admin/Pages/ManualOrderPage.php:353
 #: templates/checkout/payment-methods.php:35
-#: templates/dashboard/sections/earnings.php:337
+#: templates/dashboard/sections/earnings.php:133
 msgid "Payment method"
 msgstr ""
 
@@ -3924,7 +3924,7 @@ msgstr ""
 #: src/Admin/Pages/WithdrawalsPage.php:702
 #: src/Frontend/Shortcodes.php:831
 #: templates/dashboard/sections/disputes.php:378
-#: templates/dashboard/sections/earnings.php:546
+#: templates/dashboard/sections/earnings.php:573
 msgid "Actions"
 msgstr ""
 
@@ -3941,7 +3941,7 @@ msgid "Dismissed"
 msgstr ""
 
 #: src/Admin/Pages/ReportsPage.php:386
-#: src/Frontend/UnifiedDashboard.php:639
+#: src/Frontend/UnifiedDashboard.php:641
 #: templates/emails/vendor-approved.php:57
 #: templates/emails/vendor-rejected.php:54
 #: templates/emails/vendor-suspended.php:55
@@ -4269,8 +4269,7 @@ msgstr ""
 #: src/Admin/Pages/ServiceModerationPage.php:445
 #: src/Admin/Pages/VendorsPage.php:745
 #: src/Admin/Pages/WithdrawalsPage.php:516
-#: src/Admin/ProTeaser.php:238
-#: src/Admin/ProTeaser.php:267
+#: src/Admin/ProTeaser.php:209
 #: src/Admin/Tables/DisputesListTable.php:576
 #: src/Admin/Tables/OrdersListTable.php:882
 msgid "Learn more"
@@ -4356,7 +4355,7 @@ msgstr ""
 
 #: src/Admin/Pages/ServiceModerationPage.php:1126
 #: src/Admin/ServiceListScreen.php:334
-#: src/Frontend/UnifiedDashboard.php:246
+#: src/Frontend/UnifiedDashboard.php:248
 #: src/functions/templates.php:65
 #: src/Services/DisputeService.php:1396
 #: src/Services/ModerationService.php:644
@@ -4538,7 +4537,7 @@ msgid "Back"
 msgstr ""
 
 #: src/Admin/Pages/SetupWizardPage.php:583
-#: src/Frontend/Frontend.php:335
+#: src/Frontend/Frontend.php:342
 #: src/Frontend/ServiceWizard.php:359
 #: templates/partials/service-packages.php:254
 msgid "Continue"
@@ -5016,8 +5015,7 @@ msgstr ""
 #: src/Admin/Pages/UpgradePage.php:385
 #: src/Admin/ProTeaser.php:131
 #: src/Admin/ProTeaser.php:161
-#: src/Admin/ProTeaser.php:230
-#: src/Admin/ProTeaser.php:262
+#: src/Admin/ProTeaser.php:204
 #: src/Admin/Settings.php:1978
 msgid "Pro"
 msgstr ""
@@ -5123,7 +5121,7 @@ msgstr ""
 
 #: src/Admin/Pages/VendorsPage.php:256
 #: src/Admin/Pages/VendorsPage.php:1289
-#: src/Frontend/Frontend.php:261
+#: src/Frontend/Frontend.php:267
 #: src/Frontend/SingleServiceView.php:138
 msgid "Loading..."
 msgstr ""
@@ -5307,7 +5305,7 @@ msgstr ""
 
 #: src/Admin/Pages/VendorsPage.php:1048
 #: src/Admin/Pages/VendorsPage.php:1200
-#: src/Frontend/UnifiedDashboard.php:232
+#: src/Frontend/UnifiedDashboard.php:234
 msgid "Activate"
 msgstr ""
 
@@ -5365,7 +5363,7 @@ msgid "Orders placed (%s completed)"
 msgstr ""
 
 #: src/Admin/Pages/VendorsPage.php:1242
-#: templates/dashboard/sections/earnings.php:216
+#: templates/dashboard/sections/earnings.php:264
 msgid "Available to withdraw"
 msgstr ""
 
@@ -5381,8 +5379,8 @@ msgstr ""
 #: src/Admin/Pages/VendorsPage.php:1278
 #: src/Frontend/MenuVisibility.php:85
 #: src/Frontend/SingleServiceView.php:703
-#: src/Frontend/UnifiedDashboard.php:632
-#: src/Frontend/UnifiedDashboard.php:1014
+#: src/Frontend/UnifiedDashboard.php:634
+#: src/Frontend/UnifiedDashboard.php:1016
 msgid "Portfolio"
 msgstr ""
 
@@ -5566,7 +5564,7 @@ msgid "On-time delivery rate"
 msgstr ""
 
 #: src/Admin/Pages/VendorsPage.php:1669
-#: templates/dashboard/sections/earnings.php:256
+#: templates/dashboard/sections/earnings.php:304
 #: templates/myaccount/vendor-dashboard.php:116
 msgid "Completed orders"
 msgstr ""
@@ -5665,12 +5663,12 @@ msgid "Using global rate"
 msgstr ""
 
 #: src/Admin/Pages/VendorsPage.php:2058
-#: templates/dashboard/sections/earnings.php:534
+#: templates/dashboard/sections/earnings.php:561
 msgid "Withdrawal history"
 msgstr ""
 
 #: src/Admin/Pages/VendorsPage.php:2060
-#: templates/dashboard/sections/earnings.php:626
+#: templates/dashboard/sections/earnings.php:653
 msgid "No withdrawal requests yet."
 msgstr ""
 
@@ -5691,9 +5689,9 @@ msgstr ""
 #: src/Frontend/UnifiedDashboard.php:216
 #: src/Privacy/PersonalData.php:431
 #: src/Privacy/PersonalData.php:851
-#: templates/dashboard/sections/earnings.php:314
-#: templates/dashboard/sections/earnings.php:543
-#: templates/dashboard/sections/earnings.php:553
+#: templates/dashboard/sections/earnings.php:362
+#: templates/dashboard/sections/earnings.php:570
+#: templates/dashboard/sections/earnings.php:580
 #: templates/emails/withdrawal-approved.php:54
 #: templates/emails/withdrawal-auto.php:47
 #: templates/emails/withdrawal-completed.php:55
@@ -5709,8 +5707,8 @@ msgstr ""
 #: src/Admin/Settings.php:2419
 #: src/Integrations/Gateways/OfflineGateway.php:1097
 #: src/Privacy/PersonalData.php:432
-#: templates/dashboard/sections/earnings.php:544
-#: templates/dashboard/sections/earnings.php:554
+#: templates/dashboard/sections/earnings.php:571
+#: templates/dashboard/sections/earnings.php:581
 #: templates/emails/withdrawal-completed.php:60
 msgid "Method"
 msgstr ""
@@ -6286,7 +6284,7 @@ msgstr[1] ""
 
 #: src/Admin/ProTeaser.php:90
 #: src/Frontend/MenuVisibility.php:86
-#: src/Frontend/UnifiedDashboard.php:1013
+#: src/Frontend/UnifiedDashboard.php:1015
 msgid "Analytics"
 msgstr ""
 
@@ -6326,15 +6324,7 @@ msgstr ""
 msgid "Buyer tips on completed orders, with their own commission rate"
 msgstr ""
 
-#: src/Admin/ProTeaser.php:232
-msgid "Want more insights into your earnings?"
-msgstr ""
-
-#: src/Admin/ProTeaser.php:235
-msgid "Unlock revenue charts, auto-payouts, wallet integrations, and detailed analytics with Pro."
-msgstr ""
-
-#: src/Admin/ProTeaser.php:264
+#: src/Admin/ProTeaser.php:206
 msgid "Enable recurring billing for subscription-based services with Pro."
 msgstr ""
 
@@ -6511,8 +6501,8 @@ msgstr ""
 
 #: src/Admin/Settings.php:319
 #: src/Assets/ScriptRegistry.php:139
-#: src/Frontend/Frontend.php:329
-#: templates/dashboard/sections/earnings.php:590
+#: src/Frontend/Frontend.php:336
+#: templates/dashboard/sections/earnings.php:617
 #: templates/dashboard/sections/portfolio.php:223
 #: templates/order/milestone-view.php:334
 #: templates/order/milestone-view.php:363
@@ -7303,8 +7293,8 @@ msgstr ""
 
 #: src/Admin/Settings.php:2342
 #: src/Admin/Settings.php:2408
-#: src/Frontend/Frontend.php:280
-#: src/Frontend/Frontend.php:344
+#: src/Frontend/Frontend.php:286
+#: src/Frontend/Frontend.php:351
 msgid "Saved"
 msgstr ""
 
@@ -8327,7 +8317,7 @@ msgid "Escalate"
 msgstr ""
 
 #: src/Admin/Tables/DisputesListTable.php:412
-#: src/Frontend/Frontend.php:339
+#: src/Frontend/Frontend.php:346
 #: src/Frontend/SingleServiceView.php:148
 #: src/Frontend/SingleServiceView.php:859
 #: src/Frontend/SingleServiceView.php:1025
@@ -8786,7 +8776,7 @@ msgstr ""
 
 #: src/API/BuyerRequestsController.php:679
 #: src/Frontend/AjaxHandlers.php:1568
-#: src/Frontend/UnifiedDashboard.php:252
+#: src/Frontend/UnifiedDashboard.php:254
 msgid "Failed to delete request."
 msgstr ""
 
@@ -8983,7 +8973,7 @@ msgstr ""
 #: src/API/DisputesController.php:487
 #: src/API/OrdersController.php:1504
 #: src/Frontend/AjaxHandlers.php:1201
-#: src/Frontend/Frontend.php:318
+#: src/Frontend/Frontend.php:325
 #: src/Services/DisputeService.php:340
 msgid "Failed to open dispute."
 msgstr ""
@@ -10297,7 +10287,7 @@ msgid "You already have a pending vendor application. Please wait for admin appr
 msgstr ""
 
 #: src/API/VendorsController.php:717
-#: src/Frontend/UnifiedDashboard.php:1303
+#: src/Frontend/UnifiedDashboard.php:1305
 #: src/Services/VendorService.php:241
 msgid "Vendor registration is currently closed."
 msgstr ""
@@ -10349,7 +10339,7 @@ msgid "Avatar media attachment ID."
 msgstr ""
 
 #: src/Assets/ScriptRegistry.php:138
-#: src/Frontend/Frontend.php:324
+#: src/Frontend/Frontend.php:331
 msgid "Confirm"
 msgstr ""
 
@@ -11316,7 +11306,7 @@ msgid "Delivery submitted successfully."
 msgstr ""
 
 #: src/Frontend/AjaxHandlers.php:354
-#: src/Frontend/Frontend.php:314
+#: src/Frontend/Frontend.php:321
 msgid "Failed to submit delivery."
 msgstr ""
 
@@ -11401,7 +11391,7 @@ msgstr ""
 
 #: src/Frontend/AjaxHandlers.php:790
 #: src/Frontend/AjaxHandlers.php:846
-#: src/Frontend/Frontend.php:295
+#: src/Frontend/Frontend.php:301
 #: templates/dashboard/sections/messages.php:171
 #: templates/order/conversation.php:125
 msgid "Failed to send message."
@@ -11483,7 +11473,7 @@ msgid "Please fill in all required fields."
 msgstr ""
 
 #: src/Frontend/AjaxHandlers.php:1196
-#: src/Frontend/Frontend.php:317
+#: src/Frontend/Frontend.php:324
 msgid "Dispute opened successfully. Our team will review your case."
 msgstr ""
 
@@ -11522,12 +11512,12 @@ msgid "Request updated."
 msgstr ""
 
 #: src/Frontend/AjaxHandlers.php:1571
-#: src/Frontend/UnifiedDashboard.php:251
+#: src/Frontend/UnifiedDashboard.php:253
 msgid "Request deleted."
 msgstr ""
 
 #: src/Frontend/AjaxHandlers.php:1606
-#: src/Frontend/Frontend.php:274
+#: src/Frontend/Frontend.php:280
 msgid "Add at least one milestone phase."
 msgstr ""
 
@@ -11579,7 +11569,7 @@ msgid "Added to favorites."
 msgstr ""
 
 #: src/Frontend/AjaxHandlers.php:1815
-#: src/Frontend/Frontend.php:354
+#: src/Frontend/Frontend.php:361
 msgid "Removed from favorites."
 msgstr ""
 
@@ -11647,7 +11637,7 @@ msgid "Please sign in to continue to checkout."
 msgstr ""
 
 #: src/Frontend/AjaxHandlers.php:2228
-#: src/Frontend/Frontend.php:310
+#: src/Frontend/Frontend.php:317
 #: src/Frontend/SingleServiceView.php:132
 msgid "Added to cart!"
 msgstr ""
@@ -11706,7 +11696,7 @@ msgid "Invalid export type."
 msgstr ""
 
 #: src/Frontend/AjaxHandlers.php:2883
-#: src/Frontend/UnifiedDashboard.php:234
+#: src/Frontend/UnifiedDashboard.php:236
 msgid "Profile updated successfully."
 msgstr ""
 
@@ -11836,221 +11826,233 @@ msgstr ""
 msgid "You have a new message."
 msgstr ""
 
-#: src/Frontend/Frontend.php:263
+#. translators: %d: number of days.
+#: src/Frontend/Frontend.php:219
+#, php-format
+msgid "If something is wrong, you can still open a dispute for %d day."
+msgid_plural "If something is wrong, you can still open a dispute for %d days."
+msgstr[0] ""
+msgstr[1] ""
+
+#: src/Frontend/Frontend.php:269
 msgid "Enter a tip amount greater than zero."
 msgstr ""
 
-#: src/Frontend/Frontend.php:264
+#: src/Frontend/Frontend.php:270
 msgid "Redirecting to payment…"
 msgstr ""
 
-#: src/Frontend/Frontend.php:265
+#: src/Frontend/Frontend.php:271
 msgid "Could not start tip flow. Please try again."
 msgstr ""
 
-#: src/Frontend/Frontend.php:267
+#: src/Frontend/Frontend.php:273
 msgid "Accept"
 msgstr ""
 
-#: src/Frontend/Frontend.php:268
+#: src/Frontend/Frontend.php:274
 #: src/Frontend/UnifiedDashboard.php:219
 msgid "See the changes"
 msgstr ""
 
 #. translators: {total} is the formatted price, filled in by the script.
-#: src/Frontend/Frontend.php:270
+#: src/Frontend/Frontend.php:276
 msgid "Accept this fixed-price proposal ({total})?"
 msgstr ""
 
 #. translators: {phases} is the number of milestone phases, {total} the formatted price; both are filled by the script.
-#: src/Frontend/Frontend.php:272
+#: src/Frontend/Frontend.php:278
 msgid "Accept this {phases}-phase milestone plan ({total} total)?"
 msgstr ""
 
-#: src/Frontend/Frontend.php:273
+#: src/Frontend/Frontend.php:279
 msgid "You pay each phase as the vendor finishes the one before it. No parent payment: every phase is its own payment."
 msgstr ""
 
-#: src/Frontend/Frontend.php:275
+#: src/Frontend/Frontend.php:281
 msgid "Each phase needs a title and an amount greater than zero."
 msgstr ""
 
-#: src/Frontend/Frontend.php:276
+#: src/Frontend/Frontend.php:282
 #: templates/dashboard/sections/messages.php:187
 #: templates/partials/dispute-thread.php:87
 msgid "Send"
 msgstr ""
 
-#: src/Frontend/Frontend.php:277
+#: src/Frontend/Frontend.php:283
 msgid "Upload file"
 msgstr ""
 
-#: src/Frontend/Frontend.php:279
+#: src/Frontend/Frontend.php:285
 #: templates/order/requirements-form.php:355
 msgid "Submitting…"
 msgstr ""
 
-#: src/Frontend/Frontend.php:281
+#: src/Frontend/Frontend.php:287
 msgid "Ask a site administrator to review this dispute and decide it? You and the other party can keep adding messages while they look at it."
 msgstr ""
 
-#: src/Frontend/Frontend.php:282
+#: src/Frontend/Frontend.php:288
 #: templates/dashboard/sections/disputes.php:295
 msgid "Ask for a reviewer"
 msgstr ""
 
-#: src/Frontend/Frontend.php:283
+#: src/Frontend/Frontend.php:289
 msgid "Withdraw this dispute? The order goes back to where it was, with no refund and no decision recorded. You can open a new dispute later if you need to."
 msgstr ""
 
-#: src/Frontend/Frontend.php:284
+#: src/Frontend/Frontend.php:290
 #: templates/dashboard/sections/disputes.php:301
 msgid "Withdraw dispute"
 msgstr ""
 
-#: src/Frontend/Frontend.php:285
+#: src/Frontend/Frontend.php:291
 msgid "Briefly, what would you like the reviewer to look at?"
 msgstr ""
 
-#: src/Frontend/Frontend.php:287
+#: src/Frontend/Frontend.php:293
 msgid "Please provide a proposal description."
 msgstr ""
 
-#: src/Frontend/Frontend.php:288
+#: src/Frontend/Frontend.php:294
 msgid "Please enter a valid price."
 msgstr ""
 
-#: src/Frontend/Frontend.php:289
+#: src/Frontend/Frontend.php:295
 msgid "Please enter delivery time in days."
 msgstr ""
 
-#: src/Frontend/Frontend.php:290
+#: src/Frontend/Frontend.php:296
 msgid "Proposal submitted successfully!"
 msgstr ""
 
-#: src/Frontend/Frontend.php:291
+#: src/Frontend/Frontend.php:297
 msgid "Failed to submit proposal."
 msgstr ""
 
-#: src/Frontend/Frontend.php:292
+#: src/Frontend/Frontend.php:298
 msgid "Accept this proposal and create an order?"
 msgstr ""
 
-#: src/Frontend/Frontend.php:293
+#: src/Frontend/Frontend.php:299
 msgid "Reason for declining (optional):"
 msgstr ""
 
-#: src/Frontend/Frontend.php:294
+#: src/Frontend/Frontend.php:300
 msgid "Withdraw this proposal?"
 msgstr ""
 
-#: src/Frontend/Frontend.php:296
+#: src/Frontend/Frontend.php:302
 msgid "Please describe what changes you need."
 msgstr ""
 
-#: src/Frontend/Frontend.php:297
+#: src/Frontend/Frontend.php:303
 msgid "Are you sure you want to accept this order?"
 msgstr ""
 
-#: src/Frontend/Frontend.php:298
+#: src/Frontend/Frontend.php:304
 msgid "Are you sure you want to start working on this order?"
 msgstr ""
 
-#: src/Frontend/Frontend.php:299
+#: src/Frontend/Frontend.php:305
 msgid "Are you sure you want to mark this order as delivered?"
 msgstr ""
 
-#: src/Frontend/Frontend.php:300
-msgid "Are you sure you want to mark this order as complete?"
-msgstr ""
-
-#: src/Frontend/Frontend.php:301
-msgid "Are you sure you want to accept this cancellation request? The order will be cancelled."
-msgstr ""
-
-#: src/Frontend/Frontend.php:302
-msgid "Are you sure you want to dispute this cancellation? The order will be escalated for admin review."
-msgstr ""
-
-#: src/Frontend/Frontend.php:303
-msgid "Please provide a reason for declining:"
-msgstr ""
-
-#: src/Frontend/Frontend.php:304
-msgid "Please provide a reason for cancellation:"
-msgstr ""
-
-#: src/Frontend/Frontend.php:305
-msgid "Please describe your issue:"
-msgstr ""
-
 #: src/Frontend/Frontend.php:306
-msgid "Please provide details:"
+msgid "Accept this delivery? The seller will be paid, and you can no longer ask for changes."
 msgstr ""
 
 #: src/Frontend/Frontend.php:307
-msgid "Action failed. Please try again."
+msgid "Accept delivery"
 msgstr ""
 
 #: src/Frontend/Frontend.php:308
+msgid "Are you sure you want to accept this cancellation request? The order will be cancelled."
+msgstr ""
+
+#: src/Frontend/Frontend.php:309
+msgid "Are you sure you want to dispute this cancellation? The order will be escalated for admin review."
+msgstr ""
+
+#: src/Frontend/Frontend.php:310
+msgid "Please provide a reason for declining:"
+msgstr ""
+
+#: src/Frontend/Frontend.php:311
+msgid "Please provide a reason for cancellation:"
+msgstr ""
+
+#: src/Frontend/Frontend.php:312
+msgid "Please describe your issue:"
+msgstr ""
+
+#: src/Frontend/Frontend.php:313
+msgid "Please provide details:"
+msgstr ""
+
+#: src/Frontend/Frontend.php:314
+msgid "Action failed. Please try again."
+msgstr ""
+
+#: src/Frontend/Frontend.php:315
 #: src/Frontend/SingleServiceView.php:139
 #: templates/partials/service-reviews.php:146
 msgid "Load more reviews"
 msgstr ""
 
-#: src/Frontend/Frontend.php:309
+#: src/Frontend/Frontend.php:316
 msgid "Failed to load reviews."
 msgstr ""
 
-#: src/Frontend/Frontend.php:311
+#: src/Frontend/Frontend.php:318
 msgid "Failed to add to cart."
 msgstr ""
 
-#: src/Frontend/Frontend.php:312
+#: src/Frontend/Frontend.php:319
 msgid "Please provide a delivery message."
 msgstr ""
 
-#: src/Frontend/Frontend.php:313
+#: src/Frontend/Frontend.php:320
 msgid "Delivery submitted successfully!"
 msgstr ""
 
-#: src/Frontend/Frontend.php:315
+#: src/Frontend/Frontend.php:322
 msgid "Review submitted successfully!"
 msgstr ""
 
-#: src/Frontend/Frontend.php:316
+#: src/Frontend/Frontend.php:323
 msgid "Failed to submit review."
 msgstr ""
 
-#: src/Frontend/Frontend.php:319
+#: src/Frontend/Frontend.php:326
 msgid "Revision requested successfully!"
 msgstr ""
 
-#: src/Frontend/Frontend.php:320
+#: src/Frontend/Frontend.php:327
 msgid "Failed to request revision."
 msgstr ""
 
-#: src/Frontend/Frontend.php:321
+#: src/Frontend/Frontend.php:328
 msgid "Application submitted successfully!"
 msgstr ""
 
-#: src/Frontend/Frontend.php:322
+#: src/Frontend/Frontend.php:329
 #: src/Frontend/SingleServiceView.php:140
-#: src/Frontend/UnifiedDashboard.php:273
+#: src/Frontend/UnifiedDashboard.php:275
 #: templates/partials/review-body.php:92
 msgid "Vendor response:"
 msgstr ""
 
-#: src/Frontend/Frontend.php:323
+#: src/Frontend/Frontend.php:330
 msgid "Just now"
 msgstr ""
 
-#: src/Frontend/Frontend.php:325
+#: src/Frontend/Frontend.php:332
 #: templates/dashboard/sections/proposals.php:157
 msgid "Withdraw"
 msgstr ""
 
-#: src/Frontend/Frontend.php:326
+#: src/Frontend/Frontend.php:333
 #: templates/order/extension-view.php:217
 #: templates/order/milestone-view.php:250
 #: templates/order/order-view.php:1424
@@ -12060,124 +12062,124 @@ msgstr ""
 msgid "Decline"
 msgstr ""
 
-#: src/Frontend/Frontend.php:327
+#: src/Frontend/Frontend.php:334
 msgid "Decline this extra-work quote?"
 msgstr ""
 
-#: src/Frontend/Frontend.php:328
+#: src/Frontend/Frontend.php:335
 msgid "Could not decline."
 msgstr ""
 
-#: src/Frontend/Frontend.php:330
+#: src/Frontend/Frontend.php:337
 msgid "Submit"
 msgstr ""
 
-#: src/Frontend/Frontend.php:331
+#: src/Frontend/Frontend.php:338
 msgid "Please provide a response."
 msgstr ""
 
-#: src/Frontend/Frontend.php:332
+#: src/Frontend/Frontend.php:339
 msgid "Describe your delivery:"
 msgstr ""
 
-#: src/Frontend/Frontend.php:333
+#: src/Frontend/Frontend.php:340
 msgid "Describe what you are delivering..."
 msgstr ""
 
-#: src/Frontend/Frontend.php:334
+#: src/Frontend/Frontend.php:341
 msgid "You can submit requirements later. Continue to checkout?"
 msgstr ""
 
-#: src/Frontend/Frontend.php:336
+#: src/Frontend/Frontend.php:343
 msgid "Enter your reason..."
 msgstr ""
 
-#: src/Frontend/Frontend.php:338
+#: src/Frontend/Frontend.php:345
 msgid "Image preview"
 msgstr ""
 
-#: src/Frontend/Frontend.php:340
+#: src/Frontend/Frontend.php:347
 msgid "Previous image"
 msgstr ""
 
-#: src/Frontend/Frontend.php:341
+#: src/Frontend/Frontend.php:348
 msgid "Next image"
 msgstr ""
 
-#: src/Frontend/Frontend.php:343
+#: src/Frontend/Frontend.php:350
 #: src/Frontend/ServiceWizard.php:1691
 msgid "Saving…"
 msgstr ""
 
-#: src/Frontend/Frontend.php:345
-#: src/Frontend/UnifiedDashboard.php:254
+#: src/Frontend/Frontend.php:352
+#: src/Frontend/UnifiedDashboard.php:256
 msgid "Save failed"
 msgstr ""
 
-#: src/Frontend/Frontend.php:347
+#: src/Frontend/Frontend.php:354
 #: src/Frontend/PublicSignup.php:559
 #: src/Frontend/ServiceWizard.php:426
 msgid "Please fix the following:"
 msgstr ""
 
-#: src/Frontend/Frontend.php:353
-#: src/Frontend/Frontend.php:357
+#: src/Frontend/Frontend.php:360
+#: src/Frontend/Frontend.php:364
 #: templates/partials/service-packages.php:408
 msgid "Saved to favorites"
 msgstr ""
 
-#: src/Frontend/Frontend.php:355
+#: src/Frontend/Frontend.php:362
 msgid "Could not update favorites. Please try again."
 msgstr ""
 
-#: src/Frontend/Frontend.php:356
+#: src/Frontend/Frontend.php:363
 #: templates/partials/service-packages.php:409
 msgid "Save to favorites"
 msgstr ""
 
-#: src/Frontend/Frontend.php:358
+#: src/Frontend/Frontend.php:365
 #: templates/content-service-card.php:129
 msgid "Add to favorites"
 msgstr ""
 
-#: src/Frontend/Frontend.php:359
+#: src/Frontend/Frontend.php:366
 #: templates/content-service-card.php:128
 #: templates/dashboard/sections/favorites.php:120
 msgid "Remove from favorites"
 msgstr ""
 
-#: src/Frontend/Frontend.php:446
+#: src/Frontend/Frontend.php:453
 #: src/Frontend/SingleServiceView.php:133
 msgid "View cart"
 msgstr ""
 
-#: src/Frontend/Frontend.php:448
+#: src/Frontend/Frontend.php:455
 msgid "View cart, items:"
 msgstr ""
 
 #: src/Frontend/MenuVisibility.php:78
 #: src/Frontend/Tour.php:544
-#: src/Frontend/UnifiedDashboard.php:560
-#: src/Frontend/UnifiedDashboard.php:1003
+#: src/Frontend/UnifiedDashboard.php:562
+#: src/Frontend/UnifiedDashboard.php:1005
 msgid "My orders"
 msgstr ""
 
 #: src/Frontend/MenuVisibility.php:79
-#: src/Frontend/UnifiedDashboard.php:564
-#: src/Frontend/UnifiedDashboard.php:1004
+#: src/Frontend/UnifiedDashboard.php:566
+#: src/Frontend/UnifiedDashboard.php:1006
 msgid "Favorites"
 msgstr ""
 
 #: src/Frontend/MenuVisibility.php:80
-#: src/Frontend/UnifiedDashboard.php:580
-#: src/Frontend/UnifiedDashboard.php:1005
+#: src/Frontend/UnifiedDashboard.php:582
+#: src/Frontend/UnifiedDashboard.php:1007
 msgid "Downloads"
 msgstr ""
 
 #: src/Frontend/MenuVisibility.php:82
 #: src/Frontend/Tour.php:568
-#: src/Frontend/UnifiedDashboard.php:612
-#: src/Frontend/UnifiedDashboard.php:1007
+#: src/Frontend/UnifiedDashboard.php:614
+#: src/Frontend/UnifiedDashboard.php:1009
 #: src/Integrations/Standalone/StandaloneAccountProvider.php:217
 #: templates/myaccount/vendor-services.php:32
 msgid "My services"
@@ -12185,31 +12187,31 @@ msgstr ""
 
 #: src/Frontend/MenuVisibility.php:83
 #: src/Frontend/Tour.php:578
-#: src/Frontend/UnifiedDashboard.php:592
-#: src/Frontend/UnifiedDashboard.php:616
-#: src/Frontend/UnifiedDashboard.php:1008
+#: src/Frontend/UnifiedDashboard.php:594
+#: src/Frontend/UnifiedDashboard.php:618
+#: src/Frontend/UnifiedDashboard.php:1010
 msgid "Sales orders"
 msgstr ""
 
 #: src/Frontend/MenuVisibility.php:84
-#: src/Frontend/UnifiedDashboard.php:601
-#: src/Frontend/UnifiedDashboard.php:628
-#: src/Frontend/UnifiedDashboard.php:1011
-#: src/Frontend/UnifiedDashboard.php:1012
+#: src/Frontend/UnifiedDashboard.php:603
+#: src/Frontend/UnifiedDashboard.php:630
+#: src/Frontend/UnifiedDashboard.php:1013
+#: src/Frontend/UnifiedDashboard.php:1014
 msgid "Earnings & payouts"
 msgstr ""
 
 #: src/Frontend/MenuVisibility.php:88
-#: src/Frontend/UnifiedDashboard.php:647
-#: src/Frontend/UnifiedDashboard.php:1022
+#: src/Frontend/UnifiedDashboard.php:649
+#: src/Frontend/UnifiedDashboard.php:1024
 #: src/Integrations/Standalone/StandaloneAccountProvider.php:203
 #: templates/partials/notifications-list.php:114
 msgid "Notifications"
 msgstr ""
 
 #: src/Frontend/MenuVisibility.php:90
-#: src/Frontend/UnifiedDashboard.php:655
-#: src/Frontend/UnifiedDashboard.php:1023
+#: src/Frontend/UnifiedDashboard.php:657
+#: src/Frontend/UnifiedDashboard.php:1025
 msgid "Profile"
 msgstr ""
 
@@ -12331,7 +12333,7 @@ msgid "Create vendor account"
 msgstr ""
 
 #: src/Frontend/PublicSignup.php:630
-#: src/Frontend/UnifiedDashboard.php:715
+#: src/Frontend/UnifiedDashboard.php:717
 #: src/functions/urls.php:521
 #: templates/cart/cart.php:42
 msgid "Create account"
@@ -12346,7 +12348,7 @@ msgstr ""
 #: src/Frontend/Shortcodes.php:1025
 #: src/Frontend/Shortcodes.php:1057
 #: src/Frontend/Shortcodes.php:1174
-#: src/Frontend/UnifiedDashboard.php:733
+#: src/Frontend/UnifiedDashboard.php:735
 #: src/functions/urls.php:535
 #: src/Integrations/Standalone/StandaloneCheckoutProvider.php:500
 #: src/Integrations/Standalone/StandaloneCheckoutProvider.php:774
@@ -12499,7 +12501,7 @@ msgid "Updating..."
 msgstr ""
 
 #: src/Frontend/ServiceWizard.php:366
-#: src/Frontend/UnifiedDashboard.php:1029
+#: src/Frontend/UnifiedDashboard.php:1031
 msgid "Update service"
 msgstr ""
 
@@ -13041,7 +13043,7 @@ msgid "You can add a maximum of %d tags."
 msgstr ""
 
 #: src/Frontend/ServiceWizard.php:1724
-msgid "You have reached the maximum number of gallery images. Upgrade to Pro for unlimited images."
+msgid "You have reached the maximum number of gallery images."
 msgstr ""
 
 #. translators: %d: the extra's position in the list, starting at 1.
@@ -13061,15 +13063,15 @@ msgid "That image is already in your gallery."
 msgstr ""
 
 #: src/Frontend/ServiceWizard.php:1730
-msgid "You have reached the maximum number of extras. Upgrade to Pro for unlimited extras."
+msgid "You have reached the maximum number of extras."
 msgstr ""
 
 #: src/Frontend/ServiceWizard.php:1731
-msgid "You have reached the maximum number of FAQs. Upgrade to Pro for unlimited FAQs."
+msgid "You have reached the maximum number of FAQs."
 msgstr ""
 
 #: src/Frontend/ServiceWizard.php:1732
-msgid "You have reached the maximum number of requirements. Upgrade to Pro for unlimited requirements."
+msgid "You have reached the maximum number of requirements."
 msgstr ""
 
 #: src/Frontend/ServiceWizard.php:1733
@@ -13081,7 +13083,7 @@ msgid "Add gallery image"
 msgstr ""
 
 #: src/Frontend/ServiceWizard.php:1735
-#: src/Frontend/UnifiedDashboard.php:239
+#: src/Frontend/UnifiedDashboard.php:241
 #: templates/dashboard/sections/portfolio.php:140
 #: templates/dashboard/sections/requests.php:193
 #: templates/dashboard/sections/services.php:299
@@ -13191,7 +13193,7 @@ msgstr ""
 
 #: src/Frontend/ServiceWizard.php:2504
 #: src/Frontend/Shortcodes.php:1260
-#: src/Frontend/UnifiedDashboard.php:1153
+#: src/Frontend/UnifiedDashboard.php:1155
 #: src/functions/urls.php:494
 #: templates/single-request.php:501
 msgid "Become a vendor"
@@ -13206,8 +13208,8 @@ msgid "Your vendor account is pending approval. You will be able to create servi
 msgstr ""
 
 #: src/Frontend/ServiceWizard.php:2544
-#: templates/dashboard/sections/earnings.php:407
-#: templates/dashboard/sections/earnings.php:433
+#: templates/dashboard/sections/earnings.php:419
+#: templates/dashboard/sections/earnings.php:445
 msgid "Manage your services"
 msgstr ""
 
@@ -13383,7 +13385,7 @@ msgid "Your vendor account is active. Head to your dashboard to manage services,
 msgstr ""
 
 #: src/Frontend/Shortcodes.php:1290
-#: src/Frontend/UnifiedDashboard.php:684
+#: src/Frontend/UnifiedDashboard.php:686
 #: templates/content-no-services.php:91
 msgid "Start selling"
 msgstr ""
@@ -13402,7 +13404,7 @@ msgstr ""
 
 #: src/Frontend/Shortcodes.php:1308
 #: src/Frontend/SingleServiceView.php:158
-#: src/Frontend/UnifiedDashboard.php:240
+#: src/Frontend/UnifiedDashboard.php:242
 #: templates/dashboard/sections/create-request.php:45
 #: templates/dashboard/sections/edit-request.php:99
 msgid "An error occurred."
@@ -13865,72 +13867,80 @@ msgid "Enter an amount, choose a payout method and fill in its details."
 msgstr ""
 
 #: src/Frontend/UnifiedDashboard.php:226
-msgid "Withdrawal request submitted."
+msgid "Choose a payout method and fill in its details."
 msgstr ""
 
 #: src/Frontend/UnifiedDashboard.php:227
+msgid "Payout details saved."
+msgstr ""
+
+#: src/Frontend/UnifiedDashboard.php:228
+msgid "Withdrawal request submitted."
+msgstr ""
+
+#: src/Frontend/UnifiedDashboard.php:229
 #: templates/dashboard/sections/services.php:293
 msgid "Pause"
 msgstr ""
 
-#: src/Frontend/UnifiedDashboard.php:231
+#: src/Frontend/UnifiedDashboard.php:233
 #: templates/dashboard/sections/services.php:289
 msgid "Publish"
 msgstr ""
 
-#: src/Frontend/UnifiedDashboard.php:235
+#: src/Frontend/UnifiedDashboard.php:237
 msgid "Close this request? It will no longer be visible to vendors."
 msgstr ""
 
-#: src/Frontend/UnifiedDashboard.php:236
+#: src/Frontend/UnifiedDashboard.php:238
 msgid "Reopen this request? It will be visible to vendors again."
 msgstr ""
 
-#: src/Frontend/UnifiedDashboard.php:237
+#: src/Frontend/UnifiedDashboard.php:239
 msgid "Delete this request permanently? This cannot be undone."
 msgstr ""
 
-#: src/Frontend/UnifiedDashboard.php:238
+#: src/Frontend/UnifiedDashboard.php:240
 msgid "Are you sure you want to delete this portfolio item?"
 msgstr ""
 
-#: src/Frontend/UnifiedDashboard.php:242
+#: src/Frontend/UnifiedDashboard.php:244
 #: templates/dashboard/sections/edit-request.php:181
 msgid "Published"
 msgstr ""
 
-#: src/Frontend/UnifiedDashboard.php:244
+#: src/Frontend/UnifiedDashboard.php:246
 #: templates/dashboard/sections/services.php:291
 msgid "Resume"
 msgstr ""
 
-#: src/Frontend/UnifiedDashboard.php:245
+#: src/Frontend/UnifiedDashboard.php:247
 #: templates/dashboard/sections/edit-request.php:182
 msgid "Draft"
 msgstr ""
 
-#: src/Frontend/UnifiedDashboard.php:247
+#: src/Frontend/UnifiedDashboard.php:249
 msgid "Request closed."
 msgstr ""
 
-#: src/Frontend/UnifiedDashboard.php:248
+#: src/Frontend/UnifiedDashboard.php:250
 msgid "Failed to close request."
 msgstr ""
 
-#: src/Frontend/UnifiedDashboard.php:249
+#: src/Frontend/UnifiedDashboard.php:251
 msgid "Request reopened."
 msgstr ""
 
-#: src/Frontend/UnifiedDashboard.php:250
+#: src/Frontend/UnifiedDashboard.php:252
 msgid "Failed to reopen request."
 msgstr ""
 
-#: src/Frontend/UnifiedDashboard.php:253
+#: src/Frontend/UnifiedDashboard.php:255
 msgid "Delete failed."
 msgstr ""
 
 #. translators: %d: number of saved services
-#: src/Frontend/UnifiedDashboard.php:257
+#: src/Frontend/UnifiedDashboard.php:259
 #: templates/dashboard/sections/favorites.php:67
 #, php-format
 msgid "%d saved service"
@@ -13939,197 +13949,197 @@ msgstr[0] ""
 msgstr[1] ""
 
 #. translators: %d: number of saved services.
-#: src/Frontend/UnifiedDashboard.php:259
+#: src/Frontend/UnifiedDashboard.php:261
 #, php-format
 msgid "%d saved services"
 msgstr ""
 
-#: src/Frontend/UnifiedDashboard.php:260
+#: src/Frontend/UnifiedDashboard.php:262
 msgid "Could not remove favorite. Please try again."
 msgstr ""
 
-#: src/Frontend/UnifiedDashboard.php:261
+#: src/Frontend/UnifiedDashboard.php:263
 msgid "Choose profile photo"
 msgstr ""
 
-#: src/Frontend/UnifiedDashboard.php:262
+#: src/Frontend/UnifiedDashboard.php:264
 msgid "Use as profile photo"
 msgstr ""
 
-#: src/Frontend/UnifiedDashboard.php:263
+#: src/Frontend/UnifiedDashboard.php:265
 msgid "Select cover image"
 msgstr ""
 
-#: src/Frontend/UnifiedDashboard.php:264
+#: src/Frontend/UnifiedDashboard.php:266
 msgid "Set cover image"
 msgstr ""
 
-#: src/Frontend/UnifiedDashboard.php:265
+#: src/Frontend/UnifiedDashboard.php:267
 #: templates/dashboard/sections/portfolio.php:65
 #: templates/dashboard/sections/portfolio.php:162
 msgid "Add portfolio item"
 msgstr ""
 
-#: src/Frontend/UnifiedDashboard.php:266
+#: src/Frontend/UnifiedDashboard.php:268
 msgid "Edit portfolio item"
 msgstr ""
 
-#: src/Frontend/UnifiedDashboard.php:267
+#: src/Frontend/UnifiedDashboard.php:269
 msgid "Select portfolio images"
 msgstr ""
 
-#: src/Frontend/UnifiedDashboard.php:268
+#: src/Frontend/UnifiedDashboard.php:270
 #: src/Taxonomies/ServiceCategoryTaxonomy.php:143
 #: src/Taxonomies/ServiceCategoryTaxonomy.php:195
 msgid "Remove image"
 msgstr ""
 
-#: src/Frontend/UnifiedDashboard.php:269
+#: src/Frontend/UnifiedDashboard.php:271
 msgid "Add to portfolio"
 msgstr ""
 
-#: src/Frontend/UnifiedDashboard.php:271
+#: src/Frontend/UnifiedDashboard.php:273
 msgid "Your reply has been posted."
 msgstr ""
 
-#: src/Frontend/UnifiedDashboard.php:272
+#: src/Frontend/UnifiedDashboard.php:274
 msgid "Could not post your reply. Please try again."
 msgstr ""
 
-#: src/Frontend/UnifiedDashboard.php:556
+#: src/Frontend/UnifiedDashboard.php:558
 msgid "Buying"
 msgstr ""
 
-#: src/Frontend/UnifiedDashboard.php:588
-#: src/Frontend/UnifiedDashboard.php:608
+#: src/Frontend/UnifiedDashboard.php:590
+#: src/Frontend/UnifiedDashboard.php:610
 #: src/functions/modules.php:288
 msgid "Selling"
 msgstr ""
 
-#: src/Frontend/UnifiedDashboard.php:683
+#: src/Frontend/UnifiedDashboard.php:685
 #: templates/content-no-services.php:86
 msgid "Add your first service"
 msgstr ""
 
-#: src/Frontend/UnifiedDashboard.php:730
+#: src/Frontend/UnifiedDashboard.php:732
 msgid "Access your dashboard"
 msgstr ""
 
-#: src/Frontend/UnifiedDashboard.php:731
+#: src/Frontend/UnifiedDashboard.php:733
 msgid "Sign in to view your orders, messages, and manage your services."
 msgstr ""
 
-#: src/Frontend/UnifiedDashboard.php:778
+#: src/Frontend/UnifiedDashboard.php:780
 msgid "Menu"
 msgstr ""
 
-#: src/Frontend/UnifiedDashboard.php:782
+#: src/Frontend/UnifiedDashboard.php:784
 msgid "Close menu"
 msgstr ""
 
-#: src/Frontend/UnifiedDashboard.php:792
+#: src/Frontend/UnifiedDashboard.php:794
 msgid "Pending approval"
 msgstr ""
 
-#: src/Frontend/UnifiedDashboard.php:859
+#: src/Frontend/UnifiedDashboard.php:861
 msgid "Log out"
 msgstr ""
 
-#: src/Frontend/UnifiedDashboard.php:869
+#: src/Frontend/UnifiedDashboard.php:871
 msgid "Your vendor application is pending admin approval. You will be notified once your application is reviewed."
 msgstr ""
 
-#: src/Frontend/UnifiedDashboard.php:879
+#: src/Frontend/UnifiedDashboard.php:881
 msgid "Start selling your services"
 msgstr ""
 
-#: src/Frontend/UnifiedDashboard.php:933
+#: src/Frontend/UnifiedDashboard.php:935
 #: templates/dashboard/sections/create-request.php:194
 msgid "Post request"
 msgstr ""
 
 #. translators: %s: linked plugin name "WP Sell Services".
-#: src/Frontend/UnifiedDashboard.php:981
+#: src/Frontend/UnifiedDashboard.php:983
 #, php-format
 msgid "Powered by %s"
 msgstr ""
 
-#: src/Frontend/UnifiedDashboard.php:1030
+#: src/Frontend/UnifiedDashboard.php:1032
 #: templates/dashboard/sections/requests.php:90
 #: templates/partials/service-packages.php:331
 msgid "Post a request"
 msgstr ""
 
-#: src/Frontend/UnifiedDashboard.php:1031
+#: src/Frontend/UnifiedDashboard.php:1033
 #: src/PostTypes/BuyerRequestPostType.php:55
 msgid "Edit request"
 msgstr ""
 
-#: src/Frontend/UnifiedDashboard.php:1108
+#: src/Frontend/UnifiedDashboard.php:1110
 msgid "Your vendor account is suspended. You can finish the orders below, but you cannot take new work. Contact the site team to find out more."
 msgstr ""
 
-#: src/Frontend/UnifiedDashboard.php:1145
+#: src/Frontend/UnifiedDashboard.php:1147
 msgid "Your email is confirmed. You can start selling now."
 msgstr ""
 
-#: src/Frontend/UnifiedDashboard.php:1154
+#: src/Frontend/UnifiedDashboard.php:1156
 msgid "Start selling your services on this marketplace. Click the button below to register as a vendor and begin offering your skills."
 msgstr ""
 
-#: src/Frontend/UnifiedDashboard.php:1168
+#: src/Frontend/UnifiedDashboard.php:1170
 msgid "Vendor access required"
 msgstr ""
 
-#: src/Frontend/UnifiedDashboard.php:1169
+#: src/Frontend/UnifiedDashboard.php:1171
 msgid "This section is available to vendors. Become a vendor to access this feature and start selling your services."
 msgstr ""
 
-#: src/Frontend/UnifiedDashboard.php:1193
+#: src/Frontend/UnifiedDashboard.php:1195
 msgid "Section not available"
 msgstr ""
 
-#: src/Frontend/UnifiedDashboard.php:1197
+#: src/Frontend/UnifiedDashboard.php:1199
 msgid "This section is not available on this site."
 msgstr ""
 
-#: src/Frontend/UnifiedDashboard.php:1199
+#: src/Frontend/UnifiedDashboard.php:1201
 msgid "This section is part of WP Sell Services Pro and is not available on this site."
 msgstr ""
 
-#: src/Frontend/UnifiedDashboard.php:1204
+#: src/Frontend/UnifiedDashboard.php:1206
 msgid "Back to dashboard"
 msgstr ""
 
-#: src/Frontend/UnifiedDashboard.php:1298
+#: src/Frontend/UnifiedDashboard.php:1300
 msgid "Please sign in first."
 msgstr ""
 
-#: src/Frontend/UnifiedDashboard.php:1309
+#: src/Frontend/UnifiedDashboard.php:1311
 msgid "You are already a vendor."
 msgstr ""
 
-#: src/Frontend/UnifiedDashboard.php:1314
+#: src/Frontend/UnifiedDashboard.php:1316
 msgid "Your vendor application is already pending approval."
 msgstr ""
 
-#: src/Frontend/UnifiedDashboard.php:1322
+#: src/Frontend/UnifiedDashboard.php:1324
 msgid "Add your first service. You become a listed seller when you save it."
 msgstr ""
 
-#: src/Frontend/UnifiedDashboard.php:1336
+#: src/Frontend/UnifiedDashboard.php:1338
 msgid "Please confirm your email first. We sent you a link; open it, then click Start selling again."
 msgstr ""
 
-#: src/Frontend/UnifiedDashboard.php:1346
+#: src/Frontend/UnifiedDashboard.php:1348
 msgid "Your vendor application has been submitted! It is pending admin approval."
 msgstr ""
 
-#: src/Frontend/UnifiedDashboard.php:1371
+#: src/Frontend/UnifiedDashboard.php:1373
 msgid "Welcome! You can now create and sell services."
 msgstr ""
 
-#: src/Frontend/UnifiedDashboard.php:1377
+#: src/Frontend/UnifiedDashboard.php:1379
 msgid "Unable to complete registration. Please try again."
 msgstr ""
 
@@ -19591,7 +19601,7 @@ msgid "This vendor has an open withdrawal request. Pay that request instead, so 
 msgstr ""
 
 #: src/Services/EarningsService.php:1131
-#: templates/dashboard/sections/earnings.php:386
+#: templates/dashboard/sections/earnings.php:398
 msgid "You already have a withdrawal in progress. You can request another once it is paid."
 msgstr ""
 
@@ -20448,7 +20458,7 @@ msgstr ""
 #. translators: %s: the reason the marketplace gave for rejecting the withdrawal
 #: src/Services/EmailService.php:2585
 #: src/Services/NotificationService.php:2181
-#: templates/dashboard/sections/earnings.php:575
+#: templates/dashboard/sections/earnings.php:602
 #: templates/partials/vendor-closed-notice.php:36
 #, php-format
 msgid "Reason: %s"
@@ -23019,7 +23029,7 @@ msgstr ""
 #. translators: 1: current page, 2: total pages
 #: templates/dashboard/sections/disputes.php:446
 #: templates/dashboard/sections/downloads.php:91
-#: templates/dashboard/sections/earnings.php:611
+#: templates/dashboard/sections/earnings.php:638
 #: templates/dashboard/sections/favorites.php:144
 #: templates/dashboard/sections/orders.php:273
 #: templates/dashboard/sections/proposals.php:188
@@ -23059,148 +23069,160 @@ msgstr ""
 msgid "A withdrawal of %1$s is still in progress and is counted against you until it is processed, so the card below reads %2$s."
 msgstr ""
 
-#: templates/dashboard/sections/earnings.php:139
+#: templates/dashboard/sections/earnings.php:135
+msgid "Select method"
+msgstr ""
+
+#. translators: %s: payout method
+#: templates/dashboard/sections/earnings.php:153
+#, php-format
+msgid "%s details"
+msgstr ""
+
+#: templates/dashboard/sections/earnings.php:187
 msgid "You have earnings ready for withdrawal!"
 msgstr ""
 
-#: templates/dashboard/sections/earnings.php:141
+#: templates/dashboard/sections/earnings.php:189
 msgid "Your earnings are on the way"
 msgstr ""
 
-#: templates/dashboard/sections/earnings.php:148
+#: templates/dashboard/sections/earnings.php:196
 msgid "Set up your payout method below to start receiving payments."
 msgstr ""
 
 #. translators: %s: formatted minimum withdrawal amount.
-#: templates/dashboard/sections/earnings.php:152
+#: templates/dashboard/sections/earnings.php:200
 #, php-format
 msgid "Set up your payout method now so you are ready. You can withdraw once your available balance reaches %s."
 msgstr ""
 
-#: templates/dashboard/sections/earnings.php:160
+#: templates/dashboard/sections/earnings.php:208
 msgid "Set up payouts"
 msgstr ""
 
-#: templates/dashboard/sections/earnings.php:181
+#: templates/dashboard/sections/earnings.php:229
 msgid "Your balance is below zero"
 msgstr ""
 
 #. translators: %s: the amount the vendor is short, formatted.
-#: templates/dashboard/sections/earnings.php:190
+#: templates/dashboard/sections/earnings.php:238
 #, php-format
 msgid "A previous payout came to %s more than your earnings covered. Nothing is being taken from you now - your next earnings clear this first, and anything above it becomes available to withdraw as usual."
 msgstr ""
 
-#: templates/dashboard/sections/earnings.php:200
+#: templates/dashboard/sections/earnings.php:248
 msgid "If that does not look right, contact the site owner with your order history - they can see every entry behind this figure."
 msgstr ""
 
-#: templates/dashboard/sections/earnings.php:214
+#: templates/dashboard/sections/earnings.php:262
 msgid "Balance to clear"
 msgstr ""
 
-#: templates/dashboard/sections/earnings.php:223
+#: templates/dashboard/sections/earnings.php:271
 msgid "Clearing from open orders"
 msgstr ""
 
-#: templates/dashboard/sections/earnings.php:227
+#: templates/dashboard/sections/earnings.php:275
 msgid "Withdrawal in progress"
 msgstr ""
 
-#: templates/dashboard/sections/earnings.php:231
+#: templates/dashboard/sections/earnings.php:279
 msgid "Total paid out to you"
 msgstr ""
 
-#: templates/dashboard/sections/earnings.php:252
+#: templates/dashboard/sections/earnings.php:300
 msgid "Total earned so far"
 msgstr ""
 
-#: templates/dashboard/sections/earnings.php:273
+#: templates/dashboard/sections/earnings.php:321
 msgid "Money clearing from open orders is not counted as earned until the order completes. Total earned so far is everything credited to you after any refunds, and is not reduced by withdrawals."
 msgstr ""
 
 #. translators: 1: amount, formatted. 2: number of days.
-#: templates/dashboard/sections/earnings.php:281
+#: templates/dashboard/sections/earnings.php:329
 #, php-format
 msgid "%1$s of it can be withdrawn once %2$d day has passed since it was credited."
 msgid_plural "%1$s of it can be withdrawn once %2$d days have passed since it was credited."
 msgstr[0] ""
 msgstr[1] ""
 
-#: templates/dashboard/sections/earnings.php:305
-#: templates/dashboard/sections/earnings.php:379
+#: templates/dashboard/sections/earnings.php:353
+#: templates/dashboard/sections/earnings.php:391
 msgid "Request withdrawal"
 msgstr ""
 
 #. translators: 1: minimum amount, 2: maximum available
-#: templates/dashboard/sections/earnings.php:328
+#: templates/dashboard/sections/earnings.php:376
 #, php-format
 msgid "Min: %1$s | Max: %2$s"
 msgstr ""
 
-#: templates/dashboard/sections/earnings.php:339
-msgid "Select method"
-msgstr ""
-
-#. translators: %s: payout method
-#: templates/dashboard/sections/earnings.php:357
-#, php-format
-msgid "%s details"
-msgstr ""
-
-#: templates/dashboard/sections/earnings.php:402
+#: templates/dashboard/sections/earnings.php:414
 msgid "Withdrawals are paused"
 msgstr ""
 
-#: templates/dashboard/sections/earnings.php:403
+#: templates/dashboard/sections/earnings.php:415
 msgid "Your balance is below zero, as explained above. Withdrawals resume once your next earnings bring it back above zero."
 msgstr ""
 
-#: templates/dashboard/sections/earnings.php:418
+#: templates/dashboard/sections/earnings.php:430
 msgid "Not enough to cash out yet"
 msgstr ""
 
 #. translators: 1: current available balance, 2: minimum withdrawal amount
-#: templates/dashboard/sections/earnings.php:424
+#: templates/dashboard/sections/earnings.php:436
 #, php-format
 msgid "You have %1$s available. Earn at least %2$s before you can request a withdrawal."
 msgstr ""
 
-#: templates/dashboard/sections/earnings.php:458
+#: templates/dashboard/sections/earnings.php:452
+msgid "Where we send your money"
+msgstr ""
+
+#: templates/dashboard/sections/earnings.php:453
+msgid "Save this now, and it is filled in when you request a withdrawal."
+msgstr ""
+
+#: templates/dashboard/sections/earnings.php:459
+msgid "Save payout details"
+msgstr ""
+
+#: templates/dashboard/sections/earnings.php:485
 msgid "Payout methods"
 msgstr ""
 
-#: templates/dashboard/sections/earnings.php:460
+#: templates/dashboard/sections/earnings.php:487
 msgid "Set up how you would like to get paid. Your site can pay you manually using the withdrawal request above, or through one of the connected methods below."
 msgstr ""
 
-#: templates/dashboard/sections/earnings.php:481
+#: templates/dashboard/sections/earnings.php:508
 msgid "Wallet transactions"
 msgstr ""
 
-#: templates/dashboard/sections/earnings.php:482
+#: templates/dashboard/sections/earnings.php:509
 msgid "Every credit and debit on your wallet, newest first."
 msgstr ""
 
-#: templates/dashboard/sections/earnings.php:520
+#: templates/dashboard/sections/earnings.php:547
 msgid "Loading transactions…"
 msgstr ""
 
-#: templates/dashboard/sections/earnings.php:528
+#: templates/dashboard/sections/earnings.php:555
 msgid "Load more"
 msgstr ""
 
 #. translators: %s: payment reference or note from the marketplace
-#: templates/dashboard/sections/earnings.php:582
+#: templates/dashboard/sections/earnings.php:609
 #, php-format
 msgid "Note: %s"
 msgstr ""
 
-#: templates/dashboard/sections/earnings.php:589
+#: templates/dashboard/sections/earnings.php:616
 msgid "Cancel this withdrawal request? The amount goes back to your available balance."
 msgstr ""
 
-#: templates/dashboard/sections/earnings.php:600
+#: templates/dashboard/sections/earnings.php:627
 msgid "Withdrawal history pages"
 msgstr ""
 

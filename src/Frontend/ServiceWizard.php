@@ -603,7 +603,7 @@ class ServiceWizard {
 					:aria-selected="activePackage === 'basic'"
 					@click="activePackage = 'basic'">
 					<?php esc_html_e( 'Basic', 'wp-sell-services' ); ?>
-					<span class="wpss-required-badge" x-show="!isPackageValid('basic')" x-cloak>!</span>
+					<span class="wpss-required-badge" x-show="validationErrors.length && !isPackageValid('basic')" x-cloak>!</span>
 				</button>
 				<button type="button"
 					role="tab"
@@ -1084,7 +1084,7 @@ class ServiceWizard {
 
 			<div class="wpss-form-hint" x-show="!canAddRequirement()" x-cloak>
 				<span class="wpss-limit-notice"><?php esc_html_e( 'Requirement limit reached.', 'wp-sell-services' ); ?></span>
-				<?php if ( ! $this->is_pro_active() ) : ?>
+				<?php if ( ! $this->is_pro_active() && current_user_can( 'manage_options' ) ) : ?>
 				<a href="<?php echo esc_url( wpss_pro_upgrade_url() ); ?>" class="wpss-upgrade-link" target="_blank" rel="noopener noreferrer">
 					<?php esc_html_e( 'Upgrade to Pro for unlimited', 'wp-sell-services' ); ?>
 				</a>
@@ -1216,7 +1216,7 @@ class ServiceWizard {
 
 				<div class="wpss-form-hint" x-show="!canAddExtra()" x-cloak>
 					<span class="wpss-limit-notice"><?php esc_html_e( 'Extras limit reached.', 'wp-sell-services' ); ?></span>
-					<?php if ( ! $this->is_pro_active() ) : ?>
+					<?php if ( ! $this->is_pro_active() && current_user_can( 'manage_options' ) ) : ?>
 					<a href="<?php echo esc_url( wpss_pro_upgrade_url() ); ?>" class="wpss-upgrade-link" target="_blank" rel="noopener noreferrer">
 						<?php esc_html_e( 'Upgrade to Pro for unlimited', 'wp-sell-services' ); ?>
 					</a>
@@ -1267,7 +1267,7 @@ class ServiceWizard {
 
 				<div class="wpss-form-hint" x-show="!canAddFaq()" x-cloak>
 					<span class="wpss-limit-notice"><?php esc_html_e( 'FAQ limit reached.', 'wp-sell-services' ); ?></span>
-					<?php if ( ! $this->is_pro_active() ) : ?>
+					<?php if ( ! $this->is_pro_active() && current_user_can( 'manage_options' ) ) : ?>
 					<a href="<?php echo esc_url( wpss_pro_upgrade_url() ); ?>" class="wpss-upgrade-link" target="_blank" rel="noopener noreferrer">
 						<?php esc_html_e( 'Upgrade to Pro for unlimited', 'wp-sell-services' ); ?>
 					</a>
@@ -1721,15 +1721,15 @@ class ServiceWizard {
 						__( 'You can add a maximum of %d tags.', 'wp-sell-services' ),
 						(int) $this->get_limit( 'max_tags' )
 					),
-					'limitGallery'               => __( 'You have reached the maximum number of gallery images. Upgrade to Pro for unlimited images.', 'wp-sell-services' ),
+					'limitGallery'               => __( 'You have reached the maximum number of gallery images.', 'wp-sell-services' ),
 					/* translators: %d: the extra's position in the list, starting at 1. */
 					'validationExtraTitle'       => __( 'Extra %d needs a name, or clear its price to remove it.', 'wp-sell-services' ),
 					/* translators: %s: the extra's name. */
 					'validationExtraPrice'       => __( 'Enter a price above zero for "%s", or remove it. An extra with no price is offered to buyers as a free add-on.', 'wp-sell-services' ),
 					'duplicateImage'             => __( 'That image is already in your gallery.', 'wp-sell-services' ),
-					'limitExtras'                => __( 'You have reached the maximum number of extras. Upgrade to Pro for unlimited extras.', 'wp-sell-services' ),
-					'limitFaq'                   => __( 'You have reached the maximum number of FAQs. Upgrade to Pro for unlimited FAQs.', 'wp-sell-services' ),
-					'limitRequirements'          => __( 'You have reached the maximum number of requirements. Upgrade to Pro for unlimited requirements.', 'wp-sell-services' ),
+					'limitExtras'                => __( 'You have reached the maximum number of extras.', 'wp-sell-services' ),
+					'limitFaq'                   => __( 'You have reached the maximum number of FAQs.', 'wp-sell-services' ),
+					'limitRequirements'          => __( 'You have reached the maximum number of requirements.', 'wp-sell-services' ),
 					'selectMainImage'            => __( 'Select main image', 'wp-sell-services' ),
 					'addGalleryImage'            => __( 'Add gallery image', 'wp-sell-services' ),
 					'delete'                     => __( 'Delete', 'wp-sell-services' ),

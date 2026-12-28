@@ -183,65 +183,6 @@ class ProTeaser {
 	}
 
 	/**
-	 * Render earnings summary teaser.
-	 *
-	 * Appears after the earnings summary stats on the vendor dashboard.
-	 *
-	 * @param int $user_id Current user ID.
-	 * @return void
-	 */
-	/**
-	 * Where a teaser's "Learn More" should send the reader.
-	 *
-	 * The frontend teasers linked to admin.php?page=wpss-upgrade, which requires
-	 * manage_options. A vendor never has it, so every vendor who clicked Learn
-	 * More on the dashboard got "Sorry, you are not allowed to access this page"
-	 * - at the exact moment we were asking them to buy something (Basecamp
-	 * 10304873919). The admin-side teasers keep the in-admin page: only an admin
-	 * ever sees those, and for them it is the better destination.
-	 *
-	 * @since 1.7.1
-	 *
-	 * @return string Public, capability-free upgrade URL.
-	 */
-	private function public_upgrade_url(): string {
-		/**
-		 * Filter the public upgrade URL used by frontend Pro teasers.
-		 *
-		 * @since 1.7.1
-		 *
-		 * @param string $url Public upgrade URL.
-		 */
-		return wpss_pro_upgrade_url();
-	}
-
-	/**
-	 * Render earnings summary teaser.
-	 *
-	 * Appears after the earnings summary stats on the vendor dashboard.
-	 *
-	 * @param int $user_id Current user ID.
-	 * @return void
-	 */
-	public function render_earnings_teaser( int $user_id ): void {
-		$upgrade_url = $this->public_upgrade_url();
-		?>
-		<div class="wpss-pro-teaser" style="margin-top:1.5rem;">
-			<span class="wpss-pro-teaser__badge"><?php esc_html_e( 'Pro', 'wp-sell-services' ); ?></span>
-			<p class="wpss-pro-teaser__title">
-				<?php esc_html_e( 'Want more insights into your earnings?', 'wp-sell-services' ); ?>
-			</p>
-			<p class="wpss-pro-teaser__text">
-				<?php esc_html_e( 'Unlock revenue charts, auto-payouts, wallet integrations, and detailed analytics with Pro.', 'wp-sell-services' ); ?>
-			</p>
-			<a href="<?php echo esc_url( $upgrade_url ); ?>" class="wpss-pro-teaser__cta">
-				<?php esc_html_e( 'Learn more', 'wp-sell-services' ); ?>
-			</a>
-		</div>
-		<?php
-	}
-
-	/**
 	 * Render section-specific teasers.
 	 *
 	 * Hooks into wpss_dashboard_section_after and renders
@@ -252,11 +193,12 @@ class ProTeaser {
 	 * @return void
 	 */
 	public function render_section_teasers( string $section, int $user_id ): void {
-		if ( 'create' !== $section ) {
+		// Sellers cannot buy or install anything for a site they do not own.
+		if ( 'create' !== $section || ! current_user_can( 'manage_options' ) ) {
 			return;
 		}
 
-		$upgrade_url = $this->public_upgrade_url();
+		$upgrade_url = wpss_pro_upgrade_url();
 		?>
 		<div class="wpss-pro-teaser" style="margin-top:1.5rem;">
 			<span class="wpss-pro-teaser__badge"><?php esc_html_e( 'Pro', 'wp-sell-services' ); ?></span>

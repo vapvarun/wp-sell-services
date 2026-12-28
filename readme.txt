@@ -275,6 +275,11 @@ Three auto-calculated levels plus one admin-granted: New Vendor (default), Risin
 * Fix      - Demo reviews are signed by five demo buyers, not by the site owner. Deleting the demo removes them too.
 * Fix      - The publish check calls a package by its own name when its price is too low.
 * Improve  - Setup wizard: the category step says which categories are already added and where to remove them, and they are easy to read.
+* Fix      - A seller can save PayPal or bank details at any time, not only once the balance reaches the minimum withdrawal. "Set up payouts" opens that form.
+* Fix      - Create service: a message about something missing goes away as soon as the seller fixes it.
+* Fix      - Only administrators see "Upgrade to Pro" in the seller dashboard. Sellers no longer do.
+* Fix      - Hints in the order windows are blue in every theme. A red theme color made them look like errors.
+* Improve  - "Accept & complete" says that the seller gets paid, that changes end, and how long a dispute stays open. "Mark as paid" says what happens next.
 * Fix      - Order refund: a negative or unreadable amount is refused instead of refunding the whole order. Leave the field blank for a full refund.
 * Fix      - A new store offers demo payments at checkout again. The Offline method that is on from installation no longer hides them; saving its settings does.
 * Fix      - After paying for a service that asks no questions, the buyer sees their order instead of a broken page.

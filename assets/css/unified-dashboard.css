@@ -1367,6 +1367,12 @@
    calm tinted background) instead of the old yellow-on-brown gradient. The
    icon sits in a solid token chip so it reads as a designed badge rather than
    a loose glyph, and the CTA is pinned to the primary token pair below. */
+/* A theme's fixed header must not cover the form "Set up payouts" jumps to. */
+#wpss-withdrawal,
+#wpss-payout-form {
+	scroll-margin-top: calc(max(var(--wpss-sticky-top, 0px), 120px) + 20px);
+}
+
 .wpss-dashboard__payout-banner {
 	background: var(--wpss-info-light, #eff6ff);
 	border: 1px solid var(--wpss-info-border, #bfdbfe);
@@ -1619,9 +1625,9 @@
 }
 
 .wpss-alert--info {
-	background: var(--wpss-primary-light);
-	color: var(--wpss-primary-dark);
-	border: 1px solid var(--wpss-primary-light, #c7d2fe);
+	background: var(--wpss-info-light, #eff6ff);
+	color: var(--wpss-info-dark, #1e40af);
+	border: 1px solid var(--wpss-info-border, #bfdbfe);
 }
 
 .wpss-alert--error {
