@@ -138,7 +138,6 @@ The order list rows and the status filter on Orders and Sales are partials under
 | `cart/cart.php` | Shopping cart |
 | `myaccount/vendor-dashboard.php` | Legacy account-area vendor dashboard |
 | `myaccount/vendor-services.php` | Legacy account-area service list |
-| `myaccount/service-orders.php` | Legacy account-area order list |
 | `myaccount/notifications.php` | Legacy account-area notifications |
 
 The `myaccount/` templates serve the standalone account area. Most sites use the

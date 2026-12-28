@@ -10,9 +10,9 @@ Every hook fired by WP Sell Services and WP Sell Services Pro, taken from
 source rather than maintained by hand. `hooks-filters.md` is the readable
 guide; this is the complete index.
 
-**621 hooks** across **843** firing sites.
+**619 hooks** across **841** firing sites.
 
-## Actions (316)
+## Actions (314)
 
 | Hook | Args | Fired from | Description |
 |---|---|---|---|
@@ -262,8 +262,6 @@ guide; this is the complete index.
 | `wpss_service_card_meta` | 1 | `templates/content-service-card.php` | Hook: wpss_service_card_meta |
 | `wpss_service_created` | 2 | `src/Services/ServiceManager.php` | Fires after a service is created. |
 | `wpss_service_meta_saved` | 2 | `src/Admin/Metaboxes/ServiceMetabox.php` | Fires after service meta is saved. |
-| `wpss_service_orders_after` | 1 | `templates/myaccount/service-orders.php` | Fires after the service orders content. |
-| `wpss_service_orders_before` | 1 | `templates/myaccount/service-orders.php` | Fires before the service orders content. |
 | `wpss_service_pending_moderation` | 1 | `src/Services/ModerationService.php` | Fires when a service is submitted for moderation. |
 | `wpss_service_rejected` | 2 | `src/Services/ModerationService.php` | Fires after a service is rejected. |
 | `wpss_service_updated` | 2 | `src/Services/ServiceManager.php` | Fires after a service is updated. |

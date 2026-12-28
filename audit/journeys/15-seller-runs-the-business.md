@@ -34,7 +34,7 @@ Dashboard > Settings > Email preferences: turn one category off, save, reload. *
 - `POST /portfolio/{id}/featured` toggles an item as featured, up to the featured cap; going over the cap is refused with a message, not silently ignored.
 - `POST /vendors/me/vacation` turns vacation mode on or off for the caller only, and the services are hidden or restored as the screen does.
 - `GET /seller-levels/{level}` returns the level's requirements and the vendor's progress toward it.
-- The account-page versions of the vendor dashboard (`myaccount/vendor-dashboard`, `myaccount/vendor-services`, `myaccount/service-orders`) show the same figures as the dashboard.
+- The account-page versions of the vendor dashboard (`myaccount/vendor-dashboard`, `myaccount/vendor-services`) show the same figures as the dashboard.
 
 **Expect** screen and API agree, and a visitor or another vendor gets 403.
 

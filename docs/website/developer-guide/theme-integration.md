@@ -78,7 +78,6 @@ Order URLs route as: `/service-order/{id}/` (view), `/service-order/{id}/require
 
 | Template | Purpose |
 |----------|---------|
-| `myaccount/service-orders.php` | Service orders in WooCommerce My Account |
 | `myaccount/vendor-dashboard.php` | Vendor dashboard in My Account |
 | `myaccount/vendor-services.php` | Vendor services list |
 | `myaccount/notifications.php` | Notifications tab |

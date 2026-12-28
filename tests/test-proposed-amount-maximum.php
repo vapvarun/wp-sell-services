@@ -30,7 +30,7 @@ $max = '100';
 $min = '50';
 $tax = array();
 add_filter( 'pre_option_wpss_max_order_amount', static function ( $pre, $option, $fallback ) use ( &$max ) { return $max ?? $fallback; }, 99, 3 );
-add_filter( 'pre_option_wpss_min_order_amount', static function () use ( &$min ) { return $min; }, 99 );
+add_filter( 'pre_option_wpss_min_order_amount', static function ( $pre, $option, $fallback ) use ( &$min ) { return $min ?? $fallback; }, 99, 3 );
 add_filter( 'pre_option_wpss_tax', static function () use ( &$tax ) { return $tax; }, 99 );
 add_filter( 'pre_option_wbcom_tax_rules', static fn() => array(), 99 );
 add_filter( 'pre_wp_mail', '__return_true', 99 );
@@ -126,6 +126,14 @@ $check( 'an older proposal can still be accepted', true === $accepted, $accepted
 $max = null;
 $r   = $proposals->submit( $request(), $f->vendor, $fixed( 10001.0 ) );
 $check( 'with nothing saved, 10,001 is refused', is_wp_error( $r ), $r );
+$min = null;
+foreach ( array( array( 4.99, 'wpss_below_minimum' ), array( 5.0, '' ), array( 10000.0, '' ), array( 10000.01, 'wpss_above_maximum' ) ) as list( $total, $code ) ) {
+	$r = wpss_check_order_limits( $total );
+	$check( "with nothing saved, checkout of {$total} is " . ( $code ? 'refused' : 'taken' ), $code === ( is_wp_error( $r ) ? $r->get_error_code() : '' ), $r );
+}
+$min = '0';
+$check( 'with the minimum set to 0, checkout takes 1', null === wpss_check_order_limits( 1.0 ) );
+$min = '50';
 $max = '0';
 $r   = $proposals->submit( $request(), $f->vendor, $fixed( 10001.0 ) );
 $check( 'with the maximum set to 0 there is no limit', is_int( $r ) && $r > 0, $r );

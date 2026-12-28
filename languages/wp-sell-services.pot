@@ -9,7 +9,7 @@ msgstr ""
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2026-12-27T19:43:04+00:00\n"
+"POT-Creation-Date: 2026-12-28T03:35:04+00:00\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "X-Generator: WP-CLI 2.12.0\n"
 "X-Domain: wp-sell-services\n"
@@ -1239,8 +1239,6 @@ msgstr ""
 #: templates/dashboard/sections/disputes.php:374
 #: templates/dashboard/sections/disputes.php:409
 #: templates/emails/requirements-reminder.php:69
-#: templates/myaccount/service-orders.php:72
-#: templates/myaccount/service-orders.php:88
 #: templates/order/invoice.php:77
 #: assets/js/blocks.js:112
 #: assets/js/blocks.js:615
@@ -1279,8 +1277,6 @@ msgstr ""
 #: templates/emails/requirements-reminder.php:73
 #: templates/emails/requirements-submitted.php:70
 #: templates/emails/revision-requested.php:77
-#: templates/myaccount/service-orders.php:73
-#: templates/myaccount/service-orders.php:96
 #: templates/order/order-requirements.php:97
 msgid "Service"
 msgstr ""
@@ -1297,8 +1293,6 @@ msgstr ""
 #: templates/checkout/summary.php:74
 #: templates/emails/new-order.php:102
 #: templates/emails/order-completed.php:93
-#: templates/myaccount/service-orders.php:75
-#: templates/myaccount/service-orders.php:121
 #: templates/order/invoice.php:166
 #: templates/order/line-items.php:100
 #: templates/order/order-requirements.php:124
@@ -1363,8 +1357,6 @@ msgstr ""
 #: templates/emails/withdrawal-approved.php:58
 #: templates/emails/withdrawal-completed.php:65
 #: templates/emails/withdrawal-rejected.php:58
-#: templates/myaccount/service-orders.php:74
-#: templates/myaccount/service-orders.php:113
 msgid "Status"
 msgstr ""
 
@@ -1393,7 +1385,6 @@ msgstr ""
 #: src/Admin/Tables/OrdersListTable.php:878
 #: src/Frontend/Shortcodes.php:876
 #: templates/dashboard/sections/orders.php:195
-#: templates/myaccount/service-orders.php:60
 msgid "No orders yet"
 msgstr ""
 
@@ -2094,7 +2085,7 @@ msgstr ""
 #: templates/dashboard/sections/disputes.php:188
 #: templates/dashboard/sections/disputes.php:375
 #: templates/dashboard/sections/disputes.php:411
-#: templates/order/extension-view.php:187
+#: templates/order/extension-view.php:188
 #: templates/order/order-view.php:1556
 #: templates/partials/report-modal.php:37
 msgid "Reason"
@@ -2184,7 +2175,7 @@ msgstr ""
 #: templates/emails/withdrawal-auto.php:39
 #: templates/emails/withdrawal-requested.php:39
 #: templates/order/conversation.php:135
-#: templates/order/extension-view.php:157
+#: templates/order/extension-view.php:158
 #: templates/order/milestone-view.php:176
 #: templates/order/order-view.php:907
 msgid "Vendor"
@@ -3602,7 +3593,7 @@ msgid "Commission rate (%)"
 msgstr ""
 
 #: src/Admin/Pages/ManualOrderPage.php:304
-#: templates/order/extension-view.php:180
+#: templates/order/extension-view.php:181
 #: templates/order/milestone-view.php:199
 #: templates/order/order-view.php:815
 #: templates/order/tip-view.php:152
@@ -3732,7 +3723,6 @@ msgstr ""
 #: src/Admin/Pages/ManualOrderPage.php:427
 #: templates/dashboard/partials/order-row.php:82
 #: templates/emails/new-order.php:143
-#: templates/myaccount/service-orders.php:154
 #: templates/order/order-requirements.php:75
 #: templates/order/order-view.php:354
 #: templates/order/order-view.php:971
@@ -3927,8 +3917,6 @@ msgstr ""
 #: src/Frontend/Shortcodes.php:831
 #: templates/dashboard/sections/disputes.php:378
 #: templates/dashboard/sections/earnings.php:546
-#: templates/myaccount/service-orders.php:77
-#: templates/myaccount/service-orders.php:147
 msgid "Actions"
 msgstr ""
 
@@ -4326,7 +4314,6 @@ msgstr ""
 #: templates/dashboard/partials/order-row.php:215
 #: templates/dashboard/sections/disputes.php:421
 #: templates/dashboard/sections/services.php:273
-#: templates/myaccount/service-orders.php:150
 #: templates/myaccount/vendor-services.php:93
 msgid "View"
 msgstr ""
@@ -4695,7 +4682,7 @@ msgstr ""
 #: src/Admin/Pages/TaxReportPage.php:157
 #: src/Frontend/SingleServiceView.php:506
 #: templates/emails/vendor-contact.php:73
-#: templates/order/extension-view.php:157
+#: templates/order/extension-view.php:158
 #: templates/order/invoice.php:88
 #: templates/order/milestone-view.php:176
 #: templates/order/tip-view.php:129
@@ -10926,7 +10913,6 @@ msgstr ""
 #: templates/cart/cart.php:54
 #: templates/dashboard/sections/favorites.php:58
 #: templates/dashboard/sections/orders.php:199
-#: templates/myaccount/service-orders.php:63
 msgid "Browse services"
 msgstr ""
 
@@ -12057,7 +12043,7 @@ msgid "Withdraw"
 msgstr ""
 
 #: src/Frontend/Frontend.php:326
-#: templates/order/extension-view.php:216
+#: templates/order/extension-view.php:217
 #: templates/order/milestone-view.php:250
 #: templates/order/order-view.php:1424
 #: templates/order/order-view.php:1576
@@ -12165,7 +12151,6 @@ msgstr ""
 #: src/Frontend/Tour.php:544
 #: src/Frontend/UnifiedDashboard.php:560
 #: src/Frontend/UnifiedDashboard.php:1003
-#: templates/myaccount/service-orders.php:39
 msgid "My orders"
 msgstr ""
 
@@ -15997,36 +15982,36 @@ msgid "Zimbabwean Dollar"
 msgstr ""
 
 #. translators: %s: formatted minimum order amount
-#: src/functions/money.php:1794
+#: src/functions/money.php:1795
 #, php-format
 msgid "The minimum order amount is %s."
 msgstr ""
 
 #. translators: %s: formatted maximum order amount
-#: src/functions/money.php:1800
+#: src/functions/money.php:1801
 #, php-format
 msgid "The maximum order amount is %s."
 msgstr ""
 
-#: src/functions/money.php:1839
+#: src/functions/money.php:1840
 msgid "This amount is too large."
 msgstr ""
 
 #. translators: %s: currency code, e.g. JPY
-#: src/functions/money.php:1844
+#: src/functions/money.php:1845
 #, php-format
 msgid "This amount is too small to be paid in %s."
 msgstr ""
 
 #. translators: %s: formatted maximum amount
-#: src/functions/money.php:1854
+#: src/functions/money.php:1855
 #, php-format
 msgid "One payment can be at most %s on this site, tax included."
 msgstr ""
 
 #. translators: %s: maximum budget, as price HTML.
 #. translators: %s: maximum budget amount.
-#: src/functions/money.php:1900
+#: src/functions/money.php:1901
 #: src/Models/BuyerRequest.php:218
 #, php-format
 msgid "Up to %s"
@@ -16370,7 +16355,6 @@ msgid "Delivered"
 msgstr ""
 
 #: src/functions/order-status.php:71
-#: templates/myaccount/service-orders.php:118
 #: templates/order/order-view.php:187
 msgid "Late"
 msgstr ""
@@ -24074,7 +24058,7 @@ msgstr ""
 #. translators: %s: amount
 #: templates/emails/extension-proposed.php:69
 #: templates/emails/milestone-proposed.php:77
-#: templates/order/extension-view.php:202
+#: templates/order/extension-view.php:203
 #: templates/order/milestone-view.php:242
 #: templates/order/order-view.php:1418
 #: templates/order/order-view.php:1567
@@ -24669,29 +24653,6 @@ msgstr ""
 msgid "Amount requested"
 msgstr ""
 
-#: templates/myaccount/service-orders.php:43
-msgid "All orders"
-msgstr ""
-
-#: templates/myaccount/service-orders.php:61
-msgid "You haven't placed any service orders yet. Browse our marketplace to find services."
-msgstr ""
-
-#: templates/myaccount/service-orders.php:76
-#: templates/myaccount/service-orders.php:124
-msgid "Deadline"
-msgstr ""
-
-#: templates/myaccount/service-orders.php:110
-msgid "Service no longer available"
-msgstr ""
-
-#. translators: %s: time remaining
-#: templates/myaccount/service-orders.php:138
-#, php-format
-msgid "%s left"
-msgstr ""
-
 #: templates/myaccount/vendor-dashboard.php:54
 msgid "Create new service"
 msgstr ""
@@ -24915,29 +24876,29 @@ msgid "Payment submitted, awaiting confirmation"
 msgstr ""
 
 #. translators: %d: extra days
-#: templates/order/extension-view.php:147
+#: templates/order/extension-view.php:148
 #, php-format
 msgid "+%d day added to delivery"
 msgid_plural "+%d days added to delivery"
 msgstr[0] ""
 msgstr[1] ""
 
-#: templates/order/extension-view.php:163
+#: templates/order/extension-view.php:164
 msgid "Extension order #"
 msgstr ""
 
-#: templates/order/extension-view.php:176
+#: templates/order/extension-view.php:177
 #: templates/order/milestone-view.php:195
 msgid "Buyer paid"
 msgstr ""
 
-#: templates/order/extension-view.php:225
+#: templates/order/extension-view.php:226
 #: templates/order/milestone-view.php:266
 #: templates/order/order-view.php:331
 msgid "Pay by another method"
 msgstr ""
 
-#: templates/order/extension-view.php:232
+#: templates/order/extension-view.php:233
 #: templates/order/milestone-view.php:307
 #: templates/order/tip-view.php:171
 msgid "View original order"

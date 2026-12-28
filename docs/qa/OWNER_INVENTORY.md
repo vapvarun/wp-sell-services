@@ -165,7 +165,6 @@ Shipped:
 - `templates/emails/withdrawal-rejected.php`
 - `templates/emails/withdrawal-requested.php`
 - `templates/myaccount/notifications.php`
-- `templates/myaccount/service-orders.php`
 - `templates/myaccount/vendor-dashboard.php`
 - `templates/myaccount/vendor-services.php`
 - `templates/order/conversation.php`
@@ -309,8 +308,6 @@ BuddyPress notifications: 0 · WooCommerce emails: 32 · mail filters: 57
 - `wpss_after_conversation` — templates/order/conversation.php
 - `wpss_before_requirements_form` — templates/order/order-requirements.php
 - `wpss_after_requirements_form` — templates/order/order-requirements.php
-- `wpss_service_orders_before` — templates/myaccount/service-orders.php
-- `wpss_service_orders_after` — templates/myaccount/service-orders.php
 - `wpss_vendor_dashboard_before` — templates/myaccount/vendor-dashboard.php
 - `wpss_vendor_dashboard_widgets` — templates/myaccount/vendor-dashboard.php
 - `wpss_vendor_dashboard_actions` — templates/myaccount/vendor-dashboard.php

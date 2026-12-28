@@ -1782,8 +1782,9 @@ function wpss_get_currencies(): array {
  * @return \WP_Error|null Error when outside the range, null when acceptable.
  */
 function wpss_check_order_limits( float $total, string $context = '' ): ?\WP_Error {
-	$min = (float) get_option( 'wpss_min_order_amount', 0 );
-	$max = (float) get_option( 'wpss_max_order_amount', 0 );
+	// 5 and 10000 are what Settings > General shows until the owner saves other figures; 0 is no limit.
+	$min = (float) get_option( 'wpss_min_order_amount', 5 );
+	$max = (float) get_option( 'wpss_max_order_amount', 10000 );
 
 	$error = null;
 
