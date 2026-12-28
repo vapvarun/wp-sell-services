@@ -309,6 +309,8 @@ Three auto-calculated levels plus one admin-granted: New Vendor (default), Risin
 * Fix      - Forms: a required field turns red only after it was used, not as soon as the form opens.
 * Fix      - Earnings: a finished project in phases no longer adds an empty +0.00 line to the wallet; its phases carry the money.
 * Fix      - Dark mode: finished projects and the Edit service button are easy to read, and the contact popup shows its hint in grey.
+* Fix      - Forms: the hint text in fields is dark enough to read, in light and dark mode.
+* Fix      - Service page on phones: the About the vendor card is as wide as the other cards.
 * Fix      - Imported reviews: a date that cannot be read or is in the future is refused with the right format, not saved as today.
 * Fix      - Vendor screen: a changed vacation message is saved, and the Earnings tab says that its totals include open orders.
 * Fix      - Dashboard tour: every step matches the seller's screens and shows its icon.

@@ -88,7 +88,7 @@
 	--wpss-text-secondary: #374151;
 	--wpss-text-muted: #6b7280;
 	--wpss-text-light: #6b7280;
-	--wpss-text-hint: #9ca3af;
+	--wpss-text-hint: #6b7280;
 
 	--wpss-bg: #ffffff;
 	--wpss-bg-subtle: #f9fafb;
@@ -452,7 +452,7 @@ textarea.wpss-form-textarea {
 	--wpss-text-secondary: #d1d5db;
 	--wpss-text-muted: #9ca3af;
 	--wpss-text-light: #9ca3af;
-	--wpss-text-hint: #6b7280;
+	--wpss-text-hint: #9ca3af;
 	--wpss-danger-text: #f87171;
 	--wpss-danger-text-hover: #fca5a5;
 	--wpss-danger-wash: rgba(248, 113, 113, 0.16);
