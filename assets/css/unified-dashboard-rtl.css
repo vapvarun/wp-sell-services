@@ -2893,7 +2893,7 @@ select.wpss-input option,
 
 .wpss-milestone-wrap__title {
 	margin: 0 0 4px;
-	color: var(--wpss-success, #22c55e);
+	color: var(--wpss-success-dark, #065f46);
 	font-size: var(--wpss-text-lg, 1.125rem);
 	font-weight: 700;
 }
@@ -2976,6 +2976,11 @@ select.wpss-input option,
 	margin-top: 10px;
 	font-size: 12px;
 	color: var(--wpss-gray-500, #6b7280);
+}
+
+.wpss-ms-state--completed .wpss-milestone-item__gross,
+.wpss-ms-state--completed .wpss-milestone-item__meta {
+	color: var(--wpss-success-dark, #065f46); /* The muted grey is too weak on the green card in dark mode. */
 }
 
 .wpss-milestone-item__state {

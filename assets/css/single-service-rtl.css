@@ -79,14 +79,13 @@
 	color: var(--wpss-primary-hover);
 }
 
+/* The secondary button of design-system.css, kept from the link colour above. */
 .wpss-single-service a.wpss-btn--secondary {
-    background: var(--wpss-secondary);
-    color: var(--wpss-white);
+	color: var(--wpss-text-secondary);
 }
 
 .wpss-single-service a.wpss-btn--secondary:hover {
-    background: var(--wpss-secondary);
-    color: var(--wpss-white);
+	color: var(--wpss-text);
 }
 
 /* Reset theme list styles */

@@ -103,6 +103,8 @@ $set( $parent, array( 'status' => 'late' ) );
 $ms->submit( $two, $f->vendor, 'Phase two' );
 $ms->approve( $two, $f->buyer );
 $check( 'the last approval completes even a late project', 'completed' === wpss_get_order( $parent )->status );
+$credits = static fn( int $id ) => (int) $GLOBALS['wpdb']->get_var( $GLOBALS['wpdb']->prepare( "SELECT COUNT(*) FROM {$GLOBALS['wpdb']->prefix}wpss_wallet_transactions WHERE reference_id = %d AND type = 'order_earning'", $id ) );
+$check( '  and leaves no +0.00 line in the wallet', 0 === $credits( $parent ) );
 
 // 4. A fixed-price project with an extra phase is delivered itself: the extra phase does not complete it.
 $fixed = $project( array( 'total' => 200, 'subtotal' => 200 ) );

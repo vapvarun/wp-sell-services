@@ -19324,13 +19324,13 @@ msgid "Hired"
 msgstr ""
 
 #. translators: 1: order number, 2: Stripe connected account ID
-#: src/Services/CommissionService.php:408
+#: src/Services/CommissionService.php:409
 #, php-format
 msgid "Paid directly to your Stripe account for order #%1$s (%2$s)"
 msgstr ""
 
 #. translators: 1: order number, 2: amount the commission was taken from (before tax, after refunds), 3: commission rate
-#: src/Services/CommissionService.php:524
+#: src/Services/CommissionService.php:525
 #, php-format
 msgid "Earning from order #%1$s (%3$s%% commission on %2$s)"
 msgstr ""
@@ -25546,8 +25546,10 @@ msgstr ""
 #. translators: 1: approved phase count, 2: total paid
 #: templates/order/order-view.php:660
 #, php-format
-msgid "All %1$d phases approved. Total paid: %2$s."
-msgstr ""
+msgid "%1$d phase approved. Total paid: %2$s."
+msgid_plural "All %1$d phases approved. Total paid: %2$s."
+msgstr[0] ""
+msgstr[1] ""
 
 #. translators: %s: completion date
 #: templates/order/order-view.php:672

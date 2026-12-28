@@ -1143,7 +1143,7 @@ select.wpss-form-input::-ms-expand {
 .wpss-field__input::placeholder, .wpss-field__textarea::placeholder { color: var(--wpss-text-hint); }
 /* The dashboard forms use .wpss-input; without this their placeholders took the
    theme's text colour and an example read as a filled-in value. */
-.wpss-input::placeholder { color: var(--wpss-text-hint); opacity: 1; }
+.wpss-input::placeholder, .wpss-form-field textarea::placeholder { color: var(--wpss-text-hint); opacity: 1; }
 .wpss-field__hint { font-size: var(--wpss-text-sm); color: var(--wpss-text-muted); margin-top: var(--wpss-space-1); }
 .wpss-field__error { font-size: var(--wpss-text-sm); color: var(--wpss-danger); margin-top: var(--wpss-space-1); }
 .wpss-field--error .wpss-field__input, .wpss-field--error .wpss-field__select { border-color: var(--wpss-danger); }
@@ -1292,8 +1292,8 @@ select.wpss-form-input::-ms-expand {
 .wpss-modal.wpss-modal-open { display: flex; }
 .wpss-modal__backdrop { position: absolute; inset: 0; background: var(--wpss-overlay); backdrop-filter: blur(2px); }
 .wpss-modal__dialog { position: relative; display: flex; flex-direction: column; background: var(--wpss-bg); border-radius: var(--wpss-radius-xl); max-width: 480px; width: 100%; box-shadow: var(--wpss-shadow-xl); max-height: 90vh; overflow-y: auto; }
-/* Fields inside a modal take background and text colour from the plugin tokens, not the host theme (Reign styles bare textarea and input at higher specificity), so dark mode stays readable. */
-.wpss-modal__body :is(input:not([type=checkbox]):not([type=radio]), select, textarea),
+/* Fields inside a modal take background and text colour from the plugin tokens, not the host theme (Reign and BuddyX style bare fields; BuddyX with five :not(), so this needs as many), so dark mode stays readable. */
+.wpss-modal__body :is(input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=submit]):not([type=button]), select, textarea),
 .wpss-ui-confirm-wrap .wpss-confirm__input { background-color: var(--wpss-bg); color: var(--wpss-text); }
 .wpss-modal__dialog--sm { max-width: 360px; }
 .wpss-modal__dialog--lg { max-width: 720px; }

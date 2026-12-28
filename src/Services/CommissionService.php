@@ -322,7 +322,8 @@ class CommissionService {
 		// cached totals are recomputed from the ledger by the insert helper.
 		// A credit that did not land is not "recorded": the hook would let Pro's Connect debit a
 		// credit that never existed and push the vendor negative (Basecamp 10551463043).
-		if ( ! $this->create_earnings_transaction( $order_id, (int) $order->vendor_id, $commission, (string) ( $order->currency ?? '' ) ) ) {
+		// Nothing earned, no line: a phased project's money is on its phases, and its own line read +$0.00.
+		if ( 0 !== wpss_amount_to_minor_units( (float) $commission['vendor_earnings'], (string) ( $order->currency ?? '' ) ) && ! $this->create_earnings_transaction( $order_id, (int) $order->vendor_id, $commission, (string) ( $order->currency ?? '' ) ) ) {
 			// Put the split back: the columns hold the netted figure only once the vendor is credited (readers
 			// scale an uncredited row by the share kept), so a netted split on an uncredited row was netted twice.
 			$wpdb->update(

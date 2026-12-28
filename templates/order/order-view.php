@@ -657,7 +657,7 @@ do_action( 'wpss_before_order_view', $order );
 						<?php
 						printf(
 							/* translators: 1: approved phase count, 2: total paid */
-							esc_html__( 'All %1$d phases approved. Total paid: %2$s.', 'wp-sell-services' ),
+							esc_html( _n( '%1$d phase approved. Total paid: %2$s.', 'All %1$d phases approved. Total paid: %2$s.', (int) $ms_approved_count, 'wp-sell-services' ) ),
 							(int) $ms_approved_count,
 							esc_html( wpss_format_price( $ms_total_paid, $milestone_currency ) )
 						);
