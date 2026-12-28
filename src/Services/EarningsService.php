@@ -528,6 +528,19 @@ class EarningsService {
 	}
 
 	/**
+	 * What a vendor can be paid now: the wallet, less what a payout rail has in flight.
+	 *
+	 * @since 2.1.1
+	 *
+	 * @param int  $vendor_id Vendor user ID.
+	 * @param bool $lock      Lock the wallet rows (inside a transaction).
+	 * @return float
+	 */
+	public static function payable_balance( int $vendor_id, bool $lock = false ): float {
+		return wpss_get_ledger_balance( $vendor_id, $lock ) - max( 0.0, (float) apply_filters( 'wpss_vendor_reserved_payouts', 0.0, $vendor_id ) );
+	}
+
+	/**
 	 * Mark a withdrawal as paid — THE terminal step of every payout rail.
 	 *
 	 * Manual admin clicks, bulk actions, the REST controller and (later) the
@@ -605,8 +618,7 @@ class EarningsService {
 		// would count the amount twice and refuse a vendor who can afford it.
 		// Less what a payout rail has in flight (a PayPal batch not yet debited), the same filter
 		// available_balance reads, or the same money is paid twice (Basecamp 10551463105).
-		$ledger_balance = wpss_get_ledger_balance( (int) $withdrawal->vendor_id, true )
-			- max( 0.0, (float) apply_filters( 'wpss_vendor_reserved_payouts', 0.0, (int) $withdrawal->vendor_id ) );
+		$ledger_balance = self::payable_balance( (int) $withdrawal->vendor_id, true );
 
 		if ( wpss_amount_to_minor_units( $ledger_balance ) < wpss_amount_to_minor_units( (float) $withdrawal->amount ) ) {
 			$wpdb->query( 'ROLLBACK' );

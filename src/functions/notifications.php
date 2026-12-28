@@ -457,9 +457,10 @@ function wpss_add_notification( int $user_id, string $type, string $message, arr
  *
  * @param array       $data       The notification's data payload.
  * @param string|null $action_url The stored action_url column, if any.
+ * @param int         $reader_id  Who opens the link; 0 for the current user. An email is sent while someone else is logged in.
  * @return string URL, or '' when the notification points at nothing.
  */
-function wpss_get_notification_url( array $data, ?string $action_url = null ): string {
+function wpss_get_notification_url( array $data, ?string $action_url = null, int $reader_id = 0 ): string {
 	foreach ( array( $action_url, $data['action_url'] ?? '', $data['link'] ?? '' ) as $url ) {
 		if ( ! empty( $url ) ) {
 			return (string) $url;
@@ -480,7 +481,7 @@ function wpss_get_notification_url( array $data, ?string $action_url = null ): s
 	// 10337159668). The dashboard view admits only the two parties, so the
 	// site's admin goes to the admin dispute screen.
 	if ( ! empty( $data['dispute_id'] ) ) {
-		return current_user_can( 'manage_options' )
+		return user_can( $reader_id ? $reader_id : get_current_user_id(), 'manage_options' )
 			? admin_url( 'admin.php?page=wpss-disputes&action=view&dispute_id=' . (int) $data['dispute_id'] )
 			: add_query_arg( 'dispute', (int) $data['dispute_id'], wpss_get_dashboard_url( 'disputes' ) );
 	}

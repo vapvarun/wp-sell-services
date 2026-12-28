@@ -15,6 +15,7 @@
  * @var string  $email_heading Email heading.
  * @var string  $base_color    Brand color.
  * @var string  $dispute_reason Reason for the dispute (optional).
+ * @var int     $dispute_id     Dispute ID, 0 when the order has no dispute row (2.1.1).
  * @var bool    $is_opener      Whether the recipient opened the dispute (1.7.1).
  * @var bool    $opened_by_vendor Whether the vendor opened it (1.7.1).
  * @var string  $opener_name    Display name of whoever opened it (1.7.1).
@@ -156,10 +157,14 @@ else :
 	 * @param string                             $button_url Default button URL.
 	 * @param WPSellServices\Models\ServiceOrder $order Service order object.
 	 */
-	$default_url = ! empty( $is_admin )
-		? admin_url( 'admin.php?page=wpss-orders&order_id=' . $order->id )
-		: wpss_get_order_url( $order->id );
-	$button_url  = apply_filters( 'wpss_email_button_url', $default_url, 'dispute_opened', $order );
+	if ( empty( $is_admin ) ) {
+		$default_url = wpss_get_order_url( $order->id );
+	} elseif ( ! empty( $dispute_id ) ) {
+		$default_url = admin_url( 'admin.php?page=wpss-disputes&action=view&dispute_id=' . (int) $dispute_id );
+	} else {
+		$default_url = admin_url( 'admin.php?page=wpss-orders&action=view&order_id=' . (int) $order->id );
+	}
+	$button_url = apply_filters( 'wpss_email_button_url', $default_url, 'dispute_opened', $order );
 
 	/**
 	 * Filters the button text for the dispute opened email.

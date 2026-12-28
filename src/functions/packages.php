@@ -653,7 +653,8 @@ function wpss_sanitize_package_express( array $raw ): array {
  * @return int Days.
  */
 function wpss_line_delivery_days( array $package, array $addons ): int {
-	$days = (int) ( $package['delivery_days'] ?? 0 );
+	// An order from a buyer request carries the accepted proposal here, which names its days proposed_days.
+	$days = (int) ( $package['delivery_days'] ?? $package['proposed_days'] ?? 0 );
 	$days = $days > 0 ? $days : 7;
 
 	foreach ( $addons as $addon ) {

@@ -602,9 +602,9 @@ msgstr ""
 #: src/Admin/Pages/VendorsPage.php:2706
 #: src/Admin/Pages/VendorsPage.php:2747
 #: src/Admin/Pages/VendorsPage.php:2794
-#: src/Admin/Pages/WithdrawalsPage.php:976
-#: src/Admin/Pages/WithdrawalsPage.php:1026
-#: src/Admin/Pages/WithdrawalsPage.php:1110
+#: src/Admin/Pages/WithdrawalsPage.php:1028
+#: src/Admin/Pages/WithdrawalsPage.php:1078
+#: src/Admin/Pages/WithdrawalsPage.php:1162
 #: src/Admin/Settings.php:344
 #: src/Admin/Settings.php:453
 #: src/Admin/Settings.php:1897
@@ -832,7 +832,7 @@ msgstr ""
 #: src/Admin/Admin.php:1434
 #: src/Admin/Pages/VendorsPage.php:1327
 #: src/Frontend/AjaxHandlers.php:1502
-#: src/Services/EarningsService.php:1363
+#: src/Services/EarningsService.php:1375
 msgid "Invalid status."
 msgstr ""
 
@@ -945,8 +945,8 @@ msgstr ""
 #: src/Admin/Pages/ReviewModerationPage.php:290
 #: src/Admin/Pages/ServiceModerationPage.php:394
 #: src/Admin/Pages/VendorsPage.php:683
-#: src/Admin/Pages/WithdrawalsPage.php:444
-#: src/Admin/Pages/WithdrawalsPage.php:638
+#: src/Admin/Pages/WithdrawalsPage.php:487
+#: src/Admin/Pages/WithdrawalsPage.php:681
 #: src/Admin/Settings.php:2784
 #: src/Admin/Tables/DisputesListTable.php:361
 #: src/Admin/Tables/DisputesListTable.php:381
@@ -1178,8 +1178,8 @@ msgstr ""
 
 #: src/Admin/Admin.php:2187
 #: src/Admin/Admin.php:3165
-#: src/Admin/Pages/WithdrawalsPage.php:429
-#: src/Admin/Pages/WithdrawalsPage.php:447
+#: src/Admin/Pages/WithdrawalsPage.php:472
+#: src/Admin/Pages/WithdrawalsPage.php:490
 #: src/Blocks/SellerCard.php:205
 #: src/functions/order-status.php:74
 #: src/functions/order-status.php:153
@@ -1273,7 +1273,7 @@ msgstr ""
 #: templates/cart/cart.php:118
 #: templates/emails/cancellation-requested.php:91
 #: templates/emails/delivery-ready.php:70
-#: templates/emails/dispute-opened.php:93
+#: templates/emails/dispute-opened.php:94
 #: templates/emails/moderation-approved.php:52
 #: templates/emails/moderation-pending.php:51
 #: templates/emails/moderation-rejected.php:51
@@ -1326,9 +1326,9 @@ msgstr ""
 #: src/Admin/Pages/VendorsPage.php:1875
 #: src/Admin/Pages/VendorsPage.php:2069
 #: src/Admin/Pages/VendorsPage.php:2222
-#: src/Admin/Pages/WithdrawalsPage.php:550
-#: src/Admin/Pages/WithdrawalsPage.php:569
-#: src/Admin/Pages/WithdrawalsPage.php:905
+#: src/Admin/Pages/WithdrawalsPage.php:593
+#: src/Admin/Pages/WithdrawalsPage.php:612
+#: src/Admin/Pages/WithdrawalsPage.php:954
 #: src/Admin/RequestListScreen.php:60
 #: src/Admin/Settings.php:2421
 #: src/Admin/Settings.php:3318
@@ -1349,7 +1349,7 @@ msgstr ""
 #: templates/dashboard/sections/edit-request.php:179
 #: templates/emails/cancellation-requested.php:99
 #: templates/emails/dispute-escalated.php:59
-#: templates/emails/dispute-opened.php:132
+#: templates/emails/dispute-opened.php:133
 #: templates/emails/moderation-approved.php:56
 #: templates/emails/moderation-pending.php:59
 #: templates/emails/moderation-rejected.php:55
@@ -1373,9 +1373,9 @@ msgstr ""
 #: src/Admin/Metaboxes/BuyerRequestMetabox.php:180
 #: src/Admin/Pages/VendorsPage.php:1876
 #: src/Admin/Pages/VendorsPage.php:2218
-#: src/Admin/Pages/WithdrawalsPage.php:551
-#: src/Admin/Pages/WithdrawalsPage.php:570
-#: src/Admin/Pages/WithdrawalsPage.php:910
+#: src/Admin/Pages/WithdrawalsPage.php:594
+#: src/Admin/Pages/WithdrawalsPage.php:613
+#: src/Admin/Pages/WithdrawalsPage.php:959
 #: src/Admin/Tables/OrdersListTable.php:64
 #: src/Frontend/Shortcodes.php:830
 #: src/Frontend/UnifiedDashboard.php:213
@@ -1406,7 +1406,7 @@ msgid "Create order"
 msgstr ""
 
 #: src/Admin/Admin.php:2322
-#: src/Admin/Pages/WithdrawalsPage.php:500
+#: src/Admin/Pages/WithdrawalsPage.php:543
 msgid "Export CSV"
 msgstr ""
 
@@ -1547,7 +1547,7 @@ msgstr ""
 #: templates/dashboard/sections/messages.php:328
 #: templates/emails/cancellation-requested.php:85
 #: templates/emails/delivery-ready.php:64
-#: templates/emails/dispute-opened.php:87
+#: templates/emails/dispute-opened.php:88
 #: templates/emails/new-message.php:64
 #: templates/emails/new-order.php:64
 #: templates/emails/order-cancelled.php:56
@@ -1744,7 +1744,7 @@ msgstr ""
 #: src/Admin/Admin.php:3867
 #: src/Admin/Metaboxes/BuyerRequestMetabox.php:193
 #: src/Admin/Pages/ServiceModerationPage.php:571
-#: src/Admin/Pages/WithdrawalsPage.php:862
+#: src/Admin/Pages/WithdrawalsPage.php:908
 #: src/API/EarningsController.php:755
 #: src/Models/Message.php:176
 #: src/Services/ModerationService.php:616
@@ -1794,11 +1794,11 @@ msgid "credits the vendor's earnings to their wallet."
 msgstr ""
 
 #: src/Admin/Admin.php:3166
-#: src/Admin/Pages/WithdrawalsPage.php:449
+#: src/Admin/Pages/WithdrawalsPage.php:492
 #: src/functions/order-status.php:75
 #: src/functions/order-status.php:157
 #: src/Services/BuyerRequestService.php:1642
-#: src/Services/EarningsService.php:1801
+#: src/Services/EarningsService.php:1813
 #: templates/emails/order-cancelled.php:67
 #: templates/order/order-view.php:1351
 #: templates/order/timeline.php:94
@@ -1895,7 +1895,7 @@ msgid "Mark refund sent"
 msgstr ""
 
 #: src/Admin/Admin.php:3306
-#: src/functions/notifications.php:634
+#: src/functions/notifications.php:635
 #: src/Integrations/PayPal/PayPalGateway.php:398
 #: src/Integrations/Stripe/StripeGateway.php:533
 msgid "Refund failed"
@@ -2024,8 +2024,7 @@ msgstr ""
 #: src/Admin/Admin.php:3599
 #: src/Services/NotificationService.php:936
 #: src/Services/NotificationService.php:961
-#: src/Services/NotificationService.php:1313
-#: src/Services/NotificationService.php:1345
+#: src/Services/NotificationService.php:1316
 msgid "Refund amount:"
 msgstr ""
 
@@ -2154,10 +2153,10 @@ msgstr ""
 #: src/Admin/RequestListScreen.php:68
 #: src/Admin/Tables/OrdersListTable.php:60
 #: src/Privacy/PersonalData.php:662
-#: src/Services/EmailService.php:3119
+#: src/Services/EmailService.php:3120
 #: src/Services/NotificationService.php:395
 #: src/Services/NotificationService.php:570
-#: templates/emails/dispute-opened.php:98
+#: templates/emails/dispute-opened.php:99
 #: templates/emails/new-order.php:96
 #: templates/emails/order-completed.php:87
 #: templates/emails/order-in-progress.php:94
@@ -2173,19 +2172,19 @@ msgstr ""
 #: src/Admin/Pages/ServiceModerationPage.php:479
 #: src/Admin/Pages/VendorsPage.php:781
 #: src/Admin/Pages/VendorsPage.php:803
-#: src/Admin/Pages/WithdrawalsPage.php:547
-#: src/Admin/Pages/WithdrawalsPage.php:566
-#: src/Admin/Pages/WithdrawalsPage.php:700
+#: src/Admin/Pages/WithdrawalsPage.php:590
+#: src/Admin/Pages/WithdrawalsPage.php:609
+#: src/Admin/Pages/WithdrawalsPage.php:743
 #: src/Admin/ServiceListScreen.php:242
 #: src/Admin/Tables/OrdersListTable.php:61
 #: src/Blocks/BlocksManager.php:140
 #: src/Frontend/UnifiedDashboard.php:792
 #: src/Privacy/PersonalData.php:663
-#: src/Services/EmailService.php:3129
+#: src/Services/EmailService.php:3130
 #: src/Services/NotificationService.php:397
 #: src/Services/NotificationService.php:572
 #: templates/emails/delivery-ready.php:74
-#: templates/emails/dispute-opened.php:107
+#: templates/emails/dispute-opened.php:108
 #: templates/emails/new-order.php:93
 #: templates/emails/order-completed.php:82
 #: templates/emails/order-in-progress.php:89
@@ -2256,6 +2255,8 @@ msgstr ""
 
 #: src/Admin/Admin.php:3903
 #: src/Admin/Admin.php:3922
+#: src/Services/NotificationService.php:1321
+#: src/Services/NotificationService.php:1357
 msgid "Decision note:"
 msgstr ""
 
@@ -3088,7 +3089,7 @@ msgstr ""
 #: src/Admin/OrderScreen.php:388
 #: src/Admin/Pages/WithdrawalsPage.php:197
 #: src/Admin/Pages/WithdrawalsPage.php:207
-#: src/Admin/Pages/WithdrawalsPage.php:532
+#: src/Admin/Pages/WithdrawalsPage.php:575
 msgid "Mark as paid"
 msgstr ""
 
@@ -3197,8 +3198,8 @@ msgstr ""
 #: src/Admin/Pages/VendorsPage.php:1077
 #: src/Admin/Pages/VendorsPage.php:1206
 #: src/Admin/Pages/WithdrawalsPage.php:198
-#: src/Admin/Pages/WithdrawalsPage.php:533
-#: src/Admin/Pages/WithdrawalsPage.php:956
+#: src/Admin/Pages/WithdrawalsPage.php:576
+#: src/Admin/Pages/WithdrawalsPage.php:1008
 msgid "Reject"
 msgstr ""
 
@@ -3306,8 +3307,8 @@ msgid "Forced only"
 msgstr ""
 
 #: src/Admin/Pages/AuditLogPage.php:266
-#: src/Admin/Pages/WithdrawalsPage.php:481
-#: src/Admin/Pages/WithdrawalsPage.php:681
+#: src/Admin/Pages/WithdrawalsPage.php:524
+#: src/Admin/Pages/WithdrawalsPage.php:724
 #: src/Admin/Tables/DisputesListTable.php:337
 #: src/Admin/Tables/OrdersListTable.php:652
 #: templates/partials/notifications-list.php:154
@@ -3380,9 +3381,9 @@ msgstr ""
 #: src/Admin/Pages/AuditLogPage.php:378
 #: src/Admin/Pages/WithdrawalsPage.php:74
 #: src/Admin/Pages/WithdrawalsPage.php:75
-#: src/Admin/Pages/WithdrawalsPage.php:398
-#: src/Admin/Pages/WithdrawalsPage.php:599
-#: src/Admin/Pages/WithdrawalsPage.php:655
+#: src/Admin/Pages/WithdrawalsPage.php:441
+#: src/Admin/Pages/WithdrawalsPage.php:642
+#: src/Admin/Pages/WithdrawalsPage.php:698
 #: src/Admin/Settings.php:2231
 msgid "Withdrawals"
 msgstr ""
@@ -3641,12 +3642,12 @@ msgstr ""
 #: src/Admin/Pages/ServiceModerationPage.php:401
 #: src/Admin/Pages/ServiceModerationPage.php:938
 #: src/Admin/Pages/VendorsPage.php:697
-#: src/Admin/Pages/WithdrawalsPage.php:419
-#: src/Admin/Pages/WithdrawalsPage.php:445
+#: src/Admin/Pages/WithdrawalsPage.php:462
+#: src/Admin/Pages/WithdrawalsPage.php:488
 #: src/functions/order-status.php:64
 #: src/Models/ExtensionRequest.php:282
 #: src/Models/Review.php:214
-#: src/Services/EarningsService.php:1797
+#: src/Services/EarningsService.php:1809
 #: src/Services/ProposalService.php:1036
 #: templates/order/timeline.php:175
 #: templates/order/timeline.php:184
@@ -3657,7 +3658,7 @@ msgstr ""
 #. translators: %s: payment method, e.g. Stripe.
 #: src/Admin/Pages/ManualOrderPage.php:345
 #: src/functions/order-status.php:350
-#: src/Services/EarningsService.php:1799
+#: src/Services/EarningsService.php:1811
 #: templates/emails/withdrawal-completed.php:66
 msgid "Paid"
 msgstr ""
@@ -3919,9 +3920,9 @@ msgstr ""
 #: src/Admin/Pages/ServiceModerationPage.php:484
 #: src/Admin/Pages/VendorsPage.php:1723
 #: src/Admin/Pages/VendorsPage.php:2427
-#: src/Admin/Pages/WithdrawalsPage.php:552
-#: src/Admin/Pages/WithdrawalsPage.php:571
-#: src/Admin/Pages/WithdrawalsPage.php:706
+#: src/Admin/Pages/WithdrawalsPage.php:595
+#: src/Admin/Pages/WithdrawalsPage.php:614
+#: src/Admin/Pages/WithdrawalsPage.php:749
 #: src/Frontend/Shortcodes.php:831
 #: templates/dashboard/sections/disputes.php:378
 #: templates/dashboard/sections/earnings.php:573
@@ -4015,11 +4016,11 @@ msgstr ""
 #: src/Admin/Pages/ServiceModerationPage.php:408
 #: src/Admin/Pages/ServiceModerationPage.php:939
 #: src/Admin/Pages/ServiceModerationPage.php:1127
-#: src/Admin/Pages/WithdrawalsPage.php:446
+#: src/Admin/Pages/WithdrawalsPage.php:489
 #: src/Admin/ServiceListScreen.php:335
 #: src/Models/ExtensionRequest.php:283
 #: src/Models/Review.php:215
-#: src/Services/EarningsService.php:1798
+#: src/Services/EarningsService.php:1810
 #: src/Services/ModerationService.php:645
 #: templates/emails/moderation-approved.php:57
 #: templates/emails/moderation-response.php:69
@@ -4034,14 +4035,14 @@ msgstr ""
 #: src/Admin/Pages/ServiceModerationPage.php:415
 #: src/Admin/Pages/ServiceModerationPage.php:940
 #: src/Admin/Pages/ServiceModerationPage.php:1128
-#: src/Admin/Pages/WithdrawalsPage.php:434
-#: src/Admin/Pages/WithdrawalsPage.php:448
+#: src/Admin/Pages/WithdrawalsPage.php:477
+#: src/Admin/Pages/WithdrawalsPage.php:491
 #: src/Admin/ServiceListScreen.php:336
 #: src/functions/order-status.php:66
 #: src/functions/templates.php:67
 #: src/Models/ExtensionRequest.php:284
 #: src/Models/Review.php:216
-#: src/Services/EarningsService.php:1800
+#: src/Services/EarningsService.php:1812
 #: src/Services/ModerationService.php:646
 #: src/Services/ProposalService.php:1038
 #: templates/dashboard/sections/services.php:81
@@ -4132,8 +4133,8 @@ msgstr ""
 #: src/Admin/Pages/VendorsPage.php:233
 #: src/Admin/Pages/VendorsPage.php:1072
 #: src/Admin/Pages/WithdrawalsPage.php:196
-#: src/Admin/Pages/WithdrawalsPage.php:531
-#: src/Admin/Pages/WithdrawalsPage.php:948
+#: src/Admin/Pages/WithdrawalsPage.php:574
+#: src/Admin/Pages/WithdrawalsPage.php:1000
 msgid "Approve"
 msgstr ""
 
@@ -4217,8 +4218,8 @@ msgstr ""
 
 #: src/Admin/Pages/ServiceModerationPage.php:274
 #: src/Admin/Pages/ServiceModerationPage.php:705
-#: src/functions/notifications.php:672
 #: src/functions/notifications.php:673
+#: src/functions/notifications.php:674
 #: src/Services/AuditLogService.php:84
 msgid "Service rejected"
 msgstr ""
@@ -4243,13 +4244,13 @@ msgstr ""
 
 #: src/Admin/Pages/ServiceModerationPage.php:424
 #: src/Admin/Pages/VendorsPage.php:755
-#: src/Admin/Pages/WithdrawalsPage.php:530
+#: src/Admin/Pages/WithdrawalsPage.php:573
 msgid "Bulk actions"
 msgstr ""
 
 #: src/Admin/Pages/ServiceModerationPage.php:429
 #: src/Admin/Pages/VendorsPage.php:760
-#: src/Admin/Pages/WithdrawalsPage.php:535
+#: src/Admin/Pages/WithdrawalsPage.php:578
 #: templates/dashboard/sections/sales.php:198
 msgid "Apply"
 msgstr ""
@@ -4268,7 +4269,7 @@ msgstr ""
 
 #: src/Admin/Pages/ServiceModerationPage.php:445
 #: src/Admin/Pages/VendorsPage.php:745
-#: src/Admin/Pages/WithdrawalsPage.php:520
+#: src/Admin/Pages/WithdrawalsPage.php:563
 #: src/Admin/ProTeaser.php:209
 #: src/Admin/Tables/DisputesListTable.php:576
 #: src/Admin/Tables/OrdersListTable.php:882
@@ -4327,8 +4328,8 @@ msgstr ""
 
 #: src/Admin/Pages/ServiceModerationPage.php:677
 #: src/functions/notifications.php:433
-#: src/functions/notifications.php:670
 #: src/functions/notifications.php:671
+#: src/functions/notifications.php:672
 #: src/Services/AuditLogService.php:83
 msgid "Service approved"
 msgstr ""
@@ -5184,8 +5185,8 @@ msgid "Migrated"
 msgstr ""
 
 #: src/Admin/Pages/VendorsPage.php:725
-#: src/Admin/Pages/WithdrawalsPage.php:479
-#: src/Admin/Pages/WithdrawalsPage.php:679
+#: src/Admin/Pages/WithdrawalsPage.php:522
+#: src/Admin/Pages/WithdrawalsPage.php:722
 #: src/Admin/Tables/OrdersListTable.php:634
 #: src/Frontend/Shortcodes.php:425
 msgid "Search vendors"
@@ -5209,7 +5210,7 @@ msgid "Open vendor registration"
 msgstr ""
 
 #: src/Admin/Pages/VendorsPage.php:753
-#: src/Admin/Pages/WithdrawalsPage.php:528
+#: src/Admin/Pages/WithdrawalsPage.php:571
 msgid "Select bulk action"
 msgstr ""
 
@@ -5403,7 +5404,7 @@ msgid "Vendor status updated successfully."
 msgstr ""
 
 #: src/Admin/Pages/VendorsPage.php:1370
-#: src/Admin/Pages/WithdrawalsPage.php:1041
+#: src/Admin/Pages/WithdrawalsPage.php:1093
 msgid "Invalid bulk action."
 msgstr ""
 
@@ -5421,7 +5422,7 @@ msgstr[1] ""
 
 #. translators: %s: comma-separated list of failed IDs and reasons
 #: src/Admin/Pages/VendorsPage.php:1404
-#: src/Admin/Pages/WithdrawalsPage.php:1077
+#: src/Admin/Pages/WithdrawalsPage.php:1129
 #, php-format
 msgid "Failed: %s"
 msgstr ""
@@ -5530,8 +5531,8 @@ msgid "Verified at"
 msgstr ""
 
 #: src/Admin/Pages/VendorsPage.php:1639
-#: src/Admin/Pages/WithdrawalsPage.php:702
-#: src/Admin/Pages/WithdrawalsPage.php:731
+#: src/Admin/Pages/WithdrawalsPage.php:745
+#: src/Admin/Pages/WithdrawalsPage.php:774
 #: src/Admin/Settings.php:4258
 msgid "Available"
 msgstr ""
@@ -5677,17 +5678,17 @@ msgid "No withdrawal requests yet."
 msgstr ""
 
 #: src/Admin/Pages/VendorsPage.php:2066
-#: src/Admin/Pages/WithdrawalsPage.php:546
-#: src/Admin/Pages/WithdrawalsPage.php:565
+#: src/Admin/Pages/WithdrawalsPage.php:589
+#: src/Admin/Pages/WithdrawalsPage.php:608
 msgid "ID"
 msgstr ""
 
 #: src/Admin/Pages/VendorsPage.php:2067
 #: src/Admin/Pages/VendorsPage.php:2221
-#: src/Admin/Pages/WithdrawalsPage.php:548
-#: src/Admin/Pages/WithdrawalsPage.php:567
-#: src/Admin/Pages/WithdrawalsPage.php:807
-#: src/Admin/Pages/WithdrawalsPage.php:871
+#: src/Admin/Pages/WithdrawalsPage.php:591
+#: src/Admin/Pages/WithdrawalsPage.php:610
+#: src/Admin/Pages/WithdrawalsPage.php:850
+#: src/Admin/Pages/WithdrawalsPage.php:917
 #: src/Admin/Tables/DisputesListTable.php:62
 #: src/Frontend/Shortcodes.php:828
 #: src/Frontend/UnifiedDashboard.php:216
@@ -5718,8 +5719,8 @@ msgid "Method"
 msgstr ""
 
 #: src/Admin/Pages/VendorsPage.php:2070
-#: src/Admin/Pages/WithdrawalsPage.php:704
-#: src/Admin/Pages/WithdrawalsPage.php:733
+#: src/Admin/Pages/WithdrawalsPage.php:747
+#: src/Admin/Pages/WithdrawalsPage.php:776
 #: src/Privacy/PersonalData.php:435
 msgid "Requested"
 msgstr ""
@@ -6001,7 +6002,7 @@ msgid "The vendor has not saved any payout details."
 msgstr ""
 
 #: src/Admin/Pages/WithdrawalsPage.php:181
-#: src/Services/EarningsService.php:863
+#: src/Services/EarningsService.php:875
 msgid "Enter the amount you sent."
 msgstr ""
 
@@ -6073,132 +6074,144 @@ msgstr ""
 msgid "Reject this withdrawal request from %vendor%? The funds will be returned to their available balance."
 msgstr ""
 
-#: src/Admin/Pages/WithdrawalsPage.php:424
+#. translators: %s: the vendor's balance.
+#: src/Admin/Pages/WithdrawalsPage.php:342
+#, php-format
+msgid "Do not send this payment. The vendor's balance is now %s, less than this request. Reject it, or wait until they have earned enough."
+msgstr ""
+
+#. translators: 1: the vendor's balance, 2: total of their approved requests and this one.
+#: src/Admin/Pages/WithdrawalsPage.php:345
+#, php-format
+msgid "The vendor's balance is now %1$s, but their approved requests and this one come to %2$s. Do not pay them all."
+msgstr ""
+
+#: src/Admin/Pages/WithdrawalsPage.php:467
 msgid "Approved, not yet paid"
 msgstr ""
 
-#: src/Admin/Pages/WithdrawalsPage.php:470
+#: src/Admin/Pages/WithdrawalsPage.php:513
 msgid "Filter by payout method"
 msgstr ""
 
-#: src/Admin/Pages/WithdrawalsPage.php:472
+#: src/Admin/Pages/WithdrawalsPage.php:515
 msgid "All methods"
 msgstr ""
 
-#: src/Admin/Pages/WithdrawalsPage.php:480
-#: src/Admin/Pages/WithdrawalsPage.php:680
+#: src/Admin/Pages/WithdrawalsPage.php:523
+#: src/Admin/Pages/WithdrawalsPage.php:723
 msgid "Vendor name or email"
 msgstr ""
 
-#: src/Admin/Pages/WithdrawalsPage.php:510
+#: src/Admin/Pages/WithdrawalsPage.php:553
 msgid "No withdrawals match this filter"
 msgstr ""
 
-#: src/Admin/Pages/WithdrawalsPage.php:511
+#: src/Admin/Pages/WithdrawalsPage.php:554
 msgid "Try a different status or payout method, or clear the filter to see every withdrawal."
 msgstr ""
 
-#: src/Admin/Pages/WithdrawalsPage.php:513
-#: src/Admin/Pages/WithdrawalsPage.php:690
+#: src/Admin/Pages/WithdrawalsPage.php:556
+#: src/Admin/Pages/WithdrawalsPage.php:733
 #: templates/partials/notifications-list.php:156
 msgid "Clear filter"
 msgstr ""
 
-#: src/Admin/Pages/WithdrawalsPage.php:516
+#: src/Admin/Pages/WithdrawalsPage.php:559
 msgid "No withdrawals yet"
 msgstr ""
 
-#: src/Admin/Pages/WithdrawalsPage.php:517
+#: src/Admin/Pages/WithdrawalsPage.php:560
 msgid "When vendors request a payout, their withdrawal requests appear here for approval."
 msgstr ""
 
-#: src/Admin/Pages/WithdrawalsPage.php:519
+#: src/Admin/Pages/WithdrawalsPage.php:562
 msgid "Payout settings"
 msgstr ""
 
-#: src/Admin/Pages/WithdrawalsPage.php:544
-#: src/Admin/Pages/WithdrawalsPage.php:563
+#: src/Admin/Pages/WithdrawalsPage.php:587
+#: src/Admin/Pages/WithdrawalsPage.php:606
 msgid "Select all withdrawals"
 msgstr ""
 
-#: src/Admin/Pages/WithdrawalsPage.php:549
-#: src/Admin/Pages/WithdrawalsPage.php:568
-#: src/Admin/Pages/WithdrawalsPage.php:701
-#: src/Admin/Pages/WithdrawalsPage.php:748
-#: src/Admin/Pages/WithdrawalsPage.php:874
+#: src/Admin/Pages/WithdrawalsPage.php:592
+#: src/Admin/Pages/WithdrawalsPage.php:611
+#: src/Admin/Pages/WithdrawalsPage.php:744
+#: src/Admin/Pages/WithdrawalsPage.php:791
+#: src/Admin/Pages/WithdrawalsPage.php:920
 msgid "Payout to"
 msgstr ""
 
-#: src/Admin/Pages/WithdrawalsPage.php:595
+#: src/Admin/Pages/WithdrawalsPage.php:638
 msgid "Withdrawal requests"
 msgstr ""
 
-#: src/Admin/Pages/WithdrawalsPage.php:596
+#: src/Admin/Pages/WithdrawalsPage.php:639
 msgid "Balances"
 msgstr ""
 
-#: src/Admin/Pages/WithdrawalsPage.php:639
+#: src/Admin/Pages/WithdrawalsPage.php:682
 #: templates/order/order-view.php:1335
 msgid "Ready to pay"
 msgstr ""
 
-#: src/Admin/Pages/WithdrawalsPage.php:640
-#: src/Admin/Pages/WithdrawalsPage.php:703
-#: src/Admin/Pages/WithdrawalsPage.php:732
+#: src/Admin/Pages/WithdrawalsPage.php:683
+#: src/Admin/Pages/WithdrawalsPage.php:746
+#: src/Admin/Pages/WithdrawalsPage.php:775
 #: src/functions/order-status.php:70
 #: templates/order/timeline.php:163
 msgid "On hold"
 msgstr ""
 
-#: src/Admin/Pages/WithdrawalsPage.php:641
+#: src/Admin/Pages/WithdrawalsPage.php:684
 msgid "Owes the site"
 msgstr ""
 
 #. translators: 1: vendor name, 2: amount
-#: src/Admin/Pages/WithdrawalsPage.php:661
+#: src/Admin/Pages/WithdrawalsPage.php:704
 #, php-format
 msgid "%1$s is marked as paid: %2$s. The vendor has been notified."
 msgstr ""
 
 #. translators: 1: vendor name, 2: amount
-#: src/Admin/Pages/WithdrawalsPage.php:661
+#: src/Admin/Pages/WithdrawalsPage.php:704
 #: src/functions/vendors.php:745
-#: src/Services/EarningsService.php:1014
+#: src/Services/EarningsService.php:1026
 msgid "Deleted user"
 msgstr ""
 
-#: src/Admin/Pages/WithdrawalsPage.php:666
+#: src/Admin/Pages/WithdrawalsPage.php:709
 msgid "What each vendor can be paid now. Pay them by PayPal, bank transfer or any other way, then mark it paid here. This site does not send the money."
 msgstr ""
 
-#: src/Admin/Pages/WithdrawalsPage.php:689
+#: src/Admin/Pages/WithdrawalsPage.php:732
 msgid "No vendors match this filter"
 msgstr ""
 
-#: src/Admin/Pages/WithdrawalsPage.php:692
+#: src/Admin/Pages/WithdrawalsPage.php:735
 msgid "No vendor has earned anything yet"
 msgstr ""
 
-#: src/Admin/Pages/WithdrawalsPage.php:693
+#: src/Admin/Pages/WithdrawalsPage.php:736
 msgid "When an order is completed, the vendor and their balance appear here."
 msgstr ""
 
-#: src/Admin/Pages/WithdrawalsPage.php:705
-#: src/Admin/Pages/WithdrawalsPage.php:734
+#: src/Admin/Pages/WithdrawalsPage.php:748
+#: src/Admin/Pages/WithdrawalsPage.php:777
 msgid "Paid to date"
 msgstr ""
 
-#: src/Admin/Pages/WithdrawalsPage.php:748
+#: src/Admin/Pages/WithdrawalsPage.php:791
 msgid "No details saved"
 msgstr ""
 
 #. translators: %s: amount the vendor owes the site
-#: src/Admin/Pages/WithdrawalsPage.php:755
+#: src/Admin/Pages/WithdrawalsPage.php:798
 #, php-format
 msgid "Owes %s"
 msgstr ""
 
-#: src/Admin/Pages/WithdrawalsPage.php:768
+#: src/Admin/Pages/WithdrawalsPage.php:811
 #: src/PostTypes/BuyerRequestPostType.php:56
 #: templates/content-request-card.php:288
 #: templates/dashboard/sections/proposals.php:150
@@ -6206,88 +6219,88 @@ msgid "View request"
 msgstr ""
 
 #. translators: %s: vendor name
-#: src/Admin/Pages/WithdrawalsPage.php:776
+#: src/Admin/Pages/WithdrawalsPage.php:819
 #, php-format
 msgid "Mark %s as paid"
 msgstr ""
 
 #. translators: %s: vendor name
-#: src/Admin/Pages/WithdrawalsPage.php:776
-#: src/Admin/Pages/WithdrawalsPage.php:940
+#: src/Admin/Pages/WithdrawalsPage.php:819
+#: src/Admin/Pages/WithdrawalsPage.php:992
 msgid "Mark paid"
 msgstr ""
 
-#: src/Admin/Pages/WithdrawalsPage.php:778
+#: src/Admin/Pages/WithdrawalsPage.php:821
 msgid "Next sales clear this first"
 msgstr ""
 
 #. translators: %s: date
-#: src/Admin/Pages/WithdrawalsPage.php:783
+#: src/Admin/Pages/WithdrawalsPage.php:826
 #, php-format
 msgid "On hold until %s"
 msgstr ""
 
-#: src/Admin/Pages/WithdrawalsPage.php:787
+#: src/Admin/Pages/WithdrawalsPage.php:830
 msgid "Payout on its way"
 msgstr ""
 
-#: src/Admin/Pages/WithdrawalsPage.php:789
+#: src/Admin/Pages/WithdrawalsPage.php:832
 msgid "Nothing to pay"
 msgstr ""
 
-#: src/Admin/Pages/WithdrawalsPage.php:810
+#: src/Admin/Pages/WithdrawalsPage.php:853
 msgid "How you paid"
 msgstr ""
 
-#: src/Admin/Pages/WithdrawalsPage.php:817
+#: src/Admin/Pages/WithdrawalsPage.php:860
 msgid "Payment reference (optional)"
 msgstr ""
 
-#: src/Admin/Pages/WithdrawalsPage.php:819
+#: src/Admin/Pages/WithdrawalsPage.php:862
 msgid "The vendor sees this in their email and history."
 msgstr ""
 
-#: src/Admin/Pages/WithdrawalsPage.php:841
+#: src/Admin/Pages/WithdrawalsPage.php:884
 msgid "Select withdrawal"
 msgstr ""
 
-#: src/Admin/Pages/WithdrawalsPage.php:887
+#: src/Admin/Pages/WithdrawalsPage.php:933
 msgid "Raised automatically because the vendor passed the payout threshold. The vendor cannot cancel it."
 msgstr ""
 
-#: src/Admin/Pages/WithdrawalsPage.php:888
+#: src/Admin/Pages/WithdrawalsPage.php:934
 msgid "Auto"
 msgstr ""
 
-#: src/Admin/Pages/WithdrawalsPage.php:901
+#: src/Admin/Pages/WithdrawalsPage.php:947
 msgid "No payout details on file. Ask the vendor before paying."
 msgstr ""
 
 #. translators: %s: date
-#: src/Admin/Pages/WithdrawalsPage.php:921
+#: src/Admin/Pages/WithdrawalsPage.php:970
 #, php-format
 msgid "Processed: %s"
 msgstr ""
 
-#: src/Admin/Pages/WithdrawalsPage.php:984
+#: src/Admin/Pages/WithdrawalsPage.php:1036
 msgid "Invalid withdrawal ID."
 msgstr ""
 
-#: src/Admin/Pages/WithdrawalsPage.php:995
+#: src/Admin/Pages/WithdrawalsPage.php:1047
 #: src/API/OrdersController.php:1510
 msgid "Invalid action."
 msgstr ""
 
-#: src/Admin/Pages/WithdrawalsPage.php:1045
+#: src/Admin/Pages/WithdrawalsPage.php:1097
 msgid "No withdrawals selected."
 msgstr ""
 
-#: src/Admin/Pages/WithdrawalsPage.php:1059
+#: src/Admin/Pages/WithdrawalsPage.php:1111
 msgid "failed"
 msgstr ""
 
 #. translators: 1: number of successful withdrawals, 2: total selected
-#: src/Admin/Pages/WithdrawalsPage.php:1065
+#: src/Admin/Pages/WithdrawalsPage.php:1117
 #, php-format
 msgid "Processed %1$d of %2$d withdrawal."
 msgid_plural "Processed %1$d of %2$d withdrawals."
@@ -6841,7 +6854,7 @@ msgstr ""
 #: src/Admin/Settings.php:1116
 #: src/Frontend/PublicSignup.php:580
 #: src/functions/billing.php:160
-#: src/Services/NotificationService.php:2012
+#: src/Services/NotificationService.php:2018
 #: templates/emails/vendor-contact.php:77
 #: templates/emails/withdrawal-auto.php:43
 #: templates/emails/withdrawal-requested.php:43
@@ -8053,14 +8066,14 @@ msgstr ""
 
 #: src/Admin/Settings.php:5160
 #: src/functions/notifications.php:423
-#: src/functions/notifications.php:604
 #: src/functions/notifications.php:605
+#: src/functions/notifications.php:606
 msgid "New order"
 msgstr ""
 
 #: src/Admin/Settings.php:5161
-#: src/functions/notifications.php:612
 #: src/functions/notifications.php:613
+#: src/functions/notifications.php:614
 #: src/Services/NotificationService.php:700
 #: src/Services/OrderTimelineService.php:133
 msgid "Order completed"
@@ -8068,7 +8081,7 @@ msgstr ""
 
 #: src/Admin/Settings.php:5162
 #: src/Frontend/AjaxHandlers.php:503
-#: src/functions/notifications.php:611
+#: src/functions/notifications.php:612
 #: src/Services/AuditLogService.php:65
 #: src/Services/EmailService.php:2017
 #: src/Services/NotificationService.php:860
@@ -8080,8 +8093,8 @@ msgstr ""
 
 #. translators: %s: cancellation reason
 #: src/Admin/Settings.php:5163
-#: src/functions/notifications.php:630
 #: src/functions/notifications.php:631
+#: src/functions/notifications.php:632
 #: src/functions/order-status.php:72
 #: src/Services/EmailService.php:1915
 #: src/Services/NotificationService.php:817
@@ -8093,18 +8106,18 @@ msgstr ""
 
 #: src/Admin/Settings.php:5164
 #: src/functions/notifications.php:426
-#: src/functions/notifications.php:625
+#: src/functions/notifications.php:626
 msgid "Delivery submitted"
 msgstr ""
 
 #: src/Admin/Settings.php:5165
 #: src/functions/notifications.php:428
-#: src/functions/notifications.php:629
+#: src/functions/notifications.php:630
 #: src/functions/order-status.php:73
 #: src/Services/EmailService.php:1336
 #: src/Services/EmailService.php:1581
 #: src/Services/NotificationService.php:746
-#: src/Services/NotificationService.php:1536
+#: src/Services/NotificationService.php:1542
 #: src/Services/OrderTimelineService.php:218
 #: templates/emails/revision-requested.php:82
 #: templates/order/timeline.php:132
@@ -8113,7 +8126,7 @@ msgstr ""
 
 #: src/Admin/Settings.php:5166
 #: src/functions/notifications.php:425
-#: src/functions/notifications.php:623
+#: src/functions/notifications.php:624
 msgid "New message"
 msgstr ""
 
@@ -8128,124 +8141,124 @@ msgstr ""
 
 #: src/Admin/Settings.php:5169
 #: src/functions/notifications.php:430
-#: src/functions/notifications.php:637
+#: src/functions/notifications.php:638
 #: src/Services/AuditLogService.php:91
 #: src/Services/EmailService.php:2086
-#: src/Services/NotificationService.php:1387
+#: src/Services/NotificationService.php:1393
 msgid "Dispute opened"
 msgstr ""
 
 #: src/Admin/Settings.php:5170
-#: src/functions/notifications.php:665
+#: src/functions/notifications.php:666
 #: src/Services/AuditLogService.php:70
-#: src/Services/NotificationService.php:1755
+#: src/Services/NotificationService.php:1761
 msgid "Withdrawal requested"
 msgstr ""
 
 #: src/Admin/Settings.php:5171
 #: src/functions/notifications.php:436
-#: src/functions/notifications.php:667
+#: src/functions/notifications.php:668
 #: src/Services/AuditLogService.php:71
-#: src/Services/EarningsService.php:698
-#: src/Services/EmailService.php:2366
+#: src/Services/EarningsService.php:710
+#: src/Services/EmailService.php:2367
 msgid "Withdrawal approved"
 msgstr ""
 
 #: src/Admin/Settings.php:5172
 #: src/functions/notifications.php:437
-#: src/functions/notifications.php:668
+#: src/functions/notifications.php:669
 #: src/Services/AuditLogService.php:73
-#: src/Services/EarningsService.php:697
-#: src/Services/EmailService.php:2361
+#: src/Services/EarningsService.php:709
+#: src/Services/EmailService.php:2362
 msgid "Withdrawal paid"
 msgstr ""
 
 #: src/Admin/Settings.php:5173
 #: src/functions/notifications.php:438
-#: src/functions/notifications.php:669
+#: src/functions/notifications.php:670
 #: src/Services/AuditLogService.php:72
-#: src/Services/EarningsService.php:699
-#: src/Services/EmailService.php:2356
+#: src/Services/EarningsService.php:711
+#: src/Services/EmailService.php:2357
 msgid "Withdrawal rejected"
 msgstr ""
 
 #: src/Admin/Settings.php:5174
-#: src/functions/notifications.php:647
+#: src/functions/notifications.php:648
 msgid "Proposal submitted"
 msgstr ""
 
 #: src/Admin/Settings.php:5175
-#: src/functions/notifications.php:649
+#: src/functions/notifications.php:650
 msgid "Proposal accepted"
 msgstr ""
 
 #: src/Admin/Settings.php:5176
-#: src/functions/notifications.php:663
+#: src/functions/notifications.php:664
 #: templates/order/tip-view.php:105
 msgid "Tip received"
 msgstr ""
 
 #: src/Admin/Settings.php:5177
-#: src/functions/notifications.php:651
+#: src/functions/notifications.php:652
 #: src/Services/EmailService.php:1080
-#: src/Services/NotificationService.php:1498
+#: src/Services/NotificationService.php:1504
 msgid "Milestone proposed"
 msgstr ""
 
 #: src/Admin/Settings.php:5178
-#: src/functions/notifications.php:652
+#: src/functions/notifications.php:653
 #: src/Services/EmailService.php:1197
 msgid "Milestone paid"
 msgstr ""
 
 #: src/Admin/Settings.php:5179
 #: src/Services/EmailService.php:1252
-#: src/Services/NotificationService.php:1518
+#: src/Services/NotificationService.php:1524
 msgid "Milestone delivered"
 msgstr ""
 
 #: src/Admin/Settings.php:5180
-#: src/functions/notifications.php:654
+#: src/functions/notifications.php:655
 #: src/Services/EmailService.php:1296
-#: src/Services/NotificationService.php:1545
+#: src/Services/NotificationService.php:1551
 msgid "Milestone approved"
 msgstr ""
 
 #: src/Admin/Settings.php:5181
-#: src/functions/notifications.php:660
+#: src/functions/notifications.php:661
 msgid "Extension proposed"
 msgstr ""
 
 #: src/Admin/Settings.php:5182
-#: src/functions/notifications.php:661
+#: src/functions/notifications.php:662
 msgid "Extension approved"
 msgstr ""
 
 #: src/Admin/Settings.php:5183
-#: src/functions/notifications.php:658
-#: src/functions/notifications.php:662
+#: src/functions/notifications.php:659
+#: src/functions/notifications.php:663
 msgid "Extension declined"
 msgstr ""
 
 #: src/Admin/Settings.php:5185
-#: src/functions/notifications.php:636
+#: src/functions/notifications.php:637
 msgid "Review reply"
 msgstr ""
 
 #: src/Admin/Settings.php:5186
-#: src/functions/notifications.php:675
+#: src/functions/notifications.php:676
 msgid "Request expired"
 msgstr ""
 
 #: src/Admin/Settings.php:5187
-#: src/functions/notifications.php:643
-#: src/Services/NotificationService.php:1721
+#: src/functions/notifications.php:644
+#: src/Services/NotificationService.php:1727
 msgid "Dispute escalated"
 msgstr ""
 
 #: src/Admin/Settings.php:5188
-#: src/functions/notifications.php:646
-#: src/Services/NotificationService.php:1743
+#: src/functions/notifications.php:647
+#: src/Services/NotificationService.php:1749
 msgid "Dispute cancelled"
 msgstr ""
 
@@ -8559,7 +8572,7 @@ msgstr ""
 
 #: src/API/API.php:1265
 #: src/API/EarningsController.php:408
-#: src/Services/EarningsService.php:781
+#: src/Services/EarningsService.php:793
 #: templates/dashboard/partials/order-row.php:69
 msgid "Deleted service"
 msgstr ""
@@ -8815,7 +8828,7 @@ msgid "Failed to reject proposal."
 msgstr ""
 
 #: src/API/BuyerRequestsController.php:814
-#: src/functions/notifications.php:650
+#: src/functions/notifications.php:651
 msgid "Proposal rejected"
 msgstr ""
 
@@ -9084,7 +9097,7 @@ msgid "View milestone"
 msgstr ""
 
 #: src/API/EarningsController.php:633
-#: src/Services/EarningsService.php:1204
+#: src/Services/EarningsService.php:1216
 msgid "Failed to create withdrawal request."
 msgstr ""
 
@@ -10321,7 +10334,7 @@ msgid "Filter by skill."
 msgstr ""
 
 #: src/API/VendorsController.php:1110
-#: src/Services/NotificationService.php:2008
+#: src/Services/NotificationService.php:2014
 #: templates/dashboard/sections/profile.php:108
 msgid "Display name"
 msgstr ""
@@ -11830,7 +11843,7 @@ msgid "Clear all"
 msgstr ""
 
 #: src/Frontend/Frontend.php:186
-#: src/Services/NotificationService.php:1765
+#: src/Services/NotificationService.php:1771
 msgid "You have a new notification."
 msgstr ""
 
@@ -13501,7 +13514,7 @@ msgid "Select extras"
 msgstr ""
 
 #: src/Frontend/SingleServiceView.php:142
-#: src/Services/EarningsService.php:1889
+#: src/Services/EarningsService.php:1901
 msgid "Day"
 msgstr ""
 
@@ -13867,7 +13880,7 @@ msgstr ""
 #: src/functions/order-status.php:36
 #: src/functions/order-status.php:212
 #: src/functions/payments.php:841
-#: src/Services/EarningsService.php:1646
+#: src/Services/EarningsService.php:1658
 msgid "Other"
 msgstr ""
 
@@ -16132,25 +16145,25 @@ msgid "When your withdrawal request is approved, paid out, or rejected."
 msgstr ""
 
 #: src/functions/notifications.php:424
-#: src/functions/notifications.php:607
+#: src/functions/notifications.php:608
 msgid "Order update"
 msgstr ""
 
 #: src/functions/notifications.php:427
-#: src/functions/notifications.php:628
+#: src/functions/notifications.php:629
 #: src/Services/OrderTimelineService.php:217
 msgid "Delivery accepted"
 msgstr ""
 
 #: src/functions/notifications.php:431
-#: src/functions/notifications.php:638
-#: src/Services/NotificationService.php:1322
-#: src/Services/NotificationService.php:1359
+#: src/functions/notifications.php:639
+#: src/Services/NotificationService.php:1329
+#: src/Services/NotificationService.php:1365
 msgid "Dispute resolved"
 msgstr ""
 
 #: src/functions/notifications.php:432
-#: src/functions/notifications.php:617
+#: src/functions/notifications.php:618
 msgid "Deadline warning"
 msgstr ""
 
@@ -16162,158 +16175,158 @@ msgstr ""
 msgid "Withdrawal request"
 msgstr ""
 
-#: src/functions/notifications.php:606
+#: src/functions/notifications.php:607
 msgid "Order confirmation"
 msgstr ""
 
-#: src/functions/notifications.php:608
+#: src/functions/notifications.php:609
 #: src/Services/NotificationService.php:619
 msgid "Order ready to start"
 msgstr ""
 
-#: src/functions/notifications.php:609
+#: src/functions/notifications.php:610
 msgid "Order in progress"
 msgstr ""
 
-#: src/functions/notifications.php:610
+#: src/functions/notifications.php:611
 #: templates/order/timeline.php:145
 msgid "Order late"
 msgstr ""
 
-#: src/functions/notifications.php:614
+#: src/functions/notifications.php:615
 #: src/Services/OrderWorkflowManager.php:382
 msgid "Order auto-completed"
 msgstr ""
 
-#: src/functions/notifications.php:615
+#: src/functions/notifications.php:616
 msgid "Auto-complete reminder"
 msgstr ""
 
-#: src/functions/notifications.php:616
+#: src/functions/notifications.php:617
 msgid "Deadline reminder"
 msgstr ""
 
-#: src/functions/notifications.php:618
-#: src/functions/notifications.php:621
+#: src/functions/notifications.php:619
+#: src/functions/notifications.php:622
 msgid "Requirements needed"
 msgstr ""
 
-#: src/functions/notifications.php:619
+#: src/functions/notifications.php:620
 msgid "Requirements reminder"
 msgstr ""
 
-#: src/functions/notifications.php:620
+#: src/functions/notifications.php:621
 #: src/functions/order-status.php:67
 #: src/Services/OrderTimelineService.php:161
 msgid "Requirements submitted"
 msgstr ""
 
-#: src/functions/notifications.php:622
+#: src/functions/notifications.php:623
 msgid "Requirements timed out"
 msgstr ""
 
-#: src/functions/notifications.php:624
+#: src/functions/notifications.php:625
 msgid "Vendor enquiry"
 msgstr ""
 
-#: src/functions/notifications.php:626
+#: src/functions/notifications.php:627
 msgid "Delivery ready"
 msgstr ""
 
-#: src/functions/notifications.php:627
+#: src/functions/notifications.php:628
 msgid "Delivery received"
 msgstr ""
 
-#: src/functions/notifications.php:632
+#: src/functions/notifications.php:633
 #: src/Services/OrderWorkflowManager.php:1966
 msgid "Cancellation approved"
 msgstr ""
 
-#: src/functions/notifications.php:633
+#: src/functions/notifications.php:634
 msgid "Refund pending"
 msgstr ""
 
-#: src/functions/notifications.php:635
+#: src/functions/notifications.php:636
 msgid "Review received"
 msgstr ""
 
-#: src/functions/notifications.php:639
+#: src/functions/notifications.php:640
 msgid "Dispute response"
 msgstr ""
 
-#: src/functions/notifications.php:640
+#: src/functions/notifications.php:641
 msgid "Dispute reminder"
 msgstr ""
 
-#: src/functions/notifications.php:641
+#: src/functions/notifications.php:642
 msgid "Dispute update"
 msgstr ""
 
-#: src/functions/notifications.php:642
+#: src/functions/notifications.php:643
 msgid "Chargeback opened"
 msgstr ""
 
-#: src/functions/notifications.php:644
-#: src/Services/NotificationService.php:1410
+#: src/functions/notifications.php:645
+#: src/Services/NotificationService.php:1416
 msgid "Dispute response due"
 msgstr ""
 
-#: src/functions/notifications.php:645
+#: src/functions/notifications.php:646
 msgid "Report reviewed"
 msgstr ""
 
-#: src/functions/notifications.php:648
+#: src/functions/notifications.php:649
 msgid "Proposal received"
 msgstr ""
 
-#: src/functions/notifications.php:653
+#: src/functions/notifications.php:654
 msgid "Milestone submitted"
 msgstr ""
 
-#: src/functions/notifications.php:655
+#: src/functions/notifications.php:656
 msgid "Phase revision requested"
 msgstr ""
 
-#: src/functions/notifications.php:656
+#: src/functions/notifications.php:657
 msgid "Milestone cancellation"
 msgstr ""
 
-#: src/functions/notifications.php:657
+#: src/functions/notifications.php:658
 msgid "Extension requested"
 msgstr ""
 
-#: src/functions/notifications.php:659
+#: src/functions/notifications.php:660
 #: src/Services/AuditLogService.php:102
-#: src/Services/NotificationService.php:1734
+#: src/Services/NotificationService.php:1740
 msgid "Dispute assigned"
 msgstr ""
 
-#: src/functions/notifications.php:664
+#: src/functions/notifications.php:665
 #: src/Services/NotificationService.php:1245
 #: templates/order/order-view.php:1685
 #: templates/order/tip-view.php:107
 msgid "Tip sent"
 msgstr ""
 
-#: src/functions/notifications.php:666
+#: src/functions/notifications.php:667
 msgid "Automatic withdrawal"
 msgstr ""
 
-#: src/functions/notifications.php:674
+#: src/functions/notifications.php:675
 msgid "Service awaiting review"
 msgstr ""
 
-#: src/functions/notifications.php:676
+#: src/functions/notifications.php:677
 #: src/Services/AuditLogService.php:75
 msgid "Vendor approved"
 msgstr ""
 
-#: src/functions/notifications.php:677
+#: src/functions/notifications.php:678
 #: src/Services/AuditLogService.php:76
 msgid "Vendor rejected"
 msgstr ""
 
-#: src/functions/notifications.php:678
+#: src/functions/notifications.php:679
 #: src/Services/AuditLogService.php:77
 msgid "Vendor suspended"
 msgstr ""
@@ -16398,7 +16411,7 @@ msgid "Late"
 msgstr ""
 
 #: src/functions/order-status.php:76
-#: templates/emails/dispute-opened.php:133
+#: templates/emails/dispute-opened.php:134
 #: templates/order/timeline.php:114
 msgid "Disputed"
 msgstr ""
@@ -16672,7 +16685,7 @@ msgid "Manual"
 msgstr ""
 
 #: src/functions/payments.php:839
-#: src/Services/EarningsService.php:1574
+#: src/Services/EarningsService.php:1586
 msgid "Bank transfer"
 msgstr ""
 
@@ -17502,7 +17515,7 @@ msgstr ""
 
 #: src/Integrations/PayPal/PayPalGateway.php:87
 #: src/Integrations/PayPal/PayPalGateway.php:1599
-#: src/Services/EarningsService.php:1564
+#: src/Services/EarningsService.php:1576
 msgid "PayPal"
 msgstr ""
 
@@ -17893,7 +17906,7 @@ msgstr[0] ""
 msgstr[1] ""
 
 #: src/Integrations/Standalone/StandaloneCheckoutProvider.php:1047
-#: src/Services/NotificationService.php:1903
+#: src/Services/NotificationService.php:1909
 msgid "What happens next?"
 msgstr ""
 
@@ -18862,7 +18875,7 @@ msgid "Marketplace withdrawals"
 msgstr ""
 
 #: src/Privacy/PersonalData.php:433
-#: src/Services/EarningsService.php:1615
+#: src/Services/EarningsService.php:1627
 msgid "Payout details"
 msgstr ""
 
@@ -19551,190 +19564,190 @@ msgstr ""
 msgid "Negative balance written off."
 msgstr ""
 
-#: src/Services/EarningsService.php:564
-#: src/Services/EarningsService.php:1387
-#: src/Services/EarningsService.php:1853
+#: src/Services/EarningsService.php:577
+#: src/Services/EarningsService.php:1399
+#: src/Services/EarningsService.php:1865
 msgid "Withdrawal not found."
 msgstr ""
 
-#: src/Services/EarningsService.php:576
+#: src/Services/EarningsService.php:589
 msgid "Approve this withdrawal before marking it paid."
 msgstr ""
 
-#: src/Services/EarningsService.php:585
-#: src/Services/EarningsService.php:1401
+#: src/Services/EarningsService.php:598
+#: src/Services/EarningsService.php:1413
 msgid "This withdrawal has already been finalised and can no longer be changed."
 msgstr ""
 
 #. translators: 1: withdrawal amount, 2: vendor's current wallet balance.
-#: src/Services/EarningsService.php:617
+#: src/Services/EarningsService.php:629
 #, php-format
 msgid "This withdrawal is %1$s but the vendor's balance is only %2$s, so paying it would put them in debt. Their balance may have changed since they asked - a refund or dispute can claw earnings back. Reject this request, or wait until they have earned enough to cover it."
 msgstr ""
 
-#: src/Services/EarningsService.php:643
-#: src/Services/EarningsService.php:1435
+#: src/Services/EarningsService.php:655
+#: src/Services/EarningsService.php:1447
 msgid "Failed to update withdrawal."
 msgstr ""
 
-#: src/Services/EarningsService.php:654
+#: src/Services/EarningsService.php:666
 msgid "The wallet ledger debit could not be written, so the withdrawal was left unchanged."
 msgstr ""
 
-#: src/Services/EarningsService.php:673
+#: src/Services/EarningsService.php:685
 msgid "Withdrawal marked as paid."
 msgstr ""
 
-#: src/Services/EarningsService.php:700
+#: src/Services/EarningsService.php:712
 msgid "Withdrawal update"
 msgstr ""
 
 #. translators: %s: amount
-#: src/Services/EarningsService.php:705
+#: src/Services/EarningsService.php:717
 #, php-format
 msgid "You have been paid %s."
 msgstr ""
 
 #. translators: 1: amount, 2: status
-#: src/Services/EarningsService.php:708
+#: src/Services/EarningsService.php:720
 #, php-format
 msgid "Your withdrawal request for %1$s has been %2$s."
 msgstr ""
 
-#: src/Services/EarningsService.php:837
+#: src/Services/EarningsService.php:849
 msgid "Withdrawal request submitted successfully."
 msgstr ""
 
-#: src/Services/EarningsService.php:871
+#: src/Services/EarningsService.php:883
 msgid "Choose how you paid."
 msgstr ""
 
-#: src/Services/EarningsService.php:1130
+#: src/Services/EarningsService.php:1142
 msgid "This vendor has an open withdrawal request. Pay that request instead, so the same money is not paid twice."
 msgstr ""
 
-#: src/Services/EarningsService.php:1131
+#: src/Services/EarningsService.php:1143
 #: templates/dashboard/sections/earnings.php:398
 msgid "You already have a withdrawal in progress. You can request another once it is paid."
 msgstr ""
 
-#: src/Services/EarningsService.php:1148
+#: src/Services/EarningsService.php:1160
 msgid "The available balance is below the auto-withdrawal threshold."
 msgstr ""
 
 #. translators: %s: minimum withdrawal amount
-#: src/Services/EarningsService.php:1166
+#: src/Services/EarningsService.php:1178
 #, php-format
 msgid "Minimum withdrawal amount is %s."
 msgstr ""
 
 #. translators: %s: amount available to pay out
-#: src/Services/EarningsService.php:1180
+#: src/Services/EarningsService.php:1192
 #, php-format
 msgid "Only %s is available to pay out now. The balance may have changed since you opened this page."
 msgstr ""
 
-#: src/Services/EarningsService.php:1181
+#: src/Services/EarningsService.php:1193
 msgid "Insufficient balance for this withdrawal."
 msgstr ""
 
-#: src/Services/EarningsService.php:1412
+#: src/Services/EarningsService.php:1424
 msgid "This withdrawal already has that status."
 msgstr ""
 
-#: src/Services/EarningsService.php:1457
+#: src/Services/EarningsService.php:1469
 msgid "Withdrawal updated successfully."
 msgstr ""
 
-#: src/Services/EarningsService.php:1567
+#: src/Services/EarningsService.php:1579
 msgid "PayPal email"
 msgstr ""
 
-#: src/Services/EarningsService.php:1577
+#: src/Services/EarningsService.php:1589
 msgid "Account holder name"
 msgstr ""
 
-#: src/Services/EarningsService.php:1582
+#: src/Services/EarningsService.php:1594
 msgid "Bank name"
 msgstr ""
 
-#: src/Services/EarningsService.php:1587
+#: src/Services/EarningsService.php:1599
 msgid "Account number or IBAN"
 msgstr ""
 
-#: src/Services/EarningsService.php:1592
+#: src/Services/EarningsService.php:1604
 msgid "Routing, SWIFT or IFSC code"
 msgstr ""
 
-#: src/Services/EarningsService.php:1622
+#: src/Services/EarningsService.php:1634
 msgid "A payout method needs a string id and a label."
 msgstr ""
 
-#: src/Services/EarningsService.php:1683
+#: src/Services/EarningsService.php:1695
 msgid "Choose a payout method this marketplace offers."
 msgstr ""
 
 #. translators: %s: field label
-#: src/Services/EarningsService.php:1694
+#: src/Services/EarningsService.php:1706
 #, php-format
 msgid "%s is not a valid email address."
 msgstr ""
 
 #. translators: %s: field label
-#: src/Services/EarningsService.php:1699
+#: src/Services/EarningsService.php:1711
 #, php-format
 msgid "Add your %s to receive payouts."
 msgstr ""
 
-#: src/Services/EarningsService.php:1857
+#: src/Services/EarningsService.php:1869
 msgid "Automatic withdrawals cannot be cancelled."
 msgstr ""
 
-#: src/Services/EarningsService.php:1860
+#: src/Services/EarningsService.php:1872
 msgid "Only a pending withdrawal can be cancelled. This one has already been processed."
 msgstr ""
 
-#: src/Services/EarningsService.php:1890
+#: src/Services/EarningsService.php:1902
 msgid "Week"
 msgstr ""
 
-#: src/Services/EarningsService.php:1891
+#: src/Services/EarningsService.php:1903
 msgid "Month"
 msgstr ""
 
-#: src/Services/EarningsService.php:1892
+#: src/Services/EarningsService.php:1904
 msgid "Year"
 msgstr ""
 
-#: src/Services/EarningsService.php:2021
+#: src/Services/EarningsService.php:2033
 msgid "Auto withdrawal is not enabled."
 msgstr ""
 
-#: src/Services/EarningsService.php:2031
+#: src/Services/EarningsService.php:2043
 msgid "No vendors eligible for auto withdrawal."
 msgstr ""
 
 #. translators: 1: processed count, 2: failed count
-#: src/Services/EarningsService.php:2072
+#: src/Services/EarningsService.php:2084
 #, php-format
 msgid "Auto withdrawal completed. Processed: %1$d, Failed: %2$d."
 msgstr ""
 
-#: src/Services/EarningsService.php:2112
+#: src/Services/EarningsService.php:2124
 msgid "Auto withdrawal created"
 msgstr ""
 
 #. translators: %s: amount
-#: src/Services/EarningsService.php:2115
+#: src/Services/EarningsService.php:2127
 #, php-format
 msgid "An automatic withdrawal of %s has been scheduled based on your payout settings."
 msgstr ""
 
-#: src/Services/EarningsService.php:2135
+#: src/Services/EarningsService.php:2147
 msgid "Auto withdrawal request created successfully."
 msgstr ""
 
-#: src/Services/EarningsService.php:2152
+#: src/Services/EarningsService.php:2164
 msgid "Every 14 days (bi-weekly)"
 msgstr ""
 
@@ -20124,7 +20137,7 @@ msgid "[%s] Quote for extra work from your vendor"
 msgstr ""
 
 #: src/Services/EmailService.php:1387
-#: src/Services/NotificationService.php:1468
+#: src/Services/NotificationService.php:1474
 #: templates/order/order-view.php:1530
 msgid "Quote for extra work"
 msgstr ""
@@ -20136,7 +20149,7 @@ msgid "[%s] Extra work paid — continue working"
 msgstr ""
 
 #: src/Services/EmailService.php:1443
-#: src/Services/NotificationService.php:1477
+#: src/Services/NotificationService.php:1483
 #: templates/order/extension-view.php:108
 #: templates/order/extension-view.php:118
 msgid "Extra work paid"
@@ -20149,7 +20162,7 @@ msgid "[%s] Extension declined"
 msgstr ""
 
 #: src/Services/EmailService.php:1489
-#: src/Services/NotificationService.php:1554
+#: src/Services/NotificationService.php:1560
 #: templates/order/extension-view.php:114
 #: templates/order/extension-view.php:124
 msgid "Quote declined"
@@ -20179,7 +20192,7 @@ msgid "[%1$s] New message - Order #%2$s"
 msgstr ""
 
 #: src/Services/EmailService.php:1752
-#: src/Services/EmailService.php:2322
+#: src/Services/EmailService.php:2323
 #: src/Services/NotificationService.php:1068
 msgid "New message received"
 msgstr ""
@@ -20271,197 +20284,197 @@ msgid "[%1$s] Dispute opened - Order #%2$s"
 msgstr ""
 
 #. translators: 1: site name, 2: order number.
-#: src/Services/EmailService.php:2180
+#: src/Services/EmailService.php:2181
 #, php-format
 msgid "[%1$s] Submit Your Requirements - Order #%2$s"
 msgstr ""
 
 #. translators: 1: site name, 2: order number.
-#: src/Services/EmailService.php:2182
+#: src/Services/EmailService.php:2183
 #, php-format
 msgid "[%1$s] Reminder: Requirements Needed - Order #%2$s"
 msgstr ""
 
 #. translators: 1: site name, 2: order number.
-#: src/Services/EmailService.php:2184
+#: src/Services/EmailService.php:2185
 #, php-format
 msgid "[%1$s] Final Reminder: Action Required - Order #%2$s"
 msgstr ""
 
-#: src/Services/EmailService.php:2188
+#: src/Services/EmailService.php:2189
 #: src/Services/OrderWorkflowManager.php:550
 msgid "Submit your requirements"
 msgstr ""
 
-#: src/Services/EmailService.php:2189
+#: src/Services/EmailService.php:2190
 #: src/Services/OrderWorkflowManager.php:554
 msgid "Reminder: Requirements needed"
 msgstr ""
 
-#: src/Services/EmailService.php:2190
+#: src/Services/EmailService.php:2191
 #: src/Services/OrderWorkflowManager.php:558
 msgid "Final reminder: Action required"
 msgstr ""
 
 #. translators: %1$s: site name, %2$s: new level
-#: src/Services/EmailService.php:2230
+#: src/Services/EmailService.php:2231
 #, php-format
 msgid "[%1$s] Congratulations! You've been promoted to %2$s"
 msgstr ""
 
-#: src/Services/EmailService.php:2237
+#: src/Services/EmailService.php:2238
 #: src/Services/SellerLevelService.php:358
 msgid "Congratulations! Level up!"
 msgstr ""
 
 #. translators: %s: platform name
-#: src/Services/EmailService.php:2264
+#: src/Services/EmailService.php:2265
 #, php-format
 msgid "[%s] Auto withdrawal request"
 msgstr ""
 
-#: src/Services/EmailService.php:2267
+#: src/Services/EmailService.php:2268
 msgid "Auto withdrawal request"
 msgstr ""
 
 #. translators: %s: platform name
-#: src/Services/EmailService.php:2271
+#: src/Services/EmailService.php:2272
 #, php-format
 msgid "[%s] New withdrawal request"
 msgstr ""
 
-#: src/Services/EmailService.php:2274
+#: src/Services/EmailService.php:2275
 msgid "New withdrawal request"
 msgstr ""
 
 #. translators: 1: platform name, 2: sender name, 3: service title
-#: src/Services/EmailService.php:2306
+#: src/Services/EmailService.php:2307
 #, php-format
 msgid "[%1$s] New message from %2$s about \"%3$s\""
 msgstr ""
 
 #. translators: 1: platform name, 2: sender name
-#: src/Services/EmailService.php:2313
+#: src/Services/EmailService.php:2314
 #, php-format
 msgid "[%1$s] New message from %2$s"
 msgstr ""
 
 #. translators: 1: platform name, 2: amount
-#: src/Services/EmailService.php:2358
+#: src/Services/EmailService.php:2359
 #, php-format
 msgid "[%1$s] Withdrawal request for %2$s rejected"
 msgstr ""
 
 #. translators: 1: platform name, 2: amount
-#: src/Services/EmailService.php:2363
+#: src/Services/EmailService.php:2364
 #, php-format
 msgid "[%1$s] Withdrawal of %2$s paid"
 msgstr ""
 
 #. translators: 1: platform name, 2: amount
-#: src/Services/EmailService.php:2368
+#: src/Services/EmailService.php:2369
 #, php-format
 msgid "[%1$s] Withdrawal of %2$s approved"
 msgstr ""
 
 #. translators: 1: platform name, 2: vendor name
-#: src/Services/EmailService.php:2412
+#: src/Services/EmailService.php:2413
 #, php-format
 msgid "[%1$s] New proposal from %2$s"
 msgstr ""
 
 #. translators: 1: platform name, 2: vendor name
-#: src/Services/EmailService.php:2421
+#: src/Services/EmailService.php:2422
 #, php-format
 msgid "[%1$s] %2$s sent you a private offer"
 msgstr ""
 
-#: src/Services/EmailService.php:2432
-#: src/Services/NotificationService.php:1581
+#: src/Services/EmailService.php:2433
+#: src/Services/NotificationService.php:1587
 msgid "You have a private offer"
 msgstr ""
 
 #. translators: 1: vendor name, 2: offer title, 3: price, 4: days
-#: src/Services/EmailService.php:2435
+#: src/Services/EmailService.php:2436
 #, php-format
 msgid "%1$s sent you a private offer: \"%2$s\" for %3$s, delivered in %4$d days. Accept it to pay and start the order, or decline it."
 msgstr ""
 
-#: src/Services/EmailService.php:2442
+#: src/Services/EmailService.php:2443
 msgid "View offer"
 msgstr ""
 
-#: src/Services/EmailService.php:2451
-#: src/Services/NotificationService.php:1578
+#: src/Services/EmailService.php:2452
+#: src/Services/NotificationService.php:1584
 msgid "New proposal received"
 msgstr ""
 
 #. translators: 1: vendor name, 2: request title
-#: src/Services/EmailService.php:2454
+#: src/Services/EmailService.php:2455
 #, php-format
 msgid "%1$s has submitted a proposal for your request \"%2$s\". Review it and accept if it meets your needs."
 msgstr ""
 
-#: src/Services/EmailService.php:2459
+#: src/Services/EmailService.php:2460
 msgid "View proposals"
 msgstr ""
 
 #. translators: 1: platform name, 2: request title
-#: src/Services/EmailService.php:2486
+#: src/Services/EmailService.php:2487
 #, php-format
 msgid "[%1$s] Your private offer was accepted - %2$s"
 msgstr ""
 
 #. translators: 1: platform name, 2: request title
-#: src/Services/EmailService.php:2486
+#: src/Services/EmailService.php:2487
 #, php-format
 msgid "[%1$s] Your Proposal Was Accepted - %2$s"
 msgstr ""
 
-#: src/Services/EmailService.php:2493
+#: src/Services/EmailService.php:2494
 msgid "Private offer accepted"
 msgstr ""
 
-#: src/Services/EmailService.php:2493
+#: src/Services/EmailService.php:2494
 msgid "Proposal accepted!"
 msgstr ""
 
 #. translators: 1: buyer name, 2: request title
-#: src/Services/EmailService.php:2496
+#: src/Services/EmailService.php:2497
 #, php-format
 msgid "Congratulations! %1$s has accepted your proposal for \"%2$s\". An order will be created automatically."
 msgstr ""
 
-#: src/Services/EmailService.php:2501
+#: src/Services/EmailService.php:2502
 msgid "View orders"
 msgstr ""
 
-#: src/Services/EmailService.php:2556
+#: src/Services/EmailService.php:2557
 msgid "Buyer request"
 msgstr ""
 
 #. translators: 1: platform name, 2: request title
-#: src/Services/EmailService.php:2560
+#: src/Services/EmailService.php:2561
 #, php-format
 msgid "[%1$s] Your Proposal Was Not Accepted - %2$s"
 msgstr ""
 
 #. translators: 1: platform name, 2: offer title
-#: src/Services/EmailService.php:2570
+#: src/Services/EmailService.php:2571
 #, php-format
 msgid "[%1$s] Your private offer was declined - %2$s"
 msgstr ""
 
 #. translators: %s: request title
 #. translators: %s: offer title
-#: src/Services/EmailService.php:2578
-#: src/Services/NotificationService.php:1671
+#: src/Services/EmailService.php:2579
+#: src/Services/NotificationService.php:1677
 #, php-format
 msgid "The buyer declined your private offer \"%s\"."
 msgstr ""
 
 #. translators: %s: request title
-#: src/Services/EmailService.php:2578
+#: src/Services/EmailService.php:2579
 #, php-format
 msgid "Unfortunately, your proposal for \"%s\" was not accepted by the buyer."
 msgstr ""
@@ -20469,37 +20482,37 @@ msgstr ""
 #. translators: %s: rejection reason
 #. translators: %s: reason the admin gave
 #. translators: %s: the reason the marketplace gave for rejecting the withdrawal
-#: src/Services/EmailService.php:2585
-#: src/Services/NotificationService.php:2181
+#: src/Services/EmailService.php:2586
+#: src/Services/NotificationService.php:2187
 #: templates/dashboard/sections/earnings.php:602
 #: templates/partials/vendor-closed-notice.php:36
 #, php-format
 msgid "Reason: %s"
 msgstr ""
 
-#: src/Services/EmailService.php:2591
-#: src/Services/NotificationService.php:1677
+#: src/Services/EmailService.php:2592
+#: src/Services/NotificationService.php:1683
 msgid "You can send a new offer from the same conversation."
 msgstr ""
 
-#: src/Services/EmailService.php:2592
+#: src/Services/EmailService.php:2593
 msgid "Don't worry — keep submitting proposals to find the right match!"
 msgstr ""
 
-#: src/Services/EmailService.php:2596
+#: src/Services/EmailService.php:2597
 msgid "Private offer declined"
 msgstr ""
 
-#: src/Services/EmailService.php:2596
+#: src/Services/EmailService.php:2597
 msgid "Proposal not accepted"
 msgstr ""
 
-#: src/Services/EmailService.php:2603
+#: src/Services/EmailService.php:2604
 #: templates/dashboard/sections/edit-request.php:42
 msgid "Open the conversation"
 msgstr ""
 
-#: src/Services/EmailService.php:2603
+#: src/Services/EmailService.php:2604
 #: templates/dashboard/sections/proposals.php:89
 msgid "Browse requests"
 msgstr ""
@@ -20956,8 +20969,8 @@ msgstr ""
 #: src/Services/NotificationService.php:960
 #: src/Services/NotificationService.php:987
 #: src/Services/NotificationService.php:1051
-#: src/Services/NotificationService.php:1310
-#: src/Services/NotificationService.php:1341
+#: src/Services/NotificationService.php:1313
+#: src/Services/NotificationService.php:1348
 msgid "Service:"
 msgstr ""
 
@@ -21042,9 +21055,9 @@ msgstr ""
 
 #: src/Services/NotificationService.php:785
 #: src/Services/NotificationService.php:827
-#: src/Services/NotificationService.php:1397
-#: src/Services/NotificationService.php:1728
-#: src/Services/NotificationService.php:1750
+#: src/Services/NotificationService.php:1403
+#: src/Services/NotificationService.php:1734
+#: src/Services/NotificationService.php:1756
 #: templates/emails/order-cancelled.php:96
 #: templates/emails/vendor-rejected.php:66
 #: templates/emails/vendor-suspended.php:67
@@ -21232,599 +21245,607 @@ msgid "resolved"
 msgstr ""
 
 #. translators: 1: order number, 2: resolution
-#: src/Services/NotificationService.php:1305
-#: src/Services/NotificationService.php:1336
+#: src/Services/NotificationService.php:1308
+#: src/Services/NotificationService.php:1343
 #, php-format
 msgid "The dispute for Order #%1$s has been %2$s."
 msgstr ""
 
-#: src/Services/NotificationService.php:1314
+#: src/Services/NotificationService.php:1317
 msgid "The refund will be processed according to our refund policy."
 msgstr ""
 
-#: src/Services/NotificationService.php:1317
+#: src/Services/NotificationService.php:1324
 msgid "If you have any questions about this resolution, please contact our support team."
 msgstr ""
 
-#. translators: %s: refund amount
-#: src/Services/NotificationService.php:1348
-#, php-format
-msgid "%s (deducted from earnings)"
+#: src/Services/NotificationService.php:1352
+msgid "Refund to the buyer:"
 msgstr ""
 
-#: src/Services/NotificationService.php:1354
+#: src/Services/NotificationService.php:1353
+msgid "Your share of this refund comes out of what you earned on this order. Your Earnings page shows the exact amount."
+msgstr ""
+
+#: src/Services/NotificationService.php:1360
 msgid "Thank you for your cooperation in resolving this dispute. If you have any questions, please contact our support team."
 msgstr ""
 
-#: src/Services/NotificationService.php:1389
-#: src/Services/NotificationService.php:1428
+#: src/Services/NotificationService.php:1395
+#: src/Services/NotificationService.php:1434
 msgid "The other party"
 msgstr ""
 
 #. translators: 1: opener name, 2: order ID
-#: src/Services/NotificationService.php:1392
+#: src/Services/NotificationService.php:1398
 #, php-format
 msgid "%1$s has opened a dispute for Order #%2$s."
 msgstr ""
 
 #. translators: %s: deadline date
-#: src/Services/NotificationService.php:1403
-#: src/Services/NotificationService.php:1419
+#: src/Services/NotificationService.php:1409
+#: src/Services/NotificationService.php:1425
 #, php-format
 msgid "Please respond by %s to avoid automatic escalation."
 msgstr ""
 
 #. translators: %s: order number
-#: src/Services/NotificationService.php:1413
+#: src/Services/NotificationService.php:1419
 #, php-format
 msgid "A dispute on Order #%s is waiting for your response."
 msgstr ""
 
-#: src/Services/NotificationService.php:1426
+#: src/Services/NotificationService.php:1432
 msgid "Dispute response received"
 msgstr ""
 
 #. translators: 1: responder name, 2: order ID
-#: src/Services/NotificationService.php:1431
+#: src/Services/NotificationService.php:1437
 #, php-format
 msgid "%1$s has responded to the dispute for Order #%2$s."
 msgstr ""
 
-#: src/Services/NotificationService.php:1435
+#: src/Services/NotificationService.php:1441
 msgid "Open the dispute to read the response and reply if needed."
 msgstr ""
 
-#: src/Services/NotificationService.php:1448
+#: src/Services/NotificationService.php:1454
 msgid "Dispute response reminder"
 msgstr ""
 
 #. translators: %s: order number
-#: src/Services/NotificationService.php:1451
+#: src/Services/NotificationService.php:1457
 #, php-format
 msgid "This is a reminder that you have a pending dispute for Order #%s that requires your response."
 msgstr ""
 
-#: src/Services/NotificationService.php:1454
+#: src/Services/NotificationService.php:1460
 msgid "Respond to the dispute to avoid automatic escalation."
 msgstr ""
 
-#: src/Services/NotificationService.php:1458
+#: src/Services/NotificationService.php:1464
 msgid "Order deadline approaching"
 msgstr ""
 
 #. translators: %s: order number
-#: src/Services/NotificationService.php:1461
+#: src/Services/NotificationService.php:1467
 #, php-format
 msgid "The delivery deadline for Order #%s is approaching."
 msgstr ""
 
-#: src/Services/NotificationService.php:1464
+#: src/Services/NotificationService.php:1470
 msgid "Please ensure you deliver the order on time to maintain your vendor rating."
 msgstr ""
 
 #. translators: %s: parent order number
-#: src/Services/NotificationService.php:1471
+#: src/Services/NotificationService.php:1477
 #, php-format
 msgid "Your vendor sent a quote for additional work on Order #%s. Open the order to review — Accept & Pay to expand the scope, or Decline to keep things as-is."
 msgstr ""
 
 #. translators: 1: net amount, 2: extra days, 3: parent order ID
-#: src/Services/NotificationService.php:1480
+#: src/Services/NotificationService.php:1486
 #, php-format
 msgid "Buyer approved your quote. %1$s credited to your wallet, deadline on Order #%3$s extended by %2$d days."
 msgstr ""
 
-#: src/Services/NotificationService.php:1489
+#: src/Services/NotificationService.php:1495
 msgid "Contract phases ready"
 msgstr ""
 
 #. translators: 1: number of phases, 2: parent order number
-#: src/Services/NotificationService.php:1492
+#: src/Services/NotificationService.php:1498
 #, php-format
 msgid "Your vendor set up %1$d phases on Order #%2$s. Open the order and pay the first phase to start."
 msgstr ""
 
 #. translators: 1: phase name and amount, 2: parent order number
-#: src/Services/NotificationService.php:1501
+#: src/Services/NotificationService.php:1507
 #, php-format
 msgid "Your vendor proposed %1$s on Order #%2$s. Open the order to review and Accept & Pay."
 msgstr ""
 
-#: src/Services/NotificationService.php:1508
+#: src/Services/NotificationService.php:1514
 msgid "Milestone paid - start work"
 msgstr ""
 
 #. translators: 1: net amount, 2: parent order ID
-#: src/Services/NotificationService.php:1511
+#: src/Services/NotificationService.php:1517
 #, php-format
 msgid "Buyer paid the phase on Order #%2$s, so you can start work. %1$s is credited to your wallet when the buyer approves it."
 msgstr ""
 
 #. translators: %s: parent order number
-#: src/Services/NotificationService.php:1521
+#: src/Services/NotificationService.php:1527
 #, php-format
 msgid "Your vendor submitted a phase delivery on Order #%s. Review it and approve, or request a revision in chat."
 msgstr ""
 
-#: src/Services/NotificationService.php:1527
+#: src/Services/NotificationService.php:1533
 msgid "Your report was reviewed"
 msgstr ""
 
-#: src/Services/NotificationService.php:1530
+#: src/Services/NotificationService.php:1536
 msgid "Thanks for your report. We reviewed it and took action."
 msgstr ""
 
-#: src/Services/NotificationService.php:1531
+#: src/Services/NotificationService.php:1537
 msgid "Thanks for your report. We reviewed it and found nothing that breaks the rules."
 msgstr ""
 
 #. translators: %s: parent order number
-#: src/Services/NotificationService.php:1539
+#: src/Services/NotificationService.php:1545
 #, php-format
 msgid "The buyer asked for changes to a phase on Order #%s. Update the work and submit it again."
 msgstr ""
 
 #. translators: %s: parent order number
-#: src/Services/NotificationService.php:1548
+#: src/Services/NotificationService.php:1554
 #, php-format
 msgid "Buyer approved your phase on Order #%s."
 msgstr ""
 
 #. translators: 1: order number, 2: buyer's note
-#: src/Services/NotificationService.php:1559
+#: src/Services/NotificationService.php:1565
 #, php-format
 msgid "Buyer declined your quote on Order #%1$s. Their note: %2$s"
 msgstr ""
 
 #. translators: %s: order number
-#: src/Services/NotificationService.php:1566
+#: src/Services/NotificationService.php:1572
 #, php-format
 msgid "Buyer declined your quote on Order #%s."
 msgstr ""
 
 #. translators: 1: vendor name, 2: offer title
-#: src/Services/NotificationService.php:1584
+#: src/Services/NotificationService.php:1590
 #, php-format
 msgid "%1$s sent you a private offer: \"%2$s\"."
 msgstr ""
 
-#: src/Services/NotificationService.php:1585
-#: src/Services/NotificationService.php:1595
+#: src/Services/NotificationService.php:1591
+#: src/Services/NotificationService.php:1601
 msgid "A vendor"
 msgstr ""
 
-#: src/Services/NotificationService.php:1588
+#: src/Services/NotificationService.php:1594
 msgid "Price:"
 msgstr ""
 
-#: src/Services/NotificationService.php:1589
+#: src/Services/NotificationService.php:1595
 msgid "Open the conversation to accept and pay, or decline it."
 msgstr ""
 
 #. translators: 1: vendor name, 2: request title
-#: src/Services/NotificationService.php:1594
+#: src/Services/NotificationService.php:1600
 #, php-format
 msgid "%1$s sent a proposal on your request \"%2$s\"."
 msgstr ""
 
-#: src/Services/NotificationService.php:1600
+#: src/Services/NotificationService.php:1606
 msgid "Their price:"
 msgstr ""
 
-#: src/Services/NotificationService.php:1604
+#: src/Services/NotificationService.php:1610
 msgid "Open the request to compare proposals and hire when you are ready."
 msgstr ""
 
-#: src/Services/NotificationService.php:1609
+#: src/Services/NotificationService.php:1615
 msgid "Your private offer was accepted"
 msgstr ""
 
-#: src/Services/NotificationService.php:1610
+#: src/Services/NotificationService.php:1616
 msgid "Your proposal was accepted"
 msgstr ""
 
 #. translators: %s: request title
-#: src/Services/NotificationService.php:1616
-#: src/Services/NotificationService.php:1640
+#: src/Services/NotificationService.php:1622
+#: src/Services/NotificationService.php:1646
 #, php-format
 msgid "The buyer accepted your proposal on \"%s\"."
 msgstr ""
 
 #. translators: %s: order number
-#: src/Services/NotificationService.php:1621
+#: src/Services/NotificationService.php:1627
 #, php-format
 msgid "Order #%s is waiting for the buyer's payment. Start work once it is paid."
 msgstr ""
 
 #. translators: 1: milestone title, 2: milestone order number
-#: src/Services/NotificationService.php:1645
+#: src/Services/NotificationService.php:1651
 #, php-format
 msgid "Milestone \"%1$s\" (#%2$s) is waiting for the buyer's payment. Start work on it once it is paid."
 msgstr ""
 
 #. translators: %s: request title
-#: src/Services/NotificationService.php:1653
+#: src/Services/NotificationService.php:1659
 #, php-format
 msgid "The buyer accepted your proposal on \"%s\" and the order is now open."
 msgstr ""
 
 #. translators: %s: order number
-#: src/Services/NotificationService.php:1658
+#: src/Services/NotificationService.php:1664
 #, php-format
 msgid "Order #%s is yours — open it to see the brief and start work."
 msgstr ""
 
-#: src/Services/NotificationService.php:1664
+#: src/Services/NotificationService.php:1670
 msgid "Proposal not selected"
 msgstr ""
 
-#: src/Services/NotificationService.php:1668
+#: src/Services/NotificationService.php:1674
 msgid "Your private offer was declined"
 msgstr ""
 
-#: src/Services/NotificationService.php:1675
-#: src/Services/NotificationService.php:1692
+#: src/Services/NotificationService.php:1681
+#: src/Services/NotificationService.php:1698
 msgid "Their note:"
 msgstr ""
 
-#: src/Services/NotificationService.php:1681
+#: src/Services/NotificationService.php:1687
 msgid "Your proposal was declined"
 msgstr ""
 
 #. translators: %s: request title
-#: src/Services/NotificationService.php:1686
+#: src/Services/NotificationService.php:1692
 #, php-format
 msgid "The buyer declined your proposal on \"%s\"."
 msgstr ""
 
 #. translators: %s: request title
-#: src/Services/NotificationService.php:1688
+#: src/Services/NotificationService.php:1694
 #, php-format
 msgid "The buyer went with another vendor on \"%s\"."
 msgstr ""
 
-#: src/Services/NotificationService.php:1694
+#: src/Services/NotificationService.php:1700
 msgid "Nothing is wrong with your account — browse open requests and send another proposal."
 msgstr ""
 
-#: src/Services/NotificationService.php:1698
+#: src/Services/NotificationService.php:1704
 msgid "Your review got a reply"
 msgstr ""
 
 #. translators: 1: vendor name, 2: service name
-#: src/Services/NotificationService.php:1701
+#: src/Services/NotificationService.php:1707
 #, php-format
 msgid "%1$s replied to your review of \"%2$s\"."
 msgstr ""
 
-#: src/Services/NotificationService.php:1706
+#: src/Services/NotificationService.php:1712
 msgid "Reply:"
 msgstr ""
 
-#: src/Services/NotificationService.php:1711
+#: src/Services/NotificationService.php:1717
 msgid "Your request has expired"
 msgstr ""
 
 #. translators: %s: request title
-#: src/Services/NotificationService.php:1714
+#: src/Services/NotificationService.php:1720
 #, php-format
 msgid "Your request \"%s\" reached its closing date and is no longer open to proposals."
 msgstr ""
 
-#: src/Services/NotificationService.php:1717
+#: src/Services/NotificationService.php:1723
 msgid "Post it again if you still need the work done."
 msgstr ""
 
 #. translators: %s: order number
-#: src/Services/NotificationService.php:1724
+#: src/Services/NotificationService.php:1730
 #, php-format
 msgid "The dispute for Order #%s has been escalated to the marketplace team for a decision."
 msgstr ""
 
-#: src/Services/NotificationService.php:1730
+#: src/Services/NotificationService.php:1736
 msgid "A member of the team will review the case and both parties will be told the outcome."
 msgstr ""
 
 #. translators: %s: order number
-#: src/Services/NotificationService.php:1737
+#: src/Services/NotificationService.php:1743
 #, php-format
 msgid "You have been assigned the dispute for Order #%s."
 msgstr ""
 
 #. translators: %s: order number
-#: src/Services/NotificationService.php:1746
+#: src/Services/NotificationService.php:1752
 #, php-format
 msgid "The dispute for Order #%s has been withdrawn and the order is back to where it was."
 msgstr ""
 
 #. translators: %s: amount
-#: src/Services/NotificationService.php:1758
+#: src/Services/NotificationService.php:1764
 #, php-format
 msgid "Your withdrawal request for %s has been received and is waiting for review."
 msgstr ""
 
-#: src/Services/NotificationService.php:1764
+#: src/Services/NotificationService.php:1770
 msgid "Notification"
 msgstr ""
 
-#: src/Services/NotificationService.php:1799
+#: src/Services/NotificationService.php:1805
 msgid "Vendor registration received"
 msgstr ""
 
 #. translators: %s: platform name
-#: src/Services/NotificationService.php:1802
+#: src/Services/NotificationService.php:1808
 #, php-format
 msgid "Thank you for registering as a vendor on %s. Your application has been submitted and is pending admin review. We will notify you once your application is approved."
 msgstr ""
 
-#: src/Services/NotificationService.php:1818
+#: src/Services/NotificationService.php:1824
 msgid "Welcome to the marketplace!"
 msgstr ""
 
 #. translators: %s: platform name
-#: src/Services/NotificationService.php:1821
+#: src/Services/NotificationService.php:1827
 #, php-format
 msgid "Congratulations! Your vendor account on %s has been created. You can now start creating services and accepting orders."
 msgstr ""
 
 #. translators: %s: platform name
-#: src/Services/NotificationService.php:1848
+#: src/Services/NotificationService.php:1854
 #, php-format
 msgid "Welcome to %s - Your Vendor Account is Ready!"
 msgstr ""
 
-#: src/Services/NotificationService.php:1852
+#: src/Services/NotificationService.php:1858
 msgid "Congratulations! Your vendor account has been successfully created."
 msgstr ""
 
-#: src/Services/NotificationService.php:1853
+#: src/Services/NotificationService.php:1859
 msgid "You can now:"
 msgstr ""
 
-#: src/Services/NotificationService.php:1855
+#: src/Services/NotificationService.php:1861
 msgid "Create and publish services"
 msgstr ""
 
-#: src/Services/NotificationService.php:1856
+#: src/Services/NotificationService.php:1862
 msgid "Receive and manage orders"
 msgstr ""
 
-#: src/Services/NotificationService.php:1857
+#: src/Services/NotificationService.php:1863
 msgid "Communicate with buyers"
 msgstr ""
 
-#: src/Services/NotificationService.php:1858
+#: src/Services/NotificationService.php:1864
 msgid "Track your earnings"
 msgstr ""
 
-#: src/Services/NotificationService.php:1860
+#: src/Services/NotificationService.php:1866
 msgid "If you have any questions, please don't hesitate to contact us."
 msgstr ""
 
-#: src/Services/NotificationService.php:1877
+#: src/Services/NotificationService.php:1883
 msgid "Welcome aboard"
 msgstr ""
 
-#: src/Services/NotificationService.php:1880
+#: src/Services/NotificationService.php:1886
 #: templates/emails/vendor-approved.php:91
 msgid "Go to your dashboard"
 msgstr ""
 
 #. translators: %s: platform name
-#: src/Services/NotificationService.php:1897
+#: src/Services/NotificationService.php:1903
 #, php-format
 msgid "Vendor registration received - %s"
 msgstr ""
 
-#: src/Services/NotificationService.php:1901
+#: src/Services/NotificationService.php:1907
 msgid "Thank you for registering as a vendor on our marketplace!"
 msgstr ""
 
-#: src/Services/NotificationService.php:1902
+#: src/Services/NotificationService.php:1908
 msgid "Your application has been received and is currently under review by our team. We will carefully review your profile and get back to you as soon as possible."
 msgstr ""
 
-#: src/Services/NotificationService.php:1905
+#: src/Services/NotificationService.php:1911
 msgid "Our team will review your application"
 msgstr ""
 
-#: src/Services/NotificationService.php:1906
+#: src/Services/NotificationService.php:1912
 msgid "You will receive an email once a decision has been made"
 msgstr ""
 
-#: src/Services/NotificationService.php:1907
+#: src/Services/NotificationService.php:1913
 msgid "If approved, you can start creating services immediately"
 msgstr ""
 
-#: src/Services/NotificationService.php:1909
+#: src/Services/NotificationService.php:1915
 msgid "If you have any questions in the meantime, please don't hesitate to contact us."
 msgstr ""
 
-#: src/Services/NotificationService.php:1926
+#: src/Services/NotificationService.php:1932
 msgid "Application received"
 msgstr ""
 
-#: src/Services/NotificationService.php:1963
+#: src/Services/NotificationService.php:1969
 msgid "New dispute opened"
 msgstr ""
 
-#: src/Services/NotificationService.php:1963
+#: src/Services/NotificationService.php:1969
 msgid "New member report"
 msgstr ""
 
 #. translators: 1: member display name, 2: what it is about
-#: src/Services/NotificationService.php:1966
+#: src/Services/NotificationService.php:1972
 #, php-format
 msgid "%1$s opened a dispute: %2$s"
 msgstr ""
 
 #. translators: 1: member display name, 2: what it is about
-#: src/Services/NotificationService.php:1966
+#: src/Services/NotificationService.php:1972
 #, php-format
 msgid "%1$s filed a report: %2$s"
 msgstr ""
 
-#: src/Services/NotificationService.php:1967
+#: src/Services/NotificationService.php:1973
 msgid "A member"
 msgstr ""
 
-#: src/Services/NotificationService.php:1980
+#: src/Services/NotificationService.php:1986
 msgid "View disputes"
 msgstr ""
 
-#: src/Services/NotificationService.php:1980
+#: src/Services/NotificationService.php:1986
 msgid "View reports"
 msgstr ""
 
 #. translators: %s: vendor display name
-#: src/Services/NotificationService.php:2002
+#: src/Services/NotificationService.php:2008
 #, php-format
 msgid "New vendor registration: %s"
 msgstr ""
 
-#: src/Services/NotificationService.php:2006
+#: src/Services/NotificationService.php:2012
 msgid "A new vendor has registered on your marketplace."
 msgstr ""
 
-#: src/Services/NotificationService.php:2010
+#: src/Services/NotificationService.php:2016
 msgid "Username"
 msgstr ""
 
-#: src/Services/NotificationService.php:2014
+#: src/Services/NotificationService.php:2020
 msgid "Registration date"
 msgstr ""
 
-#: src/Services/NotificationService.php:2032
+#: src/Services/NotificationService.php:2038
 msgid "New vendor registration"
 msgstr ""
 
-#: src/Services/NotificationService.php:2035
+#: src/Services/NotificationService.php:2041
 msgid "View all vendors"
 msgstr ""
 
-#: src/Services/NotificationService.php:2063
+#: src/Services/NotificationService.php:2069
 msgid "Vendor account reactivated"
 msgstr ""
 
-#: src/Services/NotificationService.php:2063
+#: src/Services/NotificationService.php:2069
 msgid "Vendor application approved"
 msgstr ""
 
 #. translators: %s: platform name
-#: src/Services/NotificationService.php:2067
+#: src/Services/NotificationService.php:2073
 #, php-format
 msgid "Your vendor account on %s is active again. You can create services and accept orders as before."
 msgstr ""
 
 #. translators: %s: platform name
-#: src/Services/NotificationService.php:2069
+#: src/Services/NotificationService.php:2075
 #, php-format
 msgid "Your vendor application on %s has been approved! You can now create services and start accepting orders."
 msgstr ""
 
 #. translators: %s: platform name
-#: src/Services/NotificationService.php:2084
+#: src/Services/NotificationService.php:2090
 #, php-format
 msgid "Your Vendor Account Is Active Again - %s"
 msgstr ""
 
 #. translators: %s: platform name
-#: src/Services/NotificationService.php:2086
+#: src/Services/NotificationService.php:2092
 #, php-format
 msgid "Your Vendor Application Has Been Approved - %s"
 msgstr ""
 
-#: src/Services/NotificationService.php:2092
+#: src/Services/NotificationService.php:2098
 msgid "Account reactivated"
 msgstr ""
 
-#: src/Services/NotificationService.php:2092
+#: src/Services/NotificationService.php:2098
 msgid "Application approved"
 msgstr ""
 
-#: src/Services/NotificationService.php:2120
+#: src/Services/NotificationService.php:2126
 msgid "Vendor application update"
 msgstr ""
 
 #. translators: %s: platform name
-#: src/Services/NotificationService.php:2123
+#: src/Services/NotificationService.php:2129
 #, php-format
 msgid "Your vendor application on %s was not approved at this time."
 msgstr ""
 
 #. translators: %s: platform name
-#: src/Services/NotificationService.php:2136
+#: src/Services/NotificationService.php:2142
 #, php-format
 msgid "Vendor application update - %s"
 msgstr ""
 
-#: src/Services/NotificationService.php:2142
+#: src/Services/NotificationService.php:2148
 msgid "Application not approved"
 msgstr ""
 
-#: src/Services/NotificationService.php:2208
+#: src/Services/NotificationService.php:2214
 msgid "Vendor account suspended"
 msgstr ""
 
 #. translators: %s: platform name
-#: src/Services/NotificationService.php:2211
+#: src/Services/NotificationService.php:2217
 #, php-format
 msgid "Your vendor account on %s has been suspended. Your services are hidden and you cannot take new orders until it is reinstated."
 msgstr ""
 
 #. translators: %s: platform name
-#: src/Services/NotificationService.php:2221
+#: src/Services/NotificationService.php:2227
 #, php-format
 msgid "Your Vendor Account Has Been Suspended - %s"
 msgstr ""
 
-#: src/Services/NotificationService.php:2227
+#: src/Services/NotificationService.php:2233
 msgid "Account suspended"
 msgstr ""
 
-#: src/Services/NotificationService.php:2384
+#: src/Services/NotificationService.php:2390
 msgid "a new phase"
 msgstr ""
 
 #. translators: %s: formatted amount
-#: src/Services/NotificationService.php:2394
+#: src/Services/NotificationService.php:2400
 #, php-format
 msgid "a new phase (%s)"
 msgstr ""
 
 #. translators: 1: phase name, 2: formatted amount
-#: src/Services/NotificationService.php:2398
+#: src/Services/NotificationService.php:2404
 #, php-format
 msgid "\"%1$s\" (%2$s)"
 msgstr ""
 
-#: src/Services/NotificationService.php:2467
-#: templates/emails/order-cancelled.php:124
-msgid "View order details"
+#: src/Services/NotificationService.php:2476
+#: src/Services/NotificationService.php:2480
+msgid "View details"
 msgstr ""
 
-#: src/Services/NotificationService.php:2467
-msgid "View details"
+#: src/Services/NotificationService.php:2478
+#: templates/emails/dispute-opened.php:176
+msgid "View dispute details"
+msgstr ""
+
+#: src/Services/NotificationService.php:2480
+#: templates/emails/order-cancelled.php:124
+msgid "View order details"
 msgstr ""
 
 #: src/Services/OrderService.php:365
@@ -23806,7 +23827,7 @@ msgstr ""
 #: templates/emails/cancellation-requested.php:52
 #: templates/emails/delivery-ready.php:47
 #: templates/emails/dispute-escalated.php:38
-#: templates/emails/dispute-opened.php:48
+#: templates/emails/dispute-opened.php:49
 #: templates/emails/extension-approved.php:64
 #: templates/emails/extension-declined.php:45
 #: templates/emails/extension-proposed.php:37
@@ -23846,7 +23867,7 @@ msgstr ""
 #: templates/emails/cancellation-requested.php:53
 #: templates/emails/delivery-ready.php:48
 #: templates/emails/dispute-escalated.php:39
-#: templates/emails/dispute-opened.php:49
+#: templates/emails/dispute-opened.php:50
 #: templates/emails/generic.php:35
 #: templates/emails/moderation-approved.php:38
 #: templates/emails/moderation-pending.php:39
@@ -23987,62 +24008,58 @@ msgstr ""
 msgid "Review dispute"
 msgstr ""
 
-#: templates/emails/dispute-opened.php:56
+#: templates/emails/dispute-opened.php:57
 msgid "A dispute has been opened and requires your review. Please investigate and mediate between both parties."
 msgstr ""
 
-#: templates/emails/dispute-opened.php:64
+#: templates/emails/dispute-opened.php:65
 #: templates/emails/order-completed.php:32
 #: templates/order/order-view.php:1730
 msgid "the vendor"
 msgstr ""
 
-#: templates/emails/dispute-opened.php:65
+#: templates/emails/dispute-opened.php:66
 #: templates/emails/order-completed.php:33
 msgid "the buyer"
 msgstr ""
 
 #. translators: %s: the other party's name
-#: templates/emails/dispute-opened.php:72
+#: templates/emails/dispute-opened.php:73
 #, php-format
 msgid "Your dispute regarding the order with %s has been submitted. Our support team will review the case and reach out to both parties."
 msgstr ""
 
 #. translators: %s: name of whoever opened the dispute
-#: templates/emails/dispute-opened.php:78
+#: templates/emails/dispute-opened.php:79
 #, php-format
 msgid "A dispute has been opened on your order by %s. Please review the details and respond through the order page. Our support team will mediate if needed."
 msgstr ""
 
-#: templates/emails/dispute-opened.php:118
+#: templates/emails/dispute-opened.php:119
 msgid "Opened by"
 msgstr ""
 
 #. translators: 1: person's name, 2: their role on the order
-#: templates/emails/dispute-opened.php:123
+#: templates/emails/dispute-opened.php:124
 #, php-format
 msgid "%1$s (%2$s)"
 msgstr ""
 
-#: templates/emails/dispute-opened.php:125
+#: templates/emails/dispute-opened.php:126
 #: assets/js/blocks.js:469
 msgid "vendor"
 msgstr ""
 
-#: templates/emails/dispute-opened.php:125
+#: templates/emails/dispute-opened.php:126
 msgid "buyer"
 msgstr ""
 
-#: templates/emails/dispute-opened.php:140
+#: templates/emails/dispute-opened.php:141
 msgid "Dispute reason:"
 msgstr ""
 
-#: templates/emails/dispute-opened.php:146
+#: templates/emails/dispute-opened.php:147
 msgid "You can respond to the dispute and provide additional information through the order page."
-msgstr ""
-
-#: templates/emails/dispute-opened.php:171
-msgid "View dispute details"
 msgstr ""
 
 #. translators: %s: site name with link

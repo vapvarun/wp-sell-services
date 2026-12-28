@@ -186,6 +186,13 @@
 				return;
 			}
 
+			// Before the owner sends money for the whole batch, not after.
+			var $short = $rows.filter( '[data-balance-note]' );
+			if ( 'complete' === bulkAction && $short.length ) {
+				notify( '#' + $short.val() + ': ' + $short.attr( 'data-balance-note' ) );
+				return;
+			}
+
 			var label      = settings.i18n.bulkLabels[ bulkAction ] || bulkAction;
 			var confirmMsg = settings.i18n.bulkConfirm
 				.replace( '%action%', label )

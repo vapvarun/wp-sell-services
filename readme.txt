@@ -281,6 +281,10 @@ Three auto-calculated levels plus one admin-granted: New Vendor (default), Risin
 * Fix      - Hints in the order windows are blue in every theme. A red theme color made them look like errors.
 * Improve  - "Accept & complete" says that the seller gets paid, that changes end, and how long a dispute stays open. "Mark as paid" says what happens next.
 * Fix      - "Pay by another method" shows on an order only when the shop offers another method.
+* Fix      - Orders from a buyer request keep the delivery time the seller offered. They got 7 days after the buyer confirmed the brief or asked for a revision.
+* Fix      - The "Dispute resolved" email opens the dispute in the reader's dashboard, carries the decision note, and no longer tells the seller a wrong amount.
+* Fix      - Withdrawals: a request that the vendor's balance no longer covers says so in the list, before you send money.
+* Fix      - The "Dispute opened" and "Dispute escalated" emails take the site owner to the dispute.
 * Fix      - Vendor screen: a changed vacation message is saved, and the Earnings tab says that its totals include open orders.
 * Fix      - Dashboard tour: every step matches the seller's screens and shows its icon.
 * Fix      - Dark mode: white text on green, such as "Published" on My services, is readable.

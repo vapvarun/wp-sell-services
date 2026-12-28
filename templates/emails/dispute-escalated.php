@@ -85,7 +85,7 @@ do_action( 'wpss_email_content_before', 'dispute_escalated', $dispute_id, $recip
 	 */
 	$button_url = apply_filters(
 		'wpss_email_button_url',
-		admin_url( 'admin.php?page=wpss-disputes&dispute_id=' . $dispute_id ),
+		admin_url( 'admin.php?page=wpss-disputes&action=view&dispute_id=' . $dispute_id ),
 		'dispute_escalated',
 		$dispute_id
 	);

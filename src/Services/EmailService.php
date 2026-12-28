@@ -2085,6 +2085,7 @@ class EmailService {
 			'order'            => $order,
 			'email_heading'    => __( 'Dispute opened', 'wp-sell-services' ),
 			'dispute_reason'   => $dispute_reason,
+			'dispute_id'       => $dispute ? (int) $dispute->id : 0,
 			'opened_by_vendor' => $opened_by_vendor,
 			'opener_name'      => $opener_name,
 		);

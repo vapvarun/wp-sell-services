@@ -297,11 +297,54 @@ class WithdrawalsPage {
 		);
 		// phpcs:enable
 
+		$this->note_low_balances( $withdrawals );
+
 		return array(
 			'withdrawals' => $withdrawals,
 			'total'       => $total,
 			'pages'       => (int) ceil( $total / $args['per_page'] ), // not-money: a page count
 		);
+	}
+
+	/**
+	 * Say on each open request when the vendor's balance no longer covers it (a refund or a dispute since they
+	 * asked), so the owner reads it before sending money, not after. Sets balance_note and cannot_pay.
+	 *
+	 * @param object[] $withdrawals Rows of one page.
+	 * @return void
+	 */
+	private function note_low_balances( array $withdrawals ): void {
+		global $wpdb;
+
+		$open = array_filter( $withdrawals, static fn( $row ) => in_array( $row->status, array( 'pending', 'approved' ), true ) );
+		if ( ! $open ) {
+			return;
+		}
+
+		$vendors  = array_values( array_unique( array_map( static fn( $row ) => (int) $row->vendor_id, $open ) ) );
+		$approved = $wpdb->get_results(
+			$wpdb->prepare(
+				"SELECT vendor_id, SUM(amount) AS amount FROM {$wpdb->prefix}wpss_withdrawals WHERE status = 'approved' AND vendor_id IN (" . implode( ',', array_fill( 0, count( $vendors ), '%d' ) ) . ') GROUP BY vendor_id', // phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared, WordPress.DB.PreparedSQLPlaceholders.UnfinishedPrepare -- only %d placeholders are added.
+				...$vendors
+			),
+			OBJECT_K
+		);
+		// One indexed sum per vendor on the page (20 at most), through the reader that Mark paid checks.
+		$balances = array_combine( $vendors, array_map( array( EarningsService::class, 'payable_balance' ), $vendors ) );
+
+		foreach ( $open as $row ) {
+			$balance = $balances[ (int) $row->vendor_id ];
+			$owed    = (float) ( $approved[ $row->vendor_id ]->amount ?? 0 ) + ( 'pending' === $row->status ? (float) $row->amount : 0.0 );
+
+			if ( wpss_amount_to_minor_units( $balance ) < wpss_amount_to_minor_units( (float) $row->amount ) ) {
+				$row->cannot_pay = true;
+				/* translators: %s: the vendor's balance. */
+				$row->balance_note = sprintf( __( 'Do not send this payment. The vendor\'s balance is now %s, less than this request. Reject it, or wait until they have earned enough.', 'wp-sell-services' ), wpss_format_price( $balance ) );
+			} elseif ( wpss_amount_to_minor_units( $balance ) < wpss_amount_to_minor_units( $owed ) ) {
+				/* translators: 1: the vendor's balance, 2: total of their approved requests and this one. */
+				$row->balance_note = sprintf( __( 'The vendor\'s balance is now %1$s, but their approved requests and this one come to %2$s. Do not pay them all.', 'wp-sell-services' ), wpss_format_price( $balance ), wpss_format_price( $owed ) );
+			}
+		}
 	}
 
 	/**
@@ -848,6 +891,9 @@ class WithdrawalsPage {
 					data-amount="<?php echo esc_attr( (string) (float) $withdrawal->amount ); ?>"
 					data-vendor-id="<?php echo esc_attr( (string) (int) $withdrawal->vendor_id ); ?>"
 					data-method="<?php echo esc_attr( $methods[ $withdrawal->method ] ?? ucfirst( (string) $withdrawal->method ) ); ?>"
+					<?php if ( ! empty( $withdrawal->balance_note ) ) : ?>
+						data-balance-note="<?php echo esc_attr( $withdrawal->balance_note ); ?>"
+					<?php endif; ?>
 					<?php disabled( ! in_array( $status, array( 'pending', 'approved' ), true ) ); ?>>
 			</th>
 			<td class="column-id">
@@ -901,6 +947,9 @@ class WithdrawalsPage {
 						<?php esc_html_e( 'No payout details on file. Ask the vendor before paying.', 'wp-sell-services' ); ?>
 					</div>
 				<?php endif; ?>
+				<?php if ( ! empty( $withdrawal->balance_note ) ) : ?>
+					<div class="wpss-withdrawal-details wpss-withdrawal-details--missing" id="wpss-balance-note-<?php echo esc_attr( $withdrawal->id ); ?>"><?php echo esc_html( $withdrawal->balance_note ); ?></div>
+				<?php endif; ?>
 			</td>
 			<td class="column-status" data-colname="<?php esc_attr_e( 'Status', 'wp-sell-services' ); ?>">
 				<span class="<?php echo esc_attr( wpss_status_class( $status ) ); ?>">
@@ -935,6 +984,9 @@ class WithdrawalsPage {
 							<button type="button" class="button button-primary wpss-process-withdrawal"
 									data-withdrawal-id="<?php echo esc_attr( $withdrawal->id ); ?>"
 									data-action="complete"
+									<?php if ( ! empty( $withdrawal->cannot_pay ) ) : ?>
+										disabled aria-describedby="wpss-balance-note-<?php echo esc_attr( $withdrawal->id ); ?>"
+									<?php endif; ?>
 									data-amount="<?php echo esc_attr( wpss_format_price( (float) $withdrawal->amount ) ); ?>"
 									data-vendor="<?php echo esc_attr( $withdrawal->vendor_name ); ?>">
 								<?php esc_html_e( 'Mark paid', 'wp-sell-services' ); ?>

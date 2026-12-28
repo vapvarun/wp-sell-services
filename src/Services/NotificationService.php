@@ -1298,6 +1298,9 @@ class NotificationService {
 		);
 		$resolution_label  = $resolution_labels[ $resolution ] ?? __( 'resolved', 'wp-sell-services' );
 
+		// Read back: $dispute was loaded before the decision was saved.
+		$decision_note = trim( (string) $wpdb->get_var( $wpdb->prepare( "SELECT resolution_notes FROM {$wpdb->prefix}wpss_disputes WHERE id = %d", $dispute_id ) ) );
+
 		// Notify customer.
 		$customer_message = NotificationMessage::make()
 			->line(
@@ -1312,6 +1315,10 @@ class NotificationService {
 		if ( $refund_amount > 0 ) {
 			$customer_message->field( __( 'Refund amount:', 'wp-sell-services' ), wpss_format_price( $refund_amount, (string) $order->currency ) );
 			$customer_message->paragraph( __( 'The refund will be processed according to our refund policy.', 'wp-sell-services' ) );
+		}
+
+		if ( '' !== $decision_note ) {
+			$customer_message->callout( __( 'Decision note:', 'wp-sell-services' ), $decision_note );
 		}
 
 		$customer_message->paragraph( __( 'If you have any questions about this resolution, please contact our support team.', 'wp-sell-services' ) );
@@ -1341,14 +1348,13 @@ class NotificationService {
 			->field( __( 'Service:', 'wp-sell-services' ), $service_name );
 
 		if ( $refund_amount > 0 ) {
-			$vendor_message->field(
-				__( 'Refund amount:', 'wp-sell-services' ),
-				sprintf(
-					/* translators: %s: refund amount */
-					__( '%s (deducted from earnings)', 'wp-sell-services' ),
-					wpss_format_price( $refund_amount, (string) $order->currency )
-				)
-			);
+			// No amount for the vendor's part: the marketplace gives its fee back too, so it is less than the refund.
+			$vendor_message->field( __( 'Refund to the buyer:', 'wp-sell-services' ), wpss_format_price( $refund_amount, (string) $order->currency ) );
+			$vendor_message->paragraph( __( 'Your share of this refund comes out of what you earned on this order. Your Earnings page shows the exact amount.', 'wp-sell-services' ) );
+		}
+
+		if ( '' !== $decision_note ) {
+			$vendor_message->callout( __( 'Decision note:', 'wp-sell-services' ), $decision_note );
 		}
 
 		$vendor_message->paragraph( __( 'Thank you for your cooperation in resolving this dispute. If you have any questions, please contact our support team.', 'wp-sell-services' ) );
@@ -2463,8 +2469,16 @@ class NotificationService {
 		$message = apply_filters( 'wpss_notification_email_content', $message, $subject, $user_id, $data );
 
 		// Same target the in-app row links to (wpss_get_notification_url()).
-		$button_url  = wpss_get_notification_url( $data );
-		$button_text = '' === $button_url ? '' : ( ! empty( $data['order_id'] ) && empty( $data['action_url'] ) ? __( 'View order details', 'wp-sell-services' ) : __( 'View details', 'wp-sell-services' ) );
+		$button_url = wpss_get_notification_url( $data, null, $user_id );
+		if ( '' === $button_url ) {
+			$button_text = '';
+		} elseif ( ! empty( $data['action_url'] ) ) {
+			$button_text = __( 'View details', 'wp-sell-services' );
+		} elseif ( ! empty( $data['dispute_id'] ) ) {
+			$button_text = __( 'View dispute details', 'wp-sell-services' );
+		} else {
+			$button_text = ! empty( $data['order_id'] ) ? __( 'View order details', 'wp-sell-services' ) : __( 'View details', 'wp-sell-services' );
+		}
 
 		// The in-app title is the heading; the subject carries the site name like every EmailService mail.
 		$prefix = '[' . wpss_get_platform_name() . ']';
