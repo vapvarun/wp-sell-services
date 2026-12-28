@@ -837,6 +837,51 @@ function wpss_marketplace_register_url( string $url ): string {
 add_filter( 'register_url', 'wpss_marketplace_register_url' );
 
 /**
+ * The sign-up link that brings the new member back to what they were doing.
+ *
+ * Only our own sign-up page gets the address: wp-login.php would send a person
+ * who is not signed in yet straight to it, past its "check your email" note.
+ *
+ * @since 2.1.1
+ *
+ * @param string $return_to Address to come back to. '' for the dashboard.
+ * @return string
+ */
+function wpss_registration_url( string $return_to = '' ): string {
+	$url = wp_registration_url();
+
+	return '' === $return_to || '' === wpss_marketplace_register_url( '' ) ? $url : add_query_arg( 'redirect_to', rawurlencode( $return_to ), $url );
+}
+
+/**
+ * The return address this request carries, or '' when there is none on this site.
+ *
+ * @since 2.1.1
+ *
+ * @return string
+ */
+function wpss_requested_return_url(): string {
+	// phpcs:ignore WordPress.Security.NonceVerification.Recommended, WordPress.Security.NonceVerification.Missing, WordPress.Security.ValidatedSanitizedInput -- only a return address, cleaned and validated below.
+	$requested = $_POST['redirect_to'] ?? $_GET['redirect_to'] ?? '';
+
+	return is_string( $requested ) ? wp_validate_redirect( esc_url_raw( wp_unslash( $requested ) ), '' ) : '';
+}
+
+/**
+ * Whether a return address is our checkout: the visitor is in the middle of buying.
+ *
+ * @since 2.1.1
+ *
+ * @param string $url Address.
+ * @return bool
+ */
+function wpss_is_checkout_url( string $url ): bool {
+	$base = (string) wpss_get_checkout_base_url();
+
+	return ( '' !== $base && str_starts_with( $url, $base ) ) || str_contains( $url, 'wpss_service_id=' );
+}
+
+/**
  * What a buyer reads when this site is not taking sign-ups.
  *
  * "Registration is currently disabled." on its own left a buyer who was sent

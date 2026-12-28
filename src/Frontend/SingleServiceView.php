@@ -1060,7 +1060,7 @@ class SingleServiceView {
 										array( 'a' => array( 'href' => array() ) )
 									),
 									esc_url( wp_login_url( get_permalink() ) ),
-									esc_url( wp_registration_url() )
+									esc_url( wpss_registration_url( (string) get_permalink() ) )
 								);
 								?>
 							</p>

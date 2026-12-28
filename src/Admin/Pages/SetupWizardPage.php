@@ -588,7 +588,7 @@ class SetupWizardPage {
 			<!-- Step 3: Service Categories -->
 			<div class="wpss-wizard-step" data-step="3">
 				<h2><?php esc_html_e( 'Service categories', 'wp-sell-services' ); ?></h2>
-				<p class="wpss-wizard-desc"><?php esc_html_e( 'Select suggested categories or add your own. These help buyers find services.', 'wp-sell-services' ); ?></p>
+				<p class="wpss-wizard-desc"><?php esc_html_e( 'Categories help buyers find services. The ones with a check mark are already added; you can remove any of them later under Sell Services > Categories. Choose more here, or add your own.', 'wp-sell-services' ); ?></p>
 
 				<div class="wpss-wizard-chips" id="wpss-wizard-chips">
 					<?php
@@ -619,7 +619,7 @@ class SetupWizardPage {
 				<div class="wpss-wizard-field" style="margin-top: 16px;">
 					<label for="wpss-wiz-custom-cat"><?php esc_html_e( 'Add your own', 'wp-sell-services' ); ?></label>
 					<div style="display: flex; gap: 8px;">
-						<input type="text" id="wpss-wiz-custom-cat" placeholder="<?php esc_attr_e( 'e.g. AI Services', 'wp-sell-services' ); ?>">
+						<input type="text" id="wpss-wiz-custom-cat" placeholder="<?php esc_attr_e( 'e.g. Life coaching', 'wp-sell-services' ); ?>">
 						<button type="button" class="button" id="wpss-wiz-add-cat"><?php esc_html_e( 'Add', 'wp-sell-services' ); ?></button>
 					</div>
 				</div>
@@ -700,7 +700,7 @@ class SetupWizardPage {
 					<a href="<?php echo esc_url( admin_url( 'admin.php?page=wpss-settings#payments' ) ); ?>" class="wpss-wizard-card">
 						<i data-lucide="credit-card" class="wpss-icon" aria-hidden="true"></i>
 						<strong><?php esc_html_e( 'Set up payment methods', 'wp-sell-services' ); ?></strong>
-						<span><?php esc_html_e( 'Offline payment works out of the box. Add Stripe, PayPal or your gateway keys to accept card payments.', 'wp-sell-services' ); ?></span>
+						<span><?php esc_html_e( 'Offline payment is on. Write how buyers should pay you, such as your bank details. For card payments, add your Stripe or PayPal keys.', 'wp-sell-services' ); ?></span>
 						<?php $wpss_dispute_days = wpss_post_completion_dispute_days(); ?>
 						<?php if ( $wpss_dispute_days ) : ?>
 							<span>

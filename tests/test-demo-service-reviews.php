@@ -36,13 +36,17 @@ foreach ( $templates as $candidate ) {
 }
 $template['title'] .= ' QA reviews probe';
 
-$id = $class->getMethod( 'create_service' )->invoke( $commands, $template );
+$before = array_map( 'intval', get_users( array( 'fields' => 'ID' ) ) );
+$id     = $class->getMethod( 'create_service' )->invoke( $commands, $template );
 $check( 'demo service created', is_int( $id ) && $id > 0 );
 
 $reviews = (int) $wpdb->get_var( $wpdb->prepare( "SELECT COUNT(*) FROM {$wpdb->prefix}wpss_reviews WHERE service_id = %d", $id ) );
 $orders  = (int) $wpdb->get_var( $wpdb->prepare( "SELECT COUNT(DISTINCT order_id) FROM {$wpdb->prefix}wpss_reviews WHERE service_id = %d AND order_id > 0", $id ) );
 $check( 'several sample reviews landed', $reviews >= 3 );
 $check( 'each review sits on its own order', $reviews === $orders );
+$authors = array_map( 'intval', $wpdb->get_col( $wpdb->prepare( "SELECT DISTINCT customer_id FROM {$wpdb->prefix}wpss_reviews WHERE service_id = %d UNION SELECT DISTINCT customer_id FROM {$wpdb->prefix}wpss_orders WHERE service_id = %d", $id, $id ) ) );
+$check( 'at least three people signed them', count( $authors ) >= 3 );
+$check( 'every one is a sample member, never a real account', array() === array_filter( $authors, static fn( int $u ): bool => ! get_user_meta( $u, '_wpss_demo_content', true ) ) );
 $check( 'the service shows a rating', (float) get_post_meta( $id, '_wpss_rating_average', true ) > 0 );
 $marked = (int) $wpdb->get_var( $wpdb->prepare( "SELECT COUNT(*) FROM {$wpdb->prefix}wpss_orders WHERE service_id = %d AND meta LIKE %s", $id, '%Seeded demo order.%' ) );
 $check( 'the orders carry the importer marker, so demo delete tells them from real sales', $marked === $orders );
@@ -54,6 +58,10 @@ foreach ( $tags as $tag ) {
 	if ( get_term_meta( $tag->term_id, '_wpss_demo_content', true ) && ! get_objects_in_term( $tag->term_id, 'wpss_service_tag' ) ) {
 		wp_delete_term( $tag->term_id, 'wpss_service_tag' );
 	}
+}
+require_once ABSPATH . 'wp-admin/includes/user.php';
+foreach ( array_diff( $authors, $before ) as $sample ) {
+	wp_delete_user( $sample );
 }
 $left = (int) $wpdb->get_var( $wpdb->prepare( "SELECT COUNT(*) FROM {$wpdb->prefix}wpss_orders WHERE service_id = %d", $id ) )
 	+ (int) $wpdb->get_var( $wpdb->prepare( "SELECT COUNT(*) FROM {$wpdb->prefix}wpss_reviews WHERE service_id = %d", $id ) );

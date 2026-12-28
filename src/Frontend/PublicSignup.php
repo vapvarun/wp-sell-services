@@ -157,7 +157,8 @@ class PublicSignup {
 			);
 		}
 
-		$redirect_url = (string) ( wpss_get_page_url( 'dashboard' ) ?: home_url() );
+		// Back to what they were doing (a purchase, usually), else the dashboard.
+		$redirect_url = wpss_requested_return_url() ?: (string) ( wpss_get_page_url( 'dashboard' ) ?: home_url() );
 
 		// create_account() already promoted a vendor intent through VendorService,
 		// honouring the open/approval/closed mode. If neither an active vendor
@@ -544,7 +545,8 @@ class PublicSignup {
 	public function render_form( string $intent = 'vendor' ): void {
 		$intent    = in_array( $intent, array( 'buyer', 'vendor' ), true ) ? $intent : 'vendor';
 		$nonce     = wp_create_nonce( 'wpss_public_signup' );
-		$login_url = wp_login_url( get_permalink() );
+		$return_to = 'buyer' === $intent ? wpss_requested_return_url() : '';
+		$login_url = wp_login_url( $return_to ?: get_permalink() );
 		// The submit handler is WPSS.initPublicSignup() in frontend.js.
 		wpss_enqueue_frontend_assets();
 		?>
@@ -614,6 +616,9 @@ class PublicSignup {
 			?>
 
 			<input type="hidden" name="intent" value="<?php echo esc_attr( $intent ); ?>">
+			<?php if ( '' !== $return_to ) : ?>
+				<input type="hidden" name="redirect_to" value="<?php echo esc_url( $return_to ); ?>">
+			<?php endif; ?>
 			<input type="hidden" name="action" value="wpss_public_signup">
 			<input type="hidden" name="nonce" value="<?php echo esc_attr( $nonce ); ?>">
 

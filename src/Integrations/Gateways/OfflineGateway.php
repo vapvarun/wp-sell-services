@@ -579,16 +579,16 @@ class OfflineGateway extends AbstractPaymentGateway {
 	 */
 	private function resolve_buyer_instructions( object $order ): array {
 		$method       = self::get_order_method( $order );
-		$instructions = (string) ( $method['instructions'] ?? '' );
+		$instructions = self::written( (string) ( $method['instructions'] ?? '' ) );
 
 		if ( '' === $instructions ) {
-			$instructions = (string) ( $this->settings['instructions'] ?? '' );
+			$instructions = self::written( (string) ( $this->settings['instructions'] ?? '' ) );
 		}
 
 		if ( '' === $instructions && isset( $method['id'] ) ) {
 			foreach ( self::get_methods( false ) as $configured ) {
 				if ( $configured['id'] === $method['id'] ) {
-					$instructions = (string) $configured['instructions'];
+					$instructions = self::written( (string) $configured['instructions'] );
 					break;
 				}
 			}
@@ -614,6 +614,61 @@ class OfflineGateway extends AbstractPaymentGateway {
 	 */
 	private static function no_instructions_text(): string {
 		return __( 'The site owner will send you payment instructions by email.', 'wp-sell-services' );
+	}
+
+	/**
+	 * The instructions the owner wrote: '' for the sentence a new site starts with.
+	 *
+	 * That sentence is a stand-in. Read as instructions, it told the buyer to pay
+	 * by details that were not there, and nobody told the owner to send any.
+	 *
+	 * @param string $text Stored instructions.
+	 * @return string
+	 */
+	private static function written( string $text ): string {
+		return in_array( trim( wp_strip_all_tags( $text ) ), array( '', 'The site owner will send you payment instructions by email.', self::no_instructions_text() ), true ) ? '' : $text;
+	}
+
+	/**
+	 * Whether the buyer of an offline order can read how to pay.
+	 *
+	 * @since 2.1.1
+	 *
+	 * @param object $order Order.
+	 * @return bool
+	 */
+	public function has_instructions( object $order ): bool {
+		return '' !== $this->resolve_buyer_instructions( $order )['text'];
+	}
+
+	/**
+	 * Whether an offline method buyers can choose has no instructions yet.
+	 *
+	 * @since 2.1.1
+	 *
+	 * @return bool
+	 */
+	public function needs_instructions(): bool {
+		if ( '' !== self::written( (string) ( $this->settings['instructions'] ?? '' ) ) ) {
+			return false;
+		}
+
+		return array() !== array_filter( self::get_methods(), static fn( array $method ): bool => '' === self::written( (string) $method['instructions'] ) );
+	}
+
+	/**
+	 * What the owner reads about an order whose buyer cannot know how to pay.
+	 *
+	 * @since 2.1.1
+	 *
+	 * @return string HTML.
+	 */
+	public static function owner_must_write_text(): string {
+		return sprintf(
+			/* translators: %s: link to the payment settings. */
+			esc_html__( 'You have not written payment instructions yet, so this buyer is waiting to hear from you. Send them your payment details, and add them in %s so every buyer sees them.', 'wp-sell-services' ),
+			'<a href="' . esc_url( wpss_get_settings_url( 'payments' ) ) . '">' . esc_html__( 'Settings > Payments', 'wp-sell-services' ) . '</a>'
+		);
 	}
 
 	/**
@@ -769,7 +824,9 @@ class OfflineGateway extends AbstractPaymentGateway {
 				'order_number' => $order->order_number,
 				'redirect_url' => wpss_get_post_checkout_url( (int) $order->id, wpss_get_order_url( (int) $order->id ), 'offline' ),
 				'instructions' => $this->render_buyer_instructions( (int) $order->id ),
-				'message'      => __( 'Please complete your payment using the instructions below. Your order will be activated once payment is confirmed.', 'wp-sell-services' ),
+				'message'      => $this->has_instructions( $order )
+					? __( 'Please complete your payment using the instructions below. Your order will be activated once payment is confirmed.', 'wp-sell-services' )
+					: self::no_instructions_text(),
 			)
 		);
 	}

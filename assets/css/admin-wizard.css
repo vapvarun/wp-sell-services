@@ -90,7 +90,7 @@
 }
 .wpss-wizard-chip:hover:not(.disabled) { border-color: var(--wpss-vendor-green); }
 .wpss-wizard-chip.active { border-color: var(--wpss-vendor-green); background: var(--wpss-success-light, #f0faf5); color: var(--wpss-alert-success-fg, #155724); }
-.wpss-wizard-chip.disabled { opacity: 0.6; cursor: default; }
+.wpss-wizard-chip.disabled { cursor: default; }
 .wpss-wizard-chip .wpss-icon { width: 16px; height: 16px; color: var(--wpss-vendor-green); }
 
 /* Done screen */

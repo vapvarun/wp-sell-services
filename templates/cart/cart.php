@@ -39,7 +39,7 @@ wpss_enqueue_style( 'wpss-cart', 'assets/css/cart.css' );
 			<div class="wpss-cart-empty__actions">
 				<a href="<?php echo esc_url( wp_login_url( wpss_get_cart_url() ) ); ?>" class="wpss-btn wpss-btn--primary"><?php esc_html_e( 'Sign in', 'wp-sell-services' ); ?></a>
 				<?php if ( get_option( 'users_can_register' ) ) : ?>
-					<a href="<?php echo esc_url( wp_registration_url() ); ?>" class="wpss-btn wpss-btn--outline"><?php esc_html_e( 'Create account', 'wp-sell-services' ); ?></a>
+					<a href="<?php echo esc_url( wpss_registration_url( wpss_get_cart_url() ) ); ?>" class="wpss-btn wpss-btn--outline"><?php esc_html_e( 'Create account', 'wp-sell-services' ); ?></a>
 				<?php endif; ?>
 			</div>
 		</div>

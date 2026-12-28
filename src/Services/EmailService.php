@@ -443,12 +443,18 @@ class EmailService {
 		// A tip pays for work already done: nothing "starts" when it is paid (Basecamp 10589158634).
 		$is_tip = \WPSellServices\Models\ServiceOrder::SUB_ORDER_TYPE_TIP === (string) ( $order->platform ?? '' );
 
+		$offline    = new \WPSellServices\Integrations\Gateways\OfflineGateway();
+		$how_to_pay = $offline->has_instructions( $order );
+
 		if ( $buyer ) {
 			$sent = $this->send(
 				$buyer->user_email,
 				sprintf(
-					/* translators: 1: site name, 2: order number */
-					__( '[%1$s] Order #%2$s: how to pay', 'wp-sell-services' ),
+					$how_to_pay
+						/* translators: 1: site name, 2: order number */
+						? __( '[%1$s] Order #%2$s: how to pay', 'wp-sell-services' )
+						/* translators: 1: site name, 2: order number */
+						: __( '[%1$s] Order #%2$s is waiting for payment', 'wp-sell-services' ),
 					wpss_get_platform_name(),
 					$order->order_number
 				),
@@ -459,12 +465,12 @@ class EmailService {
 					'content'       => sprintf(
 						$is_tip
 							/* translators: 1: total, 2: service title */
-							? __( 'Your tip of %2$s on %1$s is waiting for your payment. The vendor is credited once it is confirmed. Pay using the details below.', 'wp-sell-services' )
+							? __( 'Your tip of %2$s on %1$s is waiting for your payment. The vendor is credited once it is confirmed.', 'wp-sell-services' )
 							/* translators: 1: service title, 2: total */
-							: __( 'We have your order for %1$s (%2$s). It starts as soon as your payment is confirmed. Pay using the details below.', 'wp-sell-services' ),
+							: __( 'We have your order for %1$s (%2$s). It starts as soon as your payment is confirmed.', 'wp-sell-services' ),
 						esc_html( $title ),
 						esc_html( $total )
-					) . ( new \WPSellServices\Integrations\Gateways\OfflineGateway() )->render_buyer_instructions( $order_id ),
+					) . ( $how_to_pay ? ' ' . esc_html__( 'Pay using the details below.', 'wp-sell-services' ) : '' ) . $offline->render_buyer_instructions( $order_id ),
 					'button_url'    => wpss_get_order_url( $order_id ),
 					'button_text'   => __( 'View your order', 'wp-sell-services' ),
 					'order'         => $order,
@@ -495,7 +501,7 @@ class EmailService {
 			array(
 				'recipient'     => get_user_by( 'email', $admin ) ?: null,
 				'email_heading' => $is_tip ? __( 'An offline-payment tip is waiting for payment', 'wp-sell-services' ) : __( 'An offline-payment order is waiting for payment', 'wp-sell-services' ),
-				'content'       => $note,
+				'content'       => $note . ( $how_to_pay ? '' : '<p><strong>' . $offline::owner_must_write_text() . '</strong></p>' ),
 				'button_url'    => admin_url( 'admin.php?page=wpss-orders&action=view&order_id=' . $order_id ),
 				'button_text'   => __( 'Open the order', 'wp-sell-services' ),
 				'order'         => $order,

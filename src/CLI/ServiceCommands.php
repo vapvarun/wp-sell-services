@@ -650,17 +650,10 @@ class ServiceCommands extends WP_CLI_Command {
 		// A review is unique per order, so each one needs an order of its own: every row at
 		// order 0 collided on uniq_order_review and only the first ever landed. Sample reviews,
 		// not a claim of hundreds, so the demo does not seed hundreds of orders.
-		$count    = min( $count, 5 );
-		$customer = get_current_user_id();
-		if ( ! $customer || $customer === $vendor_id ) {
-			$others   = get_users(
-				array(
-					'exclude' => array( $vendor_id ),
-					'number'  => 1,
-					'fields'  => 'ID',
-				)
-			);
-			$customer = $others ? (int) $others[0] : 1;
+		$count  = min( $count, 5 );
+		$buyers = $this->demo_buyers();
+		if ( ! $buyers ) {
+			return; // Never in a real member's name.
 		}
 
 		$ratings      = $this->generate_rating_distribution( $target_avg, $count );
@@ -690,6 +683,7 @@ class ServiceCommands extends WP_CLI_Command {
 		$total = count( $ratings );
 
 		foreach ( $ratings as $i => $rating ) {
+			$customer   = $buyers[ ( $i + $service_id ) % count( $buyers ) ];
 			$days_ago   = (int) round( ( $i / $total ) * 365 );
 			$created_at = gmdate( 'Y-m-d H:i:s', strtotime( "-{$days_ago} days" ) );
 
@@ -745,6 +739,47 @@ class ServiceCommands extends WP_CLI_Command {
 				array( '%d', '%d', '%d', '%d', '%d', '%d', '%d', '%s', '%s', '%s' )
 			);
 		}
+	}
+
+	/**
+	 * The sample buyers who sign the demo reviews, made on first use.
+	 *
+	 * Marked like the demo sellers, so deleting the demo takes them too.
+	 *
+	 * @return int[] User IDs.
+	 */
+	private function demo_buyers(): array {
+		$ids = array();
+
+		foreach ( array( 'Olivia Brooks', 'Daniel Meyer', 'Priya Nair', 'Lucas Martin', 'Hannah Cole' ) as $name ) {
+			$login   = strtolower( str_replace( ' ', '_', $name ) ) . '_buyer';
+			$user_id = username_exists( $login );
+
+			// A real member who happens to share a demo login is not ours to use.
+			if ( $user_id && ! get_user_meta( (int) $user_id, '_wpss_demo_content', true ) ) {
+				continue;
+			}
+
+			if ( ! $user_id ) {
+				$user_id = wp_insert_user(
+					array(
+						'user_login'   => $login,
+						'user_email'   => $login . '@demo.test',
+						'user_pass'    => wp_generate_password(),
+						'display_name' => $name,
+						'role'         => 'subscriber',
+					)
+				);
+				if ( is_wp_error( $user_id ) ) {
+					continue;
+				}
+				update_user_meta( $user_id, '_wpss_demo_content', 1 );
+			}
+
+			$ids[] = (int) $user_id;
+		}
+
+		return $ids;
 	}
 
 	/**

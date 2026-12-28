@@ -980,9 +980,8 @@ class Shortcodes {
 
 		// Where they came from wins (every Sign in link carries redirect_to),
 		// then the shortcode's own attribute, then home.
-		// phpcs:ignore WordPress.Security.NonceVerification.Recommended -- a return address, validated below.
-		$requested = isset( $_GET['redirect_to'] ) ? esc_url_raw( wp_unslash( $_GET['redirect_to'] ) ) : '';
-		$redirect  = wp_validate_redirect( $requested, '' ) ?: ( $atts['redirect'] ?: home_url() );
+		$requested = wpss_requested_return_url();
+		$redirect  = $requested ?: ( $atts['redirect'] ?: home_url() );
 		// phpcs:ignore WordPress.Security.NonceVerification.Recommended -- display flag set by wpss_login_failed_redirect().
 		$failed = isset( $_GET['login'] ) && 'failed' === $_GET['login'];
 
@@ -1000,7 +999,7 @@ class Shortcodes {
 			<div class="wpss-vr__card wpss-signup-card">
 				<?php $wpss_h = ShellHeader::heading_tag( 'login' ); ?>
 				<<?php echo esc_attr( $wpss_h ); ?> class="wpss-vr__card-title"><?php esc_html_e( 'Welcome back', 'wp-sell-services' ); ?></<?php echo esc_attr( $wpss_h ); ?>>
-				<p class="wpss-vr__card-sub"><?php esc_html_e( 'Sign in to your orders, messages and services.', 'wp-sell-services' ); ?></p>
+				<p class="wpss-vr__card-sub"><?php echo esc_html( wpss_is_checkout_url( $requested ) ? __( 'Sign in or create an account to finish your order.', 'wp-sell-services' ) : __( 'Sign in to your orders, messages and services.', 'wp-sell-services' ) ); ?></p>
 				<form class="wpss-signup-form" method="post" action="<?php echo esc_url( site_url( 'wp-login.php', 'login_post' ) ); ?>">
 					<?php if ( $failed ) : ?>
 						<div class="wpss-form-error-summary" role="alert">
@@ -1027,7 +1026,7 @@ class Shortcodes {
 					<?php if ( get_option( 'users_can_register' ) ) : ?>
 						<p class="wpss-signup-form__signin">
 							<?php esc_html_e( 'New here?', 'wp-sell-services' ); ?>
-							<a href="<?php echo esc_url( wp_registration_url() ); ?>"><?php esc_html_e( 'Create an account', 'wp-sell-services' ); ?></a>
+							<a href="<?php echo esc_url( wpss_registration_url( $requested ) ); ?>"><?php esc_html_e( 'Create an account', 'wp-sell-services' ); ?></a>
 						</p>
 					<?php elseif ( ! wpss_checkout_creates_accounts() ) : ?>
 						<p class="wpss-signup-form__signin"><?php echo esc_html( wpss_signup_closed_message() ); ?></p>
@@ -1083,7 +1082,7 @@ class Shortcodes {
 			<div class="wpss-vr__card wpss-signup-card">
 				<?php $wpss_h = ShellHeader::heading_tag( 'registration' ); ?>
 				<<?php echo esc_attr( $wpss_h ); ?> class="wpss-vr__card-title"><?php esc_html_e( 'Create your account', 'wp-sell-services' ); ?></<?php echo esc_attr( $wpss_h ); ?>>
-				<p class="wpss-vr__card-sub"><?php esc_html_e( 'Buy services, message vendors, and follow your orders.', 'wp-sell-services' ); ?></p>
+				<p class="wpss-vr__card-sub"><?php echo esc_html( wpss_is_checkout_url( wpss_requested_return_url() ) ? __( 'Then you go back to checkout to finish your order.', 'wp-sell-services' ) : __( 'Buy services, message vendors, and follow your orders.', 'wp-sell-services' ) ); ?></p>
 				<?php ( new \WPSellServices\Frontend\PublicSignup() )->render_form( 'buyer' ); ?>
 			</div>
 		</div>

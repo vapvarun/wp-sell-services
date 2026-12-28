@@ -49,7 +49,7 @@ filed under the demo vendor for its category.
 
 `demo delete` and **Settings > System > Delete Demo Content** run the same
 routine (`wpss_delete_demo_content()`): flagged services, buyer requests and
-media, the demo vendor accounts with their profile rows, and any category the
+media, the demo vendor and buyer accounts with their profile rows, and any category the
 demo created that is now empty. A demo service that a real buyer has ordered
 is kept, with its vendor, because deleting a service deletes its orders; the
 result says how many were kept. Whether demo content is installed is decided

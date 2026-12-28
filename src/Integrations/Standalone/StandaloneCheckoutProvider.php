@@ -773,7 +773,7 @@ class StandaloneCheckoutProvider implements CheckoutProviderInterface {
 						<a href="<?php echo esc_url( wp_login_url( $this->get_checkout_url( $service->id, array( 'package_id' => $package_id ) ) ) ); ?>" class="wpss-btn wpss-btn--primary">
 							<?php esc_html_e( 'Sign in', 'wp-sell-services' ); ?>
 						</a>
-						<a href="<?php echo esc_url( wp_registration_url() ); ?>" class="wpss-btn wpss-btn--outline">
+						<a href="<?php echo esc_url( wpss_registration_url( $this->get_checkout_url( $service->id, array( 'package_id' => $package_id ) ) ) ); ?>" class="wpss-btn wpss-btn--outline">
 							<?php esc_html_e( 'Register', 'wp-sell-services' ); ?>
 						</a>
 					</div>
@@ -1275,7 +1275,7 @@ class StandaloneCheckoutProvider implements CheckoutProviderInterface {
 						<a href="<?php echo esc_url( wp_login_url( wpss_get_page_url( 'checkout' ) ) ); ?>" class="wpss-btn wpss-btn--primary">
 							<?php esc_html_e( 'Sign in', 'wp-sell-services' ); ?>
 						</a>
-						<a href="<?php echo esc_url( wp_registration_url() ); ?>" class="wpss-btn wpss-btn--outline">
+						<a href="<?php echo esc_url( wpss_registration_url( (string) wpss_get_page_url( 'checkout' ) ) ); ?>" class="wpss-btn wpss-btn--outline">
 							<?php esc_html_e( 'Register', 'wp-sell-services' ); ?>
 						</a>
 					</div>

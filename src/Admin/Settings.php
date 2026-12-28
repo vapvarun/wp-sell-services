@@ -3277,7 +3277,7 @@ class Settings {
 				</button>
 			<?php else : ?>
 				<p style="margin-bottom: 10px;">
-					<?php esc_html_e( 'Creates sample services across 6 categories with 4 demo vendors.', 'wp-sell-services' ); ?>
+					<?php esc_html_e( 'Creates sample services across 6 categories with 4 demo vendors, and reviews signed by 5 demo buyers.', 'wp-sell-services' ); ?>
 				</p>
 				<button type="button" class="button button-primary wpss-import-demo" data-nonce="<?php echo esc_attr( $nonce ); ?>">
 					<?php esc_html_e( 'Import demo content', 'wp-sell-services' ); ?>

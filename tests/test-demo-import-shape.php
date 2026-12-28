@@ -73,7 +73,7 @@ $admins  = get_users( array( 'role' => 'administrator', 'fields' => 'ID' ) );
 $authors = array_map( 'intval', wp_list_pluck( $services, 'post_author' ) );
 $check( 'no demo service is authored by an administrator', ! array_intersect( $authors, array_map( 'intval', $admins ) ) );
 
-$vendors = array_map( 'intval', get_users( array( 'meta_key' => '_wpss_demo_content', 'meta_value' => '1', 'fields' => 'ID' ) ) ); // phpcs:ignore WordPress.DB.SlowDBQuery
+$vendors = array_map( 'intval', get_users( array( 'role' => 'wpss_vendor', 'meta_key' => '_wpss_demo_content', 'meta_value' => '1', 'fields' => 'ID' ) ) ); // phpcs:ignore WordPress.DB.SlowDBQuery
 $check( 'every demo vendor owns at least one service', $vendors && ! array_diff( $vendors, $authors ), wp_json_encode( array_count_values( $authors ) ) );
 
 $again = $ajax( 'ajax_import_demo_content' );

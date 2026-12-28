@@ -354,6 +354,9 @@ class OrderScreen {
 			<p style="color: #856404; margin-bottom: 12px;">
 				<?php esc_html_e( 'This order is waiting for payment. Mark it as paid once you receive the payment.', 'wp-sell-services' ); ?>
 			</p>
+			<?php if ( 'offline' === (string) ( $order->payment_method ?? '' ) && ! ( new \WPSellServices\Integrations\Gateways\OfflineGateway() )->has_instructions( $order ) ) : ?>
+				<p style="color: #856404; margin-bottom: 12px;"><strong><?php echo wp_kses_post( \WPSellServices\Integrations\Gateways\OfflineGateway::owner_must_write_text() ); ?></strong></p>
+			<?php endif; ?>
 
 			<?php
 			// Buyer-submitted proof, and the decision on it (Basecamp #10194890682).

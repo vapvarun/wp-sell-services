@@ -270,6 +270,11 @@ Three auto-calculated levels plus one admin-granted: New Vendor (default), Risin
 * New      - AI assistants can set up the marketplace, find and change its settings, and add or remove demo content, each with a dry run first and a confirmation before anything that cannot be undone.
 * Improve  - Demo import runs in short steps, uses titles you can rewrite with the `wbcom_demo_content` filter, and never changes an existing member's account.
 * Fix      - Stripe Connect: a new card checkout tells the split what each service earns its vendor, so tax and per-service commission stay with the site.
+* Fix      - A buyer who creates an account from the sign-in, service, cart or checkout page goes back to what they were buying, not to an empty dashboard.
+* Fix      - Offline payment: when you have not written payment instructions yet, the order email, the order screen and the dashboard tell you, and the buyer is no longer pointed at details that are not there. Instructions you add later also show on orders already waiting.
+* Fix      - Demo reviews are signed by five demo buyers, not by the site owner. Deleting the demo removes them too.
+* Fix      - The publish check calls a package by its own name when its price is too low.
+* Improve  - Setup wizard: the category step says which categories are already added and where to remove them, and they are easy to read.
 * Fix      - Order refund: a negative or unreadable amount is refused instead of refunding the whole order. Leave the field blank for a full refund.
 * Fix      - A new store offers demo payments at checkout again. The Offline method that is on from installation no longer hides them; saving its settings does.
 * Fix      - After paying for a service that asks no questions, the buyer sees their order instead of a broken page.

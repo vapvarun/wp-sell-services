@@ -498,19 +498,40 @@ function wpss_validate_service_publishable( array $service ): array {
 			// construction.
 			$min_price = $thresholds['min_price'];
 			$cheapest  = null;
+			$cheap_key = '';
 
-			foreach ( $packages as $package ) {
+			/*
+			 * The wizard keys packages by tier ('basic', 'standard'), REST
+			 * and the metabox key them numerically. Naming a tier "the 1
+			 * package" helps nobody, so '' then and the caller words it.
+			 */
+			$label_of = static function ( $key, array $package ): string {
+				$name = trim( (string) ( $package['name'] ?? '' ) );
+
+				return '' !== $name ? $name : ( is_numeric( $key ) ? '' : ucfirst( (string) $key ) );
+			};
+
+			foreach ( $packages as $key => $package ) {
 				if ( null === $cheapest || wpss_amount_to_minor_units( (float) ( $package['price'] ?? 0 ) ) < wpss_amount_to_minor_units( (float) ( $cheapest['price'] ?? 0 ) ) ) {
-					$cheapest = $package;
+					$cheapest  = $package;
+					$cheap_key = $key;
 				}
 			}
 
 			if ( wpss_amount_to_minor_units( (float) ( $cheapest['price'] ?? 0 ) ) < wpss_amount_to_minor_units( (float) $min_price ) ) {
-				$errors[] = sprintf(
-					/* translators: %s: formatted minimum price (e.g. $5.00). */
-					__( 'Basic package price must be at least %s.', 'wp-sell-services' ),
-					wpss_format_price( $min_price )
-				);
+				$cheap_label = $label_of( $cheap_key, $cheapest );
+				$errors[]    = '' !== $cheap_label
+					? sprintf(
+						/* translators: 1: package name (e.g. Standard), 2: formatted minimum price (e.g. $5.00). */
+						__( 'The price of the %1$s package must be at least %2$s.', 'wp-sell-services' ),
+						$cheap_label,
+						wpss_format_price( $min_price )
+					)
+					: sprintf(
+						/* translators: %s: formatted minimum price (e.g. $5.00). */
+						__( 'The package price must be at least %s.', 'wp-sell-services' ),
+						wpss_format_price( $min_price )
+					);
 			}
 
 			/*
@@ -530,14 +551,7 @@ function wpss_validate_service_publishable( array $service ): array {
 				++$position;
 				$name = trim( (string) ( $package['name'] ?? '' ) );
 
-				/*
-				 * The wizard keys packages by tier ('basic', 'standard'), REST
-				 * and the metabox key them numerically. Naming a tier "the 1
-				 * package" helps nobody, so fall back to its position instead.
-				 */
-				$label = '' !== $name
-					? $name
-					: ( is_numeric( $key ) ? '' : ucfirst( (string) $key ) );
+				$label = $label_of( $key, $package );
 
 				if ( '' === $name ) {
 					$errors[] = '' !== $label

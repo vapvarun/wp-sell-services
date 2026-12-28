@@ -1161,6 +1161,13 @@ class Admin {
 						'label' => __( 'Turn demo payments off', 'wp-sell-services' ),
 					),
 				);
+			} elseif ( in_array( 'offline', $enabled, true ) && ( new \WPSellServices\Integrations\Gateways\OfflineGateway() )->needs_instructions() ) {
+				$problems['offline_instructions'] = array(
+					'text'    => __( 'Offline payment is on, but you have not written how buyers should pay you. Until you do, each buyer waits for an email from you with your payment details.', 'wp-sell-services' ),
+					'url'     => wpss_get_settings_url( 'payments' ),
+					'label'   => __( 'Write payment instructions', 'wp-sell-services' ),
+					'dismiss' => 'offline-instructions',
+				);
 			}
 		}
 
