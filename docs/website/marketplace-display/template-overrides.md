@@ -300,7 +300,7 @@ Change values without touching markup at all.
 | `wpss_package_button_text` | -- | Package CTA label |
 | `wpss_order_status_label` | -- | Human status label |
 | `wpss_order_actions` | -- | Buttons on the order screen |
-| `wpss_tip_quick_amounts` | `[5, 10, 20, 50]` | Tip preset buttons |
+| `wpss_tip_quick_amounts` | `[5, 10, 20, 50]`, times 10 for each extra digit from a total of 1,000 | Tip preset buttons |
 | `wpss_allow_late_requirements_submission` | `false` | Accept requirements after the timeout |
 | `wpss_vendor_profile_fields` | `[]` | Extra profile fields |
 | `wpss_single_service_layout` | `default` | Layout variant |

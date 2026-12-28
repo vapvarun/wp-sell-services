@@ -1735,8 +1735,7 @@ do_action( 'wpss_before_order_view', $order );
 
 				<div class="wpss-tip-form__amounts">
 					<?php
-					$quick_amounts = apply_filters( 'wpss_tip_quick_amounts', array( 5, 10, 20, 50 ), $order );
-					foreach ( $quick_amounts as $preset ) :
+					foreach ( ( new \WPSellServices\Services\TippingService() )->get_quick_amounts( $order ) as $preset ) :
 						?>
 						<button type="button" class="wpss-tip-form__preset" data-amount="<?php echo esc_attr( (string) $preset ); ?>">
 							<?php

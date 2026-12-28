@@ -642,6 +642,29 @@ class TippingService {
 	}
 
 	/**
+	 * Suggested tips for an order: 5, 10, 20 and 50, with zeros added as the order gets bigger,
+	 * so they suit a 15,000 yen order as well as a 60 dollar one.
+	 *
+	 * @since 2.1.1
+	 *
+	 * @param object $order Order row or model.
+	 * @return array<int, int|float>
+	 */
+	public function get_quick_amounts( object $order ): array {
+		$contract = ( new MilestoneService() )->get_contract_totals_for( array( $order ) );
+		$total    = $contract ? reset( $contract )['total'] : (float) $order->total;
+		$scale    = 10 ** (int) max( 0, floor( log10( max( 1, $total ) / 100 ) ) );
+
+		/**
+		 * Filter the tip buttons on the order page.
+		 *
+		 * @param array  $amounts Amounts in the order's currency.
+		 * @param object $order   Order being tipped.
+		 */
+		return (array) apply_filters( 'wpss_tip_quick_amounts', array( 5 * $scale, 10 * $scale, 20 * $scale, 50 * $scale ), $order );
+	}
+
+	/**
 	 * The buyer's tip sub-order for a parent order: the whole row, as the refund and payment wording read it.
 	 *
 	 * @param int $order_id    Parent service order ID.
