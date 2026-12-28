@@ -1880,7 +1880,7 @@ class VendorsPage {
 					<?php foreach ( $orders as $order ) : ?>
 						<tr>
 							<td>
-								<a href="<?php echo esc_url( admin_url( 'admin.php?page=wpss-orders&action=view&id=' . $order->id ) ); ?>">
+								<a href="<?php echo esc_url( admin_url( 'admin.php?page=wpss-orders&action=view&order_id=' . $order->id ) ); ?>">
 									<?php echo esc_html( $order->order_number ); ?>
 								</a>
 							</td>

@@ -755,10 +755,11 @@ class ManualOrderPage {
 				'order_id'             => $order_id,
 				'order_number'         => $order_number,
 				'status'               => $status,
-				'view_url'             => wpss_get_order_url( $order_id ),
+				'view_url'             => admin_url( 'admin.php?page=wpss-orders&action=view&order_id=' . $order_id ),
 				'requirements_url'     => wpss_get_order_requirements_url( $order_id ),
 				'requirements_skipped' => $requirements_skipped,
-				'has_requirements'     => $service_has_requirements,
+				// Only the buyer can open that page, so the button is for an admin who bought it themselves.
+				'has_requirements'     => $service_has_requirements && get_current_user_id() === (int) $customer_id,
 			)
 		);
 	}

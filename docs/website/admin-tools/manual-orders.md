@@ -77,14 +77,14 @@ Click **Create order**. The system generates an order number, creates the order 
 
 After creation, you see:
 - The order number and a link to view it
-- A **Submit Requirements** button (if the service has requirements and the order is in "Pending Requirements" status)
+- A **Submit Requirements** button (only when you are the buyer, the service has requirements and the order is in "Pending Requirements" status)
 - A **Create another order** button to start a new one
 
 ## What Happens After Creation
 
 The order follows the same workflow as any checkout-created order:
 
-- If status is **Pending Requirements**, the buyer (or you) fills in requirements, then the vendor starts work
+- If status is **Pending Requirements**, the buyer fills in requirements, then the vendor starts work
 - If status is **In progress**, the vendor is notified and the delivery deadline starts
 - If status is **Completed**, no further action is needed
 
