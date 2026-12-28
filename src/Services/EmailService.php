@@ -561,8 +561,11 @@ class EmailService {
 		}
 
 		$subject = sprintf(
-			/* translators: %1$s: site name, %2$s: order number */
-			__( '[%1$s] Requirements submitted - Order #%2$s', 'wp-sell-services' ),
+			$order->is_request_order()
+				/* translators: %1$s: site name, %2$s: order number */
+				? __( '[%1$s] Brief confirmed - Order #%2$s', 'wp-sell-services' )
+				/* translators: %1$s: site name, %2$s: order number */
+				: __( '[%1$s] Requirements submitted - Order #%2$s', 'wp-sell-services' ),
 			wpss_get_platform_name(),
 			$order->order_number
 		);
@@ -572,7 +575,7 @@ class EmailService {
 		$template_vars = array(
 			'order'           => $order,
 			'recipient'       => $vendor,
-			'email_heading'   => __( 'Requirements received', 'wp-sell-services' ),
+			'email_heading'   => $order->is_request_order() ? __( 'Brief confirmed', 'wp-sell-services' ) : __( 'Requirements received', 'wp-sell-services' ),
 			'field_data'      => $field_data,
 			'has_attachments' => ! empty( $attachments ),
 			'reply_to_email'  => $customer ? $customer->user_email : '',
@@ -635,7 +638,7 @@ class EmailService {
 					'order'         => $order,
 					'recipient'     => $vendor,
 					'email_heading' => wpss_order_needs_requirements( $order )
-						? __( 'Requirements received - Start working', 'wp-sell-services' )
+						? ( $order->is_request_order() ? __( 'Brief confirmed - Start working', 'wp-sell-services' ) : __( 'Requirements received - Start working', 'wp-sell-services' ) )
 						: __( 'New order - Start working', 'wp-sell-services' ),
 					'customer_name' => $this->get_customer_name( $order->customer_id ),
 					'is_customer'   => false,

@@ -120,7 +120,7 @@ do_action( 'wpss_before_request_card', $request_id );
 					printf(
 						/* translators: %s: human readable time difference */
 						esc_html__( 'Posted %s ago', 'wp-sell-services' ),
-						esc_html( human_time_diff( get_the_time( 'U' ), time() ) )
+						esc_html( human_time_diff( (int) get_post_timestamp(), time() ) )
 					);
 					?>
 				</span>

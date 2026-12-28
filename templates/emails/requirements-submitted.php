@@ -54,7 +54,7 @@ do_action( 'wpss_email_content_before', 'requirements_submitted', $order, $recip
 	<?php
 	printf(
 		/* translators: %s: customer name */
-		esc_html__( '%s has submitted their project requirements for your order.', 'wp-sell-services' ),
+		$order->is_request_order() ? esc_html__( '%s has confirmed the brief for your order.', 'wp-sell-services' ) : esc_html__( '%s has submitted their project requirements for your order.', 'wp-sell-services' ),
 		esc_html( $customer_name )
 	);
 	?>
@@ -78,7 +78,7 @@ do_action( 'wpss_email_content_before', 'requirements_submitted', $order, $recip
 </table>
 
 <p style="margin: 0 0 20px 0; font-size: 16px; color: #3c3c3c; line-height: 1.6;">
-	<?php esc_html_e( 'You can now start working on this order. View the complete requirements by clicking the button below.', 'wp-sell-services' ); ?>
+	<?php $order->is_request_order() ? esc_html_e( 'You can now start working on this order. The button below opens it with the brief.', 'wp-sell-services' ) : esc_html_e( 'You can now start working on this order. View the complete requirements by clicking the button below.', 'wp-sell-services' ); ?>
 </p>
 
 <p style="text-align: center; margin: 30px 0;">
@@ -100,7 +100,7 @@ do_action( 'wpss_email_content_before', 'requirements_submitted', $order, $recip
 	 *
 	 * @param string $button_text Default button text.
 	 */
-	$button_text = apply_filters( 'wpss_email_button_text', __( 'View requirements', 'wp-sell-services' ), 'requirements_submitted' );
+	$button_text = apply_filters( 'wpss_email_button_text', $order->is_request_order() ? __( 'View the brief', 'wp-sell-services' ) : __( 'View requirements', 'wp-sell-services' ), 'requirements_submitted' );
 	?>
 	<a href="<?php echo esc_url( $button_url ); ?>" style="display: inline-block; background-color: <?php echo esc_attr( $base_color ); ?>; color: #ffffff; padding: 12px 24px; text-decoration: none; border-radius: 4px; font-weight: 600;">
 		<?php echo esc_html( $button_text ); ?>

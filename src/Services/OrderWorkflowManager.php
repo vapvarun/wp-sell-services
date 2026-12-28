@@ -587,8 +587,8 @@ class OrderWorkflowManager {
 					$this->notification_service->create(
 						(int) $order->vendor_id,
 						'requirements_pending',
-						__( 'Buyer requirements pending', 'wp-sell-services' ),
-						__( 'The buyer has not yet submitted requirements. We have sent them a reminder.', 'wp-sell-services' ),
+						'request' === ( $order->platform ?? '' ) ? __( 'Brief not confirmed yet', 'wp-sell-services' ) : __( 'Buyer requirements pending', 'wp-sell-services' ),
+						'request' === ( $order->platform ?? '' ) ? __( 'The buyer has not confirmed the brief yet. We have sent them a reminder.', 'wp-sell-services' ) : __( 'The buyer has not yet submitted requirements. We have sent them a reminder.', 'wp-sell-services' ),
 						[ 'order_id' => $order->id ]
 					);
 				}

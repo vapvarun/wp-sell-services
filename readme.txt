@@ -291,6 +291,9 @@ Three auto-calculated levels plus one admin-granted: New Vendor (default), Risin
 * Fix      - On phones the proposal window opens above the theme header and below the admin bar.
 * Fix      - Post a request: an old error message goes away when the form is sent again.
 * Fix      - The site owner's tour explains the action items on the dashboard and uses the words on the screen.
+* Fix      - Services list on a phone: the filter drawer opens above the dark layer, so filters can be used.
+* Fix      - Buyer requests: "Posted ... ago" is right on sites that do not use UTC.
+* Fix      - Orders from a buyer request: the reminder and the vendor's mail speak of confirming the brief, once.
 * Fix      - Vendor screen: a changed vacation message is saved, and the Earnings tab says that its totals include open orders.
 * Fix      - Dashboard tour: every step matches the seller's screens and shows its icon.
 * Fix      - Dark mode: white text on green, such as "Published" on My services, is readable.

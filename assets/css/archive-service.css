@@ -337,6 +337,11 @@ body.wpss-sidebar-open {
 	overflow: hidden;
 }
 
+/* The drawer is inside the shell: while it is open, let it stack above the dark layer and the theme header. */
+body.wpss-sidebar-open .wpss-app-shell {
+	isolation: auto;
+}
+
 body.wpss-sidebar-open::after {
 	content: "";
 	position: fixed;
