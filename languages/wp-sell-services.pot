@@ -583,7 +583,7 @@ msgstr ""
 #: src/Admin/OrderScreen.php:301
 #: src/Admin/Pages/ManualOrderPage.php:450
 #: src/Admin/Pages/ManualOrderPage.php:483
-#: src/Admin/Pages/ManualOrderPage.php:891
+#: src/Admin/Pages/ManualOrderPage.php:892
 #: src/Admin/Pages/ReviewModerationPage.php:662
 #: src/Admin/Pages/ServiceModerationPage.php:662
 #: src/Admin/Pages/ServiceModerationPage.php:689
@@ -598,10 +598,10 @@ msgstr ""
 #: src/Admin/Pages/VendorsPage.php:1355
 #: src/Admin/Pages/VendorsPage.php:1425
 #: src/Admin/Pages/VendorsPage.php:1501
-#: src/Admin/Pages/VendorsPage.php:2669
-#: src/Admin/Pages/VendorsPage.php:2705
-#: src/Admin/Pages/VendorsPage.php:2746
-#: src/Admin/Pages/VendorsPage.php:2793
+#: src/Admin/Pages/VendorsPage.php:2670
+#: src/Admin/Pages/VendorsPage.php:2706
+#: src/Admin/Pages/VendorsPage.php:2747
+#: src/Admin/Pages/VendorsPage.php:2794
 #: src/Admin/Pages/WithdrawalsPage.php:976
 #: src/Admin/Pages/WithdrawalsPage.php:1026
 #: src/Admin/Pages/WithdrawalsPage.php:1110
@@ -814,7 +814,7 @@ msgstr ""
 #: src/Admin/Admin.php:1484
 #: src/Admin/OrderScreen.php:171
 #: src/Admin/OrderScreen.php:257
-#: src/Admin/Pages/VendorsPage.php:2801
+#: src/Admin/Pages/VendorsPage.php:2802
 #: src/Frontend/AjaxHandlers.php:1117
 #: src/Frontend/AjaxHandlers.php:1405
 #: src/Frontend/AjaxHandlers.php:1491
@@ -1324,8 +1324,8 @@ msgstr ""
 #: src/Admin/Pages/VendorsPage.php:1110
 #: src/Admin/Pages/VendorsPage.php:1719
 #: src/Admin/Pages/VendorsPage.php:1875
-#: src/Admin/Pages/VendorsPage.php:2068
-#: src/Admin/Pages/VendorsPage.php:2221
+#: src/Admin/Pages/VendorsPage.php:2069
+#: src/Admin/Pages/VendorsPage.php:2222
 #: src/Admin/Pages/WithdrawalsPage.php:550
 #: src/Admin/Pages/WithdrawalsPage.php:569
 #: src/Admin/Pages/WithdrawalsPage.php:905
@@ -1372,7 +1372,7 @@ msgstr ""
 #: src/Admin/Admin.php:2267
 #: src/Admin/Metaboxes/BuyerRequestMetabox.php:180
 #: src/Admin/Pages/VendorsPage.php:1876
-#: src/Admin/Pages/VendorsPage.php:2217
+#: src/Admin/Pages/VendorsPage.php:2218
 #: src/Admin/Pages/WithdrawalsPage.php:551
 #: src/Admin/Pages/WithdrawalsPage.php:570
 #: src/Admin/Pages/WithdrawalsPage.php:910
@@ -1712,7 +1712,7 @@ msgstr ""
 
 #: src/Admin/Admin.php:3073
 #: src/Frontend/MenuVisibility.php:87
-#: src/Frontend/Tour.php:612
+#: src/Frontend/Tour.php:613
 #: src/Frontend/UnifiedDashboard.php:645
 #: src/Frontend/UnifiedDashboard.php:1017
 #: templates/myaccount/vendor-dashboard.php:204
@@ -2330,8 +2330,8 @@ msgstr ""
 #. translators: %s: tax label, e.g. VAT.
 #: src/Admin/BillingDetailsSection.php:101
 #: src/Admin/Pages/ManualOrderPage.php:263
-#: src/Admin/Pages/ManualOrderPage.php:928
 #: src/Admin/Pages/ManualOrderPage.php:929
+#: src/Admin/Pages/ManualOrderPage.php:930
 #: src/Admin/Pages/TaxReportPage.php:197
 #: src/Admin/Settings.php:1035
 #: src/Admin/Settings.php:4633
@@ -2515,7 +2515,7 @@ msgstr ""
 
 #: src/Admin/Metaboxes/ServiceMetabox.php:185
 #: src/Frontend/Tour.php:471
-#: src/Frontend/Tour.php:630
+#: src/Frontend/Tour.php:631
 msgid "Finish"
 msgstr ""
 
@@ -2554,7 +2554,7 @@ msgstr ""
 #: src/Admin/Metaboxes/ServiceMetabox.php:1816
 #: src/Admin/Metaboxes/ServiceMetabox.php:1929
 #: src/Admin/Metaboxes/ServiceMetabox.php:1956
-#: src/Admin/Pages/VendorsPage.php:2471
+#: src/Admin/Pages/VendorsPage.php:2472
 #: src/Admin/Settings.php:2724
 #: src/Admin/Settings.php:3586
 #: src/Frontend/UnifiedDashboard.php:272
@@ -2582,7 +2582,7 @@ msgstr ""
 #: src/Admin/Metaboxes/ServiceMetabox.php:370
 #: src/Admin/Metaboxes/ServiceMetabox.php:625
 #: src/Admin/Metaboxes/ServiceMetabox.php:1831
-#: src/Admin/Pages/VendorsPage.php:2219
+#: src/Admin/Pages/VendorsPage.php:2220
 #: src/Frontend/ServiceWizard.php:530
 #: src/Frontend/ServiceWizard.php:1200
 #: src/Frontend/UnifiedDashboard.php:215
@@ -2773,7 +2773,7 @@ msgstr ""
 
 #: src/Admin/Metaboxes/ServiceMetabox.php:617
 #: src/Admin/Metaboxes/ServiceMetabox.php:1824
-#: src/Admin/Pages/VendorsPage.php:2422
+#: src/Admin/Pages/VendorsPage.php:2423
 #: src/Integrations/Gateways/OfflineGateway.php:463
 #: src/Privacy/PersonalData.php:468
 #: templates/dashboard/sections/create-request.php:60
@@ -2886,7 +2886,7 @@ msgstr ""
 
 #: src/Admin/Metaboxes/ServiceMetabox.php:1404
 #: src/Admin/Pages/VendorsPage.php:1636
-#: src/Admin/Pages/VendorsPage.php:2549
+#: src/Admin/Pages/VendorsPage.php:2550
 #: templates/dashboard/sections/profile.php:243
 msgid "Availability"
 msgstr ""
@@ -2926,8 +2926,8 @@ msgid "Buyers download this file the moment they pay. Upload a new version and p
 msgstr ""
 
 #: src/Admin/Metaboxes/ServiceMetabox.php:1501
-#: src/Admin/Pages/VendorsPage.php:2424
-#: src/Admin/Pages/VendorsPage.php:2456
+#: src/Admin/Pages/VendorsPage.php:2425
+#: src/Admin/Pages/VendorsPage.php:2457
 #: src/Admin/ServiceListScreen.php:197
 #: src/Blocks/BlocksManager.php:139
 #: src/Taxonomies/ServiceCategoryTaxonomy.php:208
@@ -2963,7 +2963,7 @@ msgid "Statistics"
 msgstr ""
 
 #: src/Admin/Metaboxes/ServiceMetabox.php:1551
-#: src/Admin/Pages/VendorsPage.php:2323
+#: src/Admin/Pages/VendorsPage.php:2324
 #: src/Admin/ServiceListScreen.php:299
 #: templates/dashboard/sections/reviews.php:64
 msgid "No reviews yet"
@@ -3600,7 +3600,7 @@ msgid "Order total"
 msgstr ""
 
 #: src/Admin/Pages/ManualOrderPage.php:289
-#: src/Admin/Pages/VendorsPage.php:2500
+#: src/Admin/Pages/VendorsPage.php:2501
 msgid "Commission rate"
 msgstr ""
 
@@ -3757,7 +3757,7 @@ msgid "Service and buyer are required."
 msgstr ""
 
 #: src/Admin/Pages/ManualOrderPage.php:530
-#: src/Admin/Pages/ManualOrderPage.php:898
+#: src/Admin/Pages/ManualOrderPage.php:899
 #: src/Admin/Pages/ServiceModerationPage.php:668
 #: src/Admin/Pages/ServiceModerationPage.php:696
 #: src/Checkout/CheckoutIntentService.php:497
@@ -3779,17 +3779,17 @@ msgid "Buyer cannot be the same as the vendor."
 msgstr ""
 
 #. translators: %s: total price of the chosen add-ons
-#: src/Admin/Pages/ManualOrderPage.php:826
+#: src/Admin/Pages/ManualOrderPage.php:827
 #, php-format
 msgid "The total cannot be less than the add-ons, which come to %s. Raise the total or remove an add-on."
 msgstr ""
 
-#: src/Admin/Pages/ManualOrderPage.php:838
+#: src/Admin/Pages/ManualOrderPage.php:839
 msgid "Enter a price for this order: the package and service have none."
 msgstr ""
 
 #. translators: %s: tax label, e.g. VAT.
-#: src/Admin/Pages/ManualOrderPage.php:928
+#: src/Admin/Pages/ManualOrderPage.php:929
 #: src/functions/money.php:629
 #: templates/cart/cart.php:276
 #, php-format
@@ -3918,7 +3918,7 @@ msgstr ""
 #: src/Admin/Pages/ServiceModerationPage.php:463
 #: src/Admin/Pages/ServiceModerationPage.php:484
 #: src/Admin/Pages/VendorsPage.php:1723
-#: src/Admin/Pages/VendorsPage.php:2426
+#: src/Admin/Pages/VendorsPage.php:2427
 #: src/Admin/Pages/WithdrawalsPage.php:552
 #: src/Admin/Pages/WithdrawalsPage.php:571
 #: src/Admin/Pages/WithdrawalsPage.php:706
@@ -4108,7 +4108,7 @@ msgstr ""
 
 #. translators: %s: number of reviews
 #: src/Admin/Pages/ReviewModerationPage.php:380
-#: src/Admin/Pages/VendorsPage.php:2359
+#: src/Admin/Pages/VendorsPage.php:2360
 #, php-format
 msgid "%s review"
 msgid_plural "%s reviews"
@@ -5002,7 +5002,7 @@ msgid "30-day money-back guarantee. No questions asked."
 msgstr ""
 
 #: src/Admin/Pages/UpgradePage.php:383
-#: src/Admin/Pages/VendorsPage.php:2466
+#: src/Admin/Pages/VendorsPage.php:2467
 #: src/Admin/Settings.php:2349
 #: templates/dashboard/sections/portfolio.php:137
 msgid "Feature"
@@ -5387,9 +5387,9 @@ msgstr ""
 #: src/Admin/Pages/VendorsPage.php:1322
 #: src/Admin/Pages/VendorsPage.php:1431
 #: src/Admin/Pages/VendorsPage.php:1508
-#: src/Admin/Pages/VendorsPage.php:2678
-#: src/Admin/Pages/VendorsPage.php:2712
-#: src/Admin/Pages/VendorsPage.php:2753
+#: src/Admin/Pages/VendorsPage.php:2679
+#: src/Admin/Pages/VendorsPage.php:2713
+#: src/Admin/Pages/VendorsPage.php:2754
 msgid "Invalid vendor ID."
 msgstr ""
 
@@ -5455,7 +5455,7 @@ msgid "Invalid tab."
 msgstr ""
 
 #: src/Admin/Pages/VendorsPage.php:1558
-#: src/Admin/Pages/VendorsPage.php:2495
+#: src/Admin/Pages/VendorsPage.php:2496
 msgid "Vendor profile not found."
 msgstr ""
 
@@ -5620,66 +5620,70 @@ msgid "Wallet balance (owed to platform)"
 msgstr ""
 
 #: src/Admin/Pages/VendorsPage.php:2003
-#: src/Admin/Pages/VendorsPage.php:2181
+#: src/Admin/Pages/VendorsPage.php:2182
 msgid "Wallet balance"
 msgstr ""
 
-#: src/Admin/Pages/VendorsPage.php:2010
+#: src/Admin/Pages/VendorsPage.php:2007
+msgid "Revenue, net earnings and fees count every paid order, open ones included. The wallet gets the money when an order is completed."
+msgstr ""
+
+#: src/Admin/Pages/VendorsPage.php:2011
 msgid "Commission configuration"
 msgstr ""
 
 #. translators: %s: global commission rate
-#: src/Admin/Pages/VendorsPage.php:2016
+#: src/Admin/Pages/VendorsPage.php:2017
 #, php-format
 msgid "Global platform commission: %s%%. Customize the rate for this vendor below."
 msgstr ""
 
-#: src/Admin/Pages/VendorsPage.php:2023
-#: src/Admin/Pages/VendorsPage.php:2513
+#: src/Admin/Pages/VendorsPage.php:2024
+#: src/Admin/Pages/VendorsPage.php:2514
 msgid "Commission rate for this vendor (%)"
 msgstr ""
 
-#: src/Admin/Pages/VendorsPage.php:2029
-#: src/Admin/Pages/VendorsPage.php:2520
+#: src/Admin/Pages/VendorsPage.php:2030
+#: src/Admin/Pages/VendorsPage.php:2521
 #: templates/dashboard/sections/portfolio.php:224
 msgid "Save"
 msgstr ""
 
-#: src/Admin/Pages/VendorsPage.php:2033
-#: src/Admin/Pages/VendorsPage.php:2524
+#: src/Admin/Pages/VendorsPage.php:2034
+#: src/Admin/Pages/VendorsPage.php:2525
 msgid "Reset to global"
 msgstr ""
 
 #. translators: %s: custom commission rate
-#: src/Admin/Pages/VendorsPage.php:2043
-#: src/Admin/Pages/VendorsPage.php:2534
+#: src/Admin/Pages/VendorsPage.php:2044
+#: src/Admin/Pages/VendorsPage.php:2535
 #, php-format
 msgid "Using custom rate: %s%%"
 msgstr ""
 
-#: src/Admin/Pages/VendorsPage.php:2050
-#: src/Admin/Pages/VendorsPage.php:2541
+#: src/Admin/Pages/VendorsPage.php:2051
+#: src/Admin/Pages/VendorsPage.php:2542
 msgid "Using global rate"
 msgstr ""
 
-#: src/Admin/Pages/VendorsPage.php:2058
+#: src/Admin/Pages/VendorsPage.php:2059
 #: templates/dashboard/sections/earnings.php:561
 msgid "Withdrawal history"
 msgstr ""
 
-#: src/Admin/Pages/VendorsPage.php:2060
+#: src/Admin/Pages/VendorsPage.php:2061
 #: templates/dashboard/sections/earnings.php:653
 msgid "No withdrawal requests yet."
 msgstr ""
 
-#: src/Admin/Pages/VendorsPage.php:2065
+#: src/Admin/Pages/VendorsPage.php:2066
 #: src/Admin/Pages/WithdrawalsPage.php:546
 #: src/Admin/Pages/WithdrawalsPage.php:565
 msgid "ID"
 msgstr ""
 
-#: src/Admin/Pages/VendorsPage.php:2066
-#: src/Admin/Pages/VendorsPage.php:2220
+#: src/Admin/Pages/VendorsPage.php:2067
+#: src/Admin/Pages/VendorsPage.php:2221
 #: src/Admin/Pages/WithdrawalsPage.php:548
 #: src/Admin/Pages/WithdrawalsPage.php:567
 #: src/Admin/Pages/WithdrawalsPage.php:807
@@ -5703,7 +5707,7 @@ msgstr ""
 msgid "Amount"
 msgstr ""
 
-#: src/Admin/Pages/VendorsPage.php:2067
+#: src/Admin/Pages/VendorsPage.php:2068
 #: src/Admin/Settings.php:2419
 #: src/Integrations/Gateways/OfflineGateway.php:1097
 #: src/Privacy/PersonalData.php:432
@@ -5713,35 +5717,35 @@ msgstr ""
 msgid "Method"
 msgstr ""
 
-#: src/Admin/Pages/VendorsPage.php:2069
+#: src/Admin/Pages/VendorsPage.php:2070
 #: src/Admin/Pages/WithdrawalsPage.php:704
 #: src/Admin/Pages/WithdrawalsPage.php:733
 #: src/Privacy/PersonalData.php:435
 msgid "Requested"
 msgstr ""
 
-#: src/Admin/Pages/VendorsPage.php:2070
+#: src/Admin/Pages/VendorsPage.php:2071
 msgid "Processed"
 msgstr ""
 
-#: src/Admin/Pages/VendorsPage.php:2187
+#: src/Admin/Pages/VendorsPage.php:2188
 msgid "Current balance (owed to platform)"
 msgstr ""
 
-#: src/Admin/Pages/VendorsPage.php:2188
+#: src/Admin/Pages/VendorsPage.php:2189
 msgid "Current balance"
 msgstr ""
 
-#: src/Admin/Pages/VendorsPage.php:2193
+#: src/Admin/Pages/VendorsPage.php:2194
 msgid "Total transactions"
 msgstr ""
 
-#: src/Admin/Pages/VendorsPage.php:2199
+#: src/Admin/Pages/VendorsPage.php:2200
 msgid "Transaction history"
 msgstr ""
 
-#: src/Admin/Pages/VendorsPage.php:2202
-#: src/Admin/Pages/VendorsPage.php:2218
+#: src/Admin/Pages/VendorsPage.php:2203
+#: src/Admin/Pages/VendorsPage.php:2219
 #: src/Frontend/UnifiedDashboard.php:214
 #: src/Privacy/PersonalData.php:467
 #: src/Privacy/PersonalData.php:847
@@ -5749,37 +5753,37 @@ msgstr ""
 msgid "Type"
 msgstr ""
 
-#: src/Admin/Pages/VendorsPage.php:2204
+#: src/Admin/Pages/VendorsPage.php:2205
 #: templates/partials/notifications-list.php:148
 msgid "All types"
 msgstr ""
 
-#: src/Admin/Pages/VendorsPage.php:2212
+#: src/Admin/Pages/VendorsPage.php:2213
 #: src/Frontend/UnifiedDashboard.php:217
 msgid "No wallet transactions yet."
 msgstr ""
 
-#: src/Admin/Pages/VendorsPage.php:2244
+#: src/Admin/Pages/VendorsPage.php:2245
 msgid "Previous page"
 msgstr ""
 
-#: src/Admin/Pages/VendorsPage.php:2247
+#: src/Admin/Pages/VendorsPage.php:2248
 msgid "Go to page"
 msgstr ""
 
-#: src/Admin/Pages/VendorsPage.php:2251
+#: src/Admin/Pages/VendorsPage.php:2252
 msgid "Next page"
 msgstr ""
 
-#: src/Admin/Pages/VendorsPage.php:2302
+#: src/Admin/Pages/VendorsPage.php:2303
 msgid "Rating distribution"
 msgstr ""
 
-#: src/Admin/Pages/VendorsPage.php:2321
+#: src/Admin/Pages/VendorsPage.php:2322
 msgid "Recent reviews"
 msgstr ""
 
-#: src/Admin/Pages/VendorsPage.php:2333
+#: src/Admin/Pages/VendorsPage.php:2334
 #: src/Frontend/SingleServiceView.php:141
 #: src/Models/Review.php:280
 #: src/SEO/SchemaMarkup.php:607
@@ -5789,169 +5793,169 @@ msgstr ""
 msgid "Anonymous"
 msgstr ""
 
-#: src/Admin/Pages/VendorsPage.php:2412
+#: src/Admin/Pages/VendorsPage.php:2413
 msgid "Portfolio moderation"
 msgstr ""
 
-#: src/Admin/Pages/VendorsPage.php:2414
+#: src/Admin/Pages/VendorsPage.php:2415
 msgid "Review the items this vendor shows on their public profile. Feature an item to pin it to the top, or remove items that breach your marketplace policy."
 msgstr ""
 
-#: src/Admin/Pages/VendorsPage.php:2417
+#: src/Admin/Pages/VendorsPage.php:2418
 msgid "This vendor has no portfolio items."
 msgstr ""
 
-#: src/Admin/Pages/VendorsPage.php:2423
+#: src/Admin/Pages/VendorsPage.php:2424
 msgid "Linked service"
 msgstr ""
 
-#: src/Admin/Pages/VendorsPage.php:2425
+#: src/Admin/Pages/VendorsPage.php:2426
 msgid "Added"
 msgstr ""
 
-#: src/Admin/Pages/VendorsPage.php:2441
+#: src/Admin/Pages/VendorsPage.php:2442
 msgid "View link"
 msgstr ""
 
-#: src/Admin/Pages/VendorsPage.php:2466
+#: src/Admin/Pages/VendorsPage.php:2467
 #: templates/dashboard/sections/portfolio.php:137
 msgid "Unfeature"
 msgstr ""
 
 #. translators: %s: global commission rate
-#: src/Admin/Pages/VendorsPage.php:2506
+#: src/Admin/Pages/VendorsPage.php:2507
 #, php-format
 msgid "Global platform commission: %s%%. Set a custom rate for this vendor."
 msgstr ""
 
-#: src/Admin/Pages/VendorsPage.php:2554
+#: src/Admin/Pages/VendorsPage.php:2555
 msgid "Vendor is available for new orders"
 msgstr ""
 
-#: src/Admin/Pages/VendorsPage.php:2562
+#: src/Admin/Pages/VendorsPage.php:2563
 msgid "Vacation mode (admin override)"
 msgstr ""
 
-#: src/Admin/Pages/VendorsPage.php:2565
+#: src/Admin/Pages/VendorsPage.php:2566
 msgid "Toggle vacation mode on the vendor's behalf. While on vacation the vendor cannot accept new orders and their services are hidden from this marketplace's listings and search. Their pages stay listed on search engines."
 msgstr ""
 
-#: src/Admin/Pages/VendorsPage.php:2570
+#: src/Admin/Pages/VendorsPage.php:2571
 msgid "Enable vacation mode"
 msgstr ""
 
-#: src/Admin/Pages/VendorsPage.php:2575
+#: src/Admin/Pages/VendorsPage.php:2576
 msgid "Vacation message (shown to buyers)"
 msgstr ""
 
-#: src/Admin/Pages/VendorsPage.php:2581
+#: src/Admin/Pages/VendorsPage.php:2582
 #: templates/dashboard/sections/profile.php:260
 msgid "Back on (optional)"
 msgstr ""
 
-#: src/Admin/Pages/VendorsPage.php:2596
+#: src/Admin/Pages/VendorsPage.php:2597
 msgid "Vendor level (admin override)"
 msgstr ""
 
 #. translators: %s: auto-calculated seller level label
-#: src/Admin/Pages/VendorsPage.php:2602
+#: src/Admin/Pages/VendorsPage.php:2603
 #, php-format
 msgid "Levels normally update automatically from vendor performance (the calculated level is %s). Use the override below to grant or revoke a level manually, including the admin-only Pro Vendor tier."
 msgstr ""
 
-#: src/Admin/Pages/VendorsPage.php:2609
+#: src/Admin/Pages/VendorsPage.php:2610
 msgid "Vendor level"
 msgstr ""
 
 #. translators: %s: calculated seller level label
-#: src/Admin/Pages/VendorsPage.php:2615
+#: src/Admin/Pages/VendorsPage.php:2616
 #, php-format
 msgid "Automatic (%s)"
 msgstr ""
 
-#: src/Admin/Pages/VendorsPage.php:2625
+#: src/Admin/Pages/VendorsPage.php:2626
 msgid "Save level"
 msgstr ""
 
 #. translators: %s: current seller level label
-#: src/Admin/Pages/VendorsPage.php:2633
+#: src/Admin/Pages/VendorsPage.php:2634
 #, php-format
 msgid "Current level: %s (set by admin)"
 msgstr ""
 
 #. translators: %s: current seller level label
-#: src/Admin/Pages/VendorsPage.php:2633
+#: src/Admin/Pages/VendorsPage.php:2634
 #, php-format
 msgid "Current level: %s (calculated)"
 msgstr ""
 
-#: src/Admin/Pages/VendorsPage.php:2643
+#: src/Admin/Pages/VendorsPage.php:2644
 msgid "Verification"
 msgstr ""
 
-#: src/Admin/Pages/VendorsPage.php:2646
+#: src/Admin/Pages/VendorsPage.php:2647
 msgid "Current tier:"
 msgstr ""
 
-#: src/Admin/Pages/VendorsPage.php:2651
+#: src/Admin/Pages/VendorsPage.php:2652
 msgid "Verified:"
 msgstr ""
 
-#: src/Admin/Pages/VendorsPage.php:2684
+#: src/Admin/Pages/VendorsPage.php:2685
 msgid "Failed to update vacation mode."
 msgstr ""
 
-#: src/Admin/Pages/VendorsPage.php:2690
-msgid "Vacation mode enabled."
-msgstr ""
-
 #: src/Admin/Pages/VendorsPage.php:2691
-msgid "Vacation mode disabled."
+msgid "Saved. Vacation mode is on."
 msgstr ""
 
-#: src/Admin/Pages/VendorsPage.php:2718
+#: src/Admin/Pages/VendorsPage.php:2692
+msgid "Saved. Vacation mode is off."
+msgstr ""
+
+#: src/Admin/Pages/VendorsPage.php:2719
 msgid "Failed to update availability."
 msgstr ""
 
-#: src/Admin/Pages/VendorsPage.php:2724
+#: src/Admin/Pages/VendorsPage.php:2725
 msgid "Vendor is now available."
 msgstr ""
 
-#: src/Admin/Pages/VendorsPage.php:2725
+#: src/Admin/Pages/VendorsPage.php:2726
 msgid "Vendor is now unavailable."
 msgstr ""
 
-#: src/Admin/Pages/VendorsPage.php:2759
+#: src/Admin/Pages/VendorsPage.php:2760
 msgid "Invalid vendor level."
 msgstr ""
 
 #. translators: %s: seller level label
-#: src/Admin/Pages/VendorsPage.php:2768
+#: src/Admin/Pages/VendorsPage.php:2769
 #, php-format
 msgid "Vendor level set to %s."
 msgstr ""
 
-#: src/Admin/Pages/VendorsPage.php:2805
+#: src/Admin/Pages/VendorsPage.php:2806
 msgid "Invalid moderation action."
 msgstr ""
 
-#: src/Admin/Pages/VendorsPage.php:2821
+#: src/Admin/Pages/VendorsPage.php:2822
 msgid "Portfolio item not found for this vendor."
 msgstr ""
 
-#: src/Admin/Pages/VendorsPage.php:2840
+#: src/Admin/Pages/VendorsPage.php:2841
 msgid "Failed to moderate the portfolio item."
 msgstr ""
 
-#: src/Admin/Pages/VendorsPage.php:2855
+#: src/Admin/Pages/VendorsPage.php:2856
 msgid "Portfolio item featured."
 msgstr ""
 
-#: src/Admin/Pages/VendorsPage.php:2856
+#: src/Admin/Pages/VendorsPage.php:2857
 msgid "Portfolio item unfeatured."
 msgstr ""
 
-#: src/Admin/Pages/VendorsPage.php:2857
+#: src/Admin/Pages/VendorsPage.php:2858
 msgid "Portfolio item removed."
 msgstr ""
 
@@ -7331,7 +7335,7 @@ msgid "%s settings"
 msgstr ""
 
 #: src/Admin/Settings.php:2411
-#: src/Integrations/Gateways/OfflineGateway.php:1311
+#: src/Integrations/Gateways/OfflineGateway.php:1313
 #: src/Integrations/Stripe/StripeGateway.php:1815
 msgid "Payment methods"
 msgstr ""
@@ -9269,7 +9273,7 @@ msgstr ""
 #: src/API/OrdersController.php:537
 #: src/API/ReviewsController.php:154
 #: src/API/ReviewsController.php:1028
-#: src/Integrations/Gateways/OfflineGateway.php:1282
+#: src/Integrations/Gateways/OfflineGateway.php:1284
 #: templates/emails/dispute-escalated.php:55
 msgid "Order ID."
 msgstr ""
@@ -12202,6 +12206,7 @@ msgid "Sales orders"
 msgstr ""
 
 #: src/Frontend/MenuVisibility.php:84
+#: src/Frontend/Tour.php:588
 #: src/Frontend/UnifiedDashboard.php:603
 #: src/Frontend/UnifiedDashboard.php:630
 #: src/Frontend/UnifiedDashboard.php:1013
@@ -13802,42 +13807,42 @@ msgid "<i data-lucide=\"megaphone\"></i> Need something custom? Post a request w
 msgstr ""
 
 #: src/Frontend/Tour.php:569
-msgid "<i data-lucide=\"briefcase\"></i> Your service listings. Create new ones, edit pricing tiers, toggle availability, or pause a service with vacation mode."
+msgid "<i data-lucide=\"briefcase\"></i> Your service listings. Create new ones, edit pricing tiers, or pause a service for a while. Vacation mode, on your Profile page, stops new orders for all your services."
 msgstr ""
 
 #: src/Frontend/Tour.php:579
-msgid "<i data-lucide=\"receipt\"></i> Orders buyers have placed with you. Deliver, request revisions, propose milestones or extensions, and track every status from pending requirements to completion."
-msgstr ""
-
-#: src/Frontend/Tour.php:588
-msgid "Earnings & wallet"
+msgid "<i data-lucide=\"receipt\"></i> Orders buyers have placed with you. Deliver your work, answer revision requests, propose milestones or extensions, and track every status from pending requirements to completion."
 msgstr ""
 
 #: src/Frontend/Tour.php:589
-msgid "<i data-lucide=\"wallet\"></i> Your NET earnings, wallet balance, and withdrawal controls. The ledger surfaces every transaction (earning, tip, milestone, extension, withdrawal) with a CSV export for your bookkeeping."
+msgid "<i data-lucide=\"wallet\"></i> What you have earned, your wallet balance, and your withdrawals. The list shows every transaction: earning, tip, milestone, extension, and withdrawal."
 msgstr ""
 
-#: src/Frontend/Tour.php:600
-msgid "Want to sell too?"
+#: src/Frontend/Tour.php:590
+msgid "You can download it as a CSV file."
 msgstr ""
 
 #: src/Frontend/Tour.php:601
+msgid "Want to sell too?"
+msgstr ""
+
+#: src/Frontend/Tour.php:602
 msgid "<i data-lucide=\"rocket\"></i> Flip this switch to open a vendor profile. You can list services, receive orders, and build up earnings without leaving this dashboard."
 msgstr ""
 
-#: src/Frontend/Tour.php:613
+#: src/Frontend/Tour.php:614
 msgid "<i data-lucide=\"message-square\"></i> All your order conversations in one inbox. Attachments, delivery files, and dispute threads all surface here."
 msgstr ""
 
-#: src/Frontend/Tour.php:623
+#: src/Frontend/Tour.php:624
 msgid "You're set"
 msgstr ""
 
-#: src/Frontend/Tour.php:625
+#: src/Frontend/Tour.php:626
 msgid "<i data-lucide=\"check-circle-2\"></i> That's the full dashboard. Your Profile link is in the bottom group. Keep it up to date so buyers trust your services."
 msgstr ""
 
-#: src/Frontend/Tour.php:626
+#: src/Frontend/Tour.php:627
 msgid "<i data-lucide=\"check-circle-2\"></i> That's the whole dashboard. Browse services, post a request, or open a conversation whenever you need."
 msgstr ""
 
@@ -17254,7 +17259,7 @@ msgstr ""
 #: src/Integrations/Gateways/OfflineGateway.php:373
 #: src/Integrations/Gateways/OfflineGateway.php:465
 #: src/Integrations/Gateways/OfflineGateway.php:1098
-#: src/Integrations/Gateways/OfflineGateway.php:1403
+#: src/Integrations/Gateways/OfflineGateway.php:1405
 msgid "Offline payment"
 msgstr ""
 
@@ -17311,7 +17316,7 @@ msgstr ""
 
 #: src/Integrations/Gateways/OfflineGateway.php:693
 #: src/Integrations/Gateways/OfflineGateway.php:912
-#: src/Integrations/Gateways/OfflineGateway.php:1353
+#: src/Integrations/Gateways/OfflineGateway.php:1355
 msgid "Payment instructions"
 msgstr ""
 
@@ -17404,49 +17409,49 @@ msgstr ""
 msgid "Verified on"
 msgstr ""
 
-#: src/Integrations/Gateways/OfflineGateway.php:1276
+#: src/Integrations/Gateways/OfflineGateway.php:1278
 msgid "Available placeholders for instructions"
 msgstr ""
 
-#: src/Integrations/Gateways/OfflineGateway.php:1278
+#: src/Integrations/Gateways/OfflineGateway.php:1280
 msgid "You can use these placeholders in the payment instructions:"
 msgstr ""
 
-#: src/Integrations/Gateways/OfflineGateway.php:1281
+#: src/Integrations/Gateways/OfflineGateway.php:1283
 msgid "Order reference number"
 msgstr ""
 
-#: src/Integrations/Gateways/OfflineGateway.php:1283
+#: src/Integrations/Gateways/OfflineGateway.php:1285
 msgid "Formatted order total with currency"
 msgstr ""
 
-#: src/Integrations/Gateways/OfflineGateway.php:1284
+#: src/Integrations/Gateways/OfflineGateway.php:1286
 msgid "Currency code"
 msgstr ""
 
-#: src/Integrations/Gateways/OfflineGateway.php:1313
+#: src/Integrations/Gateways/OfflineGateway.php:1315
 msgid "Name each way a buyer can pay you offline. Leave a slot blank to skip it. Buyers choose from the enabled ones at checkout, and the method they picked is recorded on the order, so renaming or removing one later never changes what a past order says."
 msgstr ""
 
-#: src/Integrations/Gateways/OfflineGateway.php:1327
+#: src/Integrations/Gateways/OfflineGateway.php:1329
 msgid "e.g. Bank Transfer"
 msgstr ""
 
 #. translators: %d: method slot number.
-#: src/Integrations/Gateways/OfflineGateway.php:1336
+#: src/Integrations/Gateways/OfflineGateway.php:1338
 #, php-format
 msgid "Method %d"
 msgstr ""
 
-#: src/Integrations/Gateways/OfflineGateway.php:1360
+#: src/Integrations/Gateways/OfflineGateway.php:1362
 msgid "Account name, sort code, account number, and the reference to quote."
 msgstr ""
 
-#: src/Integrations/Gateways/OfflineGateway.php:1371
+#: src/Integrations/Gateways/OfflineGateway.php:1373
 msgid "Offer this method at checkout"
 msgstr ""
 
-#: src/Integrations/Gateways/OfflineGateway.php:1404
+#: src/Integrations/Gateways/OfflineGateway.php:1406
 msgid "Accept bank transfer, cash, and other manual payments."
 msgstr ""
 

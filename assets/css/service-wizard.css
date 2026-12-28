@@ -109,8 +109,8 @@
 
 /* Completed state */
 .wpss-wizard__progress-item--completed .wpss-wizard__progress-icon {
-	background: var(--wpss-success, #10b981);
-	border-color: var(--wpss-success, #10b981);
+	background: var(--wpss-success-solid, #047857);
+	border-color: var(--wpss-success-solid, #047857);
 	color: var(--wpss-white, #fff);
 }
 

@@ -595,8 +595,8 @@
 }
 
 .wpss-order-stepper__step--completed .wpss-order-stepper__icon {
-	background: var(--wpss-success, #10b981);
-	border-color: var(--wpss-success, #10b981);
+	background: var(--wpss-success-solid, #047857);
+	border-color: var(--wpss-success-solid, #047857);
 	color: var(--wpss-white, #fff);
 }
 

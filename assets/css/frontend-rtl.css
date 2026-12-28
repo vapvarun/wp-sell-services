@@ -1780,9 +1780,9 @@ a.wpss-back-link:focus {
 }
 
 .wpss-requirement-view__copy-btn.copied {
-	background: var(--wpss-success);
+	background: var(--wpss-success-solid, #047857);
 	color: var(--wpss-white);
-	border-color: var(--wpss-success);
+	border-color: var(--wpss-success-solid, #047857);
 }
 
 /* Image Preview */

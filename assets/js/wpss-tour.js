@@ -84,7 +84,9 @@
 				scrollTo:   { behavior: 'smooth', block: 'center' },
 				cancelIcon: { enabled: true },
 				classes:    'wpss-shepherd wpss-shepherd--' + context,
-				arrow:      true
+				arrow:      true,
+				// The step's own event: the tour's "show" fires before the step is drawn, so its icon stayed empty.
+				when:       { show: refreshLucide }
 			},
 			exitOnEsc:      true,
 			keyboardNavigation: true
@@ -179,10 +181,6 @@
 			}
 			tour.addStep( prepared );
 		} );
-
-		// After each step renders, resolve any Lucide icon placeholders
-		// that step text may contain.
-		tour.on( 'show', refreshLucide );
 
 		tour.on( 'complete', persistCompletion );
 		tour.on( 'cancel',   persistCompletion );

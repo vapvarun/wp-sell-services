@@ -3362,7 +3362,7 @@ select.wpss-input option,
 }
 
 .wpss-status-publish {
-	background: var(--wpss-success, #00b894);
+	background: var(--wpss-success-solid, #047857);
 	color: var(--wpss-white, #fff);
 }
 

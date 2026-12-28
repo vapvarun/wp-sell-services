@@ -566,7 +566,7 @@ final class Tour {
 			$steps[] = array(
 				'id'       => 'services',
 				'title'    => __( 'My services', 'wp-sell-services' ),
-				'text'     => __( '<i data-lucide="briefcase"></i> Your service listings. Create new ones, edit pricing tiers, toggle availability, or pause a service with vacation mode.', 'wp-sell-services' ),
+				'text'     => __( '<i data-lucide="briefcase"></i> Your service listings. Create new ones, edit pricing tiers, or pause a service for a while. Vacation mode, on your Profile page, stops new orders for all your services.', 'wp-sell-services' ),
 				'attachTo' => array(
 					'element' => '.wpss-dashboard__nav-item[href*="section=services"], .wpss-dashboard__nav-item[href*="/services/"]',
 					'on'      => 'right',
@@ -576,7 +576,7 @@ final class Tour {
 			$steps[] = array(
 				'id'       => 'sales',
 				'title'    => __( 'Sales orders', 'wp-sell-services' ),
-				'text'     => __( '<i data-lucide="receipt"></i> Orders buyers have placed with you. Deliver, request revisions, propose milestones or extensions, and track every status from pending requirements to completion.', 'wp-sell-services' ),
+				'text'     => __( '<i data-lucide="receipt"></i> Orders buyers have placed with you. Deliver your work, answer revision requests, propose milestones or extensions, and track every status from pending requirements to completion.', 'wp-sell-services' ),
 				'attachTo' => array(
 					'element' => '.wpss-dashboard__nav-item[href*="section=sales"], .wpss-dashboard__nav-item[href*="/sales/"]',
 					'on'      => 'right',
@@ -585,8 +585,9 @@ final class Tour {
 			);
 			$steps[] = array(
 				'id'       => 'earnings',
-				'title'    => __( 'Earnings & wallet', 'wp-sell-services' ),
-				'text'     => __( '<i data-lucide="wallet"></i> Your NET earnings, wallet balance, and withdrawal controls. The ledger surfaces every transaction (earning, tip, milestone, extension, withdrawal) with a CSV export for your bookkeeping.', 'wp-sell-services' ),
+				'title'    => __( 'Earnings & payouts', 'wp-sell-services' ),
+				'text'     => __( '<i data-lucide="wallet"></i> What you have earned, your wallet balance, and your withdrawals. The list shows every transaction: earning, tip, milestone, extension, and withdrawal.', 'wp-sell-services' )
+					. ( has_action( 'wpss_earnings_ledger_actions' ) ? ' ' . __( 'You can download it as a CSV file.', 'wp-sell-services' ) : '' ),
 				'attachTo' => array(
 					'element' => '.wpss-dashboard__nav-item[href*="section=earnings"], .wpss-dashboard__nav-item[href*="/earnings/"]',
 					'on'      => 'right',

@@ -329,37 +329,40 @@
 		function initSettingsHandlers() {
 			initCommissionHandlers();
 
-			// Vacation mode toggle (and return-date change re-saves with the
-			// current toggle state so admins can set/clear the date directly).
+			// The toggle, the message and the return date each save all three. One request at a
+			// time: leaving the message by ticking the box fires two, and the last must win.
+			var vacationSaving = $.Deferred().resolve();
 			var saveVacation = function() {
-				var enabled = $('#wpss-vacation-mode-toggle').is(':checked');
-				var message = $('#wpss-vacation-message').val() || '';
-				var returnDate = $('#wpss-vacation-return-date').val() || '';
-
-				$.ajax({
-					url: ajaxUrl,
-					type: 'POST',
-					data: {
-						action: 'wpss_update_vendor_vacation',
-						nonce: nonce,
-						vendor_id: vendorId,
-						enabled: enabled ? 1 : 0,
-						message: message,
-						return_date: returnDate
-					},
-					success: function(response) {
-						if (response.success) {
-							$('#wpss-vacation-status').html('<span style="color: #00a32a;">' + response.data.message + '</span>');
-							delete tabCache['settings'];
-							delete tabCache['overview'];
-						} else {
-							wpssAdminNotice(response.data.message || wpssVendors.i18n.errorUpdatingVacationMode, 'error');
+				// Read now, not when sent: another tab may have replaced the fields by then.
+				var data = {
+					action: 'wpss_update_vendor_vacation',
+					nonce: nonce,
+					vendor_id: vendorId,
+					enabled: $('#wpss-vacation-mode-toggle').is(':checked') ? 1 : 0,
+					message: $('#wpss-vacation-message').val() || '',
+					return_date: $('#wpss-vacation-return-date').val() || ''
+				};
+				var send = function() {
+					return $.ajax({
+						url: ajaxUrl,
+						type: 'POST',
+						data: data,
+						success: function(response) {
+							if (response.success) {
+								$('#wpss-vacation-status').html('<span style="color: #00a32a;">' + response.data.message + '</span>');
+								delete tabCache['settings'];
+								delete tabCache['overview'];
+							} else {
+								wpssAdminNotice(response.data.message || wpssVendors.i18n.errorUpdatingVacationMode, 'error');
+							}
 						}
-					}
-				});
+					});
+				};
+				vacationSaving = vacationSaving.then( send, send );
 			};
 
 			$('#wpss-vacation-mode-toggle').off('change').on('change', saveVacation);
+			$('#wpss-vacation-message').off('change').on('change', saveVacation);
 			$('#wpss-vacation-return-date').off('change').on('change', saveVacation);
 
 			// Availability toggle.

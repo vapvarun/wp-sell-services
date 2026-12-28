@@ -2004,6 +2004,7 @@ class VendorsPage {
 					?>
 				</div>
 			</div>
+			<p class="description"><?php esc_html_e( 'Revenue, net earnings and fees count every paid order, open ones included. The wallet gets the money when an order is completed.', 'wp-sell-services' ); ?></p>
 		</div>
 
 		<div class="wpss-tab-section">
@@ -2582,7 +2583,7 @@ class VendorsPage {
 					</label>
 					<input type="date" id="wpss-vacation-return-date" value="<?php echo esc_attr( $profile->vacation_return_date ?? '' ); ?>">
 				</div>
-				<p id="wpss-vacation-status"></p>
+				<p id="wpss-vacation-status" role="status"></p>
 			</div>
 		</div>
 
@@ -2687,8 +2688,8 @@ class VendorsPage {
 		wp_send_json_success(
 			array(
 				'message' => $enabled
-					? __( 'Vacation mode enabled.', 'wp-sell-services' )
-					: __( 'Vacation mode disabled.', 'wp-sell-services' ),
+					? __( 'Saved. Vacation mode is on.', 'wp-sell-services' )
+					: __( 'Saved. Vacation mode is off.', 'wp-sell-services' ),
 			)
 		);
 	}
