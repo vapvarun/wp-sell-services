@@ -197,7 +197,11 @@ class WithdrawalsPage {
 						'complete' => __( 'Mark as paid', 'wp-sell-services' ),
 						'reject'   => __( 'Reject', 'wp-sell-services' ),
 					),
-					'noteLabel'    => __( 'Admin note (optional)', 'wp-sell-services' ),
+					'noteLabels'   => array(
+						'approve'  => __( 'Message to the vendor (optional)', 'wp-sell-services' ),
+						'complete' => __( 'Message to the vendor, such as a payment reference (optional)', 'wp-sell-services' ),
+						'reject'   => __( 'Reason (the vendor will see this)', 'wp-sell-services' ),
+					),
 					'titles'       => array(
 						'approve'  => __( 'Approve withdrawal', 'wp-sell-services' ),
 						'complete' => __( 'Mark as paid', 'wp-sell-services' ),
@@ -206,7 +210,7 @@ class WithdrawalsPage {
 					),
 					'descriptions' => array(
 						/* translators: %amount% / %vendor% placeholders are replaced in JS. */
-						'approve'  => __( 'Approve this withdrawal request for %amount% from %vendor%?', 'wp-sell-services' ),
+						'approve'  => __( 'Approve this withdrawal request for %amount% from %vendor%? This does not send any money. Pay the vendor, then press Mark paid.', 'wp-sell-services' ),
 						/* translators: %vendor% placeholder is replaced in JS. */
 						'complete' => __( 'Mark this withdrawal as paid. Confirm only after the %amount% payment has actually been sent to %vendor% — this debits their wallet balance.', 'wp-sell-services' ),
 						/* translators: %vendor% placeholder is replaced in JS. */

@@ -1126,6 +1126,33 @@ function wpss_order_awaits_payment_confirmation( $order ): bool {
 }
 
 /**
+ * Where the buyer of an order that waits for confirmation can pay another way.
+ *
+ * @since 2.1.1
+ *
+ * @param object $order Order.
+ * @return string '' when the method they already chose is the only one on offer.
+ */
+function wpss_get_other_payment_url( object $order ): string {
+	$chosen = (string) ( $order->payment_method ?? '' );
+
+	if ( wpss_uses_standalone_payments() ) {
+		$gateways = wpss_get_checkout_gateways( (string) ( $order->currency ?? '' ) );
+		$others   = count( array_diff_key( $gateways, array( $chosen => true ) ) );
+
+		if ( isset( $gateways['offline'] ) && 'offline' === $chosen ) {
+			$others += count( \WPSellServices\Integrations\Gateways\OfflineGateway::get_methods() ) - 1;
+		}
+
+		if ( $others < 1 ) {
+			return '';
+		}
+	}
+
+	return wpss_get_pay_order_url( (int) $order->id, $order );
+}
+
+/**
  * What to tell a buyer whose offline order is waiting on payment.
  *
  * Right after an offline order is placed nothing has been paid - the buyer

@@ -576,14 +576,14 @@ msgstr ""
 #: src/Admin/Admin.php:1422
 #: src/Admin/Admin.php:1475
 #: src/Admin/Admin.php:2365
-#: src/Admin/Admin.php:3956
-#: src/Admin/Admin.php:4166
+#: src/Admin/Admin.php:3971
+#: src/Admin/Admin.php:4181
 #: src/Admin/OrderScreen.php:164
 #: src/Admin/OrderScreen.php:250
 #: src/Admin/OrderScreen.php:301
-#: src/Admin/Pages/ManualOrderPage.php:449
-#: src/Admin/Pages/ManualOrderPage.php:482
-#: src/Admin/Pages/ManualOrderPage.php:886
+#: src/Admin/Pages/ManualOrderPage.php:450
+#: src/Admin/Pages/ManualOrderPage.php:483
+#: src/Admin/Pages/ManualOrderPage.php:891
 #: src/Admin/Pages/ReviewModerationPage.php:662
 #: src/Admin/Pages/ServiceModerationPage.php:662
 #: src/Admin/Pages/ServiceModerationPage.php:689
@@ -602,9 +602,9 @@ msgstr ""
 #: src/Admin/Pages/VendorsPage.php:2705
 #: src/Admin/Pages/VendorsPage.php:2746
 #: src/Admin/Pages/VendorsPage.php:2793
-#: src/Admin/Pages/WithdrawalsPage.php:972
-#: src/Admin/Pages/WithdrawalsPage.php:1022
-#: src/Admin/Pages/WithdrawalsPage.php:1106
+#: src/Admin/Pages/WithdrawalsPage.php:976
+#: src/Admin/Pages/WithdrawalsPage.php:1026
+#: src/Admin/Pages/WithdrawalsPage.php:1110
 #: src/Admin/Settings.php:344
 #: src/Admin/Settings.php:453
 #: src/Admin/Settings.php:1897
@@ -798,7 +798,7 @@ msgid "You do not have permission to change payment settings."
 msgstr ""
 
 #: src/Admin/Admin.php:1386
-#: src/Admin/Pages/ManualOrderPage.php:455
+#: src/Admin/Pages/ManualOrderPage.php:456
 msgid "Invalid service ID."
 msgstr ""
 
@@ -945,8 +945,8 @@ msgstr ""
 #: src/Admin/Pages/ReviewModerationPage.php:290
 #: src/Admin/Pages/ServiceModerationPage.php:394
 #: src/Admin/Pages/VendorsPage.php:683
-#: src/Admin/Pages/WithdrawalsPage.php:440
-#: src/Admin/Pages/WithdrawalsPage.php:634
+#: src/Admin/Pages/WithdrawalsPage.php:444
+#: src/Admin/Pages/WithdrawalsPage.php:638
 #: src/Admin/Settings.php:2784
 #: src/Admin/Tables/DisputesListTable.php:361
 #: src/Admin/Tables/DisputesListTable.php:381
@@ -1073,7 +1073,7 @@ msgstr ""
 
 #: src/Admin/Admin.php:1907
 #: src/Admin/Admin.php:1908
-#: src/Admin/Admin.php:3433
+#: src/Admin/Admin.php:3448
 #: src/Admin/Pages/AuditLogPage.php:377
 #: src/Admin/Settings.php:3959
 #: src/Frontend/MenuVisibility.php:89
@@ -1178,8 +1178,8 @@ msgstr ""
 
 #: src/Admin/Admin.php:2187
 #: src/Admin/Admin.php:3165
-#: src/Admin/Pages/WithdrawalsPage.php:425
-#: src/Admin/Pages/WithdrawalsPage.php:443
+#: src/Admin/Pages/WithdrawalsPage.php:429
+#: src/Admin/Pages/WithdrawalsPage.php:447
 #: src/Blocks/SellerCard.php:205
 #: src/functions/order-status.php:74
 #: src/functions/order-status.php:153
@@ -1234,7 +1234,7 @@ msgstr ""
 
 #: src/Admin/Admin.php:2244
 #: src/Admin/Admin.php:2255
-#: src/Admin/Admin.php:3773
+#: src/Admin/Admin.php:3788
 #: src/Admin/Pages/VendorsPage.php:1871
 #: src/Admin/Settings.php:2418
 #: src/Admin/Tables/OrdersListTable.php:58
@@ -1310,7 +1310,7 @@ msgstr ""
 #: src/Admin/Admin.php:2247
 #: src/Admin/Admin.php:2262
 #: src/Admin/Admin.php:2886
-#: src/Admin/Admin.php:3716
+#: src/Admin/Admin.php:3731
 #: src/Admin/Metaboxes/BuyerRequestMetabox.php:91
 #: src/Admin/Metaboxes/BuyerRequestMetabox.php:179
 #: src/Admin/Pages/ReviewModerationPage.php:362
@@ -1326,9 +1326,9 @@ msgstr ""
 #: src/Admin/Pages/VendorsPage.php:1875
 #: src/Admin/Pages/VendorsPage.php:2068
 #: src/Admin/Pages/VendorsPage.php:2221
-#: src/Admin/Pages/WithdrawalsPage.php:546
-#: src/Admin/Pages/WithdrawalsPage.php:565
-#: src/Admin/Pages/WithdrawalsPage.php:901
+#: src/Admin/Pages/WithdrawalsPage.php:550
+#: src/Admin/Pages/WithdrawalsPage.php:569
+#: src/Admin/Pages/WithdrawalsPage.php:905
 #: src/Admin/RequestListScreen.php:60
 #: src/Admin/Settings.php:2421
 #: src/Admin/Settings.php:3318
@@ -1373,9 +1373,9 @@ msgstr ""
 #: src/Admin/Metaboxes/BuyerRequestMetabox.php:180
 #: src/Admin/Pages/VendorsPage.php:1876
 #: src/Admin/Pages/VendorsPage.php:2217
-#: src/Admin/Pages/WithdrawalsPage.php:547
-#: src/Admin/Pages/WithdrawalsPage.php:566
-#: src/Admin/Pages/WithdrawalsPage.php:906
+#: src/Admin/Pages/WithdrawalsPage.php:551
+#: src/Admin/Pages/WithdrawalsPage.php:570
+#: src/Admin/Pages/WithdrawalsPage.php:910
 #: src/Admin/Tables/OrdersListTable.php:64
 #: src/Frontend/Shortcodes.php:830
 #: src/Frontend/UnifiedDashboard.php:213
@@ -1401,12 +1401,12 @@ msgstr ""
 #: src/Admin/Pages/ManualOrderPage.php:56
 #: src/Admin/Pages/ManualOrderPage.php:73
 #: src/Admin/Pages/ManualOrderPage.php:147
-#: src/Admin/Pages/ManualOrderPage.php:409
+#: src/Admin/Pages/ManualOrderPage.php:410
 msgid "Create order"
 msgstr ""
 
 #: src/Admin/Admin.php:2322
-#: src/Admin/Pages/WithdrawalsPage.php:496
+#: src/Admin/Pages/WithdrawalsPage.php:500
 msgid "Export CSV"
 msgstr ""
 
@@ -1741,10 +1741,10 @@ msgstr ""
 #. translators: %s: seller name
 #: src/Admin/Admin.php:3119
 #: src/Admin/Admin.php:3130
-#: src/Admin/Admin.php:3852
+#: src/Admin/Admin.php:3867
 #: src/Admin/Metaboxes/BuyerRequestMetabox.php:193
 #: src/Admin/Pages/ServiceModerationPage.php:571
-#: src/Admin/Pages/WithdrawalsPage.php:858
+#: src/Admin/Pages/WithdrawalsPage.php:862
 #: src/API/EarningsController.php:755
 #: src/Models/Message.php:176
 #: src/Services/ModerationService.php:616
@@ -1794,7 +1794,7 @@ msgid "credits the vendor's earnings to their wallet."
 msgstr ""
 
 #: src/Admin/Admin.php:3166
-#: src/Admin/Pages/WithdrawalsPage.php:445
+#: src/Admin/Pages/WithdrawalsPage.php:449
 #: src/functions/order-status.php:75
 #: src/functions/order-status.php:157
 #: src/Services/BuyerRequestService.php:1642
@@ -1929,12 +1929,22 @@ msgstr ""
 msgid "Payment actions"
 msgstr ""
 
-#: src/Admin/Admin.php:3442
+#: src/Admin/Admin.php:3384
+#: src/Admin/Pages/ManualOrderPage.php:393
+#: src/Admin/Pages/ManualOrderPage.php:399
+msgid "Admin notes"
+msgstr ""
+
+#: src/Admin/Admin.php:3389
+msgid "Only administrators see this."
+msgstr ""
+
+#: src/Admin/Admin.php:3457
 msgid "Search disputes"
 msgstr ""
 
-#: src/Admin/Admin.php:3474
-#: src/Admin/Admin.php:3508
+#: src/Admin/Admin.php:3489
+#: src/Admin/Admin.php:3523
 #: src/Admin/Metaboxes/ServiceMetabox.php:1209
 #: src/Admin/Metaboxes/ServiceMetabox.php:1400
 #: src/Admin/Pages/AuditLogPage.php:110
@@ -1947,12 +1957,12 @@ msgstr ""
 msgid "Overview"
 msgstr ""
 
-#: src/Admin/Admin.php:3475
+#: src/Admin/Admin.php:3490
 msgid "Orders represent every service purchase on your marketplace. Each order carries an 11-step lifecycle: pending payment, pending requirements, in progress, delivered, revision requested, completed, cancelled, disputed, and more. Use the filters above the table to focus on a single status, and click any order to open its detail view with messages, requirements, and delivery history."
 msgstr ""
 
-#: src/Admin/Admin.php:3482
-#: src/Admin/Admin.php:3516
+#: src/Admin/Admin.php:3497
+#: src/Admin/Admin.php:3531
 #: src/Admin/Pages/ReviewModerationPage.php:115
 #: src/Admin/Pages/ServiceModerationPage.php:178
 #: src/Admin/Pages/VendorsPage.php:163
@@ -1960,12 +1970,12 @@ msgstr ""
 msgid "Available actions"
 msgstr ""
 
-#: src/Admin/Admin.php:3483
+#: src/Admin/Admin.php:3498
 msgid "Bulk-select orders to mark them completed or cancelled. Click an order to manually update its status, issue a refund note, or open a dispute on the buyer or vendor behalf. Administrators can also create an order manually from Sell Services > Create Order when a buyer pays offline."
 msgstr ""
 
-#: src/Admin/Admin.php:3488
-#: src/Admin/Admin.php:3522
+#: src/Admin/Admin.php:3503
+#: src/Admin/Admin.php:3537
 #: src/Admin/Pages/AuditLogPage.php:124
 #: src/Admin/Pages/NotificationsPage.php:105
 #: src/Admin/Pages/ReviewModerationPage.php:121
@@ -1975,8 +1985,8 @@ msgstr ""
 msgid "For more information:"
 msgstr ""
 
-#: src/Admin/Admin.php:3489
-#: src/Admin/Admin.php:3523
+#: src/Admin/Admin.php:3504
+#: src/Admin/Admin.php:3538
 #: src/Admin/Pages/AuditLogPage.php:125
 #: src/Admin/Pages/NotificationsPage.php:106
 #: src/Admin/Pages/ReviewModerationPage.php:122
@@ -1986,32 +1996,32 @@ msgstr ""
 msgid "Plugin docs"
 msgstr ""
 
-#: src/Admin/Admin.php:3490
+#: src/Admin/Admin.php:3505
 msgid "Order workflow guide"
 msgstr ""
 
-#: src/Admin/Admin.php:3509
+#: src/Admin/Admin.php:3524
 msgid "A dispute opens when a buyer and vendor cannot agree on an order outcome. This screen surfaces every dispute case, its status, the order it relates to, and the most recent activity. Disputes are escalated from order detail pages when either party opens one."
 msgstr ""
 
-#: src/Admin/Admin.php:3517
+#: src/Admin/Admin.php:3532
 msgid "Click a dispute to review the full conversation, both parties evidence, and post an admin mediation note. From the detail screen you can resolve in favour of the buyer (refund) or the vendor (release), escalate, or close without action. Bulk actions can mark multiple disputes as pending review, escalated, or closed."
 msgstr ""
 
-#: src/Admin/Admin.php:3524
+#: src/Admin/Admin.php:3539
 msgid "Dispute mediation guide"
 msgstr ""
 
-#: src/Admin/Admin.php:3559
-#: src/Admin/Admin.php:3902
+#: src/Admin/Admin.php:3574
+#: src/Admin/Admin.php:3917
 msgid "Resolution:"
 msgstr ""
 
-#: src/Admin/Admin.php:3561
+#: src/Admin/Admin.php:3576
 msgid "— Select resolution —"
 msgstr ""
 
-#: src/Admin/Admin.php:3584
+#: src/Admin/Admin.php:3599
 #: src/Services/NotificationService.php:936
 #: src/Services/NotificationService.php:961
 #: src/Services/NotificationService.php:1313
@@ -2020,43 +2030,43 @@ msgid "Refund amount:"
 msgstr ""
 
 #. translators: %s: formatted amount the order can still refund.
-#: src/Admin/Admin.php:3601
+#: src/Admin/Admin.php:3616
 #, php-format
 msgid "How much of the %s still refundable goes back to the buyer. The rest stays paid and the vendor keeps their earnings on it."
 msgstr ""
 
-#: src/Admin/Admin.php:3605
+#: src/Admin/Admin.php:3620
 msgid "How much goes back to the buyer. The rest stays paid and the vendor keeps their earnings on it."
 msgstr ""
 
 #. translators: 1: amount refunded to the buyer
-#: src/Admin/Admin.php:3614
+#: src/Admin/Admin.php:3629
 #, php-format
 msgid "The buyer gets %1$s back, everything left on the order; the vendor earns nothing more on it."
 msgstr ""
 
 #. translators: 1: amount refunded to the buyer, 2: amount that stays paid
-#: src/Admin/Admin.php:3615
+#: src/Admin/Admin.php:3630
 #, php-format
 msgid "The buyer gets %1$s back; %2$s stays paid and the vendor keeps their earnings on it."
 msgstr ""
 
 #. translators: 2: amount that stays paid
-#: src/Admin/Admin.php:3616
+#: src/Admin/Admin.php:3631
 #, php-format
 msgid "The buyer gets nothing back; the order completes with %2$s paid and the vendor keeps their earnings on it."
 msgstr ""
 
-#: src/Admin/Admin.php:3638
+#: src/Admin/Admin.php:3653
 msgid "Dispute updated successfully."
 msgstr ""
 
-#: src/Admin/Admin.php:3640
+#: src/Admin/Admin.php:3655
 #: src/Services/DisputeService.php:851
 msgid "Failed to update dispute."
 msgstr ""
 
-#: src/Admin/Admin.php:3659
+#: src/Admin/Admin.php:3674
 #: src/API/DisputesController.php:373
 #: src/Frontend/AjaxHandlers.php:1229
 #: src/Services/DisputeService.php:799
@@ -2069,22 +2079,22 @@ msgid "Dispute not found."
 msgstr ""
 
 #. translators: %d: dispute ID
-#: src/Admin/Admin.php:3686
+#: src/Admin/Admin.php:3701
 #: src/Admin/Pages/AuditLogPage.php:431
 #, php-format
 msgid "Dispute #%d"
 msgstr ""
 
-#: src/Admin/Admin.php:3692
+#: src/Admin/Admin.php:3707
 #: templates/dashboard/sections/disputes.php:57
 msgid "Back to disputes"
 msgstr ""
 
-#: src/Admin/Admin.php:3712
+#: src/Admin/Admin.php:3727
 msgid "Dispute details"
 msgstr ""
 
-#: src/Admin/Admin.php:3722
+#: src/Admin/Admin.php:3737
 #: src/Admin/Pages/ReportsPage.php:325
 #: src/Admin/Pages/ReportsPage.php:346
 #: src/Admin/Tables/DisputesListTable.php:64
@@ -2099,11 +2109,11 @@ msgstr ""
 msgid "Reason"
 msgstr ""
 
-#: src/Admin/Admin.php:3726
+#: src/Admin/Admin.php:3741
 msgid "At stake"
 msgstr ""
 
-#: src/Admin/Admin.php:3730
+#: src/Admin/Admin.php:3745
 #: src/Privacy/PersonalData.php:386
 #: templates/dashboard/sections/disputes.php:377
 #: templates/dashboard/sections/disputes.php:417
@@ -2113,32 +2123,32 @@ msgstr ""
 #. translators: %s: member name
 #. translators: %s: vendor or user display name
 #. translators: %s: seller name
-#: src/Admin/Admin.php:3736
+#: src/Admin/Admin.php:3751
 #: templates/cart/cart.php:169
 #: templates/dashboard/partials/order-row.php:130
 #, php-format
 msgid "by %s"
 msgstr ""
 
-#: src/Admin/Admin.php:3769
+#: src/Admin/Admin.php:3784
 msgid "The order"
 msgstr ""
 
-#: src/Admin/Admin.php:3779
+#: src/Admin/Admin.php:3794
 #: src/Admin/Pages/ManualOrderPage.php:329
 #: src/API/OrdersController.php:2818
 msgid "Order status"
 msgstr ""
 
-#: src/Admin/Admin.php:3811
+#: src/Admin/Admin.php:3826
 msgid "Open the order: timeline, activity and messages"
 msgstr ""
 
-#: src/Admin/Admin.php:3819
+#: src/Admin/Admin.php:3834
 msgid "Parties involved"
 msgstr ""
 
-#: src/Admin/Admin.php:3825
+#: src/Admin/Admin.php:3840
 #: src/Admin/Pages/ManualOrderPage.php:213
 #: src/Admin/Pages/VendorsPage.php:1872
 #: src/Admin/RequestListScreen.php:68
@@ -2157,15 +2167,15 @@ msgstr ""
 msgid "Buyer"
 msgstr ""
 
-#: src/Admin/Admin.php:3826
+#: src/Admin/Admin.php:3841
 #: src/Admin/Metaboxes/BuyerRequestMetabox.php:176
 #: src/Admin/Pages/ServiceModerationPage.php:458
 #: src/Admin/Pages/ServiceModerationPage.php:479
 #: src/Admin/Pages/VendorsPage.php:781
 #: src/Admin/Pages/VendorsPage.php:803
-#: src/Admin/Pages/WithdrawalsPage.php:543
-#: src/Admin/Pages/WithdrawalsPage.php:562
-#: src/Admin/Pages/WithdrawalsPage.php:696
+#: src/Admin/Pages/WithdrawalsPage.php:547
+#: src/Admin/Pages/WithdrawalsPage.php:566
+#: src/Admin/Pages/WithdrawalsPage.php:700
 #: src/Admin/ServiceListScreen.php:242
 #: src/Admin/Tables/OrdersListTable.php:61
 #: src/Blocks/BlocksManager.php:140
@@ -2190,14 +2200,14 @@ msgid "Vendor"
 msgstr ""
 
 #. translators: 1: number of orders, 2: number of disputes
-#: src/Admin/Admin.php:3842
+#: src/Admin/Admin.php:3857
 #, php-format
 msgid "%1$s · %2$s"
 msgstr ""
 
 #. translators: %s: number of orders
 #. translators: %s: number of items
-#: src/Admin/Admin.php:3844
+#: src/Admin/Admin.php:3859
 #: src/Admin/Pages/VendorsPage.php:1908
 #: src/Admin/ServiceListScreen.php:284
 #, php-format
@@ -2207,91 +2217,91 @@ msgstr[0] ""
 msgstr[1] ""
 
 #. translators: %s: number of disputes
-#: src/Admin/Admin.php:3846
+#: src/Admin/Admin.php:3861
 #, php-format
 msgid "%s dispute"
 msgid_plural "%s disputes"
 msgstr[0] ""
 msgstr[1] ""
 
-#: src/Admin/Admin.php:3861
-#: src/Admin/Admin.php:3899
+#: src/Admin/Admin.php:3876
+#: src/Admin/Admin.php:3914
 #: src/Privacy/PersonalData.php:385
 msgid "Resolution"
 msgstr ""
 
-#: src/Admin/Admin.php:3869
+#: src/Admin/Admin.php:3884
 msgid "Update status:"
 msgstr ""
 
-#: src/Admin/Admin.php:3879
+#: src/Admin/Admin.php:3894
 #: src/Services/DisputeService.php:1398
 msgid "Resolved"
 msgstr ""
 
-#: src/Admin/Admin.php:3879
+#: src/Admin/Admin.php:3894
 msgid "you rule on the money: choose who gets what below."
 msgstr ""
 
-#: src/Admin/Admin.php:3880
+#: src/Admin/Admin.php:3895
 #: src/Admin/Pages/ReportsPage.php:113
 #: src/Services/BuyerRequestService.php:1640
 #: src/Services/DisputeService.php:1399
 msgid "Closed"
 msgstr ""
 
-#: src/Admin/Admin.php:3880
+#: src/Admin/Admin.php:3895
 msgid "ends the dispute with no ruling; the order goes back to where it was and no money moves."
 msgstr ""
 
-#: src/Admin/Admin.php:3888
-#: src/Admin/Admin.php:3907
+#: src/Admin/Admin.php:3903
+#: src/Admin/Admin.php:3922
 msgid "Decision note:"
 msgstr ""
 
-#: src/Admin/Admin.php:3890
+#: src/Admin/Admin.php:3905
 msgid "Saved with the decision and shown to both parties. To ask a question first, use the thread."
 msgstr ""
 
-#: src/Admin/Admin.php:3893
+#: src/Admin/Admin.php:3908
 msgid "Update dispute"
 msgstr ""
 
-#: src/Admin/Admin.php:3903
+#: src/Admin/Admin.php:3918
 #: src/Blocks/SellerCard.php:279
 msgid "N/A"
 msgstr ""
 
-#: src/Admin/Admin.php:3913
+#: src/Admin/Admin.php:3928
 msgid "Resolved at:"
 msgstr ""
 
-#: src/Admin/Admin.php:3917
+#: src/Admin/Admin.php:3932
 msgid "A resolved or closed dispute is final: the order has already moved, and money moves once."
 msgstr ""
 
-#: src/Admin/Admin.php:3964
+#: src/Admin/Admin.php:3979
 msgid "Demo content is already imported. Delete it first if you want to import it again."
 msgstr ""
 
-#: src/Admin/Admin.php:3971
+#: src/Admin/Admin.php:3986
 msgid "Demo content module not found."
 msgstr ""
 
 #. translators: 1: services count, 2: categories count, 3: vendors count
-#: src/Admin/Admin.php:4051
+#: src/Admin/Admin.php:4066
 #, php-format
 msgid "Imported %1$d services, %2$d categories, and %3$d vendor profiles."
 msgstr ""
 
 #. translators: 1: services count, 2: members count
-#: src/Admin/Admin.php:4175
+#: src/Admin/Admin.php:4190
 #, php-format
 msgid "Deleted %1$d demo services and %2$d demo members."
 msgstr ""
 
 #. translators: %d: number of demo services kept
-#: src/Admin/Admin.php:4183
+#: src/Admin/Admin.php:4198
 #, php-format
 msgid "%d demo service was kept, with its vendor, because a buyer has ordered it."
 msgid_plural "%d demo services were kept, with their vendors, because buyers have ordered them."
@@ -2320,8 +2330,8 @@ msgstr ""
 #. translators: %s: tax label, e.g. VAT.
 #: src/Admin/BillingDetailsSection.php:101
 #: src/Admin/Pages/ManualOrderPage.php:263
-#: src/Admin/Pages/ManualOrderPage.php:923
-#: src/Admin/Pages/ManualOrderPage.php:924
+#: src/Admin/Pages/ManualOrderPage.php:928
+#: src/Admin/Pages/ManualOrderPage.php:929
 #: src/Admin/Pages/TaxReportPage.php:197
 #: src/Admin/Settings.php:1035
 #: src/Admin/Settings.php:4633
@@ -3077,8 +3087,8 @@ msgstr ""
 #: src/Admin/OrderScreen.php:143
 #: src/Admin/OrderScreen.php:388
 #: src/Admin/Pages/WithdrawalsPage.php:197
-#: src/Admin/Pages/WithdrawalsPage.php:203
-#: src/Admin/Pages/WithdrawalsPage.php:528
+#: src/Admin/Pages/WithdrawalsPage.php:207
+#: src/Admin/Pages/WithdrawalsPage.php:532
 msgid "Mark as paid"
 msgstr ""
 
@@ -3187,8 +3197,8 @@ msgstr ""
 #: src/Admin/Pages/VendorsPage.php:1077
 #: src/Admin/Pages/VendorsPage.php:1206
 #: src/Admin/Pages/WithdrawalsPage.php:198
-#: src/Admin/Pages/WithdrawalsPage.php:529
-#: src/Admin/Pages/WithdrawalsPage.php:952
+#: src/Admin/Pages/WithdrawalsPage.php:533
+#: src/Admin/Pages/WithdrawalsPage.php:956
 msgid "Reject"
 msgstr ""
 
@@ -3296,8 +3306,8 @@ msgid "Forced only"
 msgstr ""
 
 #: src/Admin/Pages/AuditLogPage.php:266
-#: src/Admin/Pages/WithdrawalsPage.php:477
-#: src/Admin/Pages/WithdrawalsPage.php:677
+#: src/Admin/Pages/WithdrawalsPage.php:481
+#: src/Admin/Pages/WithdrawalsPage.php:681
 #: src/Admin/Tables/DisputesListTable.php:337
 #: src/Admin/Tables/OrdersListTable.php:652
 #: templates/partials/notifications-list.php:154
@@ -3370,9 +3380,9 @@ msgstr ""
 #: src/Admin/Pages/AuditLogPage.php:378
 #: src/Admin/Pages/WithdrawalsPage.php:74
 #: src/Admin/Pages/WithdrawalsPage.php:75
-#: src/Admin/Pages/WithdrawalsPage.php:394
-#: src/Admin/Pages/WithdrawalsPage.php:595
-#: src/Admin/Pages/WithdrawalsPage.php:651
+#: src/Admin/Pages/WithdrawalsPage.php:398
+#: src/Admin/Pages/WithdrawalsPage.php:599
+#: src/Admin/Pages/WithdrawalsPage.php:655
 #: src/Admin/Settings.php:2231
 msgid "Withdrawals"
 msgstr ""
@@ -3500,7 +3510,7 @@ msgid "Note: This service has no requirements defined. Order was set to \"In Pro
 msgstr ""
 
 #: src/Admin/Pages/ManualOrderPage.php:126
-#: src/Admin/Pages/ManualOrderPage.php:699
+#: src/Admin/Pages/ManualOrderPage.php:700
 #: src/Checkout/CheckoutIntentService.php:1256
 #: src/Integrations/Gateways/AbstractPaymentGateway.php:435
 #: src/Integrations/Gateways/TestGateway.php:283
@@ -3631,8 +3641,8 @@ msgstr ""
 #: src/Admin/Pages/ServiceModerationPage.php:401
 #: src/Admin/Pages/ServiceModerationPage.php:938
 #: src/Admin/Pages/VendorsPage.php:697
-#: src/Admin/Pages/WithdrawalsPage.php:415
-#: src/Admin/Pages/WithdrawalsPage.php:441
+#: src/Admin/Pages/WithdrawalsPage.php:419
+#: src/Admin/Pages/WithdrawalsPage.php:445
 #: src/functions/order-status.php:64
 #: src/Models/ExtensionRequest.php:282
 #: src/Models/Review.php:214
@@ -3698,23 +3708,19 @@ msgstr ""
 msgid "Revisions included"
 msgstr ""
 
-#: src/Admin/Pages/ManualOrderPage.php:393
-msgid "Admin notes"
-msgstr ""
-
-#: src/Admin/Pages/ManualOrderPage.php:399
+#: src/Admin/Pages/ManualOrderPage.php:400
 msgid "Internal notes about this order..."
 msgstr ""
 
-#: src/Admin/Pages/ManualOrderPage.php:400
-msgid "Stored as a system message in the order conversation."
+#: src/Admin/Pages/ManualOrderPage.php:401
+msgid "Only administrators see this, on the order screen. The buyer and the vendor do not."
 msgstr ""
 
-#: src/Admin/Pages/ManualOrderPage.php:420
+#: src/Admin/Pages/ManualOrderPage.php:421
 msgid "Order created successfully!"
 msgstr ""
 
-#: src/Admin/Pages/ManualOrderPage.php:424
+#: src/Admin/Pages/ManualOrderPage.php:425
 #: src/API/EarningsController.php:483
 #: src/Services/EmailService.php:535
 #: src/Services/EmailService.php:1793
@@ -3728,7 +3734,7 @@ msgstr ""
 msgid "View order"
 msgstr ""
 
-#: src/Admin/Pages/ManualOrderPage.php:427
+#: src/Admin/Pages/ManualOrderPage.php:428
 #: templates/dashboard/partials/order-row.php:82
 #: templates/emails/new-order.php:143
 #: templates/order/order-requirements.php:75
@@ -3738,20 +3744,20 @@ msgstr ""
 msgid "Submit requirements"
 msgstr ""
 
-#: src/Admin/Pages/ManualOrderPage.php:430
+#: src/Admin/Pages/ManualOrderPage.php:431
 msgid "Create another order"
 msgstr ""
 
-#: src/Admin/Pages/ManualOrderPage.php:502
+#: src/Admin/Pages/ManualOrderPage.php:503
 msgid "Only an Awaiting payment order can be saved unpaid. Set Payment Status to Paid, or set the order status to Awaiting payment."
 msgstr ""
 
-#: src/Admin/Pages/ManualOrderPage.php:524
+#: src/Admin/Pages/ManualOrderPage.php:525
 msgid "Service and buyer are required."
 msgstr ""
 
-#: src/Admin/Pages/ManualOrderPage.php:529
-#: src/Admin/Pages/ManualOrderPage.php:893
+#: src/Admin/Pages/ManualOrderPage.php:530
+#: src/Admin/Pages/ManualOrderPage.php:898
 #: src/Admin/Pages/ServiceModerationPage.php:668
 #: src/Admin/Pages/ServiceModerationPage.php:696
 #: src/Checkout/CheckoutIntentService.php:497
@@ -3760,36 +3766,30 @@ msgstr ""
 msgid "Invalid service."
 msgstr ""
 
-#: src/Admin/Pages/ManualOrderPage.php:535
+#: src/Admin/Pages/ManualOrderPage.php:536
 msgid "The vendor override must be an active vendor."
 msgstr ""
 
-#: src/Admin/Pages/ManualOrderPage.php:542
+#: src/Admin/Pages/ManualOrderPage.php:543
 msgid "This service's author is not an active vendor. Choose an active vendor as the vendor."
 msgstr ""
 
-#: src/Admin/Pages/ManualOrderPage.php:546
+#: src/Admin/Pages/ManualOrderPage.php:547
 msgid "Buyer cannot be the same as the vendor."
 msgstr ""
 
-#. translators: %s: admin notes
-#: src/Admin/Pages/ManualOrderPage.php:714
-#, php-format
-msgid "[Admin Note] %s"
-msgstr ""
-
 #. translators: %s: total price of the chosen add-ons
-#: src/Admin/Pages/ManualOrderPage.php:821
+#: src/Admin/Pages/ManualOrderPage.php:826
 #, php-format
 msgid "The total cannot be less than the add-ons, which come to %s. Raise the total or remove an add-on."
 msgstr ""
 
-#: src/Admin/Pages/ManualOrderPage.php:833
+#: src/Admin/Pages/ManualOrderPage.php:838
 msgid "Enter a price for this order: the package and service have none."
 msgstr ""
 
 #. translators: %s: tax label, e.g. VAT.
-#: src/Admin/Pages/ManualOrderPage.php:923
+#: src/Admin/Pages/ManualOrderPage.php:928
 #: src/functions/money.php:629
 #: templates/cart/cart.php:276
 #, php-format
@@ -3919,9 +3919,9 @@ msgstr ""
 #: src/Admin/Pages/ServiceModerationPage.php:484
 #: src/Admin/Pages/VendorsPage.php:1723
 #: src/Admin/Pages/VendorsPage.php:2426
-#: src/Admin/Pages/WithdrawalsPage.php:548
-#: src/Admin/Pages/WithdrawalsPage.php:567
-#: src/Admin/Pages/WithdrawalsPage.php:702
+#: src/Admin/Pages/WithdrawalsPage.php:552
+#: src/Admin/Pages/WithdrawalsPage.php:571
+#: src/Admin/Pages/WithdrawalsPage.php:706
 #: src/Frontend/Shortcodes.php:831
 #: templates/dashboard/sections/disputes.php:378
 #: templates/dashboard/sections/earnings.php:573
@@ -4015,7 +4015,7 @@ msgstr ""
 #: src/Admin/Pages/ServiceModerationPage.php:408
 #: src/Admin/Pages/ServiceModerationPage.php:939
 #: src/Admin/Pages/ServiceModerationPage.php:1127
-#: src/Admin/Pages/WithdrawalsPage.php:442
+#: src/Admin/Pages/WithdrawalsPage.php:446
 #: src/Admin/ServiceListScreen.php:335
 #: src/Models/ExtensionRequest.php:283
 #: src/Models/Review.php:215
@@ -4034,8 +4034,8 @@ msgstr ""
 #: src/Admin/Pages/ServiceModerationPage.php:415
 #: src/Admin/Pages/ServiceModerationPage.php:940
 #: src/Admin/Pages/ServiceModerationPage.php:1128
-#: src/Admin/Pages/WithdrawalsPage.php:430
-#: src/Admin/Pages/WithdrawalsPage.php:444
+#: src/Admin/Pages/WithdrawalsPage.php:434
+#: src/Admin/Pages/WithdrawalsPage.php:448
 #: src/Admin/ServiceListScreen.php:336
 #: src/functions/order-status.php:66
 #: src/functions/templates.php:67
@@ -4132,8 +4132,8 @@ msgstr ""
 #: src/Admin/Pages/VendorsPage.php:233
 #: src/Admin/Pages/VendorsPage.php:1072
 #: src/Admin/Pages/WithdrawalsPage.php:196
-#: src/Admin/Pages/WithdrawalsPage.php:527
-#: src/Admin/Pages/WithdrawalsPage.php:944
+#: src/Admin/Pages/WithdrawalsPage.php:531
+#: src/Admin/Pages/WithdrawalsPage.php:948
 msgid "Approve"
 msgstr ""
 
@@ -4243,13 +4243,13 @@ msgstr ""
 
 #: src/Admin/Pages/ServiceModerationPage.php:424
 #: src/Admin/Pages/VendorsPage.php:755
-#: src/Admin/Pages/WithdrawalsPage.php:526
+#: src/Admin/Pages/WithdrawalsPage.php:530
 msgid "Bulk actions"
 msgstr ""
 
 #: src/Admin/Pages/ServiceModerationPage.php:429
 #: src/Admin/Pages/VendorsPage.php:760
-#: src/Admin/Pages/WithdrawalsPage.php:531
+#: src/Admin/Pages/WithdrawalsPage.php:535
 #: templates/dashboard/sections/sales.php:198
 msgid "Apply"
 msgstr ""
@@ -4268,7 +4268,7 @@ msgstr ""
 
 #: src/Admin/Pages/ServiceModerationPage.php:445
 #: src/Admin/Pages/VendorsPage.php:745
-#: src/Admin/Pages/WithdrawalsPage.php:516
+#: src/Admin/Pages/WithdrawalsPage.php:520
 #: src/Admin/ProTeaser.php:209
 #: src/Admin/Tables/DisputesListTable.php:576
 #: src/Admin/Tables/OrdersListTable.php:882
@@ -5184,8 +5184,8 @@ msgid "Migrated"
 msgstr ""
 
 #: src/Admin/Pages/VendorsPage.php:725
-#: src/Admin/Pages/WithdrawalsPage.php:475
-#: src/Admin/Pages/WithdrawalsPage.php:675
+#: src/Admin/Pages/WithdrawalsPage.php:479
+#: src/Admin/Pages/WithdrawalsPage.php:679
 #: src/Admin/Tables/OrdersListTable.php:634
 #: src/Frontend/Shortcodes.php:425
 msgid "Search vendors"
@@ -5209,7 +5209,7 @@ msgid "Open vendor registration"
 msgstr ""
 
 #: src/Admin/Pages/VendorsPage.php:753
-#: src/Admin/Pages/WithdrawalsPage.php:524
+#: src/Admin/Pages/WithdrawalsPage.php:528
 msgid "Select bulk action"
 msgstr ""
 
@@ -5403,7 +5403,7 @@ msgid "Vendor status updated successfully."
 msgstr ""
 
 #: src/Admin/Pages/VendorsPage.php:1370
-#: src/Admin/Pages/WithdrawalsPage.php:1037
+#: src/Admin/Pages/WithdrawalsPage.php:1041
 msgid "Invalid bulk action."
 msgstr ""
 
@@ -5421,7 +5421,7 @@ msgstr[1] ""
 
 #. translators: %s: comma-separated list of failed IDs and reasons
 #: src/Admin/Pages/VendorsPage.php:1404
-#: src/Admin/Pages/WithdrawalsPage.php:1073
+#: src/Admin/Pages/WithdrawalsPage.php:1077
 #, php-format
 msgid "Failed: %s"
 msgstr ""
@@ -5530,8 +5530,8 @@ msgid "Verified at"
 msgstr ""
 
 #: src/Admin/Pages/VendorsPage.php:1639
-#: src/Admin/Pages/WithdrawalsPage.php:698
-#: src/Admin/Pages/WithdrawalsPage.php:727
+#: src/Admin/Pages/WithdrawalsPage.php:702
+#: src/Admin/Pages/WithdrawalsPage.php:731
 #: src/Admin/Settings.php:4258
 msgid "Available"
 msgstr ""
@@ -5673,17 +5673,17 @@ msgid "No withdrawal requests yet."
 msgstr ""
 
 #: src/Admin/Pages/VendorsPage.php:2065
-#: src/Admin/Pages/WithdrawalsPage.php:542
-#: src/Admin/Pages/WithdrawalsPage.php:561
+#: src/Admin/Pages/WithdrawalsPage.php:546
+#: src/Admin/Pages/WithdrawalsPage.php:565
 msgid "ID"
 msgstr ""
 
 #: src/Admin/Pages/VendorsPage.php:2066
 #: src/Admin/Pages/VendorsPage.php:2220
-#: src/Admin/Pages/WithdrawalsPage.php:544
-#: src/Admin/Pages/WithdrawalsPage.php:563
-#: src/Admin/Pages/WithdrawalsPage.php:803
-#: src/Admin/Pages/WithdrawalsPage.php:867
+#: src/Admin/Pages/WithdrawalsPage.php:548
+#: src/Admin/Pages/WithdrawalsPage.php:567
+#: src/Admin/Pages/WithdrawalsPage.php:807
+#: src/Admin/Pages/WithdrawalsPage.php:871
 #: src/Admin/Tables/DisputesListTable.php:62
 #: src/Frontend/Shortcodes.php:828
 #: src/Frontend/UnifiedDashboard.php:216
@@ -5714,8 +5714,8 @@ msgid "Method"
 msgstr ""
 
 #: src/Admin/Pages/VendorsPage.php:2069
-#: src/Admin/Pages/WithdrawalsPage.php:700
-#: src/Admin/Pages/WithdrawalsPage.php:729
+#: src/Admin/Pages/WithdrawalsPage.php:704
+#: src/Admin/Pages/WithdrawalsPage.php:733
 #: src/Privacy/PersonalData.php:435
 msgid "Requested"
 msgstr ""
@@ -6030,163 +6030,171 @@ msgstr ""
 msgid "Yes, mark as paid"
 msgstr ""
 
-#: src/Admin/Pages/WithdrawalsPage.php:200
-msgid "Admin note (optional)"
+#: src/Admin/Pages/WithdrawalsPage.php:201
+msgid "Message to the vendor (optional)"
 msgstr ""
 
 #: src/Admin/Pages/WithdrawalsPage.php:202
+msgid "Message to the vendor, such as a payment reference (optional)"
+msgstr ""
+
+#: src/Admin/Pages/WithdrawalsPage.php:203
+msgid "Reason (the vendor will see this)"
+msgstr ""
+
+#: src/Admin/Pages/WithdrawalsPage.php:206
 msgid "Approve withdrawal"
 msgstr ""
 
-#: src/Admin/Pages/WithdrawalsPage.php:204
+#: src/Admin/Pages/WithdrawalsPage.php:208
 msgid "Reject withdrawal"
 msgstr ""
 
-#: src/Admin/Pages/WithdrawalsPage.php:205
+#: src/Admin/Pages/WithdrawalsPage.php:209
 msgid "Process withdrawal"
 msgstr ""
 
 #. translators: %amount% / %vendor% placeholders are replaced in JS.
-#: src/Admin/Pages/WithdrawalsPage.php:209
-msgid "Approve this withdrawal request for %amount% from %vendor%?"
+#: src/Admin/Pages/WithdrawalsPage.php:213
+msgid "Approve this withdrawal request for %amount% from %vendor%? This does not send any money. Pay the vendor, then press Mark paid."
 msgstr ""
 
 #. translators: %vendor% placeholder is replaced in JS.
-#: src/Admin/Pages/WithdrawalsPage.php:211
+#: src/Admin/Pages/WithdrawalsPage.php:215
 msgid "Mark this withdrawal as paid. Confirm only after the %amount% payment has actually been sent to %vendor% — this debits their wallet balance."
 msgstr ""
 
 #. translators: %vendor% placeholder is replaced in JS.
-#: src/Admin/Pages/WithdrawalsPage.php:213
+#: src/Admin/Pages/WithdrawalsPage.php:217
 msgid "Reject this withdrawal request from %vendor%? The funds will be returned to their available balance."
 msgstr ""
 
-#: src/Admin/Pages/WithdrawalsPage.php:420
+#: src/Admin/Pages/WithdrawalsPage.php:424
 msgid "Approved, not yet paid"
 msgstr ""
 
-#: src/Admin/Pages/WithdrawalsPage.php:466
+#: src/Admin/Pages/WithdrawalsPage.php:470
 msgid "Filter by payout method"
 msgstr ""
 
-#: src/Admin/Pages/WithdrawalsPage.php:468
+#: src/Admin/Pages/WithdrawalsPage.php:472
 msgid "All methods"
 msgstr ""
 
-#: src/Admin/Pages/WithdrawalsPage.php:476
-#: src/Admin/Pages/WithdrawalsPage.php:676
+#: src/Admin/Pages/WithdrawalsPage.php:480
+#: src/Admin/Pages/WithdrawalsPage.php:680
 msgid "Vendor name or email"
 msgstr ""
 
-#: src/Admin/Pages/WithdrawalsPage.php:506
+#: src/Admin/Pages/WithdrawalsPage.php:510
 msgid "No withdrawals match this filter"
 msgstr ""
 
-#: src/Admin/Pages/WithdrawalsPage.php:507
+#: src/Admin/Pages/WithdrawalsPage.php:511
 msgid "Try a different status or payout method, or clear the filter to see every withdrawal."
 msgstr ""
 
-#: src/Admin/Pages/WithdrawalsPage.php:509
-#: src/Admin/Pages/WithdrawalsPage.php:686
+#: src/Admin/Pages/WithdrawalsPage.php:513
+#: src/Admin/Pages/WithdrawalsPage.php:690
 #: templates/partials/notifications-list.php:156
 msgid "Clear filter"
 msgstr ""
 
-#: src/Admin/Pages/WithdrawalsPage.php:512
+#: src/Admin/Pages/WithdrawalsPage.php:516
 msgid "No withdrawals yet"
 msgstr ""
 
-#: src/Admin/Pages/WithdrawalsPage.php:513
+#: src/Admin/Pages/WithdrawalsPage.php:517
 msgid "When vendors request a payout, their withdrawal requests appear here for approval."
 msgstr ""
 
-#: src/Admin/Pages/WithdrawalsPage.php:515
+#: src/Admin/Pages/WithdrawalsPage.php:519
 msgid "Payout settings"
 msgstr ""
 
-#: src/Admin/Pages/WithdrawalsPage.php:540
-#: src/Admin/Pages/WithdrawalsPage.php:559
+#: src/Admin/Pages/WithdrawalsPage.php:544
+#: src/Admin/Pages/WithdrawalsPage.php:563
 msgid "Select all withdrawals"
 msgstr ""
 
-#: src/Admin/Pages/WithdrawalsPage.php:545
-#: src/Admin/Pages/WithdrawalsPage.php:564
-#: src/Admin/Pages/WithdrawalsPage.php:697
-#: src/Admin/Pages/WithdrawalsPage.php:744
-#: src/Admin/Pages/WithdrawalsPage.php:870
+#: src/Admin/Pages/WithdrawalsPage.php:549
+#: src/Admin/Pages/WithdrawalsPage.php:568
+#: src/Admin/Pages/WithdrawalsPage.php:701
+#: src/Admin/Pages/WithdrawalsPage.php:748
+#: src/Admin/Pages/WithdrawalsPage.php:874
 msgid "Payout to"
 msgstr ""
 
-#: src/Admin/Pages/WithdrawalsPage.php:591
+#: src/Admin/Pages/WithdrawalsPage.php:595
 msgid "Withdrawal requests"
 msgstr ""
 
-#: src/Admin/Pages/WithdrawalsPage.php:592
+#: src/Admin/Pages/WithdrawalsPage.php:596
 msgid "Balances"
 msgstr ""
 
-#: src/Admin/Pages/WithdrawalsPage.php:635
+#: src/Admin/Pages/WithdrawalsPage.php:639
 #: templates/order/order-view.php:1335
 msgid "Ready to pay"
 msgstr ""
 
-#: src/Admin/Pages/WithdrawalsPage.php:636
-#: src/Admin/Pages/WithdrawalsPage.php:699
-#: src/Admin/Pages/WithdrawalsPage.php:728
+#: src/Admin/Pages/WithdrawalsPage.php:640
+#: src/Admin/Pages/WithdrawalsPage.php:703
+#: src/Admin/Pages/WithdrawalsPage.php:732
 #: src/functions/order-status.php:70
 #: templates/order/timeline.php:163
 msgid "On hold"
 msgstr ""
 
-#: src/Admin/Pages/WithdrawalsPage.php:637
+#: src/Admin/Pages/WithdrawalsPage.php:641
 msgid "Owes the site"
 msgstr ""
 
 #. translators: 1: vendor name, 2: amount
-#: src/Admin/Pages/WithdrawalsPage.php:657
+#: src/Admin/Pages/WithdrawalsPage.php:661
 #, php-format
 msgid "%1$s is marked as paid: %2$s. The vendor has been notified."
 msgstr ""
 
 #. translators: 1: vendor name, 2: amount
-#: src/Admin/Pages/WithdrawalsPage.php:657
+#: src/Admin/Pages/WithdrawalsPage.php:661
 #: src/functions/vendors.php:745
 #: src/Services/EarningsService.php:1014
 msgid "Deleted user"
 msgstr ""
 
-#: src/Admin/Pages/WithdrawalsPage.php:662
+#: src/Admin/Pages/WithdrawalsPage.php:666
 msgid "What each vendor can be paid now. Pay them by PayPal, bank transfer or any other way, then mark it paid here. This site does not send the money."
 msgstr ""
 
-#: src/Admin/Pages/WithdrawalsPage.php:685
+#: src/Admin/Pages/WithdrawalsPage.php:689
 msgid "No vendors match this filter"
 msgstr ""
 
-#: src/Admin/Pages/WithdrawalsPage.php:688
+#: src/Admin/Pages/WithdrawalsPage.php:692
 msgid "No vendor has earned anything yet"
 msgstr ""
 
-#: src/Admin/Pages/WithdrawalsPage.php:689
+#: src/Admin/Pages/WithdrawalsPage.php:693
 msgid "When an order is completed, the vendor and their balance appear here."
 msgstr ""
 
-#: src/Admin/Pages/WithdrawalsPage.php:701
-#: src/Admin/Pages/WithdrawalsPage.php:730
+#: src/Admin/Pages/WithdrawalsPage.php:705
+#: src/Admin/Pages/WithdrawalsPage.php:734
 msgid "Paid to date"
 msgstr ""
 
-#: src/Admin/Pages/WithdrawalsPage.php:744
+#: src/Admin/Pages/WithdrawalsPage.php:748
 msgid "No details saved"
 msgstr ""
 
 #. translators: %s: amount the vendor owes the site
-#: src/Admin/Pages/WithdrawalsPage.php:751
+#: src/Admin/Pages/WithdrawalsPage.php:755
 #, php-format
 msgid "Owes %s"
 msgstr ""
 
-#: src/Admin/Pages/WithdrawalsPage.php:764
+#: src/Admin/Pages/WithdrawalsPage.php:768
 #: src/PostTypes/BuyerRequestPostType.php:56
 #: templates/content-request-card.php:288
 #: templates/dashboard/sections/proposals.php:150
@@ -6194,88 +6202,88 @@ msgid "View request"
 msgstr ""
 
 #. translators: %s: vendor name
-#: src/Admin/Pages/WithdrawalsPage.php:772
+#: src/Admin/Pages/WithdrawalsPage.php:776
 #, php-format
 msgid "Mark %s as paid"
 msgstr ""
 
 #. translators: %s: vendor name
-#: src/Admin/Pages/WithdrawalsPage.php:772
-#: src/Admin/Pages/WithdrawalsPage.php:936
+#: src/Admin/Pages/WithdrawalsPage.php:776
+#: src/Admin/Pages/WithdrawalsPage.php:940
 msgid "Mark paid"
 msgstr ""
 
-#: src/Admin/Pages/WithdrawalsPage.php:774
+#: src/Admin/Pages/WithdrawalsPage.php:778
 msgid "Next sales clear this first"
 msgstr ""
 
 #. translators: %s: date
-#: src/Admin/Pages/WithdrawalsPage.php:779
+#: src/Admin/Pages/WithdrawalsPage.php:783
 #, php-format
 msgid "On hold until %s"
 msgstr ""
 
-#: src/Admin/Pages/WithdrawalsPage.php:783
+#: src/Admin/Pages/WithdrawalsPage.php:787
 msgid "Payout on its way"
 msgstr ""
 
-#: src/Admin/Pages/WithdrawalsPage.php:785
+#: src/Admin/Pages/WithdrawalsPage.php:789
 msgid "Nothing to pay"
 msgstr ""
 
-#: src/Admin/Pages/WithdrawalsPage.php:806
+#: src/Admin/Pages/WithdrawalsPage.php:810
 msgid "How you paid"
 msgstr ""
 
-#: src/Admin/Pages/WithdrawalsPage.php:813
+#: src/Admin/Pages/WithdrawalsPage.php:817
 msgid "Payment reference (optional)"
 msgstr ""
 
-#: src/Admin/Pages/WithdrawalsPage.php:815
+#: src/Admin/Pages/WithdrawalsPage.php:819
 msgid "The vendor sees this in their email and history."
 msgstr ""
 
-#: src/Admin/Pages/WithdrawalsPage.php:837
+#: src/Admin/Pages/WithdrawalsPage.php:841
 msgid "Select withdrawal"
 msgstr ""
 
-#: src/Admin/Pages/WithdrawalsPage.php:883
+#: src/Admin/Pages/WithdrawalsPage.php:887
 msgid "Raised automatically because the vendor passed the payout threshold. The vendor cannot cancel it."
 msgstr ""
 
-#: src/Admin/Pages/WithdrawalsPage.php:884
+#: src/Admin/Pages/WithdrawalsPage.php:888
 msgid "Auto"
 msgstr ""
 
-#: src/Admin/Pages/WithdrawalsPage.php:897
+#: src/Admin/Pages/WithdrawalsPage.php:901
 msgid "No payout details on file. Ask the vendor before paying."
 msgstr ""
 
 #. translators: %s: date
-#: src/Admin/Pages/WithdrawalsPage.php:917
+#: src/Admin/Pages/WithdrawalsPage.php:921
 #, php-format
 msgid "Processed: %s"
 msgstr ""
 
-#: src/Admin/Pages/WithdrawalsPage.php:980
+#: src/Admin/Pages/WithdrawalsPage.php:984
 msgid "Invalid withdrawal ID."
 msgstr ""
 
-#: src/Admin/Pages/WithdrawalsPage.php:991
+#: src/Admin/Pages/WithdrawalsPage.php:995
 #: src/API/OrdersController.php:1510
 msgid "Invalid action."
 msgstr ""
 
-#: src/Admin/Pages/WithdrawalsPage.php:1041
+#: src/Admin/Pages/WithdrawalsPage.php:1045
 msgid "No withdrawals selected."
 msgstr ""
 
-#: src/Admin/Pages/WithdrawalsPage.php:1055
+#: src/Admin/Pages/WithdrawalsPage.php:1059
 msgid "failed"
 msgstr ""
 
 #. translators: 1: number of successful withdrawals, 2: total selected
-#: src/Admin/Pages/WithdrawalsPage.php:1061
+#: src/Admin/Pages/WithdrawalsPage.php:1065
 #, php-format
 msgid "Processed %1$d of %2$d withdrawal."
 msgid_plural "Processed %1$d of %2$d withdrawals."
@@ -6504,8 +6512,8 @@ msgstr ""
 #: src/Frontend/Frontend.php:336
 #: templates/dashboard/sections/earnings.php:617
 #: templates/dashboard/sections/portfolio.php:223
-#: templates/order/milestone-view.php:334
-#: templates/order/milestone-view.php:363
+#: templates/order/milestone-view.php:335
+#: templates/order/milestone-view.php:364
 #: templates/order/order-view.php:1494
 #: templates/order/order-view.php:1763
 #: templates/order/order-view.php:1870
@@ -8323,8 +8331,8 @@ msgstr ""
 #: src/Frontend/SingleServiceView.php:1025
 #: templates/dashboard/sections/portfolio.php:163
 #: templates/dashboard/sections/requests.php:168
-#: templates/order/milestone-view.php:321
-#: templates/order/milestone-view.php:350
+#: templates/order/milestone-view.php:322
+#: templates/order/milestone-view.php:351
 #: templates/order/order-view.php:1462
 #: templates/order/order-view.php:1718
 #: templates/order/order-view.php:1807
@@ -16492,62 +16500,62 @@ msgstr ""
 msgid "Deleted service #%d"
 msgstr ""
 
-#: src/functions/orders.php:1148
+#: src/functions/orders.php:1175
 msgid "Payment proof received. We will confirm it shortly and let you know."
 msgstr ""
 
-#: src/functions/orders.php:1153
+#: src/functions/orders.php:1180
 msgid "Tip submitted and waiting for your payment. The vendor is credited once it is confirmed."
 msgstr ""
 
-#: src/functions/orders.php:1161
+#: src/functions/orders.php:1188
 msgid "Order placed and waiting for your payment. Your download is ready once it is confirmed."
 msgstr ""
 
-#: src/functions/orders.php:1162
+#: src/functions/orders.php:1189
 msgid "Order placed and waiting for your payment. Work starts once it is confirmed."
 msgstr ""
 
-#: src/functions/orders.php:1190
+#: src/functions/orders.php:1217
 msgid "Only the buyer can order this again."
 msgstr ""
 
-#: src/functions/orders.php:1205
+#: src/functions/orders.php:1232
 msgid "This order cannot be ordered again."
 msgstr ""
 
-#: src/functions/orders.php:1226
+#: src/functions/orders.php:1253
 msgid "The package you bought is no longer offered. Open the service to choose another."
 msgstr ""
 
 #. translators: %s: comma-separated add-on names
-#: src/functions/orders.php:1262
+#: src/functions/orders.php:1289
 #, php-format
 msgid "No longer available, so left out: %s."
 msgstr ""
 
-#: src/functions/orders.php:1263
+#: src/functions/orders.php:1290
 msgid "an add-on from your last order"
 msgstr ""
 
 #. translators: 1: quantity on the last order, 2: quantity added now
-#: src/functions/orders.php:1270
+#: src/functions/orders.php:1297
 #, php-format
 msgid "You bought %1$d last time; this store sells %2$d per order, so %2$d is added."
 msgstr ""
 
 #. translators: 1: price on the last order, 2: price today
-#: src/functions/orders.php:1285
+#: src/functions/orders.php:1312
 #, php-format
 msgid "The price has changed since your last order: it was %1$s and is now %2$s."
 msgstr ""
 
-#: src/functions/orders.php:1331
+#: src/functions/orders.php:1358
 msgid "Once work has started this order cannot be cancelled by request. If something is wrong, open a dispute."
 msgstr ""
 
 #. translators: %d: hours.
-#: src/functions/orders.php:1336
+#: src/functions/orders.php:1363
 #, php-format
 msgid "You can request cancellation within %d hour of work starting, before any delivery. After that, open a dispute."
 msgid_plural "You can request cancellation within %d hours of work starting, before any delivery. After that, open a dispute."
@@ -24956,14 +24964,14 @@ msgstr ""
 msgid "Buyer paid"
 msgstr ""
 
-#: templates/order/extension-view.php:226
-#: templates/order/milestone-view.php:266
+#: templates/order/extension-view.php:227
+#: templates/order/milestone-view.php:267
 #: templates/order/order-view.php:331
 msgid "Pay by another method"
 msgstr ""
 
-#: templates/order/extension-view.php:233
-#: templates/order/milestone-view.php:307
+#: templates/order/extension-view.php:234
+#: templates/order/milestone-view.php:308
 #: templates/order/tip-view.php:171
 msgid "View original order"
 msgstr ""
@@ -25100,7 +25108,7 @@ msgid "Deliverables"
 msgstr ""
 
 #: templates/order/milestone-view.php:220
-#: templates/order/milestone-view.php:329
+#: templates/order/milestone-view.php:330
 msgid "Delivery note"
 msgstr ""
 
@@ -25113,54 +25121,54 @@ msgstr ""
 msgid "This phase unlocks once the previous phase is approved."
 msgstr ""
 
-#: templates/order/milestone-view.php:274
+#: templates/order/milestone-view.php:275
 #: templates/order/order-view.php:1430
 msgid "Cancel proposal"
 msgstr ""
 
-#: templates/order/milestone-view.php:281
+#: templates/order/milestone-view.php:282
 msgid "Resubmit delivery"
 msgstr ""
 
-#: templates/order/milestone-view.php:281
-#: templates/order/milestone-view.php:320
-#: templates/order/milestone-view.php:335
+#: templates/order/milestone-view.php:282
+#: templates/order/milestone-view.php:321
+#: templates/order/milestone-view.php:336
 #: templates/order/order-view.php:1435
 #: templates/order/order-view.php:1806
 #: templates/order/order-view.php:1874
 msgid "Submit delivery"
 msgstr ""
 
-#: templates/order/milestone-view.php:288
+#: templates/order/milestone-view.php:289
 msgid "Approve delivery"
 msgstr ""
 
-#: templates/order/milestone-view.php:301
-#: templates/order/milestone-view.php:349
+#: templates/order/milestone-view.php:302
+#: templates/order/milestone-view.php:350
 msgid "Request changes"
 msgstr ""
 
-#: templates/order/milestone-view.php:326
+#: templates/order/milestone-view.php:327
 msgid "Tell the buyer what you delivered. They will review and approve, or send it back with notes."
 msgstr ""
 
-#: templates/order/milestone-view.php:330
+#: templates/order/milestone-view.php:331
 msgid "e.g. 3 concept directions + source files, delivered in Figma + PDF export."
 msgstr ""
 
-#: templates/order/milestone-view.php:355
+#: templates/order/milestone-view.php:356
 msgid "Tell the vendor what needs changing. The phase goes back to them and your notes are posted in the order conversation."
 msgstr ""
 
-#: templates/order/milestone-view.php:358
+#: templates/order/milestone-view.php:359
 msgid "What needs changing?"
 msgstr ""
 
-#: templates/order/milestone-view.php:359
+#: templates/order/milestone-view.php:360
 msgid "e.g. The second concept is close - can the logo sit left of the wordmark instead of above it?"
 msgstr ""
 
-#: templates/order/milestone-view.php:364
+#: templates/order/milestone-view.php:365
 msgid "Send back to vendor"
 msgstr ""
 

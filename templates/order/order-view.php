@@ -324,7 +324,7 @@ do_action( 'wpss_before_order_view', $order );
 			// another method stays open, just demoted so it no longer reads as
 			// "you have not paid".
 			if ( $awaiting_confirmation ) {
-				$alt_pay_url = wpss_get_pay_order_url( (int) $order_id, $order );
+				$alt_pay_url = wpss_get_other_payment_url( $order );
 
 				if ( '' !== $alt_pay_url ) {
 					$actions['pay_other'] = array(

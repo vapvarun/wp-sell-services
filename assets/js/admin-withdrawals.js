@@ -70,7 +70,7 @@
 				{
 					title: settings.i18n.titles[ action ] || settings.i18n.titles.fallback,
 					tone: 'reject' === action ? 'danger' : '',
-					prompt: { label: settings.i18n.noteLabel }
+					prompt: { label: settings.i18n.noteLabels[ action ] }
 				}
 			).then( function( note ) {
 				if ( false === note ) {

@@ -69,7 +69,7 @@ If you select "Pending Requirements" but the service has no requirements, the or
 
 ### 5. Add Admin Notes
 
-Add any internal notes about the order. These are only visible to admins, not to buyers or vendors. Good for recording context like "Phone order from client on April 1" or "Custom pricing approved by management."
+Add any internal notes about the order. They show on the order screen under **Admin notes**, only to admins. Buyers and vendors do not see them. Good for recording context like "Phone order from client on April 1" or "Custom pricing approved by management."
 
 ### 6. Submit
 

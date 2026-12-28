@@ -94,7 +94,7 @@ Vendors can see all their past withdrawal requests in **Dashboard > Earnings & P
 - Payment method used
 - Current status
 - Date requested and date processed
-- Any admin notes
+- Any message from the site owner
 
 ## Clearance Period
 

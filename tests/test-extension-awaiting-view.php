@@ -57,7 +57,32 @@ $html = ob_get_clean();
 $check( 'buyer heading is not "Quote declined"', ! str_contains( $html, 'Quote declined' ) );
 $check( 'buyer heading says payment submitted', str_contains( $html, 'Payment submitted' ) );
 $check( 'bank instructions and receipt hook fires once', 1 === $fired );
-$check( 'pay another way stays reachable', str_contains( $html, 'Pay by another method' ) );
+
+// "Pay by another method" needs another method: the one they chose is not another one.
+$row     = static fn( string $id ): array => array( 'id' => $id, 'label' => $id, 'instructions' => 'IBAN X', 'enabled' => true );
+$gate    = wpss()->get_payment_gateways()['offline'];
+$offer   = array();
+$methods = array();
+add_filter( 'wpss_checkout_gateways', static function () use ( &$offer ) { return $offer; }, 99 );
+add_filter( 'wpss_offline_methods', static function () use ( &$methods ) { return $methods; }, 99 );
+$shows = static function () use ( $current_order, $user_id ): array {
+	$seen = array();
+	foreach ( array( 'extension', 'milestone' ) as $view ) {
+		ob_start();
+		include WPSS_PLUGIN_DIR . "templates/order/{$view}-view.php";
+		$seen[] = str_contains( (string) ob_get_clean(), 'Pay by another method' );
+	}
+	$seen[] = '' !== wpss_get_other_payment_url( $current_order );
+	return array_values( array_unique( $seen ) );
+};
+$offer   = array( 'offline' => $gate );
+$methods = array( $row( 'bank' ) );
+$check( 'offline only: no "Pay by another method"', array( false ) === $shows() );
+$methods = array( $row( 'bank' ), $row( 'cash' ) );
+$check( 'two offline methods: it shows', array( true ) === $shows() );
+$offer   = array( 'offline' => $gate, 'other' => $gate );
+$methods = array( $row( 'bank' ) );
+$check( 'offline and another gateway: it shows', array( true ) === $shows() );
 
 wp_set_current_user( (int) $current_order->vendor_id );
 $user_id = (int) $current_order->vendor_id;

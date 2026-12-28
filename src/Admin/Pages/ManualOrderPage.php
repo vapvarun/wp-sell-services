@@ -396,8 +396,9 @@ class ManualOrderPage {
 										<textarea name="notes"
 													id="wpss-notes"
 													rows="4"
+													aria-label="<?php esc_attr_e( 'Admin notes', 'wp-sell-services' ); ?>"
 													placeholder="<?php esc_attr_e( 'Internal notes about this order...', 'wp-sell-services' ); ?>"></textarea>
-										<p class="description"><?php esc_html_e( 'Stored as a system message in the order conversation.', 'wp-sell-services' ); ?></p>
+										<p class="description"><?php esc_html_e( 'Only administrators see this, on the order screen. The buyer and the vendor do not.', 'wp-sell-services' ); ?></p>
 									</div>
 								</div>
 							</div>
@@ -703,16 +704,20 @@ class ManualOrderPage {
 
 		// --- 11. Create conversation ---
 		$conversation_service = new ConversationService();
-		$conversation         = $conversation_service->create_for_order( $order_id );
+		$conversation_service->create_for_order( $order_id );
 
-		// --- 12. Add admin notes as system message ---
-		if ( $notes && $conversation ) {
-			$conversation_service->add_system_message(
-				$conversation->id,
-				sprintf(
-					/* translators: %s: admin notes */
-					__( '[Admin Note] %s', 'wp-sell-services' ),
-					$notes
+		// --- 12. Keep admin notes on the order. In the conversation the buyer and the vendor read them. ---
+		if ( $notes ) {
+			\WPSellServices\Services\OrderService::write_meta_keys(
+				$order_id,
+				array(
+					'admin_notes' => array(
+						array(
+							'content'    => $notes,
+							'author_id'  => get_current_user_id(),
+							'created_at' => current_time( 'mysql', true ),
+						),
+					),
 				)
 			);
 		}

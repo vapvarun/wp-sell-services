@@ -3377,6 +3377,21 @@ class Admin {
 					?>
 
 					<?php
+					$wpss_admin_notes = $order->get_admin_notes();
+					if ( $wpss_admin_notes ) :
+						?>
+						<div class="postbox">
+							<h2 class="hndle" style="padding: 0 12px;"><?php esc_html_e( 'Admin notes', 'wp-sell-services' ); ?></h2>
+							<div class="inside">
+								<?php foreach ( $wpss_admin_notes as $wpss_admin_note ) : ?>
+									<p><?php echo nl2br( esc_html( (string) ( $wpss_admin_note['content'] ?? '' ) ) ); ?></p>
+								<?php endforeach; ?>
+								<p class="description"><?php esc_html_e( 'Only administrators see this.', 'wp-sell-services' ); ?></p>
+							</div>
+						</div>
+						<?php
+					endif;
+
 					// Billing address as recorded when the order was paid — the
 					// SAME partial the buyer's order view renders, so the admin
 					// and the customer never see different invoice detail.

@@ -221,8 +221,9 @@ do_action( 'wpss_before_extension_view', $current_order );
 			<?php // Waiting on the owner to confirm: the notice, bank instructions and proof upload hang off wpss_order_view_details (as on the milestone page); paying another way stays reachable. ?>
 			<?php if ( $is_buyer && $awaiting_confirmation ) : ?>
 				<?php do_action( 'wpss_order_view_details', $current_order ); ?>
-				<?php if ( '' !== $pay_url ) : ?>
-					<a href="<?php echo esc_url( $pay_url ); ?>" class="wpss-btn wpss-btn--ghost">
+				<?php $wpss_other_pay_url = wpss_get_other_payment_url( $current_order ); ?>
+				<?php if ( '' !== $wpss_other_pay_url ) : ?>
+					<a href="<?php echo esc_url( $wpss_other_pay_url ); ?>" class="wpss-btn wpss-btn--ghost">
 						<?php esc_html_e( 'Pay by another method', 'wp-sell-services' ); ?>
 					</a>
 				<?php endif; ?>

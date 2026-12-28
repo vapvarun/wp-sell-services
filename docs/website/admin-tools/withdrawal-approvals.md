@@ -38,7 +38,7 @@ Click the status tabs above the table to view only pending, approved, completed,
 
 ### Step 1: Review the Request
 
-Click **Approve** on a pending withdrawal. A confirmation popup shows the vendor name, amount, and payment method. You can add an optional admin note.
+Click **Approve** on a pending withdrawal. A confirmation popup shows the vendor name, amount, and payment method. You can add an optional message to the vendor.
 
 Every confirmation popup in the plugin opens with **Cancel** selected, so pressing Enter by reflex cancels. This applies to bulk Approve and Mark paid too. Click the action button, or Tab to it, to go ahead.
 
@@ -81,13 +81,11 @@ For marketplaces with many vendors, the typical weekly workflow looks like this:
 
 If you have [automated payouts](../earnings-wallet/automated-payouts.md) enabled, system-generated withdrawal requests appear in the same queue with an "Auto" badge. Process them the same way as manual requests.
 
-## Admin Notes
+## Messages to the Vendor
 
-Use the admin notes field to keep a record of:
+Approve, Mark paid and Reject each have a message field. **The vendor reads what you write there**, so do not use it for private remarks. Good uses:
 - Payment transaction IDs or reference numbers
-- Special circumstances or exceptions
-- Rejection reasons (visible to the vendor)
-- Internal notes for your team
+- The reason for a rejection, and what to fix
 
 ## Best Practices
 

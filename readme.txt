@@ -280,6 +280,9 @@ Three auto-calculated levels plus one admin-granted: New Vendor (default), Risin
 * Fix      - Only administrators see "Upgrade to Pro" in the seller dashboard. Sellers no longer do.
 * Fix      - Hints in the order windows are blue in every theme. A red theme color made them look like errors.
 * Improve  - "Accept & complete" says that the seller gets paid, that changes end, and how long a dispute stays open. "Mark as paid" says what happens next.
+* Fix      - "Pay by another method" shows on an order only when the shop offers another method.
+* Fix      - Manual orders: "Admin notes" stay private and show on the order screen. They were posted in the order conversation, where the buyer and the seller could read them.
+* Improve  - Withdrawals: the message field says that the seller reads it, and "Approve" says that it sends no money.
 * Fix      - Order refund: a negative or unreadable amount is refused instead of refunding the whole order. Leave the field blank for a full refund.
 * Fix      - A new store offers demo payments at checkout again. The Offline method that is on from installation no longer hides them; saving its settings does.
 * Fix      - After paying for a service that asks no questions, the buyer sees their order instead of a broken page.
