@@ -310,6 +310,12 @@ class CheckoutIntentService {
 			return $addons;
 		}
 
+		// Before tax: a huge price overflows the whole-number arithmetic there and comes out small.
+		$too_large = wpss_check_amount_fits( $subtotal + (float) $addons['addons_total'] );
+		if ( $too_large ) {
+			return $too_large;
+		}
+
 		$vendor_id = (int) get_post_field( 'post_author', $service_id );
 		$line      = self::price_line( $service_id, $subtotal, (float) $addons['addons_total'], $vendor_id, $buyer_id );
 

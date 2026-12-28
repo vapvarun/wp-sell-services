@@ -190,3 +190,13 @@ foreach ( array( 100000000.0, 1.85e17, 1e30, INF, NAN ) as $huge ) {
 		&& ! is_int( $proposals->submit( $request(), $f->vendor, $fixed( $huge ) ) )
 	);
 }
+
+// A price big enough to overflow is refused where every purchase is priced, before tax is worked out.
+$huge = wp_insert_post( array( 'post_type' => 'wpss_service', 'post_status' => 'publish', 'post_title' => 'Huge price', 'post_author' => 1 ) );
+foreach ( array( '99999999' => false, '1e20' => true ) as $price => $refused ) {
+	update_post_meta( $huge, '_wpss_starting_price', $price );
+	$line = \WPSellServices\Checkout\CheckoutIntentService::price_service_line( $huge, 0, 1, array() );
+	$got  = is_wp_error( $line ) ? $line->get_error_code() : $line['total'];
+	echo ( ( 'wpss_above_maximum' === $got ) === $refused && is_wp_error( $line ) === $refused ? 'PASS  ' : 'FAIL  ' ) . "a service priced {$price} is " . ( $refused ? 'refused' : 'sold' ) . ' - got ' . wp_json_encode( $got ) . "\n";
+}
+wp_delete_post( $huge, true );
