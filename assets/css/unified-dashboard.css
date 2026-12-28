@@ -1171,6 +1171,10 @@
 	color: var(--wpss-gray-700);
 }
 
+.wpss-form-hint + .wpss-form-row {
+	margin-top: 16px;
+}
+
 .wpss-form-row--half {
 	display: grid;
 	grid-template-columns: 1fr 1fr;
@@ -3459,6 +3463,7 @@ select.wpss-input option,
 .wpss-input-group .wpss-input {
 	border-radius: 0 var(--wpss-radius) var(--wpss-radius) 0;
 	flex: 1;
+	margin: 0; /* A theme's field margin made the prefix box taller than the field. */
 }
 
 .wpss-request-wizard .wpss-btn svg {

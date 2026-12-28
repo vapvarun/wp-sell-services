@@ -285,6 +285,12 @@ Three auto-calculated levels plus one admin-granted: New Vendor (default), Risin
 * Fix      - The "Dispute resolved" email opens the dispute in the reader's dashboard, carries the decision note, and no longer tells the seller a wrong amount.
 * Fix      - Withdrawals: a request that the vendor's balance no longer covers says so in the list, before you send money.
 * Fix      - The "Dispute opened" and "Dispute escalated" emails take the site owner to the dispute.
+* Fix      - A buyer request stays open through its last day. It closed at the start of that day.
+* Fix      - Buyer requests no longer show a delivery time the buyer never gave; the seller enters their own in the proposal.
+* Fix      - Orders from a buyer request ask the buyer to "Confirm your brief" instead of submitting requirements again.
+* Fix      - On phones the proposal window opens above the theme header and below the admin bar.
+* Fix      - Post a request: an old error message goes away when the form is sent again.
+* Fix      - The site owner's tour explains the action items on the dashboard and uses the words on the screen.
 * Fix      - Vendor screen: a changed vacation message is saved, and the Earnings tab says that its totals include open orders.
 * Fix      - Dashboard tour: every step matches the seller's screens and shows its icon.
 * Fix      - Dark mode: white text on green, such as "Published" on My services, is readable.

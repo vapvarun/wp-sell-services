@@ -88,7 +88,7 @@ do_action( 'wpss_email_content_before', 'requirements_reminder', $order, $recipi
 </table>
 
 <p style="margin: 0 0 24px 0; font-size: 16px; color: #3c3c3c; line-height: 1.6;">
-	<?php esc_html_e( 'Please submit your requirements so the vendor can begin working on your order. The sooner you submit, the sooner you\'ll receive your delivery!', 'wp-sell-services' ); ?>
+	<?php $order->is_request_order() ? esc_html_e( 'Your request is the brief for this order. Please check it and confirm it, so the vendor can start working.', 'wp-sell-services' ) : esc_html_e( 'Please submit your requirements so the vendor can begin working on your order. The sooner you submit, the sooner you\'ll receive your delivery!', 'wp-sell-services' ); ?>
 </p>
 
 <p style="text-align: center; margin: 30px 0;">
@@ -110,7 +110,7 @@ do_action( 'wpss_email_content_before', 'requirements_reminder', $order, $recipi
 	 *
 	 * @param string $button_text Default button text.
 	 */
-	$button_text = apply_filters( 'wpss_email_button_text', __( 'Submit requirements now', 'wp-sell-services' ), 'requirements_reminder' );
+	$button_text = apply_filters( 'wpss_email_button_text', $order->is_request_order() ? wpss_brief_action_label( $order ) : __( 'Submit requirements now', 'wp-sell-services' ), 'requirements_reminder' );
 	?>
 	<a href="<?php echo esc_url( $button_url ); ?>" class="button" style="display: inline-block; background-color: <?php echo esc_attr( $base_color ); ?>; color: #ffffff; padding: 14px 28px; text-decoration: none; border-radius: 4px; font-weight: 600; font-size: 16px;">
 		<?php echo esc_html( $button_text ); ?>

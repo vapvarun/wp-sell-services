@@ -46,9 +46,9 @@
    Dropdowns/tooltips:  1000
    Sticky elements:     1010
    Fixed navigation:    1020
-   Overlays/backdrops:  9990
-   Modals/dialogs:      9991
    Mini-cart FAB:       9995
+   Overlays/backdrops:  99997
+   Modals/dialogs:      99998 (above a sticky theme header, below the admin bar)
    ------------------------------------------ */
 
 /* Category card: the owner's Category Color and Featured flag.
@@ -1888,10 +1888,9 @@ a.wpss-back-link:focus {
 	bottom: 0;
 
 	/*
-	 * Above a sticky theme header, below the admin bar (99999). The shared
-	 * --wpss-z-modal is 9991 and BuddyX's header is 9999, so at the token
-	 * value the theme's mobile hamburger sat ON TOP of the close button and
-	 * took the tap meant for it.
+	 * Above a sticky theme header, below the admin bar (99999), as
+	 * --wpss-z-modal. BuddyX's header is 9999: below it, the theme's mobile
+	 * hamburger sat ON TOP of the close button and took the tap meant for it.
 	 */
 	z-index: 99998;
 	display: flex;

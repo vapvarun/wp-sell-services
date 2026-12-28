@@ -506,7 +506,7 @@ class BuyerRequestsController extends RestController {
 	/**
 	 * Turn a client's deadline into the UTC string the request stores.
 	 *
-	 * A date alone is a day on the site's calendar; a value with an offset keeps that offset. The
+	 * A date alone is that whole day on the site's calendar; a value with an offset keeps that offset. The
 	 * raw string used to be stored, so the same deadline read a day early west of UTC.
 	 *
 	 * @param mixed $deadline Raw `deadline` parameter.
@@ -517,7 +517,8 @@ class BuyerRequestsController extends RestController {
 			return '';
 		}
 
-		$utc = wpss_datetime_input_to_utc( (string) $deadline );
+		$deadline = trim( (string) $deadline );
+		$utc      = wpss_datetime_input_to_utc( preg_match( '/^\d{4}-\d{2}-\d{2}$/', $deadline ) ? $deadline . ' 23:59:59' : $deadline );
 
 		return $utc ?? new WP_Error(
 			'invalid_deadline',

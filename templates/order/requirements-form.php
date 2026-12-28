@@ -349,7 +349,7 @@ do_action( 'wpss_before_requirements_form_component', $order_id, $order );
 
 	<div class="wpss-requirements-form__submit">
 		<button type="submit" class="wpss-requirements-form__submit-btn wpss-btn wpss-btn--primary wpss-btn--lg">
-			<span class="wpss-requirements-form__submit-text"><?php esc_html_e( 'Submit requirements', 'wp-sell-services' ); ?></span>
+			<span class="wpss-requirements-form__submit-text"><?php echo esc_html( wpss_brief_action_label( $order ) ); ?></span>
 			<span class="wpss-requirements-form__submit-loading" style="display: none;">
 				<span class="wpss-requirements-form__spinner"></span>
 				<?php esc_html_e( 'Submitting…', 'wp-sell-services' ); ?>
@@ -359,7 +359,7 @@ do_action( 'wpss_before_requirements_form_component', $order_id, $order );
 			<?php
 			echo $late_submission
 				? esc_html__( 'The vendor has already started; your answers will be sent to them right away.', 'wp-sell-services' )
-				: esc_html__( 'Once submitted, the vendor will start working on your order.', 'wp-sell-services' );
+				: esc_html__( 'The vendor starts working on your order after this.', 'wp-sell-services' );
 			?>
 		</p>
 	</div>

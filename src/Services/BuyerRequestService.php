@@ -76,7 +76,7 @@ class BuyerRequestService {
 			'category_id'     => 0,
 			'budget_min'      => 0,
 			'budget_max'      => 0,
-			'delivery_days'   => 7,
+			'delivery_days'   => 0, // The buyer is not asked for one.
 			'attachments'     => array(),
 			'skills_required' => array(),
 			'expires_at'      => '',
@@ -399,7 +399,7 @@ class BuyerRequestService {
 		// Set default expiry if not set.
 		if ( ! get_post_meta( $request_id, '_wpss_expires_at', true ) && empty( $data['expires_at'] ) ) {
 			$default_days = (int) get_option( 'wpss_request_expiry_days', 30 );
-			$expires_at   = gmdate( 'Y-m-d H:i:s', strtotime( "+{$default_days} days" ) );
+			$expires_at   = wpss_datetime_input_to_utc( wpss_date_label( strtotime( "+{$default_days} days" ), '', 'Y-m-d' ) . ' 23:59:59' );
 			update_post_meta( $request_id, '_wpss_expires_at', $expires_at );
 		}
 	}

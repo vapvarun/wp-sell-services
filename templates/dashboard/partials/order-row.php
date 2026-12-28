@@ -79,7 +79,7 @@ $next_actions = $wpss_is_seller
 	)
 	: array(
 		'pending_payment'      => __( 'Complete payment', 'wp-sell-services' ),
-		'pending_requirements' => __( 'Submit requirements', 'wp-sell-services' ),
+		'pending_requirements' => wpss_brief_action_label( $order_item ),
 		'pending_approval'     => __( 'Review delivery', 'wp-sell-services' ),
 	);
 $next_action  = $is_sub_order ? '' : ( $next_actions[ $order_item->status ] ?? '' );

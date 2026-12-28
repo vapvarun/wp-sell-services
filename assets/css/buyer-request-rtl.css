@@ -483,6 +483,13 @@
 	color: var(--wpss-text-muted, #6b7280);
 }
 
+/* A number and its unit on one line. */
+.wpss-proposal-form .wpss-input-group {
+	display: flex;
+	align-items: center;
+	gap: 8px;
+}
+
 /* On a phone the chips get their own row; beside the buyer they squeezed the
    name and the posted date onto two lines each (Basecamp 10337197376). */
 @media (max-width: 640px) {
@@ -979,7 +986,7 @@
 	width: 320px;
 	height: 100%;
 	background: var(--wpss-surface, #ffffff);
-	z-index: 9991;
+	z-index: 99998;
 	transform: translateX(100%);
 	transition: transform 0.3s ease;
 	overflow-y: auto;
@@ -1101,7 +1108,7 @@
 		grid-column: 1;
 		grid-row: 3;
 		align-self: start;
-		/* The drawer's 9991 is for the overlay only; a sticky column must slide under the theme's
+		/* The drawer's layer is for the overlay only; a sticky column must slide under the theme's
 		   sticky header, as the services archive does (Basecamp 10550832206). */
 		z-index: auto;
 	}

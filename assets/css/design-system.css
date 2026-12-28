@@ -244,7 +244,7 @@
 	--wpss-z-sticky: 1010;
 	--wpss-z-fixed: 1020;
 	--wpss-z-overlay: 9990;
-	--wpss-z-modal: 9991;
+	--wpss-z-modal: 99998; /* above a sticky theme header (BuddyX 9999), below the admin bar */
 	--wpss-z-fab: 9995;
 
 	/* ---- Transitions ---- */

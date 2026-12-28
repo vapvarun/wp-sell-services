@@ -2191,6 +2191,15 @@ class EmailService {
 			3 => __( 'Final reminder: Action required', 'wp-sell-services' ),
 		);
 
+		if ( $order->is_request_order() ) {
+			/* translators: 1: site name, 2: order number. */
+			$subjects[1] = __( '[%1$s] Confirm your brief - Order #%2$s', 'wp-sell-services' );
+			/* translators: 1: site name, 2: order number. */
+			$subjects[2] = __( '[%1$s] Reminder: Confirm your brief - Order #%2$s', 'wp-sell-services' );
+			$headings[1] = __( 'Confirm your brief', 'wp-sell-services' );
+			$headings[2] = __( 'Reminder: Confirm your brief', 'wp-sell-services' );
+		}
+
 		$subject = sprintf(
 			$subjects[ $reminder_num ] ?? $subjects[1],
 			wpss_get_platform_name(),

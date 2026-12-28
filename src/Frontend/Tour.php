@@ -358,7 +358,7 @@ final class Tour {
 	 * Admin / dashboard tour steps.
 	 *
 	 * Eight-step walkthrough covering the sidebar menu item, the dashboard
-	 * stat cards + quick actions, each of the four sub-pages (Services,
+	 * action items + stat cards, each of the four sub-pages (Services,
 	 * Vendors, Orders, Settings), and the setup wizard re-entry point.
 	 *
 	 * Step IDs are stable — external code (and the JS controller) can rely
@@ -377,6 +377,14 @@ final class Tour {
 			'text'    => __( 'Next', 'wp-sell-services' ),
 			'action'  => 'next',
 			'classes' => 'shepherd-button-primary',
+		);
+
+		// The owner can rename or move this page, so take its name and address from the page itself.
+		$vendor_page_id = (int) ( get_option( 'wpss_pages', array() )['become_vendor'] ?? 0 );
+		$vendor_page    = 'publish' !== get_post_status( $vendor_page_id ) ? '' : ' ' . sprintf(
+			/* translators: %s: link to the page, named as the page */
+			esc_html__( 'New vendors sign up on this page: %s.', 'wp-sell-services' ),
+			'<a href="' . esc_url( (string) get_permalink( $vendor_page_id ) ) . '" target="_blank">' . esc_html( get_the_title( $vendor_page_id ) ) . '</a>'
 		);
 
 		return array(
@@ -402,22 +410,22 @@ final class Tour {
 				),
 			),
 			array(
-				'id'       => 'dashboard-cards',
-				'title'    => __( 'Marketplace at a glance', 'wp-sell-services' ),
-				'text'     => __( '<i data-lucide="bar-chart-3"></i> These cards surface live totals for vendors, services, and orders so you can spot momentum (or trouble) at a glance.', 'wp-sell-services' ),
+				'id'       => 'quick-actions',
+				'title'    => __( 'Action items', 'wp-sell-services' ),
+				'text'     => __( '<i data-lucide="zap"></i> What waits for you today. Each box shows how many there are and opens that list. A grey 0 means there is nothing to do.', 'wp-sell-services' ),
 				'attachTo' => array(
-					'element' => '.wpss-stats-grid, .wpss-dashboard-grid',
+					'element' => '.wpss-stats-grid--queues',
 					'on'      => 'bottom',
 				),
 				'buttons'  => array( $back_btn, $next_btn ),
 			),
 			array(
-				'id'       => 'quick-actions',
-				'title'    => __( 'Quick actions', 'wp-sell-services' ),
-				'text'     => __( '<i data-lucide="zap"></i> Jump straight to the four things most admins do first: add a service, review vendors, check orders, or fine-tune settings.', 'wp-sell-services' ),
+				'id'       => 'dashboard-cards',
+				'title'    => __( 'Marketplace at a glance', 'wp-sell-services' ),
+				'text'     => __( '<i data-lucide="bar-chart-3"></i> These cards surface live totals for vendors, services, and orders so you can spot momentum (or trouble) at a glance.', 'wp-sell-services' ),
 				'attachTo' => array(
-					'element' => '.wpss-quick-actions',
-					'on'      => 'top',
+					'element' => '.wpss-stats-grid:not(.wpss-stats-grid--queues)',
+					'on'      => 'bottom',
 				),
 				'buttons'  => array( $back_btn, $next_btn ),
 			),
@@ -434,7 +442,7 @@ final class Tour {
 			array(
 				'id'       => 'vendors-menu',
 				'title'    => __( 'Vendors', 'wp-sell-services' ),
-				'text'     => __( '<i data-lucide="users"></i> All vendor accounts appear here. The <code>/become-a-vendor/</code> page handles self-registration for new vendors.', 'wp-sell-services' ),
+				'text'     => __( '<i data-lucide="users"></i> All vendor accounts appear here.', 'wp-sell-services' ) . $vendor_page,
 				'attachTo' => array(
 					'element' => '#adminmenu a[href="admin.php?page=wpss-vendors"]',
 					'on'      => 'right',
@@ -444,7 +452,7 @@ final class Tour {
 			array(
 				'id'       => 'orders-menu',
 				'title'    => __( 'Orders', 'wp-sell-services' ),
-				'text'     => __( '<i data-lucide="shopping-cart"></i> Orders flow through 11 statuses from <code>pending_payment</code> to <code>completed</code>, and every transition is logged here.', 'wp-sell-services' ),
+				'text'     => __( '<i data-lucide="shopping-cart"></i> Every order, from "Awaiting payment" to "Completed". Open one to see what happened and what it waits for.', 'wp-sell-services' ),
 				'attachTo' => array(
 					'element' => '#adminmenu a[href="admin.php?page=wpss-orders"]',
 					'on'      => 'right',

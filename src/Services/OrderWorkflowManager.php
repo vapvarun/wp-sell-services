@@ -527,7 +527,7 @@ class OrderWorkflowManager {
 		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
 		$pending_orders = $wpdb->get_results(
 			$wpdb->prepare(
-				"SELECT id, customer_id, vendor_id, COALESCE( paid_at, created_at ) AS created_at FROM {$table}
+				"SELECT id, customer_id, vendor_id, platform, COALESCE( paid_at, created_at ) AS created_at FROM {$table}
 				WHERE status = %s
 				AND COALESCE( paid_at, created_at ) < DATE_SUB(%s, INTERVAL 1 DAY)",
 				ServiceOrder::STATUS_PENDING_REQUIREMENTS,
@@ -557,6 +557,11 @@ class OrderWorkflowManager {
 				$should_send = true;
 				$subject     = __( 'Final reminder: Action required', 'wp-sell-services' );
 				$message     = __( 'This is your final reminder. Please submit your requirements or contact the vendor if you need assistance.', 'wp-sell-services' );
+			}
+
+			if ( $should_send && 'request' === ( $order->platform ?? '' ) ) {
+				$subject = __( 'Confirm your brief', 'wp-sell-services' );
+				$message = __( 'Your request is the brief for this order. Please check it and confirm it, so the vendor can start working.', 'wp-sell-services' );
 			}
 
 			if ( $should_send ) {

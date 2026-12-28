@@ -351,7 +351,7 @@ do_action( 'wpss_before_order_view', $order );
 			if ( 'pending_requirements' === $order->status ) {
 				$requirements_url        = wpss_get_order_requirements_url( $order_id );
 				$actions['requirements'] = array(
-					'label' => __( 'Submit requirements', 'wp-sell-services' ),
+					'label' => wpss_brief_action_label( $order ),
 					'class' => 'wpss-btn wpss-btn--primary',
 					'attrs' => 'onclick="window.location.href=\'' . esc_url( $requirements_url ) . '\'" data-order="' . esc_attr( $order_id ) . '"',
 				);
@@ -968,7 +968,7 @@ do_action( 'wpss_before_order_view', $order );
 			<div class="wpss-order-section__header">
 				<h2 class="wpss-order-section__title">
 					<i data-lucide="clipboard-check" class="wpss-icon" aria-hidden="true"></i>
-					<?php esc_html_e( 'Submit requirements', 'wp-sell-services' ); ?>
+					<?php echo esc_html( wpss_brief_action_label( $order ) ); ?>
 				</h2>
 			</div>
 			<div class="wpss-order-section__body">

@@ -1094,6 +1094,9 @@
 			var $button = $form.find('button[type="submit"]');
 			var originalHtml = $button.html();
 
+			// An error stays until it is closed; a new attempt answers the old one.
+			$('.wpss-toast--error .wpss-toast__close').trigger('click');
+
 			if ($form.find('.wpss-request-files__item--uploading').length) {
 				wpssToast(cfg.uploadWait, 'error');
 				return;

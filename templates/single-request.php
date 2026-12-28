@@ -456,7 +456,7 @@ do_action( 'wpss_before_single_request', $request_id );
 								<div class="wpss-detail-item">
 									<span class="wpss-detail-label"><?php esc_html_e( 'Open until', 'wp-sell-services' ); ?></span>
 									<span class="wpss-detail-value">
-										<?php echo esc_html( wpss_deadline_label( $expires_at ) ); ?>
+										<?php echo esc_html( wpss_date_label( $expires_at ) ); ?>
 									</span>
 								</div>
 							<?php endif; ?>
@@ -624,7 +624,7 @@ do_action( 'wpss_before_single_request', $request_id );
 							</label>
 							<div class="wpss-input-group">
 								<input type="number" id="proposal-delivery" name="delivery_days" class="wpss-form-input" min="1"
-										value="<?php echo esc_attr( $delivery_days ? $delivery_days : 7 ); ?>">
+										value="">
 								<span class="wpss-input-suffix"><?php esc_html_e( 'days', 'wp-sell-services' ); ?></span>
 							</div>
 						</div>

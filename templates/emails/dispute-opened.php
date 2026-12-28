@@ -144,7 +144,11 @@ else :
 <?php endif; ?>
 
 <p style="margin: 0 0 20px 0; font-size: 16px; color: #3c3c3c; line-height: 1.6;">
-	<?php esc_html_e( 'You can respond to the dispute and provide additional information through the order page.', 'wp-sell-services' ); ?>
+	<?php
+	! empty( $is_admin )
+		? esc_html_e( 'You read both sides, ask questions and decide on the dispute page.', 'wp-sell-services' )
+		: esc_html_e( 'You can respond to the dispute and provide additional information through the order page.', 'wp-sell-services' );
+	?>
 </p>
 
 <p style="text-align: center; margin: 30px 0;">

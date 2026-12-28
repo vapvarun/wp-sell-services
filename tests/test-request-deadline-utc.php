@@ -50,8 +50,8 @@ $post = static function ( string $deadline ) {
 };
 $r = $post( '2026-11-30' );
 $id = (int) ( $r->get_data()['data']['id'] ?? 0 );
-$check( 'REST date-only deadline stored as site midnight in UTC', $id > 0 && '2026-11-30 05:00:00' === get_post_meta( $id, '_wpss_expires_at', true ) );
-$check( 'REST echoes an ISO 8601 deadline', '2026-11-30T05:00:00+00:00' === ( $r->get_data()['data']['deadline'] ?? '' ) );
+$check( 'REST date-only deadline stored as the end of that day in UTC', $id > 0 && '2026-12-01 04:59:59' === get_post_meta( $id, '_wpss_expires_at', true ) );
+$check( 'REST echoes an ISO 8601 deadline', '2026-12-01T04:59:59+00:00' === ( $r->get_data()['data']['deadline'] ?? '' ) );
 $id and wp_delete_post( $id, true );
 $r2  = $post( '2026-11-30T09:00:00+05:30' );
 $id2 = (int) ( $r2->get_data()['data']['id'] ?? 0 );

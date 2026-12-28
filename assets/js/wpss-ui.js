@@ -406,7 +406,8 @@
 				return;
 			}
 			var pos = window.getComputedStyle( el ).position;
-			if ( 'fixed' === pos || 'sticky' === pos ) {
+			// On a phone the admin bar is absolute, yet covers the top while the page is not scrolled.
+			if ( 'fixed' === pos || 'sticky' === pos || 'wpadminbar' === el.id ) {
 				offset = Math.max( offset, Math.ceil( el.getBoundingClientRect().bottom ) );
 			}
 		} );

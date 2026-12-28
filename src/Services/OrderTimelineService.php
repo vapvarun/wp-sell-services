@@ -157,6 +157,11 @@ class OrderTimelineService {
 
 		$events = array();
 
+		// The brief copied from a buyer request is not the buyer's answer until they confirm it.
+		if ( $order && $order->is_request_order() && 'pending_requirements' === $order->status ) {
+			return $events;
+		}
+
 		foreach ( $rows ?: array() as $row ) {
 			$events[] = $this->event( 'requirements_submitted', (string) $row->submitted_at, $customer, __( 'Requirements submitted', 'wp-sell-services' ) );
 		}

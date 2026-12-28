@@ -1352,14 +1352,11 @@ class AjaxHandlers {
 			'attachments'     => array_map( 'absint', (array) wp_unslash( $_POST['attachments'] ?? array() ) ),
 		);
 
-		// Calculate delivery_days and expires_at from the deadline date.
 		if ( $deadline ) {
-			// The date is typed on the site's calendar; expires_at is UTC.
-			$deadline_timestamp = strtotime( wpss_datetime_input_to_utc( $deadline . ' 00:00:00' ) . ' UTC' );
-			if ( $deadline_timestamp && $deadline_timestamp > time() ) {
-				$days_until_deadline   = max( 1, (int) ceil( ( $deadline_timestamp - time() ) / DAY_IN_SECONDS ) );
-				$data['delivery_days'] = $days_until_deadline;
-				$data['expires_at']    = gmdate( 'Y-m-d H:i:s', $deadline_timestamp );
+			// "Open until" a day includes that day, on the site's calendar; expires_at is UTC.
+			$expires_at = (string) wpss_datetime_input_to_utc( $deadline . ' 23:59:59' );
+			if ( strtotime( $expires_at . ' UTC' ) > time() ) {
+				$data['expires_at'] = $expires_at;
 			}
 		}
 
@@ -1431,12 +1428,10 @@ class AjaxHandlers {
 		}
 
 		if ( $deadline ) {
-			// The date is typed on the site's calendar; expires_at is UTC.
-			$deadline_timestamp = strtotime( wpss_datetime_input_to_utc( $deadline . ' 00:00:00' ) . ' UTC' );
-			if ( $deadline_timestamp && $deadline_timestamp > time() ) {
-				$days_until_deadline   = max( 1, (int) ceil( ( $deadline_timestamp - time() ) / DAY_IN_SECONDS ) );
-				$data['delivery_days'] = $days_until_deadline;
-				$data['expires_at']    = gmdate( 'Y-m-d H:i:s', $deadline_timestamp );
+			// "Open until" a day includes that day, on the site's calendar; expires_at is UTC.
+			$expires_at = (string) wpss_datetime_input_to_utc( $deadline . ' 23:59:59' );
+			if ( strtotime( $expires_at . ' UTC' ) > time() ) {
+				$data['expires_at'] = $expires_at;
 			}
 		}
 

@@ -172,7 +172,7 @@ class ProposalService {
 				return false;
 			}
 			$proposed_price = (float) $data['price'];
-			$proposed_days  = (int) ( $data['delivery_days'] ?? $request->delivery_days );
+			$proposed_days  = (int) ( $data['delivery_days'] ?? $request->delivery_days ) ?: 7;
 		}
 
 		$too_much = $this->refuse_amount( $request_id, $vendor_id, isset( $milestones ) ? array_column( $milestones, 'amount' ) : array( $proposed_price ) );

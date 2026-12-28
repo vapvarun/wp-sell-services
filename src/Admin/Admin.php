@@ -3106,7 +3106,7 @@ class Admin {
 				<div class="wpss-order-sidebar wpss-admin-order__side">
 					<!-- Parties -->
 					<div class="postbox">
-						<h2 class="hndle" style="padding: 0 12px;"><?php esc_html_e( 'Parties', 'wp-sell-services' ); ?></h2>
+						<h2 class="hndle" style="padding: 10px 12px 0;"><?php esc_html_e( 'Parties', 'wp-sell-services' ); ?></h2>
 						<div class="inside">
 							<p>
 								<strong><?php esc_html_e( 'Buyer:', 'wp-sell-services' ); ?></strong><br>
@@ -3136,7 +3136,7 @@ class Admin {
 					<!-- Update Status -->
 					<?php if ( ! in_array( $order->status, array( 'completed', 'cancelled' ), true ) ) : ?>
 						<div class="postbox">
-							<h2 class="hndle" style="padding: 0 12px;"><?php esc_html_e( 'Update order', 'wp-sell-services' ); ?></h2>
+							<h2 class="hndle" style="padding: 10px 12px 0;"><?php esc_html_e( 'Update order', 'wp-sell-services' ); ?></h2>
 							<div class="inside">
 								<form method="post" class="wpss-order-status-form" action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>"
 									data-wpss-confirm-completed="<?php echo esc_attr__( 'Mark this order as completed? The vendor is credited for it.', 'wp-sell-services' ); ?>"
@@ -3180,7 +3180,7 @@ class Admin {
 					if ( '' !== $wpss_money_rail && current_user_can( 'manage_options' ) && wpss_order_is_refundable( $order ) ) :
 						?>
 						<div class="postbox">
-							<h2 class="hndle" style="padding: 0 12px;"><?php esc_html_e( 'Refund', 'wp-sell-services' ); ?></h2>
+							<h2 class="hndle" style="padding: 10px 12px 0;"><?php esc_html_e( 'Refund', 'wp-sell-services' ); ?></h2>
 							<div class="inside">
 								<p>
 									<?php
@@ -3202,7 +3202,7 @@ class Admin {
 					if ( null !== $wpss_unassigned ) :
 						?>
 						<div class="postbox wpss-refund-unassigned">
-							<h2 class="hndle" style="padding: 0 12px;"><?php esc_html_e( 'Refund waiting for a service', 'wp-sell-services' ); ?></h2>
+							<h2 class="hndle" style="padding: 10px 12px 0;"><?php esc_html_e( 'Refund waiting for a service', 'wp-sell-services' ); ?></h2>
 							<div class="inside">
 								<p>
 									<?php
@@ -3236,7 +3236,7 @@ class Admin {
 						$wpss_refundable_left = wpss_amount_from_minor_units( max( 0, wpss_amount_to_minor_units( (float) $order->total, (string) $order->currency ) - wpss_amount_to_minor_units( $wpss_already_refunded, (string) $order->currency ) ), (string) $order->currency );
 						?>
 						<div class="postbox">
-							<h2 class="hndle" style="padding: 0 12px;"><?php esc_html_e( 'Admin actions', 'wp-sell-services' ); ?></h2>
+							<h2 class="hndle" style="padding: 10px 12px 0;"><?php esc_html_e( 'Admin actions', 'wp-sell-services' ); ?></h2>
 							<div class="inside">
 								<p>
 									<label for="wpss-refund-amount-<?php echo esc_attr( $order_id ); ?>">
@@ -3271,7 +3271,7 @@ class Admin {
 					if ( $wpss_refund_pending > 0 ) :
 						?>
 						<div class="postbox wpss-refund-pending">
-							<h2 class="hndle" style="padding: 0 12px;"><?php esc_html_e( 'Manual refund pending', 'wp-sell-services' ); ?></h2>
+							<h2 class="hndle" style="padding: 10px 12px 0;"><?php esc_html_e( 'Manual refund pending', 'wp-sell-services' ); ?></h2>
 							<div class="inside">
 								<p>
 									<?php
@@ -3303,7 +3303,7 @@ class Admin {
 					if ( null !== $wpss_refund_failed ) :
 						?>
 						<div class="postbox wpss-refund-failed">
-							<h2 class="hndle" style="padding: 0 12px;"><?php esc_html_e( 'Refund failed', 'wp-sell-services' ); ?></h2>
+							<h2 class="hndle" style="padding: 10px 12px 0;"><?php esc_html_e( 'Refund failed', 'wp-sell-services' ); ?></h2>
 							<div class="inside">
 								<p>
 									<?php
@@ -3367,7 +3367,7 @@ class Admin {
 					if ( '' !== $wpss_gateway_actions ) :
 						?>
 						<div class="postbox">
-							<h2 class="hndle" style="padding: 0 12px;"><?php esc_html_e( 'Payment actions', 'wp-sell-services' ); ?></h2>
+							<h2 class="hndle" style="padding: 10px 12px 0;"><?php esc_html_e( 'Payment actions', 'wp-sell-services' ); ?></h2>
 							<div class="inside">
 								<?php echo $wpss_gateway_actions; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Listener output; each gateway escapes its own markup. ?>
 							</div>
@@ -3381,7 +3381,7 @@ class Admin {
 					if ( $wpss_admin_notes ) :
 						?>
 						<div class="postbox">
-							<h2 class="hndle" style="padding: 0 12px;"><?php esc_html_e( 'Admin notes', 'wp-sell-services' ); ?></h2>
+							<h2 class="hndle" style="padding: 10px 12px 0;"><?php esc_html_e( 'Admin notes', 'wp-sell-services' ); ?></h2>
 							<div class="inside">
 								<?php foreach ( $wpss_admin_notes as $wpss_admin_note ) : ?>
 									<p><?php echo nl2br( esc_html( (string) ( $wpss_admin_note['content'] ?? '' ) ) ); ?></p>

@@ -97,12 +97,14 @@ $requests_filtered = 'all' !== $requests_group || '' !== $requests_search;
 				$requests->the_post();
 				$request_id = get_the_ID();
 				// Real requests store budget as _wpss_budget_min/_max (+ _wpss_budget_type)
-				// and the timeframe as _wpss_delivery_days. The old singular _wpss_budget
-				// and _wpss_deadline keys are never written by the create flow, so the
-				// card showed both blank for every real request.
-				$budget_min    = (float) get_post_meta( $request_id, '_wpss_budget_min', true );
-				$budget_max    = (float) get_post_meta( $request_id, '_wpss_budget_max', true );
-				$delivery_days = (int) get_post_meta( $request_id, '_wpss_delivery_days', true );
+				// and the closing day as _wpss_expires_at. A delivery time is the seller's to
+				// offer: the buyer is never asked for one, so none is shown.
+				$budget_min = (float) get_post_meta( $request_id, '_wpss_budget_min', true );
+				$budget_max = (float) get_post_meta( $request_id, '_wpss_budget_max', true );
+				$expires_at = $request_service::get_expires_at( $request_id );
+				// The request's own status, as on its page and in admin; the post status only drives Close / Reopen.
+				$request_state = (string) get_post_meta( $request_id, '_wpss_status', true );
+				$request_state = '' !== $request_state ? $request_state : \WPSellServices\Services\BuyerRequestService::STATUS_OPEN;
 
 				// One rule for every budget reader, in the display-currency-aware wrapper;
 				// HTML from here, hence wp_kses_post() rather than esc_html() at the echo.
@@ -126,14 +128,14 @@ $requests_filtered = 'all' !== $requests_group || '' !== $requests_search;
 									?>
 								</span>
 							<?php endif; ?>
-							<?php if ( $delivery_days > 0 ) : ?>
+							<?php if ( '' !== $expires_at && \WPSellServices\Services\BuyerRequestService::STATUS_OPEN === $request_state ) : ?>
 								<span class="wpss-request-card__sep">&bull;</span>
 								<span>
 									<?php
 									printf(
-										/* translators: %d: desired delivery time in days */
-										esc_html( _n( 'Delivery: %d day', 'Delivery: %d days', $delivery_days, 'wp-sell-services' ) ),
-										esc_html( $delivery_days )
+										/* translators: %s: last day for proposals */
+										esc_html__( 'Open until %s', 'wp-sell-services' ),
+										esc_html( wpss_date_label( $expires_at ) )
 									);
 									?>
 								</span>
@@ -151,11 +153,6 @@ $requests_filtered = 'all' !== $requests_group || '' !== $requests_search;
 						</div>
 					</div>
 					<div class="wpss-request-card__actions">
-						<?php
-						// The request's own status, as on its page and in admin; the post status only drives Close / Reopen.
-						$request_state = (string) get_post_meta( $request_id, '_wpss_status', true );
-						$request_state = '' !== $request_state ? $request_state : \WPSellServices\Services\BuyerRequestService::STATUS_OPEN;
-						?>
 						<span class="<?php echo esc_attr( wpss_status_class( $request_state ) ); ?>">
 							<?php echo esc_html( \WPSellServices\Services\BuyerRequestService::get_statuses()[ $request_state ] ?? ucfirst( str_replace( '_', ' ', $request_state ) ) ); ?>
 						</span>

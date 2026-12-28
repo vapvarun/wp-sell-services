@@ -72,12 +72,15 @@ do_action( 'wpss_before_requirements_form', $order );
 
 <div class="wpss-requirements-page">
 	<div class="wpss-requirements-page__header">
-		<h1 class="wpss-requirements-page__title"><?php esc_html_e( 'Submit requirements', 'wp-sell-services' ); ?></h1>
+		<h1 class="wpss-requirements-page__title"><?php echo esc_html( wpss_brief_action_label( $order ) ); ?></h1>
 		<p class="wpss-requirements-page__intro">
 			<?php
 			printf(
-				/* translators: %s: vendor name */
-				esc_html__( 'Please provide the information %s needs to start working on your order.', 'wp-sell-services' ),
+				$order->is_request_order()
+					/* translators: %s: vendor name */
+					? esc_html__( 'This is the brief from your request. Check it, add what is missing, and confirm it so %s can start.', 'wp-sell-services' )
+					/* translators: %s: vendor name */
+					: esc_html__( 'Please provide the information %s needs to start working on your order.', 'wp-sell-services' ),
 				esc_html( wpss_get_member_display_name( (int) $order->vendor_id ) )
 			);
 			?>

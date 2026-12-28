@@ -307,6 +307,20 @@ function wpss_order_needs_requirements( object $order ): bool {
 }
 
 /**
+ * What the buyer has to do before a paid order starts, as a button or title.
+ *
+ * An order from a buyer request already carries the brief: the buyer confirms it, nothing is missing.
+ *
+ * @since 2.1.1
+ *
+ * @param object $order Order row or model (needs platform).
+ * @return string
+ */
+function wpss_brief_action_label( object $order ): string {
+	return 'request' === (string) ( $order->platform ?? '' ) ? __( 'Confirm your brief', 'wp-sell-services' ) : __( 'Submit requirements', 'wp-sell-services' );
+}
+
+/**
  * Save a service's requirements, normalised.
  *
  * The one writer. Callers cap the list with wpss_enforce_service_limits()

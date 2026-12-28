@@ -118,6 +118,10 @@ $wpss_starts_now = 'in_progress' === $order->status || ! wpss_order_needs_requir
 		<?php esc_html_e( 'Your order is confirmed and the vendor can start right away. You will hear from them on the order page.', 'wp-sell-services' ); ?>
 	<?php elseif ( $wpss_starts_now ) : ?>
 		<?php esc_html_e( 'There are no requirements to wait for, so you can start work now.', 'wp-sell-services' ); ?>
+	<?php elseif ( $order->is_request_order() && ! empty( $is_customer ) ) : ?>
+		<?php esc_html_e( 'Your request is the brief for this order. Please check it and confirm it, so the vendor can start working.', 'wp-sell-services' ); ?>
+	<?php elseif ( $order->is_request_order() ) : ?>
+		<?php esc_html_e( 'The buyer still has to confirm the brief. You\'ll receive another notification when they do.', 'wp-sell-services' ); ?>
 	<?php elseif ( ! empty( $is_customer ) ) : ?>
 		<?php esc_html_e( 'Please submit your requirements so the vendor can start working on your order. Click the button below to get started.', 'wp-sell-services' ); ?>
 	<?php else : ?>
@@ -140,7 +144,7 @@ $wpss_starts_now = 'in_progress' === $order->status || ! wpss_order_needs_requir
 		$default_text = __( 'Download', 'wp-sell-services' );
 	} elseif ( ! empty( $is_customer ) && ! $wpss_starts_now ) {
 		$default_url  = wpss_get_order_requirements_url( $order->id );
-		$default_text = __( 'Submit requirements', 'wp-sell-services' );
+		$default_text = wpss_brief_action_label( $order );
 	} else {
 		$default_url  = wpss_get_order_url( $order->id );
 		$default_text = __( 'View order', 'wp-sell-services' );

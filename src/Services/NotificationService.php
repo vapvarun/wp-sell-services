@@ -473,7 +473,9 @@ class NotificationService {
 				__( 'Next step:', 'wp-sell-services' ),
 				$is_digital
 					? __( 'Your download is ready. Download it from this order or from Downloads in your dashboard.', 'wp-sell-services' )
-					: __( 'Please submit your requirements so the vendor can start working on your order.', 'wp-sell-services' )
+					: ( 'request' === $order->platform
+						? __( 'Your request is the brief for this order. Please check it and confirm it, so the vendor can start working.', 'wp-sell-services' )
+						: __( 'Please submit your requirements so the vendor can start working on your order.', 'wp-sell-services' ) )
 			);
 
 		$this->create(
@@ -619,11 +621,14 @@ class NotificationService {
 					__( 'Order ready to start', 'wp-sell-services' ),
 					NotificationMessage::make()
 						->line(
-							$has_brief
+							$has_brief && 'request' === $order->platform
+								/* translators: 1: buyer name, 2: order number */
+								? __( '%1$s has confirmed the brief for order #%2$s.', 'wp-sell-services' )
+								: ( $has_brief
 								/* translators: 1: buyer name, 2: order number */
 								? __( '%1$s has submitted the requirements for Order #%2$s.', 'wp-sell-services' )
 								/* translators: 1: buyer name, 2: order number */
-								: __( '%1$s has paid for order #%2$s.', 'wp-sell-services' ),
+								: __( '%1$s has paid for order #%2$s.', 'wp-sell-services' ) ),
 							$buyer_name,
 							$order_number
 						)
