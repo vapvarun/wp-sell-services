@@ -122,12 +122,14 @@ $accepted = $proposals->accept( (int) $sent, $f->buyer );
 $check( 'an older proposal can still be reworded', true === $edited, $edited );
 $check( 'an older proposal can still be accepted', true === $accepted, $accepted );
 
-// Nothing saved: the 10,000 the settings screen shows.
+// Nothing saved: a minimum of 5 and no maximum, as the settings screen and the app's settings route show.
 $max = null;
 $r   = $proposals->submit( $request(), $f->vendor, $fixed( 10001.0 ) );
-$check( 'with nothing saved, 10,001 is refused', is_wp_error( $r ), $r );
-$min = null;
-foreach ( array( array( 4.99, 'wpss_below_minimum' ), array( 5.0, '' ), array( 10000.0, '' ), array( 10000.01, 'wpss_above_maximum' ) ) as list( $total, $code ) ) {
+$check( 'with nothing saved, a proposal of 10,001 works', is_int( $r ) && $r > 0, $r );
+$min   = null;
+$shown = rest_do_request( new WP_REST_Request( 'GET', '/wpss/v1/settings' ) )->get_data();
+$check( 'with nothing saved, the app reads 5 and no maximum', 5.0 === (float) $shown['min_order_amount'] && 0.0 === (float) $shown['max_order_amount'], $shown );
+foreach ( array( array( 4.99, 'wpss_below_minimum' ), array( 5.0, '' ), array( 15000.0, '' ) ) as list( $total, $code ) ) {
 	$r = wpss_check_order_limits( $total );
 	$check( "with nothing saved, checkout of {$total} is " . ( $code ? 'refused' : 'taken' ), $code === ( is_wp_error( $r ) ? $r->get_error_code() : '' ), $r );
 }

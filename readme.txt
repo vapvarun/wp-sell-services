@@ -281,7 +281,7 @@ Three auto-calculated levels plus one admin-granted: New Vendor (default), Risin
 * Fix      - Earnings: money still in its clearance period is no longer counted both as earned and as clearing from open orders. The app's `pending_clearance` changes the same way.
 * Fix      - Offline payment checks the minimum and maximum order amount with tax included, like the other payment methods.
 * Fix      - The Cart and Checkout pages open in the WordPress editor, and lists of pages load over REST, when WooCommerce or another store takes the payments.
-* Fix      - Checkout uses the minimum of 5 and maximum of 10,000 shown in Settings > General on a store that never saved that tab. Set either to 0 for no limit.
+* Fix      - Checkout uses the minimum order amount of 5 shown in Settings > General on a store that never saved that tab. There is no maximum until you set one: the 10,000 shown before did not suit every currency.
 * Fix      - Service categories without a color of their own use your site's color for their icon; they were always blue.
 * Fix      - The service search block fills the width it is given.
 * Fix      - Service grid block: "No services found." is centered; it sat in the first column.

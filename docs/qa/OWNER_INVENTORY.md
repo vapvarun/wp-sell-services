@@ -37,7 +37,7 @@ Every option the code reads, with the default it falls back to. **A blank defaul
 | `wpss_order_meta_table_version` | `` | 2 |  | src/Integrations/Standalone/StandaloneOrderProvider.php |
 | `wpss_max_featured_portfolio` | `6` | 2 |  | src/API/PortfolioController.php |
 | `wpss_min_order_amount` | `5` | 2 |  | src/API/API.php |
-| `wpss_max_order_amount` | `10000` | 2 |  | src/API/API.php |
+| `wpss_max_order_amount` | `0` | 2 |  | src/API/API.php |
 | `wpss_order_confirmation_page` | `` | 2 |  | src/functions/orders.php |
 | `wpss_standalone_migrated` | `` | 1 |  | wp-sell-services.php |
 | `wpss_version` | `''` | 1 |  | src/Core/Plugin.php |

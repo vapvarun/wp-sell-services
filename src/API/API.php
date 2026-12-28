@@ -701,7 +701,7 @@ class API {
 			'decimal_separator'   => wpss_get_price_separators()['decimal'],
 			'price_pattern'       => wpss_money_js_config()['pattern'],
 			'min_order_amount'    => (float) get_option( 'wpss_min_order_amount', 5 ),
-			'max_order_amount'    => (float) get_option( 'wpss_max_order_amount', 10000 ),
+			'max_order_amount'    => (float) get_option( 'wpss_max_order_amount', 0 ),
 			'vendor_registration' => wpss_get_option( 'vendor', 'vendor_registration' ),
 			// Ask for tagline and bio before POST /vendors/register, as the site does.
 			'vendor_application_fields' => (bool) wpss_get_option( 'vendor', 'application_fields' ),

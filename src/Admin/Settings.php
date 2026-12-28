@@ -3918,7 +3918,7 @@ class Settings {
 			'wpss_general_section',
 			__( 'Maximum order amount', 'wp-sell-services' ),
 			array(
-				'default'     => 10000,
+				'default'     => 0,
 				'min'         => 0,
 				'max'         => 10000000,
 				'float'       => true,

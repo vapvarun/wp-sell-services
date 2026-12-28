@@ -463,7 +463,7 @@ Get public marketplace settings.
   "decimal_separator": ".",
   "price_pattern": "$%s",
   "min_order_amount": 5.00,
-  "max_order_amount": 10000.00,
+  "max_order_amount": 0,
   "vendor_registration": true,
   "vendor_application_fields": false,
   "service_moderation": false,
