@@ -1766,6 +1766,24 @@ function wpss_get_currencies(): array {
 }
 
 /**
+ * Refuse an amount the orders table cannot hold, whatever maximum the owner set.
+ *
+ * @since 2.1.1
+ *
+ * @param float $total Amount to pay, tax included.
+ * @return \WP_Error|null Refusal, or null when it fits.
+ */
+function wpss_check_amount_fits( float $total ): ?\WP_Error {
+	// The order's total column holds less than 100 million and saves a bigger figure as 99,999,999.999.
+	// Compared before any whole-number arithmetic, which a huge figure overflows.
+	if ( ! is_finite( $total ) || $total >= 100000000 ) {
+		return new \WP_Error( 'wpss_above_maximum', __( 'This amount is too large.', 'wp-sell-services' ), array( 'status' => 400 ) );
+	}
+
+	return null;
+}
+
+/**
  * Refuse a checkout total that falls outside the owner's configured range.
  *
  * ONE reading of wpss_min_order_amount / wpss_max_order_amount. The check lived
@@ -1782,6 +1800,11 @@ function wpss_get_currencies(): array {
  * @return \WP_Error|null Error when outside the range, null when acceptable.
  */
 function wpss_check_order_limits( float $total, string $context = '' ): ?\WP_Error {
+	$too_large = wpss_check_amount_fits( $total );
+	if ( $too_large ) {
+		return $too_large;
+	}
+
 	// The fallbacks are what Settings > General shows until the owner saves other figures; 0 is no limit.
 	// No maximum by default: one figure cannot suit every currency (10,000 yen is a small order).
 	$min = (float) get_option( 'wpss_min_order_amount', 5 );
@@ -1835,10 +1858,9 @@ function wpss_check_order_limits( float $total, string $context = '' ): ?\WP_Err
 function wpss_check_proposed_amount( float $total, string $context, string $currency = '' ): ?\WP_Error {
 	$currency = '' !== $currency ? $currency : wpss_get_currency();
 
-	// The order's total column holds less than 100 million and saves a bigger figure as 99,999,999.999.
-	// Compared before any whole-number arithmetic, which a huge figure overflows.
-	if ( ! is_finite( $total ) || $total >= 100000000 ) {
-		return new \WP_Error( 'wpss_above_maximum', __( 'This amount is too large.', 'wp-sell-services' ), array( 'status' => 400 ) );
+	$too_large = wpss_check_amount_fits( $total );
+	if ( $too_large ) {
+		return $too_large;
 	}
 
 	if ( wpss_amount_to_minor_units( $total, $currency ) < 1 ) {

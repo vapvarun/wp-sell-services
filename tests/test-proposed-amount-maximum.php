@@ -129,7 +129,7 @@ $check( 'with nothing saved, a proposal of 10,001 works', is_int( $r ) && $r > 0
 $min   = null;
 $shown = rest_do_request( new WP_REST_Request( 'GET', '/wpss/v1/settings' ) )->get_data();
 $check( 'with nothing saved, the app reads 5 and no maximum', 5.0 === (float) $shown['min_order_amount'] && 0.0 === (float) $shown['max_order_amount'], $shown );
-foreach ( array( array( 4.99, 'wpss_below_minimum' ), array( 5.0, '' ), array( 15000.0, '' ) ) as list( $total, $code ) ) {
+foreach ( array( array( 4.99, 'wpss_below_minimum' ), array( 5.0, '' ), array( 15000.0, '' ), array( 99999999.0, '' ), array( 100000000.0, 'wpss_above_maximum' ), array( INF, 'wpss_above_maximum' ) ) as list( $total, $code ) ) {
 	$r = wpss_check_order_limits( $total );
 	$check( "with nothing saved, checkout of {$total} is " . ( $code ? 'refused' : 'taken' ), $code === ( is_wp_error( $r ) ? $r->get_error_code() : '' ), $r );
 }
