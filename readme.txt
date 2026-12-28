@@ -301,6 +301,7 @@ Three auto-calculated levels plus one admin-granted: New Vendor (default), Risin
 * Fix      - Projects in phases: the days of a phase start with its payment, so a seller is not late before the buyer has paid.
 * Fix      - Projects in phases: the order page names the next step, and the pay page, order screen and emails name the phase.
 * Fix      - A fixed-price project with an extra phase no longer completes when only the extra phase is approved.
+* Fix      - On-time delivery rate: counts the day the seller delivered, not the day the buyer accepted, and is the same number on the vendor page, in REST and for the seller level.
 * Fix      - Imported reviews: a date that cannot be read or is in the future is refused with the right format, not saved as today.
 * Fix      - Vendor screen: a changed vacation message is saved, and the Earnings tab says that its totals include open orders.
 * Fix      - Dashboard tour: every step matches the seller's screens and shows its icon.

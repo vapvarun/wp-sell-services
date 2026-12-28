@@ -157,8 +157,7 @@ class SellerLevelService {
 			$wpdb->prepare(
 				"SELECT
 					COUNT(*) as total_orders,
-					SUM(CASE WHEN status = 'completed' THEN 1 ELSE 0 END) as completed_orders,
-					SUM(CASE WHEN status = 'completed' AND completed_at <= delivery_deadline THEN 1 ELSE 0 END) as on_time_orders
+					SUM(CASE WHEN status = 'completed' THEN 1 ELSE 0 END) as completed_orders
 				FROM {$orders_table}
 				WHERE vendor_id = %d AND {$is_order}",
 				$user_id
@@ -175,19 +174,13 @@ class SellerLevelService {
 		$created_at  = strtotime( $profile->created_at ?? 'now' );
 		$days_active = (int) floor( ( time() - $created_at ) / DAY_IN_SECONDS );
 
-		// Calculate delivery rate.
-		$delivery_rate = 0;
-		if ( $order_stats->completed_orders > 0 ) {
-			$delivery_rate = ( $order_stats->on_time_orders / $order_stats->completed_orders ) * 100;
-		}
-
 		return (object) array(
 			'user_id'          => $user_id,
 			'total_orders'     => (int) $order_stats->total_orders,
 			'completed_orders' => (int) $order_stats->completed_orders,
 			'total_reviews'    => $review_stats['count'],
 			'avg_rating'       => $review_stats['average'],
-			'delivery_rate'    => (float) $delivery_rate,
+			'delivery_rate'    => wpss_get_vendor_on_time_rate( $user_id ),
 			'days_active'      => $days_active,
 		);
 	}

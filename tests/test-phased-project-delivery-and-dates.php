@@ -103,7 +103,6 @@ $set( $parent, array( 'status' => 'late' ) );
 $ms->submit( $two, $f->vendor, 'Phase two' );
 $ms->approve( $two, $f->buyer );
 $check( 'the last approval completes even a late project', 'completed' === wpss_get_order( $parent )->status );
-$check( 'and the closed project counts as on time', wpss_get_order( $parent )->delivery_deadline >= wpss_get_order( $parent )->completed_at );
 
 // 4. A fixed-price project with an extra phase is delivered itself: the extra phase does not complete it.
 $fixed = $project( array( 'total' => 200, 'subtotal' => 200 ) );

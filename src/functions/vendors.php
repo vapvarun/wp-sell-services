@@ -1420,3 +1420,50 @@ add_action( 'init', 'wpss_handle_email_verification' );
 function wpss_count_vendors_awaiting_approval(): int {
 	return ( new \WPSellServices\Database\Repositories\VendorProfileRepository() )->count( array( 'status' => 'pending' ) );
 }
+
+/**
+ * How often a vendor delivers on time, as a percentage. The one rule for the vendor page, REST and the seller level.
+ *
+ * Counted on completed work that had a due date: the last delivery (the only one the current due date belongs to,
+ * a change request gives a new one) against that date. The day the buyer accepts plays no part. Work completed
+ * without a delivery, by the site owner for example, counts by its completion. A project in phases counts by its
+ * phases, not once more itself; tips and extensions are payments, not work.
+ *
+ * @since 2.1.1
+ *
+ * @param int $vendor_id Vendor user ID.
+ * @return float 0 to 100. 100 when completed work never had a due date (downloads), 0 with nothing completed.
+ */
+function wpss_get_vendor_on_time_rate( int $vendor_id ): float {
+	global $wpdb;
+
+	$phase     = \WPSellServices\Services\MilestoneService::ORDER_TYPE;
+	$is_work   = '( ' . wpss_order_rows_sql( 'o.platform' ) . " OR o.platform = '{$phase}' )";
+	$submitted = wpss_order_meta_sql( 'submitted_at', 'o.meta' );
+
+	// phpcs:disable WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- fixed slugs and helper SQL only.
+	$row = $wpdb->get_row(
+		$wpdb->prepare(
+			"SELECT COUNT(*) AS completed, COUNT( work.due ) AS with_due, COALESCE( SUM( work.delivered <= work.due ), 0 ) AS on_time
+			FROM (
+				SELECT o.delivery_deadline AS due,
+					COALESCE(
+						( SELECT MAX( d.created_at ) FROM {$wpdb->prefix}wpss_deliveries d WHERE d.order_id = o.id ),
+						IF( o.platform = '{$phase}', CAST( {$submitted} AS DATETIME ), NULL ),
+						o.completed_at
+					) AS delivered
+				FROM {$wpdb->prefix}wpss_orders o
+				WHERE o.vendor_id = %d AND o.status = 'completed' AND {$is_work}
+				AND NOT ( COALESCE( o.platform, '' ) = 'request' AND o.total <= 0 )
+			) work",
+			$vendor_id
+		)
+	);
+	// phpcs:enable WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.InterpolatedNotPrepared
+
+	if ( ! $row || ! (int) $row->completed ) {
+		return 0.0;
+	}
+
+	return (int) $row->with_due ? (int) $row->on_time / (int) $row->with_due * 100 : 100.0;
+}

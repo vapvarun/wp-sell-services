@@ -51,7 +51,7 @@ Here is what each metric measures:
 - **Completed orders** -- The total number of orders you have successfully delivered.
 - **Average rating** -- The average star rating across all your approved reviews.
 - **Total reviews** -- How many reviews buyers have left for you.
-- **On-time delivery rate** -- The percentage of orders you delivered before the deadline.
+- **On-time delivery rate** -- The percentage of completed orders you delivered before the due date. What counts is the day you delivered, not the day the buyer accepted. After a change request, your last delivery counts against the new due date. In a project with phases, each phase counts on its own. Orders without a due date, such as downloads, are left out.
 - **Days Active** -- How many days since you registered as a vendor.
 
 ## Automatic Upgrades

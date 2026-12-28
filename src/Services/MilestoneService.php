@@ -1232,11 +1232,7 @@ class MilestoneService {
 		$phase = $this->get_current_phase( $parent_order_id );
 
 		if ( null === $phase ) {
-			$approved = array_filter( $this->get_for_parent( $parent_order_id ), static fn( array $row ): bool => ServiceOrder::STATUS_COMPLETED === $row['status'] );
-			if ( $approved ) {
-				// The vendor's on-time rate compares the due date with the completion, so the closed project gets its last one back.
-				// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
-				$wpdb->update( $wpdb->prefix . 'wpss_orders', array( 'delivery_deadline' => max( array_column( $approved, 'delivery_deadline' ) ) ), array( 'id' => $parent_order_id ) );
+			if ( in_array( ServiceOrder::STATUS_COMPLETED, array_column( $this->get_for_parent( $parent_order_id ), 'status' ), true ) ) {
 				( new OrderService() )->update_status( $parent_order_id, ServiceOrder::STATUS_COMPLETED, __( 'All milestones on this custom-project order are complete.', 'wp-sell-services' ) );
 			}
 			return;

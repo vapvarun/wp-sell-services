@@ -920,16 +920,6 @@ class VendorsController extends RestController {
 		$completed_orders = (int) $order_stats->completed_orders;
 		$completion_rate  = $total_orders > 0 ? round( ( $completed_orders / $total_orders ) * 100, 1 ) : 0;
 
-		// On-time delivery rate.
-		$on_time_deliveries = (int) $wpdb->get_var(
-			$wpdb->prepare(
-				"SELECT COUNT(*) FROM {$orders_table}
-				WHERE vendor_id = %d AND status = 'completed' AND completed_at <= delivery_deadline AND {$is_order}",
-				$vendor_id
-			)
-		);
-		$on_time_rate       = $completed_orders > 0 ? round( ( $on_time_deliveries / $completed_orders ) * 100, 1 ) : 0;
-
 		$wpss_vp = wpss_get_vendor( $vendor_id );
 
 		return new WP_REST_Response(
@@ -942,7 +932,7 @@ class VendorsController extends RestController {
 				'active_orders'     => ( new \WPSellServices\Database\Repositories\OrderRepository() )->get_vendor_stats( $vendor_id )['active_orders'],
 				'cancelled_orders'  => (int) $order_stats->cancelled_orders,
 				'completion_rate'   => $completion_rate,
-				'on_time_rate'      => $on_time_rate,
+				'on_time_rate'      => round( wpss_get_vendor_on_time_rate( (int) $vendor_id ), 1 ),
 				'total_reviews'     => $review_stats['count'],
 				'average_rating'    => round( $review_stats['average'], 1 ),
 				'avg_response_time' => $avg_response_time,

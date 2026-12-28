@@ -198,7 +198,10 @@ do_action( 'wpss_before_order_view', $order );
 			// has committed to anything until the money moves, so "5 of 5
 			// revisions left" on an unpaid order describes a promise nobody has
 			// made yet. The badge earns its place from the moment payment does.
-			$show_revision_badge = ! in_array( $order->status, array( 'pending_payment', 'completed', 'cancelled', 'refunded' ), true )
+			//
+			// A phased project has none to count: a change request belongs to a phase, and phases carry no limit.
+			$wpss_is_contract    = ( new \WPSellServices\Services\MilestoneService() )->is_contract( $order );
+			$show_revision_badge = ! $wpss_is_contract && ! in_array( $order->status, array( 'pending_payment', 'completed', 'cancelled', 'refunded' ), true )
 				&& ( (int) $order->revisions_included > 0 || -1 === (int) $order->revisions_included );
 			if ( $show_revision_badge ) :
 				$rev_used      = (int) $order->revisions_used;
@@ -271,9 +274,8 @@ do_action( 'wpss_before_order_view', $order );
 			$actions = array();
 
 			// A phased project has one next step, and it is on a phase: named at the top, with the button that does it.
-			$wpss_is_contract = ( new \WPSellServices\Services\MilestoneService() )->is_contract( $order );
-			$wpss_phase       = $wpss_is_contract && in_array( $order->status, array( 'in_progress', 'late' ), true ) ? ( new \WPSellServices\Services\MilestoneService() )->get_current_phase( (int) $order_id ) : null;
-			$wpss_next_step   = '';
+			$wpss_phase     = $wpss_is_contract && in_array( $order->status, array( 'in_progress', 'late' ), true ) ? ( new \WPSellServices\Services\MilestoneService() )->get_current_phase( (int) $order_id ) : null;
+			$wpss_next_step = '';
 		if ( $wpss_phase && ( $is_customer || $is_vendor ) ) {
 			$wpss_waiting = 'pending_payment' === $wpss_phase['status'] && wpss_order_awaits_payment_confirmation( $wpss_phase['id'] );
 			$wpss_steps   = array(

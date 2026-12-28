@@ -467,24 +467,6 @@ class VendorProfileRepository extends AbstractRepository {
 		// Calculate review stats.
 		$review_stats = ( new ReviewRepository() )->rating_stats( 'vendor_id', $user_id );
 
-		// Calculate on-time delivery rate.
-		$delivery_stats = $this->wpdb->get_row(
-			$this->wpdb->prepare(
-				"SELECT
-					COUNT(*) as total_completed,
-					SUM(CASE WHEN completed_at <= delivery_deadline THEN 1 ELSE 0 END) as on_time_count
-				FROM {$orders_table}
-				WHERE vendor_id = %d AND status = 'completed' AND delivery_deadline IS NOT NULL",
-				$user_id
-			),
-			ARRAY_A
-		);
-
-		$on_time_rate = 0;
-		if ( (int) $delivery_stats['total_completed'] > 0 ) {
-			$on_time_rate = ( (int) $delivery_stats['on_time_count'] / (int) $delivery_stats['total_completed'] ) * 100;
-		}
-
 		return $this->update_existing(
 			$user_id,
 			$this->ledger_totals( $user_id ) + array(
@@ -493,7 +475,7 @@ class VendorProfileRepository extends AbstractRepository {
 				'total_commission'      => (float) ( $order_stats['total_commission'] ?? 0 ),
 				'avg_rating'            => round( $review_stats['average'], 2 ),
 				'total_reviews'         => $review_stats['count'],
-				'on_time_delivery_rate' => round( $on_time_rate, 2 ),
+				'on_time_delivery_rate' => round( wpss_get_vendor_on_time_rate( $user_id ), 2 ),
 			)
 		) !== false;
 	}
