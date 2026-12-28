@@ -5,7 +5,7 @@ A private offer is a price a seller makes to one buyer, from a conversation they
 ## Send an offer (sellers)
 
 1. Open **Dashboard > Messages** and the conversation with the buyer. Offers are sent from a pre-sale conversation, the kind started from a service page or a profile, not from an order's thread.
-2. Open **Send an offer**.
+2. Click **Send an offer**. The form opens as a popup.
 3. Fill in:
    - **What you will do**: a short title.
    - **Details**: what the buyer gets.
@@ -38,7 +38,7 @@ You need an account to receive an offer, because it lives in your conversations.
 | Accepted | The buyer accepted; the card links the order |
 | Declined | The buyer declined |
 | Withdrawn | The seller took it back |
-| Expired | Its window passed. It can no longer be accepted, even before the daily clean-up runs |
+| Expired | Its window passed. It can no longer be accepted, even before the daily clean-up runs. The seller finds it under **Proposals > Expired** |
 
 To change the terms, send a new offer. The buyer cannot edit, reopen, publish or delete an offer; they accept or decline it. Only a site administrator can edit one.
 

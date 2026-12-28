@@ -850,11 +850,13 @@ class ProposalService {
 		global $wpdb;
 
 		$defaults = array(
-			'status'   => '',
-			'limit'    => 20,
-			'offset'   => 0,
-			'order_by' => 'created_at',
-			'order'    => 'DESC',
+			'status'         => '',
+			'limit'          => 20,
+			'offset'         => 0,
+			'order_by'       => 'created_at',
+			'order'          => 'DESC',
+			// True: only unanswered private offers past their end date. False: without them.
+			'expired_offers' => null,
 		);
 
 		$args = wp_parse_args( $args, $defaults );
@@ -869,6 +871,10 @@ class ProposalService {
 		if ( $args['status'] ) {
 			$where[]  = 'status = %s';
 			$values[] = $args['status'];
+		}
+
+		if ( null !== $args['expired_offers'] ) {
+			$where[] = ( $args['expired_offers'] ? '' : 'NOT ' ) . '( ' . $this->expired_offer_sql( $vendor_id ) . ' )';
 		}
 
 		$where_clause = implode( ' AND ', $where );
@@ -887,6 +893,49 @@ class ProposalService {
 		$proposals = $wpdb->get_results( $sql );
 
 		return array_map( array( $this, 'format_proposal' ), $proposals );
+	}
+
+	/**
+	 * SQL for an unanswered private offer past its end date: wpss_private_offer_is_expired() for a list.
+	 *
+	 * Nothing closes the proposal row itself, so its status stays pending.
+	 *
+	 * @since 2.1.1
+	 *
+	 * @param int $vendor_id Vendor user ID.
+	 * @return string Prepared condition.
+	 */
+	private function expired_offer_sql( int $vendor_id ): string {
+		global $wpdb;
+
+		return $wpdb->prepare(
+			"status = %s AND request_id IN (
+				SELECT o.post_id FROM {$wpdb->postmeta} o
+				LEFT JOIN {$wpdb->postmeta} e ON e.post_id = o.post_id AND e.meta_key = '_wpss_expires_at'
+				LEFT JOIN {$wpdb->postmeta} s ON s.post_id = o.post_id AND s.meta_key = '_wpss_status'
+				WHERE o.meta_key = '_wpss_private_offer_vendor' AND o.meta_value = %s
+				AND ( s.meta_value = %s OR ( e.meta_value <> '' AND e.meta_value < %s ) )
+			)",
+			self::STATUS_PENDING,
+			(string) $vendor_id,
+			BuyerRequestService::STATUS_EXPIRED,
+			gmdate( 'Y-m-d H:i:s' )
+		);
+	}
+
+	/**
+	 * Count a vendor's unanswered private offers past their end date.
+	 *
+	 * @since 2.1.1
+	 *
+	 * @param int $vendor_id Vendor user ID.
+	 * @return int
+	 */
+	public function count_expired_offers( int $vendor_id ): int {
+		global $wpdb;
+
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery, WordPress.DB.PreparedSQL.InterpolatedNotPrepared, PluginCheck.Security.DirectDB.UnescapedDBParameter -- Condition prepared in expired_offer_sql().
+		return (int) $wpdb->get_var( $wpdb->prepare( "SELECT COUNT(*) FROM {$this->table} WHERE vendor_id = %d AND ", $vendor_id ) . $this->expired_offer_sql( $vendor_id ) );
 	}
 
 	/**

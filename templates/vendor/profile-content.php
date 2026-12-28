@@ -629,78 +629,13 @@ do_action( 'wpss_before_vendor_profile', $vendor_id );
 <?php
 // Render contact modal for logged-in users who are not the vendor.
 if ( is_user_logged_in() && get_current_user_id() !== $vendor_id ) :
-	$response_time_display = $vendor_service->get_response_time( $vendor_id );
-	?>
-	<div id="wpss-contact-modal" class="wpss-modal" hidden role="dialog" aria-modal="true" aria-labelledby="wpss-contact-modal-title">
-		<div class="wpss-modal__backdrop"></div>
-		<div class="wpss-modal__dialog">
-			<div class="wpss-modal__header">
-				<h3 id="wpss-contact-modal-title" class="wpss-modal__title"><?php esc_html_e( 'Contact vendor', 'wp-sell-services' ); ?></h3>
-				<button type="button" class="wpss-modal__close" aria-label="<?php esc_attr_e( 'Close', 'wp-sell-services' ); ?>">&times;</button>
-			</div>
-
-			<div class="wpss-modal__body">
-				<div class="wpss-contact-vendor-info">
-					<img src="<?php echo esc_url( get_avatar_url( $vendor_id, array( 'size' => 50 ) ) ); ?>"
-						alt="<?php echo esc_attr( $vendor->display_name ); ?>"
-						class="wpss-vendor-avatar">
-					<div class="wpss-vendor-details">
-						<strong><?php echo esc_html( $vendor->display_name ); ?></strong>
-						<?php if ( $response_time_display ) : ?>
-							<span class="wpss-response-time">
-								<?php
-								printf(
-									/* translators: %s: response time */
-									esc_html__( 'Usually responds in %s', 'wp-sell-services' ),
-									esc_html( $response_time_display )
-								);
-								?>
-							</span>
-						<?php endif; ?>
-					</div>
-				</div>
-
-				<form id="wpss-contact-form" class="wpss-contact-form">
-					<input type="hidden" name="vendor_id" value="<?php echo esc_attr( $vendor_id ); ?>">
-					<input type="hidden" name="service_id" value="0">
-
-					<div class="wpss-form-field">
-						<label for="wpss-contact-message"><?php esc_html_e( 'Your message', 'wp-sell-services' ); ?></label>
-						<textarea id="wpss-contact-message"
-									name="message"
-									rows="5"
-									placeholder="<?php esc_attr_e( 'Tell the vendor what you need...', 'wp-sell-services' ); ?>"
-									required></textarea>
-						<p class="wpss-field-hint">
-							<?php esc_html_e( 'Be specific about your requirements for better assistance.', 'wp-sell-services' ); ?>
-						</p>
-					</div>
-
-					<div class="wpss-form-field">
-						<label for="wpss-contact-attachment"><?php esc_html_e( 'Attach files (optional)', 'wp-sell-services' ); ?></label>
-						<input type="file"
-								id="wpss-contact-attachment"
-								name="attachments[]"
-								multiple
-								accept="<?php echo esc_attr( wpss_upload_accept( 'message' ) ); ?>">
-						<p class="wpss-field-hint">
-							<?php /* translators: %s: allowed file extensions, e.g. .jpg,.pdf */ echo esc_html( sprintf( __( 'Max 5 files. Allowed: %s', 'wp-sell-services' ), ( ( $wpss_types = explode( ',', wpss_upload_accept( 'message' ) ) ) && count( $wpss_types ) > 8 ? implode( ', ', array_slice( $wpss_types, 0, 8 ) ) . ', …' : implode( ', ', $wpss_types ) ) ) ); ?>
-						</p>
-					</div>
-
-					<div class="wpss-form-actions">
-						<button type="submit" class="wpss-btn wpss-btn--primary">
-							<?php esc_html_e( 'Send message', 'wp-sell-services' ); ?>
-						</button>
-						<button type="button" class="wpss-btn wpss-btn--secondary wpss-modal__close-btn">							
-							&times;
-						</button>
-					</div>
-				</form>
-			</div>
-		</div>
-	</div>
-	<?php
+	wpss_get_template(
+		'partials/contact-modal.php',
+		array(
+			'wpss_vendor'     => $vendor,
+			'wpss_service_id' => 0,
+		)
+	);
 endif;
 
 /**

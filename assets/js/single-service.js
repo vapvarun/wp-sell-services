@@ -348,6 +348,10 @@
         openContactModal: function() {
             const $modal = $(this.config.contactModal);
 
+            // A sent message left its confirmation here: start over with an empty form.
+            clearTimeout(this.contactCloseTimer);
+            $modal.find('.wpss-success-message, .wpss-modal__feedback--error').remove();
+            $modal.find('#wpss-contact-form').show();
             window.wpssModal.open($modal[0]);
             $modal.find('textarea').focus();
         },
@@ -711,15 +715,18 @@
                     contentType: false,
                     success: function(response) {
                         if (response.success) {
-                            $form.html(
-                                '<div class="wpss-success-message">' +
+                            $form.hide().after(
+                                '<div class="wpss-success-message" role="status">' +
                                 '<span class="wpss-success-icon">&#10003;</span>' +
                                 '<p>' + response.data.message + '</p>' +
                                 (response.data.warnings ? '<p class="wpss-form-hint">' + self.escapeHtml(response.data.warnings.join(' ')) + '</p>' : '') +
                                 '</div>'
                             );
 
-                            setTimeout(function() {
+                            $form[0].reset();
+                            $btn.prop('disabled', false).text(wpssService.i18n.sendMessage);
+
+                            self.contactCloseTimer = setTimeout(function() {
                                 self.closeModals();
                             }, response.data.warnings ? 6000 : 2000);
                         } else {

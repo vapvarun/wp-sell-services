@@ -110,9 +110,10 @@ select:focus-visible {
 	border-color: var(--wpss-primary);
 }
 
-input:invalid:not(:placeholder-shown),
-textarea:invalid:not(:placeholder-shown),
-select:invalid {
+/* Only after the member used the field: :invalid marked an untouched required field red. */
+input:user-invalid,
+textarea:user-invalid,
+select:user-invalid {
 	border-color: var(--wpss-danger);
 }
 

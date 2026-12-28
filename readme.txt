@@ -302,6 +302,11 @@ Three auto-calculated levels plus one admin-granted: New Vendor (default), Risin
 * Fix      - Projects in phases: the order page names the next step, and the pay page, order screen and emails name the phase.
 * Fix      - A fixed-price project with an extra phase no longer completes when only the extra phase is approved.
 * Fix      - On-time delivery rate: counts the day the seller delivered, not the day the buyer accepted, and is the same number on the vendor page, in REST and for the seller level.
+* Fix      - Private offers: the offer form opens as a popup, so the price and the Send offer button are always in reach.
+* Fix      - Proposals: a private offer past its end date reads Expired and has its own filter, instead of staying Pending.
+* Fix      - Orders: no due date is shown before the work starts, so a paid order that waits for the brief no longer looks late.
+* Fix      - Contact vendor popup: the second button says Cancel, and the form is empty again after a message was sent.
+* Fix      - Forms: a required field turns red only after it was used, not as soon as the form opens.
 * Fix      - Imported reviews: a date that cannot be read or is in the future is refused with the right format, not saved as today.
 * Fix      - Vendor screen: a changed vacation message is saved, and the Earnings tab says that its totals include open orders.
 * Fix      - Dashboard tour: every step matches the seller's screens and shows its icon.

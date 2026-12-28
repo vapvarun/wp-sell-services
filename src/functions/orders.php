@@ -420,6 +420,21 @@ function wpss_is_order_late( object $order ): bool {
 }
 
 /**
+ * The due date to show for an order: none before the work starts.
+ *
+ * Until the buyer has paid and sent the brief the stored date is a placeholder, counted again when work starts
+ * (OrderService::set_deadline_on_requirements(), MilestoneService::start_paid_phase()), so it could show as over.
+ *
+ * @since 2.1.1
+ *
+ * @param object $order ServiceOrder model.
+ * @return DateTimeImmutable|null
+ */
+function wpss_get_order_due_date( object $order ): ?DateTimeImmutable {
+	return in_array( $order->status, array( 'pending_payment', 'pending_requirements' ), true ) ? null : $order->delivery_deadline;
+}
+
+/**
  * Resolve the order ID named by the current request.
  *
  * Prefers the pretty-permalink query var (`wpss_order_id`) and falls back to

@@ -1170,6 +1170,7 @@
 		}
 
 		var $modal = $('#wpss-contact-modal');
+		var closeTimer;
 
 		if (!$modal.length) {
 			return;
@@ -1178,6 +1179,10 @@
 		// Open contact modal on button click; the shared contract closes it.
 		$(document).on('click', '.wpss-contact-btn', function(e) {
 			e.preventDefault();
+			// A sent message left its confirmation here: start over with an empty form.
+			clearTimeout(closeTimer);
+			$modal.find('.wpss-success-message').remove();
+			$modal.find('#wpss-contact-form').show();
 			window.wpssModal.open($modal[0]);
 			$modal.find('textarea').focus();
 		});
@@ -1204,15 +1209,18 @@
 				contentType: false,
 				success: function(response) {
 					if (response.success) {
-						$form.html(
-							'<div class="wpss-success-message">' +
+						$form.hide().after(
+							'<div class="wpss-success-message" role="status">' +
 							'<span class="wpss-success-icon">&#10003;</span>' +
 							'<p>' + WPSS.escapeHtml(response.data.message) + '</p>' +
 							(response.data.warnings ? '<p class="wpss-form-hint">' + WPSS.escapeHtml(response.data.warnings.join(' ')) + '</p>' : '') +
 							'</div>'
 						);
 
-						setTimeout(function() {
+						$form[0].reset();
+						$btn.prop('disabled', false).text(btnText);
+
+						closeTimer = setTimeout(function() {
 							window.wpssModal.close($modal[0]);
 						}, response.data.warnings ? 6000 : 2000);
 					} else {

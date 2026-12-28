@@ -762,10 +762,11 @@ do_action( 'wpss_before_order_view', $order );
 					wpss_get_template_part( 'order/cancellation', '', array( 'wpss_order' => $order ) );
 				}
 				?>
-				<?php if ( $order->delivery_deadline ) : ?>
+				<?php $wpss_due_date = wpss_get_order_due_date( $order ); ?>
+				<?php if ( $wpss_due_date ) : ?>
 					<div class="wpss-order-detail-item">
 						<span class="wpss-order-detail-item__label"><?php esc_html_e( 'Due date', 'wp-sell-services' ); ?></span>
-						<span class="wpss-order-detail-item__value"><?php echo esc_html( wpss_deadline_label( $order->delivery_deadline->getTimestamp() ) ); ?></span>
+						<span class="wpss-order-detail-item__value"><?php echo esc_html( wpss_deadline_label( $wpss_due_date->getTimestamp() ) ); ?></span>
 					</div>
 				<?php endif; ?>
 				<?php

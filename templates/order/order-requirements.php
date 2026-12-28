@@ -127,14 +127,17 @@ do_action( 'wpss_before_requirements_form', $order );
 						<dt><?php esc_html_e( 'Total', 'wp-sell-services' ); ?></dt>
 						<dd><strong><?php echo esc_html( wpss_format_price( wpss_get_order_worth( $order ), $order->currency ) ); ?></strong></dd>
 
-						<?php if ( $order->delivery_deadline ) : ?>
+						<?php $wpss_due_date = wpss_get_order_due_date( $order ); ?>
+						<?php $wpss_days = ( new \WPSellServices\Services\OrderService() )->get_delivery_days( $order ); ?>
+						<?php if ( $wpss_due_date ) : ?>
+							<dt><?php esc_html_e( 'Expected delivery', 'wp-sell-services' ); ?></dt>
+							<dd><?php echo esc_html( wpss_deadline_label( $wpss_due_date->getTimestamp() ) ); ?></dd>
+						<?php elseif ( $wpss_days > 0 ) : ?>
 							<dt><?php esc_html_e( 'Expected delivery', 'wp-sell-services' ); ?></dt>
 							<dd>
 								<?php
-								$deadline = $order->delivery_deadline instanceof \DateTimeImmutable
-									? $order->delivery_deadline->format( 'Y-m-d H:i:s' )
-									: $order->delivery_deadline;
-								echo esc_html( wpss_deadline_label( $deadline ) );
+								/* translators: %d: number of days */
+								echo esc_html( sprintf( _n( '%d day after you send this', '%d days after you send this', $wpss_days, 'wp-sell-services' ), $wpss_days ) );
 								?>
 							</dd>
 						<?php endif; ?>

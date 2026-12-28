@@ -208,6 +208,27 @@ try {
 	};
 	$check( 'the vendor\'s thread offers "Send an offer"; the buyer\'s does not', str_contains( $section( (int) $f->vendor ), 'data-wpss-offer-form' ) && ! str_contains( $section( (int) $f->buyer ), 'data-wpss-offer-form' ) );
 	unset( $_GET['conversation_id'] );
+
+	// Past its end date, before the daily clean-up: the list says what the thread says.
+	$late_request = (int) $wpdb->get_var( $wpdb->prepare( "SELECT request_id FROM {$wpdb->prefix}wpss_proposals WHERE vendor_id = %d ORDER BY id DESC LIMIT 1", (int) $f->vendor ) );
+	$kept         = array( get_post_meta( $late_request, '_wpss_expires_at', true ), $wpdb->get_var( $wpdb->prepare( "SELECT status FROM {$wpdb->prefix}wpss_proposals WHERE request_id = %d", $late_request ) ) );
+	$wpdb->update( $wpdb->prefix . 'wpss_proposals', array( 'status' => 'pending' ), array( 'request_id' => $late_request ) );
+	update_post_meta( $late_request, '_wpss_expires_at', gmdate( 'Y-m-d H:i:s', time() - DAY_IN_SECONDS ) );
+	ob_start();
+	wpss_get_template_part( 'dashboard/sections/proposals', '', array( 'user_id' => (int) $f->vendor ) );
+	$list = (string) ob_get_clean();
+	$check( 'an offer past its end date reads Expired in Proposals', str_contains( $list, '>Expired</span>' ) );
+	$offers = new \WPSellServices\Services\ProposalService();
+	$ids    = static fn( bool $expired ) => array_map( static fn( $p ) => (int) $p->request_id, $offers->get_by_vendor( (int) $f->vendor, array( 'status' => 'pending', 'expired_offers' => $expired ) ) );
+	$check( '  the Expired filter holds it, the Pending filter does not', in_array( $late_request, $ids( true ), true ) && ! in_array( $late_request, $ids( false ), true ) && count( $ids( true ) ) === $offers->count_expired_offers( (int) $f->vendor ) );
+	update_post_meta( $late_request, '_wpss_expires_at', $kept[0] );
+	$wpdb->update( $wpdb->prefix . 'wpss_proposals', array( 'status' => $kept[1] ), array( 'request_id' => $late_request ) );
+
+	// No due date before the work starts: the stored one is counted again then.
+	foreach ( array( 'pending_payment' => false, 'pending_requirements' => false, 'in_progress' => true ) as $status => $shown ) {
+		$due_order = wpss_get_order( ( $f->order )( array( 'status' => $status, 'delivery_deadline' => gmdate( 'Y-m-d H:i:s', time() - DAY_IN_SECONDS ) ) ) );
+		$check( "  due date shown while {$status}: " . ( $shown ? 'yes' : 'no' ), $shown === (bool) wpss_get_order_due_date( $due_order ) );
+	}
 	$js = (string) file_get_contents( WPSS_PLUGIN_DIR . 'assets/js/unified-dashboard.min.js' );
 	$check( '  the served dashboard JS sends and answers offers', str_contains( $js, '/offers' ) && str_contains( $js, 'data-wpss-offer' ) );
 } finally {

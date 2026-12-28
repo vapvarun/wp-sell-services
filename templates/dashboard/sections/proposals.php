@@ -41,6 +41,14 @@ $status_labels[ ProposalService::STATUS_REJECTED ] = __( 'Not selected', 'wp-sel
 
 // Chips from the one GROUP BY the service already runs; empty statuses are not shown.
 $status_counts = array_diff_key( $proposal_service->count_by_vendor( $user_id ), array( 'total' => 0 ) );
+
+// The thread's rule: past its end date an offer is expired, though its row stays pending.
+$expired_offers = $proposal_service->count_expired_offers( $user_id );
+if ( $expired_offers ) {
+	$status_labels['expired']                          = __( 'Expired', 'wp-sell-services' );
+	$status_counts['expired']                          = $expired_offers;
+	$status_counts[ ProposalService::STATUS_PENDING ] -= $expired_offers;
+}
 $status_groups = wpss_status_filter_groups( $status_counts, $status_labels );
 if ( ! isset( $status_groups[ $proposals_group ] ) ) {
 	$proposals_group = 'all';
@@ -51,9 +59,10 @@ $total_pages      = (int) ceil( $proposals_total / $per_page ); // not-money: a 
 $proposals        = $proposal_service->get_by_vendor(
 	$user_id,
 	array(
-		'status' => $proposals_status,
-		'limit'  => $per_page,
-		'offset' => ( $proposals_page - 1 ) * $per_page,
+		'status'         => 'expired' === $proposals_status ? ProposalService::STATUS_PENDING : $proposals_status,
+		'expired_offers' => in_array( $proposals_status, array( 'expired', ProposalService::STATUS_PENDING ), true ) ? 'expired' === $proposals_status : null,
+		'limit'          => $per_page,
+		'offset'         => ( $proposals_page - 1 ) * $per_page,
 	)
 );
 
@@ -99,6 +108,10 @@ if ( $request_ids ) {
 				$status_text   = $status_labels[ $status ] ?? ucfirst( $status );
 				$request_title = get_the_title( $request_id );
 				$is_offer      = wpss_is_private_offer( $request_id );
+				if ( $is_offer && ProposalService::STATUS_PENDING === $status && wpss_private_offer_is_expired( $request_id ) ) {
+					$status      = 'expired';
+					$status_text = $status_labels['expired'] ?? __( 'Expired', 'wp-sell-services' );
+				}
 				$sent_on       = $proposal->created_at ? wpss_date_label( (string) $proposal->created_at ) : '';
 				?>
 				<div class="wpss-request-card">

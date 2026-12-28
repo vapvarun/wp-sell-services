@@ -915,7 +915,7 @@ msgstr ""
 
 #: src/Admin/Admin.php:1766
 #: src/Frontend/SingleServiceView.php:144
-#: templates/dashboard/sections/messages.php:171
+#: templates/dashboard/sections/messages.php:187
 #: templates/partials/dispute-thread.php:70
 msgid "Sending…"
 msgstr ""
@@ -1545,7 +1545,7 @@ msgstr ""
 #. translators: %s: order number.
 #: src/Admin/Admin.php:2754
 #: templates/dashboard/sections/downloads.php:59
-#: templates/dashboard/sections/messages.php:328
+#: templates/dashboard/sections/messages.php:344
 #: templates/emails/cancellation-requested.php:85
 #: templates/emails/delivery-ready.php:64
 #: templates/emails/dispute-opened.php:88
@@ -1597,8 +1597,8 @@ msgstr ""
 
 #: src/Admin/Admin.php:2856
 #: templates/order/order-view.php:510
-#: templates/order/order-view.php:2054
-#: templates/order/order-view.php:2102
+#: templates/order/order-view.php:2055
+#: templates/order/order-view.php:2103
 msgid "Open dispute"
 msgstr ""
 
@@ -1620,7 +1620,7 @@ msgstr ""
 
 #: src/Admin/Admin.php:2894
 #: templates/emails/new-order.php:70
-#: templates/order/order-view.php:894
+#: templates/order/order-view.php:895
 msgid "Project"
 msgstr ""
 
@@ -1642,7 +1642,7 @@ msgstr ""
 #: src/Admin/Admin.php:2917
 #: src/API/OrdersController.php:2853
 #: templates/order/milestone-view.php:188
-#: templates/order/order-view.php:767
+#: templates/order/order-view.php:768
 msgid "Due date"
 msgstr ""
 
@@ -1659,7 +1659,7 @@ msgid "Payment not received. Nothing is credited to the vendor until it is confi
 msgstr ""
 
 #: src/Admin/Admin.php:2983
-#: templates/order/order-view.php:794
+#: templates/order/order-view.php:795
 msgid "Contract total"
 msgstr ""
 
@@ -1727,7 +1727,7 @@ msgstr ""
 
 #: src/Admin/Admin.php:3101
 #: templates/dashboard/sections/messages.php:113
-#: templates/dashboard/sections/messages.php:240
+#: templates/dashboard/sections/messages.php:256
 #: templates/order/conversation.php:166
 msgid "No messages yet"
 msgstr ""
@@ -1802,7 +1802,7 @@ msgstr ""
 #: src/Services/BuyerRequestService.php:1645
 #: src/Services/EarningsService.php:1813
 #: templates/emails/order-cancelled.php:67
-#: templates/order/order-view.php:1398
+#: templates/order/order-view.php:1399
 #: templates/order/timeline.php:102
 msgid "Cancelled"
 msgstr ""
@@ -2105,7 +2105,7 @@ msgstr ""
 #: templates/dashboard/sections/disputes.php:375
 #: templates/dashboard/sections/disputes.php:411
 #: templates/order/extension-view.php:188
-#: templates/order/order-view.php:1611
+#: templates/order/order-view.php:1612
 #: templates/partials/report-modal.php:37
 msgid "Reason"
 msgstr ""
@@ -2164,7 +2164,7 @@ msgstr ""
 #: templates/emails/order-in-progress.php:94
 #: templates/emails/requirements-submitted.php:74
 #: templates/order/conversation.php:135
-#: templates/order/order-view.php:953
+#: templates/order/order-view.php:954
 msgid "Buyer"
 msgstr ""
 
@@ -2196,7 +2196,7 @@ msgstr ""
 #: templates/order/conversation.php:135
 #: templates/order/extension-view.php:158
 #: templates/order/milestone-view.php:176
-#: templates/order/order-view.php:953
+#: templates/order/order-view.php:954
 msgid "Vendor"
 msgstr ""
 
@@ -2410,7 +2410,7 @@ msgid "One skill per line"
 msgstr ""
 
 #: src/Admin/Metaboxes/BuyerRequestMetabox.php:168
-#: templates/dashboard/sections/proposals.php:84
+#: templates/dashboard/sections/proposals.php:93
 msgid "No proposals yet"
 msgstr ""
 
@@ -2450,8 +2450,8 @@ msgstr ""
 #: src/Models/ExtensionRequest.php:215
 #: src/Services/VendorService.php:944
 #: templates/content-request-card.php:251
-#: templates/order/order-view.php:1604
-#: templates/order/order-view.php:1650
+#: templates/order/order-view.php:1605
+#: templates/order/order-view.php:1651
 #: templates/partials/offer-card.php:41
 #: templates/partials/service-packages.php:170
 #: templates/single-request.php:389
@@ -2486,7 +2486,7 @@ msgstr ""
 #: templates/dashboard/sections/earnings.php:646
 #: templates/dashboard/sections/favorites.php:152
 #: templates/dashboard/sections/orders.php:281
-#: templates/dashboard/sections/proposals.php:196
+#: templates/dashboard/sections/proposals.php:209
 #: templates/dashboard/sections/requests.php:225
 #: templates/dashboard/sections/reviews.php:128
 #: templates/dashboard/sections/sales.php:310
@@ -2507,7 +2507,7 @@ msgstr ""
 #: templates/dashboard/sections/earnings.php:631
 #: templates/dashboard/sections/favorites.php:137
 #: templates/dashboard/sections/orders.php:266
-#: templates/dashboard/sections/proposals.php:181
+#: templates/dashboard/sections/proposals.php:194
 #: templates/dashboard/sections/requests.php:210
 #: templates/dashboard/sections/reviews.php:113
 #: templates/dashboard/sections/sales.php:295
@@ -2597,7 +2597,7 @@ msgstr ""
 #: templates/dashboard/sections/portfolio.php:176
 #: templates/order/invoice.php:128
 #: templates/order/milestone-view.php:218
-#: templates/order/order-view.php:2091
+#: templates/order/order-view.php:2092
 msgid "Description"
 msgstr ""
 
@@ -2748,7 +2748,7 @@ msgstr ""
 #: src/Admin/Pages/VendorsPage.php:1252
 #: src/Privacy/PersonalData.php:489
 #: src/Privacy/PersonalData.php:781
-#: templates/order/order-view.php:1955
+#: templates/order/order-view.php:1956
 #: assets/js/blocks.js:103
 msgid "Rating"
 msgstr ""
@@ -3616,7 +3616,7 @@ msgstr ""
 #: src/Admin/Pages/ManualOrderPage.php:304
 #: templates/order/extension-view.php:181
 #: templates/order/milestone-view.php:211
-#: templates/order/order-view.php:861
+#: templates/order/order-view.php:862
 #: templates/order/tip-view.php:152
 msgid "Platform fee"
 msgstr ""
@@ -3650,7 +3650,7 @@ msgstr ""
 #: src/Models/ExtensionRequest.php:282
 #: src/Models/Review.php:214
 #: src/Services/EarningsService.php:1809
-#: src/Services/ProposalService.php:1036
+#: src/Services/ProposalService.php:1085
 #: templates/order/timeline.php:183
 #: templates/order/timeline.php:192
 #: templates/order/timeline.php:199
@@ -3729,7 +3729,7 @@ msgstr ""
 #: src/Services/EmailService.php:1796
 #: src/Services/EmailService.php:1815
 #: templates/dashboard/sections/disputes.php:251
-#: templates/dashboard/sections/proposals.php:161
+#: templates/dashboard/sections/proposals.php:174
 #: templates/emails/cancellation-requested.php:150
 #: templates/emails/new-order.php:150
 #: templates/emails/order-completed.php:163
@@ -4041,7 +4041,7 @@ msgstr ""
 #: src/Models/Review.php:216
 #: src/Services/EarningsService.php:1812
 #: src/Services/ModerationService.php:646
-#: src/Services/ProposalService.php:1038
+#: src/Services/ProposalService.php:1087
 #: templates/dashboard/sections/services.php:81
 #: templates/emails/withdrawal-rejected.php:59
 #: templates/order/timeline.php:131
@@ -5706,8 +5706,8 @@ msgstr ""
 #: templates/emails/withdrawal-completed.php:55
 #: templates/emails/withdrawal-rejected.php:54
 #: templates/order/invoice.php:130
-#: templates/order/order-view.php:1535
-#: templates/order/order-view.php:1596
+#: templates/order/order-view.php:1536
+#: templates/order/order-view.php:1597
 #: templates/single-request.php:677
 msgid "Amount"
 msgstr ""
@@ -6155,7 +6155,7 @@ msgid "Balances"
 msgstr ""
 
 #: src/Admin/Pages/WithdrawalsPage.php:682
-#: templates/order/order-view.php:1381
+#: templates/order/order-view.php:1382
 msgid "Ready to pay"
 msgstr ""
 
@@ -6218,7 +6218,7 @@ msgstr ""
 #: src/Admin/Pages/WithdrawalsPage.php:811
 #: src/PostTypes/BuyerRequestPostType.php:56
 #: templates/content-request-card.php:288
-#: templates/dashboard/sections/proposals.php:150
+#: templates/dashboard/sections/proposals.php:163
 msgid "View request"
 msgstr ""
 
@@ -6532,16 +6532,18 @@ msgstr ""
 #: src/Assets/ScriptRegistry.php:139
 #: src/Frontend/Frontend.php:336
 #: templates/dashboard/sections/earnings.php:617
+#: templates/dashboard/sections/messages.php:176
 #: templates/dashboard/sections/portfolio.php:223
 #: templates/order/milestone-view.php:347
 #: templates/order/milestone-view.php:376
-#: templates/order/order-view.php:1549
-#: templates/order/order-view.php:1818
-#: templates/order/order-view.php:1925
-#: templates/order/order-view.php:1996
-#: templates/order/order-view.php:2037
-#: templates/order/order-view.php:2099
-#: templates/order/order-view.php:2225
+#: templates/order/order-view.php:1550
+#: templates/order/order-view.php:1819
+#: templates/order/order-view.php:1926
+#: templates/order/order-view.php:1997
+#: templates/order/order-view.php:2038
+#: templates/order/order-view.php:2100
+#: templates/order/order-view.php:2226
+#: templates/partials/contact-modal.php:106
 #: templates/partials/report-modal.php:57
 #: templates/single-request.php:691
 msgid "Cancel"
@@ -8355,19 +8357,20 @@ msgstr ""
 #: src/Frontend/Frontend.php:346
 #: src/Frontend/SingleServiceView.php:148
 #: src/Frontend/SingleServiceView.php:859
-#: src/Frontend/SingleServiceView.php:1025
+#: templates/dashboard/sections/messages.php:152
 #: templates/dashboard/sections/portfolio.php:163
 #: templates/dashboard/sections/requests.php:165
 #: templates/order/milestone-view.php:334
 #: templates/order/milestone-view.php:363
-#: templates/order/order-view.php:1517
-#: templates/order/order-view.php:1773
-#: templates/order/order-view.php:1862
-#: templates/order/order-view.php:1944
-#: templates/order/order-view.php:2014
-#: templates/order/order-view.php:2055
-#: templates/order/order-view.php:2117
-#: templates/order/order-view.php:2199
+#: templates/order/order-view.php:1518
+#: templates/order/order-view.php:1774
+#: templates/order/order-view.php:1863
+#: templates/order/order-view.php:1945
+#: templates/order/order-view.php:2015
+#: templates/order/order-view.php:2056
+#: templates/order/order-view.php:2118
+#: templates/order/order-view.php:2200
+#: templates/partials/contact-modal.php:26
 #: templates/partials/portfolio-dialog.php:33
 #: templates/partials/report-modal.php:24
 #: templates/single-request.php:554
@@ -8427,7 +8430,7 @@ msgstr ""
 #. translators: %s: due date
 #: src/Admin/Tables/OrdersListTable.php:321
 #: templates/dashboard/partials/order-row.php:188
-#: templates/order/order-view.php:1405
+#: templates/order/order-view.php:1406
 #, php-format
 msgid "Due %s"
 msgstr ""
@@ -11435,7 +11438,7 @@ msgstr ""
 #: src/Frontend/AjaxHandlers.php:790
 #: src/Frontend/AjaxHandlers.php:846
 #: src/Frontend/Frontend.php:301
-#: templates/dashboard/sections/messages.php:171
+#: templates/dashboard/sections/messages.php:187
 #: templates/order/conversation.php:125
 msgid "Failed to send message."
 msgstr ""
@@ -11648,8 +11651,8 @@ msgstr ""
 
 #: src/Frontend/AjaxHandlers.php:1952
 #: templates/dashboard/sections/messages.php:97
-#: templates/dashboard/sections/messages.php:338
-#: templates/dashboard/sections/messages.php:429
+#: templates/dashboard/sections/messages.php:354
+#: templates/dashboard/sections/messages.php:445
 msgid "Direct message"
 msgstr ""
 
@@ -11917,7 +11920,7 @@ msgid "Each phase needs a title and an amount greater than zero."
 msgstr ""
 
 #: src/Frontend/Frontend.php:282
-#: templates/dashboard/sections/messages.php:187
+#: templates/dashboard/sections/messages.php:203
 #: templates/partials/dispute-thread.php:87
 msgid "Send"
 msgstr ""
@@ -12091,15 +12094,15 @@ msgid "Just now"
 msgstr ""
 
 #: src/Frontend/Frontend.php:332
-#: templates/dashboard/sections/proposals.php:157
+#: templates/dashboard/sections/proposals.php:170
 msgid "Withdraw"
 msgstr ""
 
 #: src/Frontend/Frontend.php:333
 #: templates/order/extension-view.php:217
 #: templates/order/milestone-view.php:262
-#: templates/order/order-view.php:1479
-#: templates/order/order-view.php:1631
+#: templates/order/order-view.php:1480
+#: templates/order/order-view.php:1632
 #: templates/partials/offer-card.php:57
 #: templates/single-request.php:423
 msgid "Decline"
@@ -12899,8 +12902,8 @@ msgid "Maximum quantity"
 msgstr ""
 
 #: src/Frontend/ServiceWizard.php:1186
-#: templates/order/order-view.php:1600
-#: templates/order/order-view.php:2215
+#: templates/order/order-view.php:1601
+#: templates/order/order-view.php:2216
 msgid "Extra days"
 msgstr ""
 
@@ -13542,8 +13545,8 @@ msgid "Days"
 msgstr ""
 
 #: src/Frontend/SingleServiceView.php:145
-#: src/Frontend/SingleServiceView.php:1103
 #: templates/order/conversation.php:309
+#: templates/partials/contact-modal.php:104
 msgid "Send message"
 msgstr ""
 
@@ -13720,44 +13723,6 @@ msgstr ""
 
 #: src/Frontend/SingleServiceView.php:987
 msgid "Total:"
-msgstr ""
-
-#: src/Frontend/SingleServiceView.php:1024
-msgid "Contact vendor"
-msgstr ""
-
-#. translators: %s: response time
-#: src/Frontend/SingleServiceView.php:1043
-#, php-format
-msgid "Usually responds in %s"
-msgstr ""
-
-#. translators: 1: login URL, 2: register URL
-#: src/Frontend/SingleServiceView.php:1059
-#, php-format
-msgid "Please <a href=\"%1$s\">sign in</a> or <a href=\"%2$s\">register</a> to contact this vendor."
-msgstr ""
-
-#: src/Frontend/SingleServiceView.php:1074
-msgid "Your message"
-msgstr ""
-
-#: src/Frontend/SingleServiceView.php:1078
-msgid "Tell the vendor what you need..."
-msgstr ""
-
-#: src/Frontend/SingleServiceView.php:1081
-msgid "Be specific about your requirements for better assistance."
-msgstr ""
-
-#: src/Frontend/SingleServiceView.php:1086
-msgid "Attach files (optional)"
-msgstr ""
-
-#. translators: %s: allowed file extensions, e.g. .jpg,.pdf
-#: src/Frontend/SingleServiceView.php:1096
-#, php-format
-msgid "Max 5 files. Allowed: %s"
 msgstr ""
 
 #. translators: %s: link to the page, named as the page
@@ -15368,7 +15333,7 @@ msgstr ""
 #: src/Privacy/PersonalData.php:395
 #: src/Privacy/PersonalData.php:469
 #: src/Privacy/PersonalData.php:733
-#: templates/dashboard/sections/messages.php:175
+#: templates/dashboard/sections/messages.php:191
 #: templates/order/conversation.php:299
 #: templates/order/tip-view.php:159
 msgid "Message"
@@ -16323,7 +16288,7 @@ msgstr ""
 
 #: src/functions/notifications.php:665
 #: src/Services/NotificationService.php:1258
-#: templates/order/order-view.php:1740
+#: templates/order/order-view.php:1741
 #: templates/order/tip-view.php:107
 msgid "Tip sent"
 msgstr ""
@@ -16360,22 +16325,22 @@ msgid "Changed my mind"
 msgstr ""
 
 #: src/functions/order-status.php:28
-#: templates/order/order-view.php:2152
+#: templates/order/order-view.php:2153
 msgid "Found an alternative"
 msgstr ""
 
 #: src/functions/order-status.php:29
-#: templates/order/order-view.php:2153
+#: templates/order/order-view.php:2154
 msgid "Taking too long"
 msgstr ""
 
 #: src/functions/order-status.php:30
-#: templates/order/order-view.php:2154
+#: templates/order/order-view.php:2155
 msgid "Ordered by mistake"
 msgstr ""
 
 #: src/functions/order-status.php:31
-#: templates/order/order-view.php:2155
+#: templates/order/order-view.php:2156
 msgid "Communication issues with vendor"
 msgstr ""
 
@@ -16384,17 +16349,17 @@ msgid "Seller cannot complete the work"
 msgstr ""
 
 #: src/functions/order-status.php:33
-#: templates/order/order-view.php:2147
+#: templates/order/order-view.php:2148
 msgid "The scope changed"
 msgstr ""
 
 #: src/functions/order-status.php:34
-#: templates/order/order-view.php:2148
+#: templates/order/order-view.php:2149
 msgid "The buyer is not responding"
 msgstr ""
 
 #: src/functions/order-status.php:35
-#: templates/order/order-view.php:2149
+#: templates/order/order-view.php:2150
 msgid "This order was a mistake"
 msgstr ""
 
@@ -16414,7 +16379,7 @@ msgid "Awaiting approval"
 msgstr ""
 
 #: src/functions/order-status.php:65
-#: src/Services/ProposalService.php:1037
+#: src/Services/ProposalService.php:1086
 #: templates/partials/offer-card.php:19
 msgid "Accepted"
 msgstr ""
@@ -16488,7 +16453,7 @@ msgstr ""
 msgid "This quote for extra work is on hold while the order is not active, so it cannot be paid now."
 msgstr ""
 
-#: src/functions/orders.php:957
+#: src/functions/orders.php:972
 #: src/Integrations/Gateways/OfflineGateway.php:1103
 #: src/Privacy/PersonalData.php:409
 #: templates/order/payment.php:48
@@ -16496,111 +16461,111 @@ msgid "Payment reference"
 msgstr ""
 
 #. translators: %s: parent order number.
-#: src/functions/orders.php:1006
+#: src/functions/orders.php:1021
 #, php-format
 msgid "Tip on order #%s"
 msgstr ""
 
 #. translators: %s: parent order number.
-#: src/functions/orders.php:1008
+#: src/functions/orders.php:1023
 #, php-format
 msgid "Extension on order #%s"
 msgstr ""
 
 #. translators: %s: parent order number.
-#: src/functions/orders.php:1010
+#: src/functions/orders.php:1025
 #, php-format
 msgid "Milestone of order #%s"
 msgstr ""
 
 #. translators: 1: phase title, 2: parent order number
-#: src/functions/orders.php:1021
+#: src/functions/orders.php:1036
 #, php-format
 msgid "Phase \"%1$s\" of order #%2$s"
 msgstr ""
 
 #. translators: %s: sub-order platform (Tip/Extension/Milestone).
-#: src/functions/orders.php:1034
+#: src/functions/orders.php:1049
 #, php-format
 msgid "%s sub-order (parent missing)"
 msgstr ""
 
 #. translators: %s: offer title.
-#: src/functions/orders.php:1050
+#: src/functions/orders.php:1065
 #, php-format
 msgid "Private offer: %s"
 msgstr ""
 
-#: src/functions/orders.php:1070
+#: src/functions/orders.php:1085
 msgid "Custom project"
 msgstr ""
 
-#: src/functions/orders.php:1077
+#: src/functions/orders.php:1092
 msgid "No service linked"
 msgstr ""
 
 #. translators: %d: removed service post ID.
-#: src/functions/orders.php:1088
+#: src/functions/orders.php:1103
 #, php-format
 msgid "Deleted service #%d"
 msgstr ""
 
-#: src/functions/orders.php:1194
+#: src/functions/orders.php:1209
 msgid "Payment proof received. We will confirm it shortly and let you know."
 msgstr ""
 
-#: src/functions/orders.php:1199
+#: src/functions/orders.php:1214
 msgid "Tip submitted and waiting for your payment. The vendor is credited once it is confirmed."
 msgstr ""
 
-#: src/functions/orders.php:1207
+#: src/functions/orders.php:1222
 msgid "Order placed and waiting for your payment. Your download is ready once it is confirmed."
 msgstr ""
 
-#: src/functions/orders.php:1208
+#: src/functions/orders.php:1223
 msgid "Order placed and waiting for your payment. Work starts once it is confirmed."
 msgstr ""
 
-#: src/functions/orders.php:1236
+#: src/functions/orders.php:1251
 msgid "Only the buyer can order this again."
 msgstr ""
 
-#: src/functions/orders.php:1251
+#: src/functions/orders.php:1266
 msgid "This order cannot be ordered again."
 msgstr ""
 
-#: src/functions/orders.php:1272
+#: src/functions/orders.php:1287
 msgid "The package you bought is no longer offered. Open the service to choose another."
 msgstr ""
 
 #. translators: %s: comma-separated add-on names
-#: src/functions/orders.php:1308
+#: src/functions/orders.php:1323
 #, php-format
 msgid "No longer available, so left out: %s."
 msgstr ""
 
-#: src/functions/orders.php:1309
+#: src/functions/orders.php:1324
 msgid "an add-on from your last order"
 msgstr ""
 
 #. translators: 1: quantity on the last order, 2: quantity added now
-#: src/functions/orders.php:1316
+#: src/functions/orders.php:1331
 #, php-format
 msgid "You bought %1$d last time; this store sells %2$d per order, so %2$d is added."
 msgstr ""
 
 #. translators: 1: price on the last order, 2: price today
-#: src/functions/orders.php:1331
+#: src/functions/orders.php:1346
 #, php-format
 msgid "The price has changed since your last order: it was %1$s and is now %2$s."
 msgstr ""
 
-#: src/functions/orders.php:1377
+#: src/functions/orders.php:1392
 msgid "Once work has started this order cannot be cancelled by request. If something is wrong, open a dispute."
 msgstr ""
 
 #. translators: %d: hours.
-#: src/functions/orders.php:1382
+#: src/functions/orders.php:1397
 #, php-format
 msgid "You can request cancellation within %d hour of work starting, before any delivery. After that, open a dispute."
 msgid_plural "You can request cancellation within %d hours of work starting, before any delivery. After that, open a dispute."
@@ -16660,7 +16625,7 @@ msgid "Please complete the required add-on \"%s\"."
 msgstr ""
 
 #: src/functions/payments.php:198
-#: templates/order/order-view.php:1969
+#: templates/order/order-view.php:1970
 #: templates/partials/review-body.php:69
 msgid "Communication"
 msgstr ""
@@ -17886,7 +17851,7 @@ msgstr[0] ""
 msgstr[1] ""
 
 #: src/Integrations/Standalone/StandaloneCheckoutProvider.php:851
-#: templates/order/order-view.php:894
+#: templates/order/order-view.php:895
 msgid "Service details"
 msgstr ""
 
@@ -18318,6 +18283,8 @@ msgstr ""
 #: src/Models/ExtensionRequest.php:285
 #: src/Services/BuyerRequestService.php:1644
 #: templates/content-request-card.php:90
+#: templates/dashboard/sections/proposals.php:48
+#: templates/dashboard/sections/proposals.php:113
 #: templates/partials/offer-card.php:22
 msgid "Expired"
 msgstr ""
@@ -18335,7 +18302,7 @@ msgid "Status change"
 msgstr ""
 
 #: src/Models/Message.php:148
-#: templates/dashboard/sections/proposals.php:109
+#: templates/dashboard/sections/proposals.php:122
 #: templates/partials/offer-card.php:28
 msgid "Private offer"
 msgstr ""
@@ -18360,7 +18327,7 @@ msgstr ""
 #: templates/dashboard/partials/order-row.php:48
 #: templates/dashboard/partials/order-row.php:117
 #: templates/order/line-items-extras.php:31
-#: templates/order/order-view.php:1740
+#: templates/order/order-view.php:1741
 #: templates/order/tip-view.php:109
 msgid "Tip"
 msgstr ""
@@ -20106,7 +20073,7 @@ msgstr ""
 #: src/Services/EmailService.php:1138
 #: src/Services/EmailService.php:1228
 #: src/Services/EmailService.php:1372
-#: templates/order/order-requirements.php:149
+#: templates/order/order-requirements.php:152
 msgid "Your vendor"
 msgstr ""
 
@@ -20202,7 +20169,7 @@ msgstr ""
 
 #: src/Services/EmailService.php:1390
 #: src/Services/NotificationService.php:1487
-#: templates/order/order-view.php:1585
+#: templates/order/order-view.php:1586
 msgid "Quote for extra work"
 msgstr ""
 
@@ -20599,7 +20566,7 @@ msgid "Open the conversation"
 msgstr ""
 
 #: src/Services/EmailService.php:2620
-#: templates/dashboard/sections/proposals.php:89
+#: templates/dashboard/sections/proposals.php:98
 msgid "Browse requests"
 msgstr ""
 
@@ -21185,7 +21152,7 @@ msgstr ""
 #: templates/emails/vendor-rejected.php:66
 #: templates/emails/vendor-suspended.php:67
 #: templates/emails/withdrawal-rejected.php:66
-#: templates/order/order-view.php:1125
+#: templates/order/order-view.php:1126
 msgid "Reason:"
 msgstr ""
 
@@ -22421,7 +22388,7 @@ msgstr ""
 msgid "Contract type must be one of: %s."
 msgstr ""
 
-#: src/Services/ProposalService.php:1039
+#: src/Services/ProposalService.php:1088
 #: templates/partials/offer-card.php:21
 msgid "Withdrawn"
 msgstr ""
@@ -23009,7 +22976,7 @@ msgstr ""
 
 #. translators: %s: buyer-paid amount
 #: templates/dashboard/partials/order-row.php:173
-#: templates/order/order-view.php:1431
+#: templates/order/order-view.php:1432
 #, php-format
 msgid "(buyer paid %s)"
 msgstr ""
@@ -23205,7 +23172,7 @@ msgstr ""
 #: templates/dashboard/sections/earnings.php:638
 #: templates/dashboard/sections/favorites.php:144
 #: templates/dashboard/sections/orders.php:273
-#: templates/dashboard/sections/proposals.php:188
+#: templates/dashboard/sections/proposals.php:201
 #: templates/dashboard/sections/requests.php:217
 #: templates/dashboard/sections/reviews.php:120
 #: templates/dashboard/sections/sales.php:302
@@ -23454,55 +23421,56 @@ msgid "Back to the latest messages"
 msgstr ""
 
 #: templates/dashboard/sections/messages.php:145
+#: templates/dashboard/sections/messages.php:151
 msgid "Send an offer"
 msgstr ""
 
 #. translators: %s: the other member's name.
-#: templates/dashboard/sections/messages.php:148
+#: templates/dashboard/sections/messages.php:159
 #, php-format
 msgid "A private offer only %s can see. They accept and pay, and it becomes an order."
 msgstr ""
 
-#: templates/dashboard/sections/messages.php:164
+#: templates/dashboard/sections/messages.php:177
 msgid "Send offer"
 msgstr ""
 
-#: templates/dashboard/sections/messages.php:176
+#: templates/dashboard/sections/messages.php:192
 #: templates/order/conversation.php:303
 msgid "Type your message..."
 msgstr ""
 
-#: templates/dashboard/sections/messages.php:181
+#: templates/dashboard/sections/messages.php:197
 #: templates/order/conversation.php:293
 msgid "Attach files"
 msgstr ""
 
-#: templates/dashboard/sections/messages.php:193
+#: templates/dashboard/sections/messages.php:209
 msgid "Conversation not found or you do not have permission to view it."
 msgstr ""
 
-#: templates/dashboard/sections/messages.php:194
+#: templates/dashboard/sections/messages.php:210
 msgid "Back to messages"
 msgstr ""
 
 #. translators: %d: number of unread messages
-#: templates/dashboard/sections/messages.php:216
+#: templates/dashboard/sections/messages.php:232
 #, php-format
 msgid "You have %d unread message."
 msgid_plural "You have %d unread messages."
 msgstr[0] ""
 msgstr[1] ""
 
-#: templates/dashboard/sections/messages.php:229
+#: templates/dashboard/sections/messages.php:245
 msgid "Open the latest unread thread"
 msgstr ""
 
-#: templates/dashboard/sections/messages.php:241
+#: templates/dashboard/sections/messages.php:257
 msgid "Your conversations with buyers and vendors will appear here."
 msgstr ""
 
 #. translators: 1: number of unread messages, 2: other participant's name
-#: templates/dashboard/sections/messages.php:380
+#: templates/dashboard/sections/messages.php:396
 #, php-format
 msgid "%1$d unread message from %2$s"
 msgid_plural "%1$d unread messages from %2$s"
@@ -23510,18 +23478,18 @@ msgstr[0] ""
 msgstr[1] ""
 
 #. translators: %d: number of unread messages
-#: templates/dashboard/sections/messages.php:386
+#: templates/dashboard/sections/messages.php:402
 #, php-format
 msgid "%d unread message"
 msgid_plural "%d unread messages"
 msgstr[0] ""
 msgstr[1] ""
 
-#: templates/dashboard/sections/messages.php:410
+#: templates/dashboard/sections/messages.php:426
 msgid "You: "
 msgstr ""
 
-#: templates/dashboard/sections/messages.php:419
+#: templates/dashboard/sections/messages.php:435
 msgid "No messages yet. Say hello"
 msgstr ""
 
@@ -23718,26 +23686,26 @@ msgstr ""
 msgid "Not selected"
 msgstr ""
 
-#: templates/dashboard/sections/proposals.php:73
+#: templates/dashboard/sections/proposals.php:82
 msgid "Filter proposals by status."
 msgstr ""
 
-#: templates/dashboard/sections/proposals.php:85
+#: templates/dashboard/sections/proposals.php:94
 msgid "Proposals you send on buyer requests will appear here with their status."
 msgstr ""
 
-#: templates/dashboard/sections/proposals.php:107
+#: templates/dashboard/sections/proposals.php:120
 msgid "(request removed)"
 msgstr ""
 
 #. translators: %s: proposed price
-#: templates/dashboard/sections/proposals.php:118
+#: templates/dashboard/sections/proposals.php:131
 #, php-format
 msgid "Offer: %s"
 msgstr ""
 
 #. translators: %d: proposed delivery time in days
-#: templates/dashboard/sections/proposals.php:128
+#: templates/dashboard/sections/proposals.php:141
 #, php-format
 msgid "Delivery: %d day"
 msgid_plural "Delivery: %d days"
@@ -23745,20 +23713,20 @@ msgstr[0] ""
 msgstr[1] ""
 
 #. translators: %s: date the proposal was sent
-#: templates/dashboard/sections/proposals.php:139
+#: templates/dashboard/sections/proposals.php:152
 #, php-format
 msgid "Sent %s"
 msgstr ""
 
-#: templates/dashboard/sections/proposals.php:150
+#: templates/dashboard/sections/proposals.php:163
 msgid "View conversation"
 msgstr ""
 
-#: templates/dashboard/sections/proposals.php:156
+#: templates/dashboard/sections/proposals.php:169
 msgid "Withdraw this proposal? The buyer will no longer see it."
 msgstr ""
 
-#: templates/dashboard/sections/proposals.php:172
+#: templates/dashboard/sections/proposals.php:185
 msgid "Proposal pages"
 msgstr ""
 
@@ -24157,7 +24125,7 @@ msgstr ""
 
 #: templates/emails/dispute-opened.php:65
 #: templates/emails/order-completed.php:32
-#: templates/order/order-view.php:1785
+#: templates/order/order-view.php:1786
 msgid "the vendor"
 msgstr ""
 
@@ -24301,8 +24269,8 @@ msgstr ""
 #: templates/emails/milestone-proposed.php:77
 #: templates/order/extension-view.php:203
 #: templates/order/milestone-view.php:254
-#: templates/order/order-view.php:1473
-#: templates/order/order-view.php:1622
+#: templates/order/order-view.php:1474
+#: templates/order/order-view.php:1623
 #, php-format
 msgid "Accept & pay %s"
 msgstr ""
@@ -24351,7 +24319,7 @@ msgid "What this phase covers:"
 msgstr ""
 
 #: templates/emails/milestone-proposed.php:61
-#: templates/order/order-view.php:1444
+#: templates/order/order-view.php:1445
 #: templates/single-request.php:399
 msgid "Deliverables:"
 msgstr ""
@@ -24385,7 +24353,7 @@ msgid "Delivery note from the vendor:"
 msgstr ""
 
 #: templates/emails/milestone-submitted.php:57
-#: templates/order/order-view.php:1495
+#: templates/order/order-view.php:1496
 msgid "Review & approve"
 msgstr ""
 
@@ -25300,7 +25268,7 @@ msgid "Delivery note"
 msgstr ""
 
 #: templates/order/milestone-view.php:239
-#: templates/order/order-view.php:1395
+#: templates/order/order-view.php:1396
 msgid "Changes requested"
 msgstr ""
 
@@ -25309,7 +25277,7 @@ msgid "This phase unlocks once the previous phase is approved."
 msgstr ""
 
 #: templates/order/milestone-view.php:287
-#: templates/order/order-view.php:1485
+#: templates/order/order-view.php:1486
 msgid "Cancel proposal"
 msgstr ""
 
@@ -25320,9 +25288,9 @@ msgstr ""
 #: templates/order/milestone-view.php:294
 #: templates/order/milestone-view.php:333
 #: templates/order/milestone-view.php:348
-#: templates/order/order-view.php:1490
-#: templates/order/order-view.php:1861
-#: templates/order/order-view.php:1929
+#: templates/order/order-view.php:1491
+#: templates/order/order-view.php:1862
+#: templates/order/order-view.php:1930
 msgid "Submit delivery"
 msgstr ""
 
@@ -25371,27 +25339,36 @@ msgstr ""
 msgid "Please provide the information %s needs to start working on your order."
 msgstr ""
 
-#: templates/order/order-requirements.php:131
+#: templates/order/order-requirements.php:133
+#: templates/order/order-requirements.php:136
 msgid "Expected delivery"
 msgstr ""
 
-#: templates/order/order-requirements.php:179
+#. translators: %d: number of days
+#: templates/order/order-requirements.php:140
+#, php-format
+msgid "%d day after you send this"
+msgid_plural "%d days after you send this"
+msgstr[0] ""
+msgstr[1] ""
+
+#: templates/order/order-requirements.php:182
 msgid "Need help?"
 msgstr ""
 
-#: templates/order/order-requirements.php:182
+#: templates/order/order-requirements.php:185
 msgid "Be as detailed as possible so the vendor can deliver exactly what you need."
 msgstr ""
 
-#: templates/order/order-requirements.php:184
+#: templates/order/order-requirements.php:187
 msgid "Include all relevant information"
 msgstr ""
 
-#: templates/order/order-requirements.php:185
+#: templates/order/order-requirements.php:188
 msgid "Attach reference files if helpful"
 msgstr ""
 
-#: templates/order/order-requirements.php:186
+#: templates/order/order-requirements.php:189
 msgid "Mention any specific preferences"
 msgstr ""
 
@@ -25510,7 +25487,7 @@ msgid "Accept & complete"
 msgstr ""
 
 #: templates/order/order-view.php:415
-#: templates/order/order-view.php:2013
+#: templates/order/order-view.php:2014
 msgid "Request revision"
 msgstr ""
 
@@ -25537,8 +25514,8 @@ msgid "Waiting for vendor response to your cancellation request."
 msgstr ""
 
 #: templates/order/order-view.php:448
-#: templates/order/order-view.php:2116
-#: templates/order/order-view.php:2181
+#: templates/order/order-view.php:2117
+#: templates/order/order-view.php:2182
 msgid "Cancel order"
 msgstr ""
 
@@ -25582,504 +25559,504 @@ msgstr ""
 msgid "Order date"
 msgstr ""
 
-#: templates/order/order-view.php:796
+#: templates/order/order-view.php:797
 msgid "Total amount"
 msgstr ""
 
-#: templates/order/order-view.php:812
+#: templates/order/order-view.php:813
 msgid "Paid so far"
 msgstr ""
 
 #. translators: 1: amount paid, 2: contracted total, 3: number of phases.
-#: templates/order/order-view.php:817
+#: templates/order/order-view.php:818
 #, php-format
 msgid "%1$s of %2$s across %3$d phase"
 msgid_plural "%1$s of %2$s across %3$d phases"
 msgstr[0] ""
 msgstr[1] ""
 
-#: templates/order/order-view.php:865
+#: templates/order/order-view.php:866
 msgid "Your earnings"
 msgstr ""
 
 #. translators: %s: number of reviews
-#: templates/order/order-view.php:966
+#: templates/order/order-view.php:967
 #, php-format
 msgid "(%s review)"
 msgid_plural "(%s reviews)"
 msgstr[0] ""
 msgstr[1] ""
 
-#: templates/order/order-view.php:1024
+#: templates/order/order-view.php:1025
 msgid "Work has already started, but you can still submit requirements to help the vendor complete your order."
 msgstr ""
 
-#: templates/order/order-view.php:1029
+#: templates/order/order-view.php:1030
 msgid "Please provide the following information so the vendor can start working on your order."
 msgstr ""
 
 #. translators: 1: days, 2: hours
-#: templates/order/order-view.php:1086
+#: templates/order/order-view.php:1087
 #, php-format
 msgid "Auto-cancels in %1$dd %2$dh if no response"
 msgstr ""
 
 #. translators: 1: hours, 2: minutes
-#: templates/order/order-view.php:1093
+#: templates/order/order-view.php:1094
 #, php-format
 msgid "Auto-cancels in %1$dh %2$dm if no response"
 msgstr ""
 
-#: templates/order/order-view.php:1099
+#: templates/order/order-view.php:1100
 msgid "Auto-cancellation pending. It will process within the hour."
 msgstr ""
 
-#: templates/order/order-view.php:1112
+#: templates/order/order-view.php:1113
 msgid "You asked the buyer to cancel this order. Waiting for their answer."
 msgstr ""
 
-#: templates/order/order-view.php:1114
+#: templates/order/order-view.php:1115
 msgid "The seller has asked to cancel this order. Accept to cancel and refund it, or decline to continue the work."
 msgstr ""
 
-#: templates/order/order-view.php:1117
+#: templates/order/order-view.php:1118
 msgid "The buyer has requested to cancel this order."
 msgstr ""
 
-#: templates/order/order-view.php:1119
+#: templates/order/order-view.php:1120
 msgid "Your cancellation request has been submitted. Waiting for vendor response."
 msgstr ""
 
-#: templates/order/order-view.php:1131
+#: templates/order/order-view.php:1132
 msgid "Details:"
 msgstr ""
 
-#: templates/order/order-view.php:1199
+#: templates/order/order-view.php:1200
 msgid "Conversation"
 msgstr ""
 
-#: templates/order/order-view.php:1245
+#: templates/order/order-view.php:1246
 msgid "Rate your experience"
 msgstr ""
 
-#: templates/order/order-view.php:1246
+#: templates/order/order-view.php:1247
 msgid "How was your experience with this order? Your feedback helps other buyers."
 msgstr ""
 
 #. translators: %d: number of days left to leave a review
-#: templates/order/order-view.php:1256
+#: templates/order/order-view.php:1257
 #, php-format
 msgid "%d day left to leave a review."
 msgid_plural "%d days left to leave a review."
 msgstr[0] ""
 msgstr[1] ""
 
-#: templates/order/order-view.php:1264
-#: templates/order/order-view.php:1943
+#: templates/order/order-view.php:1265
+#: templates/order/order-view.php:1944
 msgid "Write a review"
 msgstr ""
 
-#: templates/order/order-view.php:1275
+#: templates/order/order-view.php:1276
 msgid "Buyer review"
 msgstr ""
 
-#: templates/order/order-view.php:1276
-#: templates/order/order-view.php:1988
+#: templates/order/order-view.php:1277
+#: templates/order/order-view.php:1989
 msgid "Your review"
 msgstr ""
 
-#: templates/order/order-view.php:1294
+#: templates/order/order-view.php:1295
 msgid "This review is awaiting moderation and is not public yet."
 msgstr ""
 
-#: templates/order/order-view.php:1300
+#: templates/order/order-view.php:1301
 msgid "Respond to this review from your reviews section."
 msgstr ""
 
 #. translators: %d: milestone count
-#: templates/order/order-view.php:1330
+#: templates/order/order-view.php:1331
 #, php-format
 msgid "Milestones (%d)"
 msgstr ""
 
-#: templates/order/order-view.php:1337
+#: templates/order/order-view.php:1338
 msgid "+ Propose a phase"
 msgstr ""
 
-#: templates/order/order-view.php:1346
+#: templates/order/order-view.php:1347
 msgid "This is a custom project. Break it into paid phases so the buyer can approve each stage as you deliver."
 msgstr ""
 
-#: templates/order/order-view.php:1348
+#: templates/order/order-view.php:1349
 msgid "Your vendor will propose the first phase. You pay each phase up front; they deliver and you approve."
 msgstr ""
 
-#: templates/order/order-view.php:1373
-#: templates/order/order-view.php:1466
+#: templates/order/order-view.php:1374
+#: templates/order/order-view.php:1467
 msgid "Locked: finish the earlier phase first"
 msgstr ""
 
-#: templates/order/order-view.php:1374
+#: templates/order/order-view.php:1375
 msgid "Locked behind earlier phase"
 msgstr ""
 
-#: templates/order/order-view.php:1378
+#: templates/order/order-view.php:1379
 msgid "Awaiting your payment"
 msgstr ""
 
-#: templates/order/order-view.php:1379
+#: templates/order/order-view.php:1380
 msgid "Buyer paid · awaiting confirmation"
 msgstr ""
 
-#: templates/order/order-view.php:1381
+#: templates/order/order-view.php:1382
 msgid "Awaiting buyer payment"
 msgstr ""
 
-#: templates/order/order-view.php:1386
+#: templates/order/order-view.php:1387
 msgid "Paid · ready for delivery"
 msgstr ""
 
-#: templates/order/order-view.php:1386
+#: templates/order/order-view.php:1387
 msgid "Paid · vendor working"
 msgstr ""
 
-#: templates/order/order-view.php:1389
+#: templates/order/order-view.php:1390
 msgid "Delivered · awaiting your approval"
 msgstr ""
 
-#: templates/order/order-view.php:1389
+#: templates/order/order-view.php:1390
 msgid "Submitted · awaiting buyer"
 msgstr ""
 
-#: templates/order/order-view.php:1392
+#: templates/order/order-view.php:1393
 msgid "Approved · completed"
 msgstr ""
 
 #. translators: %s: due date
-#: templates/order/order-view.php:1405
+#: templates/order/order-view.php:1406
 #, php-format
 msgid "Late, was due %s"
 msgstr ""
 
-#: templates/order/order-view.php:1423
+#: templates/order/order-view.php:1424
 msgid "Untitled phase"
 msgstr ""
 
-#: templates/order/order-view.php:1462
+#: templates/order/order-view.php:1463
 msgid "This phase unlocks once the earlier phase is approved or cancelled."
 msgstr ""
 
-#: templates/order/order-view.php:1490
+#: templates/order/order-view.php:1491
 msgid "View / resubmit"
 msgstr ""
 
-#: templates/order/order-view.php:1499
+#: templates/order/order-view.php:1500
 msgid "View phase"
 msgstr ""
 
-#: templates/order/order-view.php:1516
+#: templates/order/order-view.php:1517
 msgid "Propose a phase"
 msgstr ""
 
-#: templates/order/order-view.php:1522
+#: templates/order/order-view.php:1523
 msgid "Break the work into a named phase the buyer can pay for up front. Once paid, you can start work and submit delivery here when done."
 msgstr ""
 
-#: templates/order/order-view.php:1526
+#: templates/order/order-view.php:1527
 msgid "Phase title"
 msgstr ""
 
-#: templates/order/order-view.php:1527
+#: templates/order/order-view.php:1528
 msgid "e.g. Phase 1: Concepts and wireframes"
 msgstr ""
 
-#: templates/order/order-view.php:1530
+#: templates/order/order-view.php:1531
 msgid "Description (buyer sees this)"
 msgstr ""
 
-#: templates/order/order-view.php:1531
+#: templates/order/order-view.php:1532
 #: templates/single-request.php:674
 msgid "What the buyer is paying for in this phase."
 msgstr ""
 
-#: templates/order/order-view.php:1539
+#: templates/order/order-view.php:1540
 msgid "Days to deliver"
 msgstr ""
 
-#: templates/order/order-view.php:1544
+#: templates/order/order-view.php:1545
 msgid "Deliverables (optional)"
 msgstr ""
 
-#: templates/order/order-view.php:1545
+#: templates/order/order-view.php:1546
 msgid "e.g. Low-fi sketches + 2 direction options + Figma file"
 msgstr ""
 
-#: templates/order/order-view.php:1550
+#: templates/order/order-view.php:1551
 msgid "Send to buyer"
 msgstr ""
 
-#: templates/order/order-view.php:1588
+#: templates/order/order-view.php:1589
 msgid "Your vendor sent a quote for additional work. It is on hold while the order is not active: you can pay it once the order is back in progress, or decline it now."
 msgstr ""
 
-#: templates/order/order-view.php:1591
+#: templates/order/order-view.php:1592
 msgid "Your vendor sent a quote for additional work on this order. Review the details, then pay to approve and they will continue with the expanded scope, or decline and discuss first in chat."
 msgstr ""
 
-#: templates/order/order-view.php:1641
+#: templates/order/order-view.php:1642
 msgid "Extra work awaiting buyer payment"
 msgstr ""
 
 #. translators: 1: amount, 2: days
-#: templates/order/order-view.php:1648
+#: templates/order/order-view.php:1649
 #, php-format
 msgid "You requested %1$s / %2$s. Buyer has not responded yet."
 msgstr ""
 
-#: templates/order/order-view.php:1662
+#: templates/order/order-view.php:1663
 msgid "Need to quote extra work?"
 msgstr ""
 
-#: templates/order/order-view.php:1663
+#: templates/order/order-view.php:1664
 msgid "Fixed-price order, buyer already paid the base. For small add-ons on top, quote the extra amount and time here. Once they pay, keep going on the expanded scope."
 msgstr ""
 
-#: templates/order/order-view.php:1666
-#: templates/order/order-view.php:2226
+#: templates/order/order-view.php:1667
+#: templates/order/order-view.php:2227
 msgid "Send quote to buyer"
 msgstr ""
 
-#: templates/order/order-view.php:1687
+#: templates/order/order-view.php:1688
 msgid "Need this again?"
 msgstr ""
 
-#: templates/order/order-view.php:1692
+#: templates/order/order-view.php:1693
 msgid "View the service"
 msgstr ""
 
 #. translators: 1: package name, 2: total at today's price
-#: templates/order/order-view.php:1699
+#: templates/order/order-view.php:1700
 #, php-format
 msgid "Same package (%1$s) and options as this order, for %2$s at today's price."
 msgstr ""
 
-#: templates/order/order-view.php:1710
+#: templates/order/order-view.php:1711
 msgid "Order again"
 msgstr ""
 
-#: templates/order/order-view.php:1740
+#: templates/order/order-view.php:1741
 #: templates/order/tip-view.php:107
 msgid "Tip sent, payment awaiting confirmation"
 msgstr ""
 
-#: templates/order/order-view.php:1740
+#: templates/order/order-view.php:1741
 #: templates/order/tip-view.php:107
 msgid "Tip not sent yet, payment didn't complete"
 msgstr ""
 
-#: templates/order/order-view.php:1754
+#: templates/order/order-view.php:1755
 msgid "Say thanks with a tip"
 msgstr ""
 
-#: templates/order/order-view.php:1755
+#: templates/order/order-view.php:1756
 msgid "Loved the work? Add a tip on top of the order total. It goes to the vendor's wallet, less any marketplace fee on tips."
 msgstr ""
 
-#: templates/order/order-view.php:1758
-#: templates/order/order-view.php:1772
+#: templates/order/order-view.php:1759
+#: templates/order/order-view.php:1773
 msgid "Send a tip"
 msgstr ""
 
 #. translators: %s: vendor display name
-#: templates/order/order-view.php:1784
+#: templates/order/order-view.php:1785
 #, php-format
 msgid "Send a tip to %s. It goes to their wallet, less any marketplace fee on tips."
 msgstr ""
 
-#: templates/order/order-view.php:1806
+#: templates/order/order-view.php:1807
 msgid "Custom amount"
 msgstr ""
 
-#: templates/order/order-view.php:1811
+#: templates/order/order-view.php:1812
 msgid "Message (optional)"
 msgstr ""
 
-#: templates/order/order-view.php:1812
+#: templates/order/order-view.php:1813
 msgid "Thanks for the great work!"
 msgstr ""
 
-#: templates/order/order-view.php:1820
+#: templates/order/order-view.php:1821
 msgid "Send tip"
 msgstr ""
 
-#: templates/order/order-view.php:1874
+#: templates/order/order-view.php:1875
 msgid "Describe what you are delivering. The buyer will review and can accept or request revisions."
 msgstr ""
 
-#: templates/order/order-view.php:1879
+#: templates/order/order-view.php:1880
 msgid "Delivery message"
 msgstr ""
 
-#: templates/order/order-view.php:1888
+#: templates/order/order-view.php:1889
 msgid "Describe what you are delivering and any important notes for the buyer..."
 msgstr ""
 
-#: templates/order/order-view.php:1894
+#: templates/order/order-view.php:1895
 msgid "Attachments (optional)"
 msgstr ""
 
-#: templates/order/order-view.php:1907
+#: templates/order/order-view.php:1908
 msgid "Choose files or drag and drop"
 msgstr ""
 
 #. translators: %s: maximum upload size, e.g. 10 MB
-#: templates/order/order-view.php:1915
+#: templates/order/order-view.php:1916
 #, php-format
 msgid "Max file size: %s. Supported: images, documents, archives."
 msgstr ""
 
-#: templates/order/order-view.php:1948
+#: templates/order/order-view.php:1949
 msgid "Choose a star rating to leave your review."
 msgstr ""
 
-#: templates/order/order-view.php:1954
+#: templates/order/order-view.php:1955
 msgid "Overall rating"
 msgstr ""
 
 #. translators: %d: star count
-#: templates/order/order-view.php:1958
-#: templates/order/order-view.php:1980
+#: templates/order/order-view.php:1959
+#: templates/order/order-view.php:1981
 #, php-format
 msgid "%d star"
 msgid_plural "%d stars"
 msgstr[0] ""
 msgstr[1] ""
 
-#: templates/order/order-view.php:1966
+#: templates/order/order-view.php:1967
 msgid "Rate the details (optional)"
 msgstr ""
 
-#: templates/order/order-view.php:1970
+#: templates/order/order-view.php:1971
 #: templates/partials/review-body.php:70
 msgid "Quality"
 msgstr ""
 
-#: templates/order/order-view.php:1971
+#: templates/order/order-view.php:1972
 #: templates/partials/review-body.php:71
 msgid "Value"
 msgstr ""
 
-#: templates/order/order-view.php:1978
+#: templates/order/order-view.php:1979
 msgid "Not rated"
 msgstr ""
 
-#: templates/order/order-view.php:1990
+#: templates/order/order-view.php:1991
 msgid "Share your experience with this service..."
 msgstr ""
 
-#: templates/order/order-view.php:1999
+#: templates/order/order-view.php:2000
 msgid "Submit review"
 msgstr ""
 
-#: templates/order/order-view.php:2025
+#: templates/order/order-view.php:2026
 msgid "Please describe the changes you need. The vendor will review your request and update the delivery."
 msgstr ""
 
-#: templates/order/order-view.php:2029
+#: templates/order/order-view.php:2030
 msgid "What changes would you like?"
 msgstr ""
 
-#: templates/order/order-view.php:2031
+#: templates/order/order-view.php:2032
 msgid "Please be specific about what needs to be changed..."
 msgstr ""
 
-#: templates/order/order-view.php:2040
+#: templates/order/order-view.php:2041
 msgid "Submit revision request"
 msgstr ""
 
-#: templates/order/order-view.php:2071
+#: templates/order/order-view.php:2072
 msgid "Opening a dispute will pause this order until resolved. Please try to resolve issues directly with the buyer first."
 msgstr ""
 
-#: templates/order/order-view.php:2073
+#: templates/order/order-view.php:2074
 msgid "Opening a dispute will pause this order until resolved. Please try to resolve issues directly with the vendor first."
 msgstr ""
 
-#: templates/order/order-view.php:2080
+#: templates/order/order-view.php:2081
 msgid "Reason for dispute"
 msgstr ""
 
-#: templates/order/order-view.php:2082
-#: templates/order/order-view.php:2144
+#: templates/order/order-view.php:2083
+#: templates/order/order-view.php:2145
 #: templates/partials/report-modal.php:41
 msgid "Select a reason"
 msgstr ""
 
-#: templates/order/order-view.php:2093
+#: templates/order/order-view.php:2094
 msgid "Please describe the issue in detail..."
 msgstr ""
 
-#: templates/order/order-view.php:2129
+#: templates/order/order-view.php:2130
 msgid "Your request goes to the buyer, who can accept it (the order is cancelled and refunded) or decline it (work continues). If they do not answer you can still open a dispute."
 msgstr ""
 
-#: templates/order/order-view.php:2134
+#: templates/order/order-view.php:2135
 msgid "Since work has already started, your cancellation request will be sent to the vendor for review. They have 48 hours to respond."
 msgstr ""
 
-#: templates/order/order-view.php:2140
+#: templates/order/order-view.php:2141
 msgid "Reason for cancellation"
 msgstr ""
 
-#: templates/order/order-view.php:2146
+#: templates/order/order-view.php:2147
 msgid "I cannot complete this work"
 msgstr ""
 
-#: templates/order/order-view.php:2151
+#: templates/order/order-view.php:2152
 msgid "I changed my mind"
 msgstr ""
 
-#: templates/order/order-view.php:2157
+#: templates/order/order-view.php:2158
 msgid "Other (please specify)"
 msgstr ""
 
-#: templates/order/order-view.php:2163
+#: templates/order/order-view.php:2164
 msgid "Additional details"
 msgstr ""
 
-#: templates/order/order-view.php:2164
+#: templates/order/order-view.php:2165
 msgid "(optional)"
 msgstr ""
 
-#: templates/order/order-view.php:2168
+#: templates/order/order-view.php:2169
 msgid "Any additional details about why you want to cancel..."
 msgstr ""
 
-#: templates/order/order-view.php:2174
+#: templates/order/order-view.php:2175
 msgid "Keep order"
 msgstr ""
 
-#: templates/order/order-view.php:2179
+#: templates/order/order-view.php:2180
 msgid "Submit cancellation request"
 msgstr ""
 
-#: templates/order/order-view.php:2198
+#: templates/order/order-view.php:2199
 msgid "Quote extra work"
 msgstr ""
 
-#: templates/order/order-view.php:2205
+#: templates/order/order-view.php:2206
 msgid "Quote extra work for this order: the buyer pays through the same checkout, then you continue on the extended scope."
 msgstr ""
 
-#: templates/order/order-view.php:2211
+#: templates/order/order-view.php:2212
 msgid "Extra amount"
 msgstr ""
 
-#: templates/order/order-view.php:2220
+#: templates/order/order-view.php:2221
 msgid "Describe the extra work (buyer sees this)"
 msgstr ""
 
-#: templates/order/order-view.php:2221
+#: templates/order/order-view.php:2222
 msgid "e.g. Added a second logo variation and source files, per your message on Mar 12."
 msgstr ""
 
@@ -26266,6 +26243,44 @@ msgid "%d service"
 msgid_plural "%d services"
 msgstr[0] ""
 msgstr[1] ""
+
+#: templates/partials/contact-modal.php:25
+msgid "Contact vendor"
+msgstr ""
+
+#. translators: %s: response time
+#: templates/partials/contact-modal.php:44
+#, php-format
+msgid "Usually responds in %s"
+msgstr ""
+
+#. translators: 1: login URL, 2: register URL
+#: templates/partials/contact-modal.php:60
+#, php-format
+msgid "Please <a href=\"%1$s\">sign in</a> or <a href=\"%2$s\">register</a> to contact this vendor."
+msgstr ""
+
+#: templates/partials/contact-modal.php:75
+msgid "Your message"
+msgstr ""
+
+#: templates/partials/contact-modal.php:79
+msgid "Tell the vendor what you need..."
+msgstr ""
+
+#: templates/partials/contact-modal.php:82
+msgid "Be specific about your requirements for better assistance."
+msgstr ""
+
+#: templates/partials/contact-modal.php:87
+msgid "Attach files (optional)"
+msgstr ""
+
+#. translators: %s: allowed file extensions, e.g. .jpg,.pdf
+#: templates/partials/contact-modal.php:97
+#, php-format
+msgid "Max 5 files. Allowed: %s"
+msgstr ""
 
 #: templates/partials/dispute-evidence-item.php:30
 msgid "Admin"

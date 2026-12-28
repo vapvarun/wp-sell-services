@@ -2911,11 +2911,11 @@ class Admin {
 									<span class="wpss-order-detail-item__label"><?php esc_html_e( 'Created', 'wp-sell-services' ); ?></span>
 									<span class="wpss-order-detail-item__value"><?php echo esc_html( $order->created_at ? wpss_datetime_label( $order->created_at->getTimestamp() ) : '—' ); ?></span>
 								</div>
-								<?php // The days of a phase count from its payment, so an unpaid one has no due date yet. ?>
-								<?php if ( $order->delivery_deadline && ! ( \WPSellServices\Models\ServiceOrder::SUB_ORDER_TYPE_MILESTONE === $order->platform && \WPSellServices\Models\ServiceOrder::STATUS_PENDING_PAYMENT === $order->status ) ) : ?>
+								<?php $wpss_due_date = wpss_get_order_due_date( $order ); ?>
+								<?php if ( $wpss_due_date ) : ?>
 									<div class="wpss-order-detail-item">
 										<span class="wpss-order-detail-item__label"><?php esc_html_e( 'Due date', 'wp-sell-services' ); ?></span>
-										<span class="wpss-order-detail-item__value"><?php echo esc_html( wpss_deadline_label( $order->delivery_deadline->getTimestamp() ) ); ?></span>
+										<span class="wpss-order-detail-item__value"><?php echo esc_html( wpss_deadline_label( $wpss_due_date->getTimestamp() ) ); ?></span>
 									</div>
 								<?php endif; ?>
 								<?php wpss_get_template_part( 'order/payment', '', array( 'wpss_order' => $order ) ); ?>

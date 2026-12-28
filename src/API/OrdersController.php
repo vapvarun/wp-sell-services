@@ -2472,7 +2472,7 @@ class OrdersController extends RestController {
 			'package'             => $this->get_package_snapshot( $order ),
 			'requirements'        => wpss_get_order_requirements( (int) $order->id ),
 			'cancellation_request' => $this->get_cancellation_payload( $order ),
-			'due_date'            => $this->format_datetime( $order->delivery_deadline ),
+			'due_date'            => $this->format_datetime( wpss_get_order_due_date( $order ) ),
 			'started_at'          => $this->format_datetime( $order->started_at ),
 			'completed_at'        => $this->format_datetime( $order->completed_at ),
 			'auto_complete_at'    => $this->format_datetime( wpss_get_auto_complete_at( $order ) ),
