@@ -936,6 +936,7 @@ class NotificationService {
 					/* translators: 1: amount refunded so far, 2: order total */
 					? sprintf( __( '%1$s of %2$s', 'wp-sell-services' ), wpss_format_price( $refunded, $currency ), wpss_format_price( (float) ( $order->total ?? 0 ), $currency ) )
 					: '';
+				$by_hand = 'pending' === wpss_get_order_refund_state( $order )['state'];
 				$goes_on = $partial && in_array( $old_status, OrderService::OPEN_ORDER_STATUSES, true );
 				$project = $is_phase ? wpss_get_order( (int) $order->platform_order_id ) : null;
 				$details = static function ( NotificationMessage $message ) use ( $service_name, $project, $amount, $so_far, $goes_on ): NotificationMessage {
@@ -958,11 +959,17 @@ class NotificationService {
 					$details(
 						NotificationMessage::make()
 						->line(
-							$partial
+							match ( true ) {
+								// The payment method cannot refund by itself: the site owner still has to send the money.
 								/* translators: 1: order number, 2: amount */
-								? __( 'Order #%1$s has been partly refunded. %2$s is on its way back to your original payment method.', 'wp-sell-services' )
+								$by_hand && $partial => __( 'Order #%1$s has been partly refunded. %2$s is sent back to you by hand, and your order page will show when it has gone out.', 'wp-sell-services' ),
 								/* translators: 1: order number, 2: amount */
-								: __( 'Order #%1$s has been refunded. %2$s is on its way back to your original payment method.', 'wp-sell-services' ),
+								$by_hand             => __( 'Order #%1$s has been refunded. %2$s is sent back to you by hand, and your order page will show when it has gone out.', 'wp-sell-services' ),
+								/* translators: 1: order number, 2: amount */
+								$partial             => __( 'Order #%1$s has been partly refunded. %2$s is on its way back to your original payment method.', 'wp-sell-services' ),
+								/* translators: 1: order number, 2: amount */
+								default              => __( 'Order #%1$s has been refunded. %2$s is on its way back to your original payment method.', 'wp-sell-services' ),
+							},
 							$order_number,
 							NotificationMessage::strong( $amount )
 						)

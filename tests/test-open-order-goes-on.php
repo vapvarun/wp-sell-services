@@ -63,11 +63,11 @@ $bodies = array();
 $refund( $id );
 $ten    = wpss_format_price( 10.0, (string) wpss_get_order( $id )->currency );
 $twenty = wpss_format_price( 20.0, (string) wpss_get_order( $id )->currency );
-$mail   = (string) current( preg_grep( '/on its way back/', $bodies ) );
-$check( '  the second refund mail names this refund and the sum so far (Basecamp 10642389057)', false !== strpos( $mail, $ten . ' is on its way back' ) && false !== strpos( $mail, 'Refunded so far: ' . $twenty . ' of ' ) && false !== strpos( $mail, 'The order goes on.' ), $mail );
+$mail   = (string) current( preg_grep( '/sent back to you by hand/', $bodies ) );
+$check( '  the second refund mail names this refund and the sum so far (Basecamp 10642389057)', false !== strpos( $mail, $ten . ' is sent back to you by hand' ) && false !== strpos( $mail, 'Refunded so far: ' . $twenty . ' of ' ) && false !== strpos( $mail, 'The order goes on.' ), $mail );
 $bodies = array();
 $refund( $done );
-$mail = (string) current( preg_grep( '/on its way back/', $bodies ) );
+$mail = (string) current( preg_grep( '/sent back to you by hand/', $bodies ) );
 $check( '  and so on a completed order, without "goes on"', false !== strpos( $mail, 'Refunded so far: ' . $twenty . ' of ' ) && false === strpos( $mail, 'goes on' ), $mail );
 $check( 'a second partial refund adds up and the order is still open', 'in_progress' === $status( $id ) && 20.0 === (float) wpss_get_order( $id )->refunded_amount );
 $check( 'the seller can deliver', $deliver( $id ) && 'pending_approval' === $status( $id ) );
@@ -93,6 +93,17 @@ $bodies = array();
 $cur  = (string) wpss_get_order( $id )->currency;
 $mail = (string) current( preg_grep( '/will be released to your earnings/', $bodies ) );
 $check( 'the completed mail says 27 and the refund of 10', 27.0 === round( $earned( $id ), 2 ) && false !== strpos( $mail, 'Payment of ' . wpss_format_price( 27.0, $cur ) ) && false !== strpos( $mail, 'Refunded -' . wpss_format_price( 10.0, $cur ) ), $mail );
+
+// A payment method that cannot refund by itself: the buyer is not told the money is on its way (Basecamp 10642428453).
+$told = array();
+foreach ( array( 'offline', 'test-rail' ) as $method ) {
+	$id     = $make( 'in_progress', array( 'payment_method' => $method, 'transaction_id' => '' ) );
+	$bodies = array();
+	( new OrderService() )->refund( $id, 10.0, 'partially_refunded', 'offline' === $method ? array() : array( 'settled_at_rail' => true ) );
+	$told[ $method ] = implode( ' | ', preg_grep( '/_buyer,/', $bodies ) );
+}
+$check( 'offline: sent back by hand', false !== strpos( $told['offline'], 'sent back to you by hand' ) && false === strpos( $told['offline'], 'original payment method' ), $told['offline'] );
+$check( '  a refund the gateway made keeps its text', false !== strpos( $told['test-rail'], 'on its way back to your original payment method' ), $told['test-rail'] );
 
 // 4. A delivered phase completes by itself.
 $orders_was = get_option( 'wpss_orders' );
