@@ -22,7 +22,7 @@ These keep your vendors informed about their business activity.
 | **Withdrawal Paid** | The admin marks an approved payout as paid |
 | **Withdrawal Rejected** | The admin declines a payout withdrawal request |
 | **Proposal Accepted** | A buyer accepts the vendor's proposal on a request |
-| **Vendor Contact** | Someone sends a message through the vendor's contact form |
+| **Vendor Contact** | Someone sends a message through the vendor's contact form. The button opens that conversation |
 | **Level Promotion** | The vendor reaches a new vendor level |
 | **Moderation Approved** | A submitted service passes admin review and goes live |
 | **Moderation Rejected** | A submitted service is declined during admin review |
@@ -138,6 +138,8 @@ Each email is professionally designed with:
 - Your site footer with branding
 
 Emails are responsive and display well on both desktop and mobile email clients.
+
+Emails between a buyer and a vendor never show the other person's email address, also not as the reply address. They answer each other in the dashboard. To add a reply address of your own, such as your support mailbox, set `reply_to_email` with the `wpss_email_header_vars` filter.
 
 ---
 

@@ -1992,6 +1992,9 @@ class AjaxHandlers {
 			'message'     => $message,
 			'attachments' => $shared,
 		);
+		if ( $conversation ) {
+			$notification_data['conversation_id'] = (int) $conversation->id;
+		}
 
 		$notification_service->create(
 			$vendor_id,
@@ -2003,7 +2006,7 @@ class AjaxHandlers {
 
 		// Send HTML email to vendor using the branded template.
 		$email_service = new EmailService();
-		$email_service->send_vendor_contact( $vendor, $sender, $message, $service_title, $shared );
+		$email_service->send_vendor_contact( $vendor, $sender, $message, $service_title, $shared, $conversation ? (int) $conversation->id : 0 );
 
 		if ( $conversation ) {
 			// The bell entry and branded mail above are this inquiry's notice. Without

@@ -13,13 +13,12 @@
  * @var WP_User $recipient      Vendor (recipient) user object.
  * @var WP_User $sender         Sender (customer) user object.
  * @var string  $sender_name    Sender display name.
- * @var string  $sender_email   Sender email address.
  * @var string  $email_heading  Email heading.
  * @var string  $base_color     Brand color.
  * @var string  $message        Message content.
  * @var string  $service_title  Service title (may be empty).
  * @var array   $attachments    Attachments array (may be empty).
- * @var string  $dashboard_url  Link to vendor messages dashboard.
+ * @var string  $dashboard_url  Link to this conversation in the dashboard.
  */
 
 defined( 'ABSPATH' ) || exit;
@@ -73,12 +72,6 @@ do_action( 'wpss_email_content_before', 'vendor_contact', $recipient, $sender );
 			<th style="padding: 10px 12px; text-align: left; border-bottom: 1px solid #e5e5e5; width: 30%; font-weight: 600; font-size: 14px;"><?php esc_html_e( 'From', 'wp-sell-services' ); ?></th>
 			<td style="padding: 10px 12px; border-bottom: 1px solid #e5e5e5; font-size: 14px;"><?php echo esc_html( $sender_name ); ?></td>
 		</tr>
-		<tr>
-			<th style="padding: 10px 12px; text-align: left; border-bottom: 1px solid #e5e5e5; width: 30%; font-weight: 600; font-size: 14px;"><?php esc_html_e( 'Email', 'wp-sell-services' ); ?></th>
-			<td style="padding: 10px 12px; border-bottom: 1px solid #e5e5e5; font-size: 14px;">
-				<a href="mailto:<?php echo esc_attr( $sender_email ?? '' ); ?>" style="color: <?php echo esc_attr( $base_color ); ?>;"><?php echo esc_html( $sender_email ?? '' ); ?></a>
-			</td>
-		</tr>
 		<?php if ( ! empty( $service_title ) ) : ?>
 		<tr>
 			<th style="padding: 10px 12px; text-align: left; width: 30%; font-weight: 600; font-size: 14px;"><?php esc_html_e( 'Regarding', 'wp-sell-services' ); ?></th>
@@ -113,19 +106,13 @@ do_action( 'wpss_email_content_before', 'vendor_contact', $recipient, $sender );
 <?php endif; ?>
 
 <p style="margin: 20px 0 0 0; font-size: 14px; color: #555555; line-height: 1.6;">
-	<?php
-	printf(
-		/* translators: %s: sender email address */
-		esc_html__( 'You can reply from your dashboard or contact the sender directly at %s.', 'wp-sell-services' ),
-		'<a href="mailto:' . esc_attr( $sender_email ) . '" style="color: ' . esc_attr( $base_color ) . ';">' . esc_html( $sender_email ) . '</a>'
-	);
-	?>
+	<?php esc_html_e( 'Reply from your dashboard. The sender does not see your email address.', 'wp-sell-services' ); ?>
 </p>
 
 <p style="text-align: center; margin: 30px 0;">
 	<?php
 	$button_url  = apply_filters( 'wpss_email_button_url', $dashboard_url ?? wpss_get_dashboard_url(), 'vendor_contact' );
-	$button_text = apply_filters( 'wpss_email_button_text', __( 'View message', 'wp-sell-services' ), 'vendor_contact' );
+	$button_text = apply_filters( 'wpss_email_button_text', __( 'Reply to message', 'wp-sell-services' ), 'vendor_contact' );
 	?>
 	<a href="<?php echo esc_url( $button_url ); ?>" style="display: inline-block; background-color: <?php echo esc_attr( $base_color ); ?>; color: #ffffff; padding: 12px 24px; text-decoration: none; border-radius: 4px; font-weight: 600;">
 		<?php echo esc_html( $button_text ); ?>

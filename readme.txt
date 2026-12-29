@@ -269,6 +269,7 @@ Three auto-calculated levels plus one admin-granted: New Vendor (default), Risin
 
 * New      - AI assistants can set up the marketplace, find and change its settings, and add or remove demo content, each with a dry run first and a confirmation before anything that cannot be undone.
 * Improve  - Demo import runs in short steps, uses titles you can rewrite with the `wbcom_demo_content` filter, and never changes an existing member's account.
+* Fix      - Emails between a buyer and a seller no longer show the other person's email address. "Reply to message" in the contact email opens that conversation, and so does the bell.
 * Fix      - Stripe Connect: a new card checkout tells the split what each service earns its vendor, so tax and per-service commission stay with the site.
 * Fix      - A buyer who creates an account from the sign-in, service, cart or checkout page goes back to what they were buying, not to an empty dashboard.
 * Fix      - Offline payment: when you have not written payment instructions yet, the order email, the order screen and the dashboard tell you, and the buyer is no longer pointed at details that are not there. Instructions you add later also show on orders already waiting.

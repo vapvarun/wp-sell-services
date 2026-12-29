@@ -63,6 +63,19 @@ $check( 'the contact call succeeded', false !== strpos( $out, '"success":true' )
 $check( 'the vendor has one bell entry', 1 === $notes, (string) $notes );
 $check( 'and receives one email', 1 === count( $to_vendor ), (string) count( $to_vendor ) );
 
+// The buyer's address stays private, and both notices open this conversation (Basecamp 10641866800).
+$mail    = (array) reset( $to_vendor );
+$address = get_userdata( $buyer )->user_email;
+$conv_id = (int) $wpdb->get_var( $wpdb->prepare( "SELECT conversation_id FROM {$wpdb->prefix}wpss_messages WHERE sender_id = %d ORDER BY id DESC LIMIT 1", $buyer ) ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery
+$bell    = json_decode( (string) $wpdb->get_var( $wpdb->prepare( "SELECT data FROM {$wpdb->prefix}wpss_notifications WHERE user_id = %d ORDER BY id DESC LIMIT 1", $vendor_id ) ), true ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery
+$check( 'the email does not carry the buyer address', false === strpos( (string) wp_json_encode( $mail, JSON_UNESCAPED_SLASHES ), $address ) );
+$check( 'its button opens the conversation', $conv_id && false !== strpos( (string) $mail['message'], 'conversation_id=' . $conv_id ) );
+$check( 'the bell opens the conversation', $conv_id && false !== strpos( wpss_get_notification_url( (array) $bell ), 'conversation_id=' . $conv_id ) );
+
+// No mail between members names a member's address as its reply address.
+$source = (string) file_get_contents( WPSS_PLUGIN_DIR . 'src/Services/EmailService.php' );
+$check( 'no other email sets a member as its reply address', ! preg_match( "/'reply_to_email'\\s*=>/", $source ) );
+
 $wpdb->query( $wpdb->prepare( "DELETE FROM {$wpdb->prefix}wpss_notifications WHERE user_id = %d AND created_at >= %s", $vendor_id, gmdate( 'Y-m-d H:i:s', time() - 120 ) ) ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery
 wp_set_current_user( 0 );
 require_once ABSPATH . 'wp-admin/includes/user.php';

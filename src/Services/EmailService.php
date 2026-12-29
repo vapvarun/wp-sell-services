@@ -11,7 +11,6 @@
 
 declare(strict_types=1);
 
-
 namespace WPSellServices\Services;
 
 defined( 'ABSPATH' ) || exit;
@@ -173,7 +172,6 @@ class EmailService {
 	 * @var array<int, true>
 	 */
 	private static array $requirements_mailed = array();
-
 
 	/**
 	 * Default email settings. Lazily initialized to avoid early __() calls.
@@ -351,15 +349,13 @@ class EmailService {
 				$subject,
 				self::TYPE_NEW_ORDER,
 				array(
-					'order'          => $order,
-					'recipient'      => $vendor,
-					'email_heading'  => $is_digital ? __( 'New sale!', 'wp-sell-services' ) : __( 'New order received!', 'wp-sell-services' ),
-					'service_title'  => $service_title,
-					'customer_name'  => $this->get_customer_name( $order->customer_id ),
-					'is_customer'    => false,
-					'is_digital'     => $is_digital,
-					'reply_to_email' => $customer ? $customer->user_email : '',
-					'reply_to_name'  => $customer ? $customer->display_name : '',
+					'order'         => $order,
+					'recipient'     => $vendor,
+					'email_heading' => $is_digital ? __( 'New sale!', 'wp-sell-services' ) : __( 'New order received!', 'wp-sell-services' ),
+					'service_title' => $service_title,
+					'customer_name' => $this->get_customer_name( $order->customer_id ),
+					'is_customer'   => false,
+					'is_digital'    => $is_digital,
 				)
 			);
 		}
@@ -378,15 +374,13 @@ class EmailService {
 				$subject,
 				self::TYPE_NEW_ORDER,
 				array(
-					'order'          => $order,
-					'recipient'      => $customer,
-					'email_heading'  => $is_digital ? __( 'Your download is ready', 'wp-sell-services' ) : __( 'Order confirmed!', 'wp-sell-services' ),
-					'service_title'  => $service_title,
-					'vendor_name'    => $this->get_vendor_name( $order->vendor_id ),
-					'is_customer'    => true,
-					'is_digital'     => $is_digital,
-					'reply_to_email' => $vendor ? $vendor->user_email : '',
-					'reply_to_name'  => $vendor ? $vendor->display_name : '',
+					'order'         => $order,
+					'recipient'     => $customer,
+					'email_heading' => $is_digital ? __( 'Your download is ready', 'wp-sell-services' ) : __( 'Order confirmed!', 'wp-sell-services' ),
+					'service_title' => $service_title,
+					'vendor_name'   => $this->get_vendor_name( $order->vendor_id ),
+					'is_customer'   => true,
+					'is_digital'    => $is_digital,
 				)
 			);
 		}
@@ -570,16 +564,12 @@ class EmailService {
 			$order->order_number
 		);
 
-		$customer = get_user_by( 'id', $order->customer_id );
-
 		$template_vars = array(
 			'order'           => $order,
 			'recipient'       => $vendor,
 			'email_heading'   => $order->is_request_order() ? __( 'Brief confirmed', 'wp-sell-services' ) : __( 'Requirements received', 'wp-sell-services' ),
 			'field_data'      => $field_data,
 			'has_attachments' => ! empty( $attachments ),
-			'reply_to_email'  => $customer ? $customer->user_email : '',
-			'reply_to_name'   => $customer ? $customer->display_name : '',
 		);
 
 		$sent = $this->send( $vendor->user_email, $subject, self::TYPE_REQUIREMENTS_SUBMITTED, $template_vars );
@@ -615,14 +605,12 @@ class EmailService {
 				$subject,
 				self::TYPE_ORDER_IN_PROGRESS,
 				array(
-					'order'          => $order,
-					'recipient'      => $customer,
-					'email_heading'  => __( 'Your order is in progress', 'wp-sell-services' ),
-					'vendor_name'    => $this->get_vendor_name( $order->vendor_id ),
-					'is_customer'    => true,
-					'customer_name'  => $this->get_customer_name( $order->customer_id ),
-					'reply_to_email' => $vendor ? $vendor->user_email : '',
-					'reply_to_name'  => $vendor ? $vendor->display_name : '',
+					'order'         => $order,
+					'recipient'     => $customer,
+					'email_heading' => __( 'Your order is in progress', 'wp-sell-services' ),
+					'vendor_name'   => $this->get_vendor_name( $order->vendor_id ),
+					'is_customer'   => true,
+					'customer_name' => $this->get_customer_name( $order->customer_id ),
 				)
 			);
 		}
@@ -679,15 +667,11 @@ class EmailService {
 			$order->order_number
 		);
 
-		$vendor = get_user_by( 'id', $order->vendor_id );
-
 		$template_vars = array(
-			'order'          => $order,
-			'recipient'      => $customer,
-			'email_heading'  => __( 'Your delivery is ready!', 'wp-sell-services' ),
-			'vendor_name'    => $this->get_vendor_name( $order->vendor_id ),
-			'reply_to_email' => $vendor ? $vendor->user_email : '',
-			'reply_to_name'  => $vendor ? $vendor->display_name : '',
+			'order'         => $order,
+			'recipient'     => $customer,
+			'email_heading' => __( 'Your delivery is ready!', 'wp-sell-services' ),
+			'vendor_name'   => $this->get_vendor_name( $order->vendor_id ),
 		);
 
 		return $this->send( $customer->user_email, $subject, self::TYPE_DELIVERY_READY, $template_vars );
@@ -798,18 +782,16 @@ class EmailService {
 			$subject,
 			self::TYPE_TIP_RECEIVED,
 			array(
-				'tip_order'      => $tip_order,
-				'parent_order'   => $parent_order,
-				'recipient'      => $vendor,
-				'email_heading'  => __( 'You received a tip!', 'wp-sell-services' ),
-				'vendor_name'    => $vendor->display_name,
-				'customer_name'  => $buyer_name,
-				'gross_amount'   => $gross,
-				'net_amount'     => $net_vendor,
-				'currency'       => $tip_order->currency ?? wpss_get_currency(),
-				'tip_note'       => $note,
-				'reply_to_email' => $customer ? $customer->user_email : '',
-				'reply_to_name'  => $customer ? $customer->display_name : '',
+				'tip_order'     => $tip_order,
+				'parent_order'  => $parent_order,
+				'recipient'     => $vendor,
+				'email_heading' => __( 'You received a tip!', 'wp-sell-services' ),
+				'vendor_name'   => $vendor->display_name,
+				'customer_name' => $buyer_name,
+				'gross_amount'  => $gross,
+				'net_amount'    => $net_vendor,
+				'currency'      => $tip_order->currency ?? wpss_get_currency(),
+				'tip_note'      => $note,
 			)
 		);
 	}
@@ -1523,14 +1505,12 @@ class EmailService {
 				$subject,
 				self::TYPE_ORDER_COMPLETED,
 				array(
-					'order'          => $order,
-					'recipient'      => $customer,
-					'email_heading'  => __( 'Order completed!', 'wp-sell-services' ),
-					'is_customer'    => true,
-					'vendor_name'    => $this->get_vendor_name( $order->vendor_id ),
-					'customer_name'  => $this->get_customer_name( $order->customer_id ),
-					'reply_to_email' => $vendor ? $vendor->user_email : '',
-					'reply_to_name'  => $vendor ? $vendor->display_name : '',
+					'order'         => $order,
+					'recipient'     => $customer,
+					'email_heading' => __( 'Order completed!', 'wp-sell-services' ),
+					'is_customer'   => true,
+					'vendor_name'   => $this->get_vendor_name( $order->vendor_id ),
+					'customer_name' => $this->get_customer_name( $order->customer_id ),
 				)
 			);
 		}
@@ -1542,14 +1522,12 @@ class EmailService {
 				$subject,
 				self::TYPE_ORDER_COMPLETED,
 				array(
-					'order'          => $order,
-					'recipient'      => $vendor,
-					'email_heading'  => __( 'Order completed!', 'wp-sell-services' ),
-					'is_customer'    => false,
-					'vendor_name'    => $this->get_vendor_name( $order->vendor_id ),
-					'customer_name'  => $this->get_customer_name( $order->customer_id ),
-					'reply_to_email' => $customer ? $customer->user_email : '',
-					'reply_to_name'  => $customer ? $customer->display_name : '',
+					'order'         => $order,
+					'recipient'     => $vendor,
+					'email_heading' => __( 'Order completed!', 'wp-sell-services' ),
+					'is_customer'   => false,
+					'vendor_name'   => $this->get_vendor_name( $order->vendor_id ),
+					'customer_name' => $this->get_customer_name( $order->customer_id ),
 				)
 			);
 		}
@@ -1576,16 +1554,12 @@ class EmailService {
 			$order->order_number
 		);
 
-		$customer = get_user_by( 'id', $order->customer_id );
-
 		$template_vars = array(
 			'order'              => $order,
 			'recipient'          => $vendor,
 			'email_heading'      => __( 'Revision requested', 'wp-sell-services' ),
 			'revisions_used'     => $order->revisions_used ?? 0,
 			'revisions_included' => $order->revisions_included ?? 0,
-			'reply_to_email'     => $customer ? $customer->user_email : '',
-			'reply_to_name'      => $customer ? $customer->display_name : '',
 		);
 
 		return $this->send( $vendor->user_email, $subject, self::TYPE_REVISION_REQUESTED, $template_vars );
@@ -1755,9 +1729,6 @@ class EmailService {
 			'email_heading'   => __( 'New message received', 'wp-sell-services' ),
 			'message_content' => $message,
 			'sender_name'     => $sender->display_name,
-			'sender_email'    => $sender->user_email,
-			'reply_to_email'  => $sender->user_email,
-			'reply_to_name'   => $sender->display_name,
 		);
 
 		return $this->send( $recipient->user_email, $subject, self::TYPE_NEW_MESSAGE, $template_vars );
@@ -1868,8 +1839,6 @@ class EmailService {
 						'deadline'            => '',
 						'is_customer'         => true,
 						'requested_by_vendor' => true,
-						'reply_to_email'      => $vendor ? $vendor->user_email : '',
-						'reply_to_name'       => $vendor ? $vendor->display_name : '',
 					)
 				);
 			}
@@ -1890,8 +1859,6 @@ class EmailService {
 						'deadline'            => '',
 						'is_customer'         => false,
 						'requested_by_vendor' => true,
-						'reply_to_email'      => $customer ? $customer->user_email : '',
-						'reply_to_name'       => $customer ? $customer->display_name : '',
 					)
 				);
 			}
@@ -1913,16 +1880,14 @@ class EmailService {
 				$subject,
 				self::TYPE_CANCELLATION_REQUESTED,
 				array(
-					'order'          => $order,
-					'recipient'      => $vendor,
-					'email_heading'  => __( 'Cancellation requested', 'wp-sell-services' ),
-					'buyer_name'     => $this->get_customer_name( $order->customer_id ),
-					'reason'         => $reason_label,
-					'note'           => $note,
-					'deadline'       => wpss_deadline_label( $deadline_ts, '—', (int) $vendor->ID ),
-					'is_customer'    => false,
-					'reply_to_email' => $customer ? $customer->user_email : '',
-					'reply_to_name'  => $customer ? $customer->display_name : '',
+					'order'         => $order,
+					'recipient'     => $vendor,
+					'email_heading' => __( 'Cancellation requested', 'wp-sell-services' ),
+					'buyer_name'    => $this->get_customer_name( $order->customer_id ),
+					'reason'        => $reason_label,
+					'note'          => $note,
+					'deadline'      => wpss_deadline_label( $deadline_ts, '—', (int) $vendor->ID ),
+					'is_customer'   => false,
 				)
 			);
 		}
@@ -1941,17 +1906,15 @@ class EmailService {
 				$subject,
 				self::TYPE_CANCELLATION_REQUESTED,
 				array(
-					'order'          => $order,
-					'recipient'      => $customer,
-					'email_heading'  => __( 'Cancellation request submitted', 'wp-sell-services' ),
-					'buyer_name'     => $this->get_customer_name( $order->customer_id ),
-					'vendor_name'    => $this->get_vendor_name( $order->vendor_id ),
-					'reason'         => $reason_label,
-					'note'           => $note,
-					'deadline'       => wpss_deadline_label( $deadline_ts, '—', (int) $customer->ID ),
-					'is_customer'    => true,
-					'reply_to_email' => $vendor ? $vendor->user_email : '',
-					'reply_to_name'  => $vendor ? $vendor->display_name : '',
+					'order'         => $order,
+					'recipient'     => $customer,
+					'email_heading' => __( 'Cancellation request submitted', 'wp-sell-services' ),
+					'buyer_name'    => $this->get_customer_name( $order->customer_id ),
+					'vendor_name'   => $this->get_vendor_name( $order->vendor_id ),
+					'reason'        => $reason_label,
+					'note'          => $note,
+					'deadline'      => wpss_deadline_label( $deadline_ts, '—', (int) $customer->ID ),
+					'is_customer'   => true,
 				)
 			);
 		}
@@ -2310,9 +2273,10 @@ class EmailService {
 	 * @param string   $message       Message content.
 	 * @param string   $service_title Service title (optional).
 	 * @param array    $attachments   Attachment data (optional).
+	 * @param int      $conversation_id Conversation the message is in (optional).
 	 * @return bool
 	 */
-	public function send_vendor_contact( \WP_User $vendor, \WP_User $sender, string $message, string $service_title = '', array $attachments = array() ): bool {
+	public function send_vendor_contact( \WP_User $vendor, \WP_User $sender, string $message, string $service_title = '', array $attachments = array(), int $conversation_id = 0 ): bool {
 		$subject = $service_title
 			? sprintf(
 				/* translators: 1: platform name, 2: sender name, 3: service title */
@@ -2329,19 +2293,19 @@ class EmailService {
 			);
 
 		$dashboard_url = wpss_get_dashboard_url( 'messages' );
+		if ( $conversation_id ) {
+			$dashboard_url = add_query_arg( 'conversation_id', $conversation_id, $dashboard_url );
+		}
 
 		$template_vars = array(
-			'recipient'      => $vendor,
-			'email_heading'  => __( 'New message received', 'wp-sell-services' ),
-			'sender'         => $sender,
-			'sender_name'    => $sender->display_name,
-			'sender_email'   => $sender->user_email,
-			'message'        => $message,
-			'service_title'  => $service_title,
-			'attachments'    => $attachments,
-			'dashboard_url'  => $dashboard_url,
-			'reply_to_email' => $sender->user_email,
-			'reply_to_name'  => $sender->display_name,
+			'recipient'     => $vendor,
+			'email_heading' => __( 'New message received', 'wp-sell-services' ),
+			'sender'        => $sender,
+			'sender_name'   => $sender->display_name,
+			'message'       => $message,
+			'service_title' => $service_title,
+			'attachments'   => $attachments,
+			'dashboard_url' => $dashboard_url,
 		);
 
 		return $this->send( $vendor->user_email, $subject, self::TYPE_VENDOR_CONTACT, $template_vars );
@@ -2441,9 +2405,9 @@ class EmailService {
 				$subject,
 				self::TYPE_PROPOSAL_SUBMITTED,
 				array(
-					'recipient'      => $buyer,
-					'email_heading'  => __( 'You have a private offer', 'wp-sell-services' ),
-					'content'        => sprintf(
+					'recipient'     => $buyer,
+					'email_heading' => __( 'You have a private offer', 'wp-sell-services' ),
+					'content'       => sprintf(
 						/* translators: 1: vendor name, 2: offer title, 3: price, 4: days */
 						__( '%1$s sent you a private offer: "%2$s" for %3$s, delivered in %4$d days. Accept it to pay and start the order, or decline it.', 'wp-sell-services' ),
 						$vendor->display_name,
@@ -2451,27 +2415,23 @@ class EmailService {
 						wp_strip_all_tags( wpss_format_price( (float) ( $data['proposed_price'] ?? 0 ) ) ),
 						(int) ( $data['proposed_days'] ?? 0 )
 					),
-					'button_url'     => wpss_private_offer_url( $request_id ),
-					'button_text'    => __( 'View offer', 'wp-sell-services' ),
-					'reply_to_email' => $vendor->user_email,
-					'reply_to_name'  => $vendor->display_name,
+					'button_url'    => wpss_private_offer_url( $request_id ),
+					'button_text'   => __( 'View offer', 'wp-sell-services' ),
 				)
 			);
 		}
 
 		$template_vars = array(
-			'recipient'      => $buyer,
-			'email_heading'  => __( 'New proposal received', 'wp-sell-services' ),
-			'content'        => sprintf(
+			'recipient'     => $buyer,
+			'email_heading' => __( 'New proposal received', 'wp-sell-services' ),
+			'content'       => sprintf(
 				/* translators: 1: vendor name, 2: request title */
 				__( '%1$s has submitted a proposal for your request "%2$s". Review it and accept if it meets your needs.', 'wp-sell-services' ),
 				$vendor->display_name,
 				$request->post_title
 			),
-			'button_url'     => get_permalink( $request_id ),
-			'button_text'    => __( 'View proposals', 'wp-sell-services' ),
-			'reply_to_email' => $vendor->user_email,
-			'reply_to_name'  => $vendor->display_name,
+			'button_url'    => get_permalink( $request_id ),
+			'button_text'   => __( 'View proposals', 'wp-sell-services' ),
 		);
 
 		return $this->send( $buyer->user_email, $subject, self::TYPE_PROPOSAL_SUBMITTED, $template_vars );
@@ -2503,9 +2463,9 @@ class EmailService {
 		);
 
 		$template_vars = array(
-			'recipient'      => $vendor,
-			'email_heading'  => $is_offer ? __( 'Private offer accepted', 'wp-sell-services' ) : __( 'Proposal accepted!', 'wp-sell-services' ),
-			'content'        => sprintf(
+			'recipient'     => $vendor,
+			'email_heading' => $is_offer ? __( 'Private offer accepted', 'wp-sell-services' ) : __( 'Proposal accepted!', 'wp-sell-services' ),
+			'content'       => sprintf(
 				ProposalService::CONTRACT_TYPE_MILESTONE === ( $proposal->contract_type ?? '' )
 					/* translators: 1: buyer name, 2: request title */
 					? __( 'Congratulations! %1$s has accepted your proposal for "%2$s". Wait for the payment of the first phase before you start: we tell you when it is paid.', 'wp-sell-services' )
@@ -2514,10 +2474,8 @@ class EmailService {
 				$buyer->display_name,
 				$request->post_title
 			),
-			'button_url'     => $order_id ? wpss_get_order_url( $order_id ) : wpss_get_dashboard_url( 'sales' ),
-			'button_text'    => $order_id ? __( 'View the order', 'wp-sell-services' ) : __( 'View orders', 'wp-sell-services' ),
-			'reply_to_email' => $buyer->user_email,
-			'reply_to_name'  => $buyer->display_name,
+			'button_url'    => $order_id ? wpss_get_order_url( $order_id ) : wpss_get_dashboard_url( 'sales' ),
+			'button_text'   => $order_id ? __( 'View the order', 'wp-sell-services' ) : __( 'View orders', 'wp-sell-services' ),
 		);
 
 		return $this->send( $vendor->user_email, $subject, self::TYPE_PROPOSAL_ACCEPTED, $template_vars );
@@ -2568,8 +2526,6 @@ class EmailService {
 			return false;
 		}
 
-		$buyer = get_user_by( 'id', $request->author_id ?? 0 );
-
 		$request_title = $request->title ?? __( 'Buyer request', 'wp-sell-services' );
 
 		$subject = sprintf(
@@ -2619,11 +2575,6 @@ class EmailService {
 			'button_url'    => $is_offer ? wpss_private_offer_url( (int) $proposal->request_id ) : (string) get_post_type_archive_link( 'wpss_request' ),
 			'button_text'   => $is_offer ? __( 'Open the conversation', 'wp-sell-services' ) : __( 'Browse requests', 'wp-sell-services' ),
 		);
-
-		if ( $buyer ) {
-			$template_vars['reply_to_email'] = $buyer->user_email;
-			$template_vars['reply_to_name']  = $buyer->display_name;
-		}
 
 		return $this->send( $vendor->user_email, $subject, self::TYPE_PROPOSAL_REJECTED, $template_vars );
 	}
@@ -2731,7 +2682,8 @@ class EmailService {
 			sprintf( 'From: %s <%s>', $from_name, $from_email ),
 		);
 
-		// Add Reply-To header when reply_to_email is provided by the sending method.
+		// Members never see each other's address: replies belong in the dashboard. A site that
+		// wants a Reply-To sets reply_to_email through wpss_email_header_vars.
 		if ( ! empty( $template_vars['reply_to_email'] ) ) {
 			$reply_name = sanitize_text_field( (string) ( $template_vars['reply_to_name'] ?? '' ) );
 			$headers[]  = sprintf( 'Reply-To: %s <%s>', $reply_name, $template_vars['reply_to_email'] );
@@ -2827,7 +2779,6 @@ class EmailService {
 
 		return $query;
 	}
-
 
 	/**
 	 * Is a transaction open on this request? A second START TRANSACTION would commit it implicitly, so a
