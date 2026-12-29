@@ -94,7 +94,7 @@ try {
 		$send( $door, $id = $order(), array() );
 		$check( "{$door}: no amount sent (the status menu) refunds all of it", 'refunded 100' === $state( $id ), $state( $id ) );
 		$send( $door, $id = $order(), array( 'refund_amount' => '30.50' ) );
-		$check( "{$door}: 30.50 refunds exactly that", 'partially_refunded 30.5' === $state( $id ), $state( $id ) );
+		$check( "{$door}: 30.50 refunds exactly that", 'in_progress 30.5' === $state( $id ), $state( $id ) );
 		$r = $send( $door, $id = $order( 60 ), array( 'refund_amount' => '50' ) );
 		$check( "{$door}: after 60 was refunded, 50 is refused", empty( $r['success'] ) && 'partially_refunded 60' === $state( $id ), $state( $id ) );
 		$send( $door, $id, array( 'refund_amount' => '40' ) );

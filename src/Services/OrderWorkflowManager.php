@@ -339,6 +339,7 @@ class OrderWorkflowManager {
 		global $wpdb;
 		$table            = $wpdb->prefix . 'wpss_orders';
 		$deliveries_table = $wpdb->prefix . 'wpss_deliveries';
+		$phase_at         = wpss_phase_delivered_at_sql();
 
 		// Orders awaiting approval whose LATEST delivery is older than X days.
 		// Any old pending row used to qualify, so an order re-delivered after a
@@ -346,11 +347,11 @@ class OrderWorkflowManager {
 		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
 		$orders_to_complete = $wpdb->get_results(
 			$wpdb->prepare(
-				"SELECT o.id, o.customer_id, o.vendor_id, o.status
+				"SELECT o.id, o.customer_id, o.vendor_id, o.status, o.platform
 				FROM {$table} o
 				WHERE o.status IN (%s, %s)
 				AND NOT ( COALESCE( o.platform, '' ) = 'request' AND o.total <= 0 )
-				AND ( SELECT MAX( d.created_at ) FROM {$deliveries_table} d WHERE d.order_id = o.id ) < DATE_SUB(%s, INTERVAL %d DAY)
+				AND COALESCE( ( SELECT MAX( d.created_at ) FROM {$deliveries_table} d WHERE d.order_id = o.id ), {$phase_at} ) < DATE_SUB(%s, INTERVAL %d DAY)
 				ORDER BY o.id ASC
 				LIMIT %d",
 				ServiceOrder::STATUS_PENDING_APPROVAL,
@@ -362,6 +363,24 @@ class OrderWorkflowManager {
 		);
 
 		foreach ( $orders_to_complete as $order ) {
+			// A phase is approved the way its buyer would: that credits it, opens the next phase and closes the project.
+			if ( MilestoneService::ORDER_TYPE === $order->platform ) {
+				if ( ( new MilestoneService() )->approve( (int) $order->id, (int) $order->customer_id )['success'] ) {
+					$this->notification_service->create(
+						(int) $order->customer_id,
+						'order_auto_completed',
+						__( 'Phase approved automatically', 'wp-sell-services' ),
+						sprintf(
+							/* translators: %d: number of days */
+							_n( 'A phase of your project was approved automatically after %d day without an answer.', 'A phase of your project was approved automatically after %d days without an answer.', $auto_complete_days, 'wp-sell-services' ),
+							$auto_complete_days
+						),
+						[ 'order_id' => $order->id ]
+					);
+				}
+				continue;
+			}
+
 			// A buyer who disputed or asked for a revision since the select
 			// must not be completed and paid out from under them.
 			if ( ! $this->order_service->update_status(
@@ -416,22 +435,26 @@ class OrderWorkflowManager {
 		$orders     = $wpdb->prefix . 'wpss_orders';
 		$deliveries = $wpdb->prefix . 'wpss_deliveries';
 		$now        = current_time( 'mysql', true );
+		// What was delivered (a delivery row, or a phase's own delivery time) and when.
+		$phase_at     = wpss_phase_delivered_at_sql();
+		$delivered_at = "COALESCE( d.created_at, {$phase_at} )";
+		$delivery_key = "COALESCE( CAST( d.id AS CHAR ), {$phase_at} )";
 
 		// Orders already reminded for their latest delivery are left out here, not after the LIMIT, so
 		// a busy day cannot fill the batch with them. The meta table exists once anything was written.
 		$not_reminded = '1.0' === get_option( 'wpss_order_meta_table_version' )
-			? $wpdb->prepare( "AND NOT EXISTS ( SELECT 1 FROM {$wpdb->prefix}wpss_order_meta m WHERE m.order_id = o.id AND m.meta_key = %s AND m.meta_value = CAST( d.id AS CHAR ) )", self::AUTO_COMPLETE_REMINDED_META )
+			? $wpdb->prepare( "AND NOT EXISTS ( SELECT 1 FROM {$wpdb->prefix}wpss_order_meta m WHERE m.order_id = o.id AND m.meta_key = %s AND m.meta_value = {$delivery_key} )", self::AUTO_COMPLETE_REMINDED_META )
 			: '';
 
-		// phpcs:disable WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- $not_reminded is prepared above.
+		// phpcs:disable WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- $not_reminded is prepared above; the delivery expressions are fixed SQL.
 		$due = $wpdb->get_results(
 			$wpdb->prepare(
-				"SELECT o.id, o.order_number, o.customer_id, o.status, d.id AS delivery_id
+				"SELECT o.id, o.order_number, o.customer_id, o.status, {$delivery_key} AS delivery_key
 				FROM {$orders} o
-				INNER JOIN {$deliveries} d ON d.id = ( SELECT d2.id FROM {$deliveries} d2 WHERE d2.order_id = o.id ORDER BY d2.created_at DESC, d2.id DESC LIMIT 1 )
+				LEFT JOIN {$deliveries} d ON d.id = ( SELECT d2.id FROM {$deliveries} d2 WHERE d2.order_id = o.id ORDER BY d2.created_at DESC, d2.id DESC LIMIT 1 )
 				WHERE o.status IN (%s, %s)
-				AND d.created_at > DATE_SUB(%s, INTERVAL %d DAY)
-				AND d.created_at <= DATE_SUB(DATE_ADD(%s, INTERVAL 1 DAY), INTERVAL %d DAY)
+				AND {$delivered_at} > DATE_SUB(%s, INTERVAL %d DAY)
+				AND {$delivered_at} <= DATE_SUB(DATE_ADD(%s, INTERVAL 1 DAY), INTERVAL %d DAY)
 				{$not_reminded}
 				ORDER BY o.id ASC
 				LIMIT %d",
@@ -467,7 +490,7 @@ class OrderWorkflowManager {
 			);
 
 			if ( $sent ) {
-				wpss_get_order_provider()->update_item_meta( (int) $order->id, self::AUTO_COMPLETE_REMINDED_META, (int) $order->delivery_id );
+				wpss_get_order_provider()->update_item_meta( (int) $order->id, self::AUTO_COMPLETE_REMINDED_META, (string) $order->delivery_key );
 			}
 		}
 	}

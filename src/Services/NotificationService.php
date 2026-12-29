@@ -1564,7 +1564,7 @@ class NotificationService {
 				$title = __( 'Milestone approved', 'wp-sell-services' );
 				$message->line(
 					/* translators: %s: parent order number */
-					__( 'Buyer approved your phase on Order #%s.', 'wp-sell-services' ),
+					__( 'Your phase on Order #%s is approved.', 'wp-sell-services' ),
 					$this->order_ref( $data['order_id'] ?? 0 )
 				);
 				break;

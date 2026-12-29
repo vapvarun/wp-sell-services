@@ -1347,7 +1347,7 @@ class Settings {
 				'field'       => 'auto_complete_days',
 				'min'         => self::NUMBER_LIMITS['auto_complete_days'][0],
 				'max'         => self::NUMBER_LIMITS['auto_complete_days'][1],
-				'description' => __( 'Days after vendor submits delivery before the order auto-completes if buyer does not respond. Set to 0 to require buyer action.', 'wp-sell-services' ),
+				'description' => __( 'Days after a delivery before the order, or the phase of a project, completes by itself if the buyer does not answer. The buyer is reminded the day before, then the vendor is paid. Set to 0 to require buyer action.', 'wp-sell-services' ),
 			)
 		);
 
@@ -3812,7 +3812,7 @@ class Settings {
 	 */
 	public function render_wallet_provider_field(): void {
 		$providers = $this->get_wallet_provider_options();
-		$selected = get_option( 'wpss_wallet_provider', 'internal' );
+		$selected  = get_option( 'wpss_wallet_provider', 'internal' );
 		?>
 		<select id="wpss_wallet_provider" name="wpss_wallet_provider">
 			<?php foreach ( $providers as $id => $label ) : ?>

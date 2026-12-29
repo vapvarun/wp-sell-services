@@ -951,7 +951,7 @@ msgstr ""
 #: src/Admin/Tables/DisputesListTable.php:363
 #: src/Admin/Tables/DisputesListTable.php:383
 #: src/functions/order-status.php:127
-#: src/functions/order-status.php:236
+#: src/functions/order-status.php:237
 msgid "All"
 msgstr ""
 
@@ -1522,10 +1522,10 @@ msgstr ""
 #: src/Services/DisputeService.php:254
 #: src/Services/ExtensionOrderService.php:171
 #: src/Services/ManualPaymentService.php:46
-#: src/Services/OrderService.php:508
-#: src/Services/OrderService.php:1416
-#: src/Services/OrderService.php:1526
-#: src/Services/OrderService.php:1682
+#: src/Services/OrderService.php:524
+#: src/Services/OrderService.php:1459
+#: src/Services/OrderService.php:1569
+#: src/Services/OrderService.php:1725
 #: src/Services/PaymentReceiptService.php:118
 #: src/Services/RequirementsService.php:101
 #: src/Services/ReviewService.php:639
@@ -1798,7 +1798,7 @@ msgstr ""
 #: src/Admin/Admin.php:3167
 #: src/Admin/Pages/WithdrawalsPage.php:492
 #: src/functions/order-status.php:75
-#: src/functions/order-status.php:157
+#: src/functions/order-status.php:158
 #: src/Services/BuyerRequestService.php:1645
 #: src/Services/EarningsService.php:1813
 #: templates/emails/order-cancelled.php:67
@@ -1826,8 +1826,8 @@ msgstr ""
 
 #. translators: %s: platform name, for example WooCommerce.
 #: src/Admin/Admin.php:3190
-#: src/Services/OrderService.php:523
-#: src/Services/OrderWorkflowManager.php:1683
+#: src/Services/OrderService.php:539
+#: src/Services/OrderWorkflowManager.php:1706
 #, php-format
 msgid "This order was paid through %s. Refund it there; the refund is recorded here when it is made."
 msgstr ""
@@ -1884,7 +1884,7 @@ msgstr ""
 
 #: src/Admin/Admin.php:3283
 #: src/Admin/Admin.php:3318
-#: src/Services/OrderWorkflowManager.php:1804
+#: src/Services/OrderWorkflowManager.php:1827
 msgid "a payment method"
 msgstr ""
 
@@ -2033,11 +2033,11 @@ msgstr ""
 #. translators: %s: formatted amount the order can still refund.
 #: src/Admin/Admin.php:3617
 #, php-format
-msgid "How much of the %s still refundable goes back to the buyer. The rest stays paid and the vendor keeps their earnings on it."
+msgid "How much of the %s still refundable goes back to the buyer. The rest stays paid. An unfinished order goes on, and the vendor earns their share of the rest when it completes."
 msgstr ""
 
 #: src/Admin/Admin.php:3621
-msgid "How much goes back to the buyer. The rest stays paid and the vendor keeps their earnings on it."
+msgid "How much goes back to the buyer. The rest stays paid. An unfinished order goes on, and the vendor earns their share of the rest when it completes."
 msgstr ""
 
 #. translators: 1: amount refunded to the buyer
@@ -2049,7 +2049,7 @@ msgstr ""
 #. translators: 1: amount refunded to the buyer, 2: amount that stays paid
 #: src/Admin/Admin.php:3631
 #, php-format
-msgid "The buyer gets %1$s back; %2$s stays paid and the vendor keeps their earnings on it."
+msgid "The buyer gets %1$s back and %2$s stays paid. An unfinished order goes on, and the vendor earns their share of %2$s when it completes."
 msgstr ""
 
 #. translators: 2: amount that stays paid
@@ -3659,7 +3659,7 @@ msgstr ""
 
 #. translators: %s: payment method, e.g. Stripe.
 #: src/Admin/Pages/ManualOrderPage.php:345
-#: src/functions/order-status.php:350
+#: src/functions/order-status.php:351
 #: src/Services/EarningsService.php:1811
 #: templates/emails/withdrawal-completed.php:66
 msgid "Paid"
@@ -3674,7 +3674,7 @@ msgstr ""
 #: src/Admin/Pages/ManualOrderPage.php:347
 #: src/functions/ledger.php:288
 #: src/functions/order-status.php:77
-#: src/functions/order-status.php:340
+#: src/functions/order-status.php:341
 #: templates/order/invoice.php:172
 #: templates/order/timeline.php:98
 msgid "Refunded"
@@ -6534,8 +6534,8 @@ msgstr ""
 #: templates/dashboard/sections/earnings.php:617
 #: templates/dashboard/sections/messages.php:176
 #: templates/dashboard/sections/portfolio.php:223
-#: templates/order/milestone-view.php:347
-#: templates/order/milestone-view.php:376
+#: templates/order/milestone-view.php:362
+#: templates/order/milestone-view.php:391
 #: templates/order/order-view.php:1550
 #: templates/order/order-view.php:1819
 #: templates/order/order-view.php:1926
@@ -6984,7 +6984,7 @@ msgid "Auto-complete days"
 msgstr ""
 
 #: src/Admin/Settings.php:1350
-msgid "Days after vendor submits delivery before the order auto-completes if buyer does not respond. Set to 0 to require buyer action."
+msgid "Days after a delivery before the order, or the phase of a project, completes by itself if the buyer does not answer. The buyer is reminded the day before, then the vendor is paid. Set to 0 to require buyer action."
 msgstr ""
 
 #: src/Admin/Settings.php:1356
@@ -8091,8 +8091,8 @@ msgstr ""
 #: src/Services/EmailService.php:1983
 #: src/Services/NotificationService.php:873
 #: src/Services/NotificationService.php:891
-#: src/Services/OrderWorkflowManager.php:698
-#: src/Services/OrderWorkflowManager.php:710
+#: src/Services/OrderWorkflowManager.php:721
+#: src/Services/OrderWorkflowManager.php:733
 msgid "Order cancelled"
 msgstr ""
 
@@ -8359,8 +8359,8 @@ msgstr ""
 #: templates/dashboard/sections/messages.php:152
 #: templates/dashboard/sections/portfolio.php:163
 #: templates/dashboard/sections/requests.php:165
-#: templates/order/milestone-view.php:334
-#: templates/order/milestone-view.php:363
+#: templates/order/milestone-view.php:349
+#: templates/order/milestone-view.php:378
 #: templates/order/order-view.php:1518
 #: templates/order/order-view.php:1774
 #: templates/order/order-view.php:1863
@@ -9491,7 +9491,7 @@ msgstr ""
 #: src/API/OrdersController.php:1395
 #: src/API/OrdersController.php:1422
 #: src/API/OrdersController.php:1454
-#: src/Services/OrderService.php:1458
+#: src/Services/OrderService.php:1501
 #: templates/order/order-view.php:69
 msgid "Failed to cancel order."
 msgstr ""
@@ -9504,8 +9504,8 @@ msgid "You cannot cancel this order in its current status."
 msgstr ""
 
 #: src/API/OrdersController.php:1433
-#: src/Services/OrderService.php:1599
-#: src/Services/OrderService.php:1711
+#: src/Services/OrderService.php:1642
+#: src/Services/OrderService.php:1754
 msgid "Failed to request cancellation."
 msgstr ""
 
@@ -9542,7 +9542,7 @@ msgid "No cancellation request to respond to."
 msgstr ""
 
 #: src/API/OrdersController.php:1470
-#: src/Services/OrderService.php:1835
+#: src/Services/OrderService.php:1878
 msgid "Failed to resume the order."
 msgstr ""
 
@@ -11107,16 +11107,16 @@ msgid "WP Sell Services Pro is switched off until you update it. This version of
 msgstr ""
 
 #. translators: %d: count of paid phases
-#: src/Core/Plugin.php:2201
+#: src/Core/Plugin.php:2203
 #, php-format
 msgid "Project cancelled while %d milestone was already paid. Money has moved to the vendor wallet; open a dispute if the work cannot be accepted."
 msgstr ""
 
-#: src/Core/Plugin.php:2206
+#: src/Core/Plugin.php:2208
 msgid "Paid milestone not delivered"
 msgstr ""
 
-#: src/Core/Plugin.php:2207
+#: src/Core/Plugin.php:2209
 msgid "Paid milestone on cancelled project"
 msgstr ""
 
@@ -11716,7 +11716,7 @@ msgid "Cannot accept cancellation."
 msgstr ""
 
 #: src/Frontend/AjaxHandlers.php:2573
-#: src/Services/OrderService.php:1755
+#: src/Services/OrderService.php:1798
 msgid "Vendor disputed the buyer cancellation request."
 msgstr ""
 
@@ -12099,7 +12099,7 @@ msgstr ""
 
 #: src/Frontend/Frontend.php:333
 #: templates/order/extension-view.php:217
-#: templates/order/milestone-view.php:262
+#: templates/order/milestone-view.php:277
 #: templates/order/order-view.php:1480
 #: templates/order/order-view.php:1632
 #: templates/partials/offer-card.php:57
@@ -13862,7 +13862,7 @@ msgstr ""
 #: src/Frontend/UnifiedDashboard.php:222
 #: src/functions/moderation.php:116
 #: src/functions/order-status.php:36
-#: src/functions/order-status.php:212
+#: src/functions/order-status.php:213
 #: src/functions/payments.php:841
 #: src/Services/EarningsService.php:1658
 msgid "Other"
@@ -16178,7 +16178,7 @@ msgid "Order late"
 msgstr ""
 
 #: src/functions/notifications.php:615
-#: src/Services/OrderWorkflowManager.php:384
+#: src/Services/OrderWorkflowManager.php:403
 msgid "Order auto-completed"
 msgstr ""
 
@@ -16222,7 +16222,7 @@ msgid "Delivery received"
 msgstr ""
 
 #: src/functions/notifications.php:633
-#: src/Services/OrderWorkflowManager.php:1974
+#: src/Services/OrderWorkflowManager.php:1997
 msgid "Cancellation approved"
 msgstr ""
 
@@ -16406,29 +16406,29 @@ msgid "Needs attention"
 msgstr ""
 
 #. translators: %s: payment method, e.g. Stripe.
-#: src/functions/order-status.php:340
+#: src/functions/order-status.php:341
 #, php-format
 msgid "Refunded · %s"
 msgstr ""
 
-#: src/functions/order-status.php:345
+#: src/functions/order-status.php:346
 msgid "Pay on delivery"
 msgstr ""
 
 #. translators: %s: payment method, e.g. Stripe.
-#: src/functions/order-status.php:350
+#: src/functions/order-status.php:351
 #, php-format
 msgid "Paid · %s"
 msgstr ""
 
 #. translators: %s: payment method, e.g. Offline Payment.
-#: src/functions/order-status.php:354
+#: src/functions/order-status.php:355
 #, php-format
 msgid "Not paid · %s"
 msgstr ""
 
 #. translators: %s: payment method, e.g. Offline Payment.
-#: src/functions/order-status.php:354
+#: src/functions/order-status.php:355
 msgid "Not paid"
 msgstr ""
 
@@ -16803,7 +16803,7 @@ msgstr ""
 
 #: src/functions/requirements.php:320
 #: src/Services/EmailService.php:2165
-#: src/Services/OrderWorkflowManager.php:566
+#: src/Services/OrderWorkflowManager.php:589
 msgid "Confirm your brief"
 msgstr ""
 
@@ -17747,7 +17747,7 @@ msgid "We are confirming your payment. Please check your orders in a moment — 
 msgstr ""
 
 #: src/Integrations/Standalone/StandaloneCheckoutProvider.php:208
-#: src/Services/OrderWorkflowManager.php:2145
+#: src/Services/OrderWorkflowManager.php:2168
 msgid "Payment received"
 msgstr ""
 
@@ -18253,7 +18253,7 @@ msgid "Stripe API request failed (HTTP %1$d: %2$s)."
 msgstr ""
 
 #: src/Integrations/Stripe/StripeGateway.php:1999
-#: src/Services/OrderWorkflowManager.php:1854
+#: src/Services/OrderWorkflowManager.php:1877
 msgid "Unknown error"
 msgstr ""
 
@@ -20332,17 +20332,17 @@ msgid "[%1$s] Final Reminder: Action Required - Order #%2$s"
 msgstr ""
 
 #: src/Services/EmailService.php:2155
-#: src/Services/OrderWorkflowManager.php:553
+#: src/Services/OrderWorkflowManager.php:576
 msgid "Submit your requirements"
 msgstr ""
 
 #: src/Services/EmailService.php:2156
-#: src/Services/OrderWorkflowManager.php:557
+#: src/Services/OrderWorkflowManager.php:580
 msgid "Reminder: Requirements needed"
 msgstr ""
 
 #: src/Services/EmailService.php:2157
-#: src/Services/OrderWorkflowManager.php:561
+#: src/Services/OrderWorkflowManager.php:584
 msgid "Final reminder: Action required"
 msgstr ""
 
@@ -20964,7 +20964,7 @@ msgid "Your download is ready. Download it from this order or from Downloads in 
 msgstr ""
 
 #: src/Services/NotificationService.php:477
-#: src/Services/OrderWorkflowManager.php:567
+#: src/Services/OrderWorkflowManager.php:590
 #: templates/emails/new-order.php:122
 #: templates/emails/requirements-reminder.php:93
 msgid "Your request is the brief for this order. Please check it and confirm it, so the vendor can start working."
@@ -21491,7 +21491,7 @@ msgstr ""
 #. translators: %s: parent order number
 #: src/Services/NotificationService.php:1567
 #, php-format
-msgid "Buyer approved your phase on Order #%s."
+msgid "Your phase on Order #%s is approved."
 msgstr ""
 
 #. translators: 1: order number, 2: buyer's note
@@ -21937,102 +21937,106 @@ msgstr ""
 msgid "View order details"
 msgstr ""
 
-#: src/Services/OrderService.php:365
+#: src/Services/OrderService.php:381
 msgid "A refund for this order is already being processed. Reload it in a moment."
 msgstr ""
 
-#: src/Services/OrderService.php:530
+#: src/Services/OrderService.php:546
 msgid "The refund for this cancelled order is already waiting to be sent. Send it to the buyer, then mark it as sent."
 msgstr ""
 
-#: src/Services/OrderService.php:547
+#: src/Services/OrderService.php:563
 msgid "This order has already been refunded in full."
 msgstr ""
 
-#: src/Services/OrderService.php:572
+#: src/Services/OrderService.php:588
 msgid "A partial refund needs an amount greater than zero and less than the order total."
 msgstr ""
 
-#: src/Services/OrderService.php:594
+#: src/Services/OrderService.php:610
 msgid "This order cannot be refunded from its current status."
 msgstr ""
 
-#: src/Services/OrderService.php:620
+#: src/Services/OrderService.php:636
 msgid "The payment gateway refused the refund."
 msgstr ""
 
-#: src/Services/OrderService.php:712
+#: src/Services/OrderService.php:728
 msgid "The order changed while the refund was being recorded. Reload it and check its status."
 msgstr ""
 
-#: src/Services/OrderService.php:844
+#: src/Services/OrderService.php:801
+msgid "Part of the payment was refunded; the work goes on."
+msgstr ""
+
+#: src/Services/OrderService.php:887
 msgid "There is no failed refund to retry on this order."
 msgstr ""
 
-#: src/Services/OrderService.php:861
+#: src/Services/OrderService.php:904
 msgid "Refund retried after the gateway refused it."
 msgstr ""
 
-#: src/Services/OrderService.php:1424
+#: src/Services/OrderService.php:1467
 msgid "This order cannot be cancelled in its current status."
 msgstr ""
 
-#: src/Services/OrderService.php:1533
+#: src/Services/OrderService.php:1576
 msgid "Order is not in progress."
 msgstr ""
 
-#: src/Services/OrderService.php:1541
+#: src/Services/OrderService.php:1584
 msgid "Order has not been started yet."
 msgstr ""
 
-#: src/Services/OrderService.php:1562
+#: src/Services/OrderService.php:1605
 msgid "Cannot request cancellation after a delivery has been submitted."
 msgstr ""
 
-#: src/Services/OrderService.php:1578
-#: src/Services/OrderService.php:1701
+#: src/Services/OrderService.php:1621
+#: src/Services/OrderService.php:1744
 msgid "Failed to save cancellation details."
 msgstr ""
 
-#: src/Services/OrderService.php:1652
+#: src/Services/OrderService.php:1695
 msgid "Please describe the reason in the details."
 msgstr ""
 
-#: src/Services/OrderService.php:1689
+#: src/Services/OrderService.php:1732
 msgid "You cannot ask to cancel this order in its current status."
 msgstr ""
 
 #. translators: %s: the buyer's cancellation reason
-#: src/Services/OrderService.php:1759
+#: src/Services/OrderService.php:1802
 #, php-format
 msgid "Buyer's reason: %s"
 msgstr ""
 
 #. translators: %s: the buyer's cancellation details
-#: src/Services/OrderService.php:1763
+#: src/Services/OrderService.php:1806
 #, php-format
 msgid "Buyer's details: %s"
 msgstr ""
 
-#: src/Services/OrderService.php:1774
+#: src/Services/OrderService.php:1817
 msgid "Failed to open dispute. A dispute may already exist for this order."
 msgstr ""
 
-#: src/Services/OrderService.php:1801
+#: src/Services/OrderService.php:1844
 msgid "This order has no seller cancellation request to decline."
 msgstr ""
 
-#: src/Services/OrderService.php:1815
+#: src/Services/OrderService.php:1858
 msgid "Buyer declined the seller cancellation request."
 msgstr ""
 
 #. translators: 1: old status, 2: new status
-#: src/Services/OrderService.php:1930
+#: src/Services/OrderService.php:1973
 #, php-format
 msgid "Order status changed from %1$s to %2$s"
 msgstr ""
 
-#: src/Services/OrderService.php:1936
+#: src/Services/OrderService.php:1979
 msgid "(admin override)"
 msgstr ""
 
@@ -22117,175 +22121,187 @@ msgstr ""
 msgid "Order marked as late - deadline exceeded"
 msgstr ""
 
-#. translators: %d: number of days
 #: src/Services/OrderWorkflowManager.php:372
+msgid "Phase approved automatically"
+msgstr ""
+
+#. translators: %d: number of days
+#: src/Services/OrderWorkflowManager.php:375
+#, php-format
+msgid "A phase of your project was approved automatically after %d day without an answer."
+msgid_plural "A phase of your project was approved automatically after %d days without an answer."
+msgstr[0] ""
+msgstr[1] ""
+
+#. translators: %d: number of days
+#: src/Services/OrderWorkflowManager.php:391
 #, php-format
 msgid "Order auto-completed after %d days without response"
 msgstr ""
 
 #. translators: %d: number of days
-#: src/Services/OrderWorkflowManager.php:387
+#: src/Services/OrderWorkflowManager.php:406
 #, php-format
 msgid "Your order has been automatically completed after %d days. You can still leave a review."
 msgstr ""
 
-#: src/Services/OrderWorkflowManager.php:459
+#: src/Services/OrderWorkflowManager.php:482
 msgid "Your order completes within 24 hours"
 msgstr ""
 
 #. translators: 1: order number, 2: date and time
-#: src/Services/OrderWorkflowManager.php:462
+#: src/Services/OrderWorkflowManager.php:485
 #, php-format
 msgid "Order #%1$s completes automatically on %2$s. Accept the delivery or ask for a revision before then."
 msgstr ""
 
-#: src/Services/OrderWorkflowManager.php:505
+#: src/Services/OrderWorkflowManager.php:528
 msgid "Deadline approaching"
 msgstr ""
 
 #. translators: %d: hours remaining
-#: src/Services/OrderWorkflowManager.php:508
+#: src/Services/OrderWorkflowManager.php:531
 #, php-format
 msgid "Your order deadline is in %d hours. Please ensure timely delivery."
 msgstr ""
 
-#: src/Services/OrderWorkflowManager.php:554
+#: src/Services/OrderWorkflowManager.php:577
 msgid "Your vendor is waiting for your project requirements. Please submit them so work can begin."
 msgstr ""
 
-#: src/Services/OrderWorkflowManager.php:558
+#: src/Services/OrderWorkflowManager.php:581
 msgid "Your vendor is still waiting for requirements. Please submit them to avoid delays."
 msgstr ""
 
-#: src/Services/OrderWorkflowManager.php:562
+#: src/Services/OrderWorkflowManager.php:585
 msgid "This is your final reminder. Please submit your requirements or contact the vendor if you need assistance."
 msgstr ""
 
-#: src/Services/OrderWorkflowManager.php:593
+#: src/Services/OrderWorkflowManager.php:616
 msgid "Brief not confirmed yet"
 msgstr ""
 
-#: src/Services/OrderWorkflowManager.php:593
+#: src/Services/OrderWorkflowManager.php:616
 msgid "Buyer requirements pending"
 msgstr ""
 
-#: src/Services/OrderWorkflowManager.php:594
+#: src/Services/OrderWorkflowManager.php:617
 msgid "The buyer has not confirmed the brief yet. We have sent them a reminder."
 msgstr ""
 
-#: src/Services/OrderWorkflowManager.php:594
+#: src/Services/OrderWorkflowManager.php:617
 msgid "The buyer has not yet submitted requirements. We have sent them a reminder."
 msgstr ""
 
 #. translators: %d: number of days
-#: src/Services/OrderWorkflowManager.php:647
+#: src/Services/OrderWorkflowManager.php:670
 #, php-format
 msgid "Order auto-started after %d days without requirements submission"
 msgstr ""
 
-#: src/Services/OrderWorkflowManager.php:658
+#: src/Services/OrderWorkflowManager.php:681
 msgid "Order auto-started"
 msgstr ""
 
 #. translators: %d: number of days
-#: src/Services/OrderWorkflowManager.php:661
+#: src/Services/OrderWorkflowManager.php:684
 #, php-format
 msgid "The buyer did not submit requirements within %d days. The order has been auto-started. You may contact the buyer for details."
 msgstr ""
 
-#: src/Services/OrderWorkflowManager.php:670
+#: src/Services/OrderWorkflowManager.php:693
 msgid "Order started without requirements"
 msgstr ""
 
 #. translators: %d: number of days
-#: src/Services/OrderWorkflowManager.php:673
+#: src/Services/OrderWorkflowManager.php:696
 #, php-format
 msgid "You did not submit requirements within %d days. The order has been started. Please contact the vendor with your project details."
 msgstr ""
 
 #. translators: %d: number of days
-#: src/Services/OrderWorkflowManager.php:687
+#: src/Services/OrderWorkflowManager.php:710
 #, php-format
 msgid "Order cancelled - requirements not submitted within %d days"
 msgstr ""
 
 #. translators: %d: number of days
-#: src/Services/OrderWorkflowManager.php:701
+#: src/Services/OrderWorkflowManager.php:724
 #, php-format
 msgid "Your order was cancelled because requirements were not submitted within %d days."
 msgstr ""
 
 #. translators: %d: number of days
-#: src/Services/OrderWorkflowManager.php:713
+#: src/Services/OrderWorkflowManager.php:736
 #, php-format
 msgid "An order was cancelled because the buyer did not submit requirements within %d days."
 msgstr ""
 
 #. translators: 1: order number, 2: amount refunded to the buyer in this event
-#: src/Services/OrderWorkflowManager.php:1487
+#: src/Services/OrderWorkflowManager.php:1510
 #, php-format
 msgid "Earnings reversed for order #%1$s (%2$s refunded)"
 msgstr ""
 
-#: src/Services/OrderWorkflowManager.php:1732
+#: src/Services/OrderWorkflowManager.php:1755
 msgid "This payment was not taken through a gateway, so it must be refunded to the buyer by hand."
 msgstr ""
 
-#: src/Services/OrderWorkflowManager.php:1797
+#: src/Services/OrderWorkflowManager.php:1820
 msgid "Manual refund required"
 msgstr ""
 
 #. translators: 1: order ID, 2: amount, 3: payment method
-#: src/Services/OrderWorkflowManager.php:1800
+#: src/Services/OrderWorkflowManager.php:1823
 #, php-format
 msgid "Order #%1$d was paid via %3$s, which cannot refund automatically. Send %2$s to the buyer and mark the refund as sent on the order."
 msgstr ""
 
-#: src/Services/OrderWorkflowManager.php:1867
+#: src/Services/OrderWorkflowManager.php:1890
 msgid "Auto-refund failed"
 msgstr ""
 
 #. translators: 1: order ID, 2: error message
-#: src/Services/OrderWorkflowManager.php:1870
+#: src/Services/OrderWorkflowManager.php:1893
 #, php-format
 msgid "Automatic refund failed for order #%1$d. Error: %2$s. Please process the refund manually via the payment gateway dashboard."
 msgstr ""
 
-#: src/Services/OrderWorkflowManager.php:1953
+#: src/Services/OrderWorkflowManager.php:1976
 msgid "Order auto-cancelled - vendor did not respond to cancellation request within 48 hours"
 msgstr ""
 
-#: src/Services/OrderWorkflowManager.php:1965
+#: src/Services/OrderWorkflowManager.php:1988
 msgid "Order auto-cancelled"
 msgstr ""
 
-#: src/Services/OrderWorkflowManager.php:1966
+#: src/Services/OrderWorkflowManager.php:1989
 msgid "The cancellation request was automatically approved because you did not respond within 48 hours."
 msgstr ""
 
-#: src/Services/OrderWorkflowManager.php:1975
+#: src/Services/OrderWorkflowManager.php:1998
 msgid "Your cancellation request has been automatically approved. The vendor did not respond within 48 hours."
 msgstr ""
 
 #. translators: %d: number of hours
-#: src/Services/OrderWorkflowManager.php:2036
+#: src/Services/OrderWorkflowManager.php:2059
 #, php-format
 msgid "Order auto-cancelled - offline payment not received within %d hours"
 msgstr ""
 
-#: src/Services/OrderWorkflowManager.php:2050
-#: src/Services/OrderWorkflowManager.php:2064
+#: src/Services/OrderWorkflowManager.php:2073
+#: src/Services/OrderWorkflowManager.php:2087
 msgid "Order cancelled - Payment not received"
 msgstr ""
 
 #. translators: %d: number of hours
-#: src/Services/OrderWorkflowManager.php:2053
+#: src/Services/OrderWorkflowManager.php:2076
 #, php-format
 msgid "Your order was automatically cancelled because offline payment was not received within %d hours."
 msgstr ""
 
 #. translators: %d: number of hours
-#: src/Services/OrderWorkflowManager.php:2067
+#: src/Services/OrderWorkflowManager.php:2090
 #, php-format
 msgid "An order was automatically cancelled because the buyer did not complete offline payment within %d hours."
 msgstr ""
@@ -24267,7 +24283,7 @@ msgstr ""
 #: templates/emails/extension-proposed.php:69
 #: templates/emails/milestone-proposed.php:77
 #: templates/order/extension-view.php:203
-#: templates/order/milestone-view.php:254
+#: templates/order/milestone-view.php:269
 #: templates/order/order-view.php:1474
 #: templates/order/order-view.php:1623
 #, php-format
@@ -24278,17 +24294,17 @@ msgstr ""
 msgid "Not sure? Open the order and discuss in chat first. The vendor can send a revised quote."
 msgstr ""
 
-#. translators: 1: buyer, 2: phase title
+#. translators: %s: phase title
 #: templates/emails/milestone-approved.php:51
 #, php-format
-msgid "Nice work: %1$s approved the phase %2$s. The phase is complete and your earnings are now in your wallet."
+msgid "Nice work: the phase %s is approved. It is complete and your earnings are now in your wallet."
 msgstr ""
 
-#: templates/emails/milestone-approved.php:61
+#: templates/emails/milestone-approved.php:60
 msgid "Your earnings on this phase:"
 msgstr ""
 
-#: templates/emails/milestone-approved.php:68
+#: templates/emails/milestone-approved.php:67
 #: templates/emails/milestone-paid.php:85
 msgid "Open this phase"
 msgstr ""
@@ -24351,12 +24367,18 @@ msgstr ""
 msgid "Delivery note from the vendor:"
 msgstr ""
 
-#: templates/emails/milestone-submitted.php:57
+#. translators: %s: date and time the phase is approved automatically.
+#: templates/emails/milestone-submitted.php:63
+#, php-format
+msgid "If you don't respond by %s, this phase is approved automatically."
+msgstr ""
+
+#: templates/emails/milestone-submitted.php:72
 #: templates/order/order-view.php:1496
 msgid "Review & approve"
 msgstr ""
 
-#: templates/emails/milestone-submitted.php:62
+#: templates/emails/milestone-submitted.php:77
 msgid "If something is not right, head to the order page and use the conversation thread to ask for changes. The vendor can resubmit when ready."
 msgstr ""
 
@@ -25114,13 +25136,13 @@ msgid "Buyer paid"
 msgstr ""
 
 #: templates/order/extension-view.php:227
-#: templates/order/milestone-view.php:279
+#: templates/order/milestone-view.php:294
 #: templates/order/order-view.php:373
 msgid "Pay by another method"
 msgstr ""
 
 #: templates/order/extension-view.php:234
-#: templates/order/milestone-view.php:320
+#: templates/order/milestone-view.php:335
 #: templates/order/tip-view.php:171
 msgid "View original order"
 msgstr ""
@@ -25257,7 +25279,7 @@ msgid "Deliverables"
 msgstr ""
 
 #: templates/order/milestone-view.php:232
-#: templates/order/milestone-view.php:342
+#: templates/order/milestone-view.php:357
 msgid "Delivery note"
 msgstr ""
 
@@ -25266,58 +25288,70 @@ msgstr ""
 msgid "Changes requested"
 msgstr ""
 
-#: templates/order/milestone-view.php:248
+#. translators: %s: date and time the phase is approved automatically.
+#: templates/order/milestone-view.php:251
+#, php-format
+msgid "If you don't approve this phase or ask for changes by %s, it is approved automatically and the vendor is paid."
+msgstr ""
+
+#. translators: %s: date and time the phase is approved automatically.
+#: templates/order/milestone-view.php:253
+#, php-format
+msgid "If the buyer doesn't respond by %s, this phase is approved automatically."
+msgstr ""
+
+#: templates/order/milestone-view.php:263
 msgid "This phase unlocks once the previous phase is approved."
 msgstr ""
 
-#: templates/order/milestone-view.php:287
+#: templates/order/milestone-view.php:302
 #: templates/order/order-view.php:1486
 msgid "Cancel proposal"
 msgstr ""
 
-#: templates/order/milestone-view.php:294
+#: templates/order/milestone-view.php:309
 msgid "Resubmit delivery"
 msgstr ""
 
-#: templates/order/milestone-view.php:294
-#: templates/order/milestone-view.php:333
+#: templates/order/milestone-view.php:309
 #: templates/order/milestone-view.php:348
+#: templates/order/milestone-view.php:363
 #: templates/order/order-view.php:1491
 #: templates/order/order-view.php:1862
 #: templates/order/order-view.php:1930
 msgid "Submit delivery"
 msgstr ""
 
-#: templates/order/milestone-view.php:301
+#: templates/order/milestone-view.php:316
 msgid "Approve delivery"
 msgstr ""
 
-#: templates/order/milestone-view.php:314
-#: templates/order/milestone-view.php:362
+#: templates/order/milestone-view.php:329
+#: templates/order/milestone-view.php:377
 msgid "Request changes"
 msgstr ""
 
-#: templates/order/milestone-view.php:339
+#: templates/order/milestone-view.php:354
 msgid "Tell the buyer what you delivered. They will review and approve, or send it back with notes."
 msgstr ""
 
-#: templates/order/milestone-view.php:343
+#: templates/order/milestone-view.php:358
 msgid "e.g. 3 concept directions + source files, delivered in Figma + PDF export."
 msgstr ""
 
-#: templates/order/milestone-view.php:368
+#: templates/order/milestone-view.php:383
 msgid "Tell the vendor what needs changing. The phase goes back to them and your notes are posted in the order conversation."
 msgstr ""
 
-#: templates/order/milestone-view.php:371
+#: templates/order/milestone-view.php:386
 msgid "What needs changing?"
 msgstr ""
 
-#: templates/order/milestone-view.php:372
+#: templates/order/milestone-view.php:387
 msgid "e.g. The second concept is close - can the logo sit left of the wordmark instead of above it?"
 msgstr ""
 
-#: templates/order/milestone-view.php:377
+#: templates/order/milestone-view.php:392
 msgid "Send back to vendor"
 msgstr ""
 

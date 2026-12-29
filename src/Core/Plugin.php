@@ -555,7 +555,9 @@ final class Plugin {
 					Activator::create_pages( '' === (string) $installed_version );
 
 					if ( $installed_version && version_compare( (string) $installed_version, '2.1.1', '<' ) ) {
-						( new \WPSellServices\Services\MilestoneService() )->repair_contracts();
+						$phases = new \WPSellServices\Services\MilestoneService();
+						$phases->repair_contracts();
+						$phases->restart_waiting_reviews();
 					}
 
 					// 2.0.0 latched demo payments off on sites whose only orders were pre-2.0.0 sample data, leaving

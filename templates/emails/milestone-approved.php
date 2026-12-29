@@ -47,9 +47,8 @@ do_action( 'wpss_email_content_before', 'milestone_approved', $milestone, $recip
 <p style="margin: 0 0 20px 0; font-size: 16px; color: #3c3c3c; line-height: 1.6;">
 	<?php
 	printf(
-		/* translators: 1: buyer, 2: phase title */
-		esc_html__( 'Nice work: %1$s approved the phase %2$s. The phase is complete and your earnings are now in your wallet.', 'wp-sell-services' ),
-		'<strong>' . esc_html( $buyer_name ) . '</strong>',
+		/* translators: %s: phase title */
+		esc_html__( 'Nice work: the phase %s is approved. It is complete and your earnings are now in your wallet.', 'wp-sell-services' ),
 		'<strong>' . esc_html( $phase_title ) . '</strong>'
 	);
 	?>

@@ -1,0 +1,125 @@
+<?php
+/**
+ * An open order goes on by itself: after a partial refund (Basecamp 10641612456), and when the buyer of a
+ * delivered phase never answers (Basecamp 10641846076).
+ *
+ * A partial refund froze the order: nobody could deliver or accept, and the vendor was never paid for the rest.
+ * A delivered phase waited for its buyer without end, although the auto-complete setting said otherwise.
+ *
+ * Run: wp eval-file tests/test-open-order-goes-on.php
+ *
+ * @package WPSellServices
+ */
+
+require_once __DIR__ . '/fixtures.php';
+require_once __DIR__ . '/exit-on-fail.php';
+
+use WPSellServices\Services\DeliveryService;
+use WPSellServices\Services\DisputeService;
+use WPSellServices\Services\MilestoneService;
+use WPSellServices\Services\OrderService;
+use WPSellServices\Services\OrderWorkflowManager;
+
+global $wpdb;
+
+$fails = 0;
+$check = static function ( string $label, bool $ok, string $detail = '' ) use ( &$fails ) {
+	echo ( $ok ? 'PASS  ' : 'FAIL  ' ) . $label . ( $ok || '' === $detail ? '' : ' - ' . $detail ) . "\n";
+	$fails += $ok ? 0 : 1;
+};
+
+$subjects = array();
+add_filter( 'pre_wp_mail', static function ( $short, array $atts ) use ( &$subjects ) { $subjects[] = $atts['subject']; return true; }, 10, 2 );
+
+$f       = wpss_test_fixtures();
+$now     = gmdate( 'Y-m-d H:i:s' );
+$ago     = static fn( float $days ) => gmdate( 'Y-m-d H:i:s', time() - (int) ( $days * DAY_IN_SECONDS ) );
+$status  = static fn( int $id ) => (string) $wpdb->get_var( $wpdb->prepare( "SELECT status FROM {$f->orders_t} WHERE id = %d", $id ) ); // phpcs:ignore WordPress.DB
+$earned  = static fn( int $id ) => (float) $wpdb->get_var( $wpdb->prepare( "SELECT SUM(amount) FROM {$wpdb->prefix}wpss_wallet_transactions WHERE reference_type = 'order' AND reference_id = %d", $id ) ); // phpcs:ignore WordPress.DB
+$make    = static fn( string $st, array $more = array() ) => ( $f->order )( $more + array( 'status' => $st, 'total' => 40, 'subtotal' => 40, 'platform_fee' => 4, 'vendor_earnings' => 36, 'commission_rate' => 10, 'payment_status' => 'paid', 'paid_at' => $now, 'started_at' => $now, 'delivery_deadline' => gmdate( 'Y-m-d H:i:s', time() + 5 * DAY_IN_SECONDS ) ) );
+$refund  = static fn( int $id ) => ( new OrderService() )->refund( $id, 10.0, 'partially_refunded' );
+$deliver = static fn( int $id ) => ( new DeliveryService() )->submit( $id, 'Done', array() );
+wp_set_current_user( 0 ); // A webhook or cron: no admin rights to force a status.
+
+// 1. Every open status survives a partial refund.
+foreach ( array( 'pending_requirements', 'in_progress', 'late', 'revision_requested', 'pending_approval', 'on_hold', 'cancellation_requested' ) as $st ) {
+	$id  = $make( $st );
+	$res = $refund( $id );
+	$check( "{$st}: still {$st} after a partial refund, 10 recorded", $res['ok'] && $st === $status( $id ) && $st === $res['status_after'] && 10.0 === (float) wpss_get_order( $id )->refunded_amount, $status( $id ) );
+}
+$done = $make( 'completed', array( 'completed_at' => $now ) );
+$refund( $done );
+$check( 'a completed order still reads partially refunded', 'partially_refunded' === $status( $done ) );
+$groups = wpss_get_order_status_groups();
+$check( '  and is counted under Completed, not Cancelled', in_array( 'partially_refunded', $groups['completed']['statuses'], true ) && ! in_array( 'partially_refunded', $groups['closed']['statuses'], true ) );
+
+// 2. The work goes on and the vendor is paid their share of what is left.
+$id       = $make( 'in_progress' );
+$subjects = array();
+$refund( $id );
+$check( 'nobody gets an "in progress" mail again', ! preg_grep( '/in progress/i', $subjects ), implode( ' | ', $subjects ) );
+$refund( $id );
+$check( 'a second partial refund adds up and the order is still open', 'in_progress' === $status( $id ) && 20.0 === (float) wpss_get_order( $id )->refunded_amount );
+$check( 'the seller can deliver', $deliver( $id ) && 'pending_approval' === $status( $id ) );
+$check( 'the buyer can accept', ( new DeliveryService() )->accept( $id ) && 'completed' === $status( $id ) );
+$check( 'the vendor earns 18 of the 20 that stayed paid', 18.0 === round( $earned( $id ), 2 ), (string) $earned( $id ) );
+
+// 3. The same after a dispute ruling.
+$id       = $make( 'late' );
+$disputes = new DisputeService();
+$dispute  = $disputes->open( $id, (int) $f->buyer, 'other', 'Half of it is missing' );
+$dispute  = is_array( $dispute ) ? (int) ( $dispute['dispute_id'] ?? 0 ) : (int) $dispute;
+$check( 'fixture: the order is disputed', $dispute > 0 && 'disputed' === $status( $id ), $status( $id ) . ' ' . $disputes->last_error() );
+$ok = $disputes->resolve( $dispute, DisputeService::RESOLUTION_PARTIAL_REFUND, 'Ten back', (int) $f->admin, 10.0 );
+$check( 'a partial refund ruling puts the order back to late', $ok && 'late' === $status( $id ), $status( $id ) . ' ' . $disputes->last_error() );
+$check( '  and it can be delivered, accepted and paid (27)', $deliver( $id ) && ( new DeliveryService() )->accept( $id ) && 27.0 === round( $earned( $id ), 2 ), (string) $earned( $id ) );
+
+// 4. A delivered phase completes by itself.
+$orders_was = get_option( 'wpss_orders' );
+$days       = static fn( int $n ) => update_option( 'wpss_orders', array_merge( (array) $orders_was, array( 'auto_complete_days' => $n ) ) );
+$project    = ( $f->order )( array( 'platform' => 'request', 'total' => 0, 'subtotal' => 0, 'status' => 'in_progress', 'started_at' => $ago( 9 ) ) );
+$phase      = static fn( int $n, string $st, array $meta = array() ) => $make( $st, array( 'platform' => MilestoneService::ORDER_TYPE, 'platform_order_id' => $project, 'meta' => wp_json_encode( $meta + array( 'title' => "Phase {$n}", 'sort_order' => $n, 'is_contract_milestone' => true ) ) ) );
+$sweep      = static fn() => ( new OrderWorkflowManager() )->auto_complete_orders();
+$reminded   = static fn( int $id ) => (int) $wpdb->get_var( $wpdb->prepare( "SELECT COUNT(*) FROM {$wpdb->prefix}wpss_notifications WHERE type = 'auto_complete_reminder' AND user_id = %d AND data LIKE %s", $f->buyer, '%"order_id":' . $id . '%' ) ); // phpcs:ignore WordPress.DB
+$ms         = new MilestoneService();
+
+try {
+	$days( 3 );
+	$one = $phase( 1, 'pending_approval', array( 'submitted_at' => $ago( 2.5 ) ) );
+	$two = $phase( 2, 'pending_payment' );
+	$wpdb->update( $f->orders_t, array( 'payment_status' => 'pending', 'paid_at' => null ), array( 'id' => $two ) );
+	$check( 'the phase has a date', abs( strtotime( (string) wpss_get_auto_complete_at( wpss_get_order( $one ) ) . ' UTC' ) - ( time() + DAY_IN_SECONDS / 2 ) ) < 120 );
+	$sweep();
+	$sweep();
+	$check( 'the buyer is reminded once, the day before', 1 === $reminded( $one ) && 'pending_approval' === $status( $one ), (string) $reminded( $one ) );
+	$check( 'the next phase is still locked', $ms->is_locked( $two ) );
+
+	OrderService::write_meta_keys( $one, array( 'submitted_at' => $ago( 3.1 ) ) );
+	$days( 0 );
+	$sweep();
+	$check( 'auto-complete off: it waits for the buyer', 'pending_approval' === $status( $one ) && null === wpss_get_auto_complete_at( wpss_get_order( $one ) ) );
+	$days( 3 );
+	$sweep();
+	$sweep();
+	$check( 'after 3 days the phase completes', 'completed' === $status( $one ), $status( $one ) );
+	$check( '  the vendor is paid once', 36.0 === round( $earned( $one ), 2 ), (string) $earned( $one ) );
+	$check( '  the next phase opens and the project stays open', ! $ms->is_locked( $two ) && 'in_progress' === $status( $project ) );
+
+	// 5. On an update nothing completes before the buyer had the full time.
+	$old = $phase( 3, 'pending_approval', array( 'submitted_at' => $ago( 60 ) ) );
+	$ms->restart_waiting_reviews();
+	$sweep();
+	$check( 'a phase delivered long before the update gets its full review time', 'pending_approval' === $status( $old ) && strtotime( (string) wpss_get_auto_complete_at( wpss_get_order( $old ) ) . ' UTC' ) > time() + 2 * DAY_IN_SECONDS );
+	$check( '  and shows its real delivery date', $ago( 60 ) >= ( wpss_get_order( $old )->meta['submitted_at'] ?? '' ) );
+	$ms->request_revision( $old, (int) $f->buyer, 'Please change it' );
+	OrderService::write_meta_keys( $old, array( 'review_from' => $ago( 9 ) ) );
+	$sweep();
+	$check( 'a phase sent back for changes does not complete', 'revision_requested' === $status( $old ) );
+	$ms->submit( $old, (int) $f->vendor, 'Changed' );
+	$sweep();
+	$check( 'a new delivery starts the time again', 'pending_approval' === $status( $old ) && ! isset( wpss_get_order( $old )->meta['review_from'] ) );
+} finally {
+	update_option( 'wpss_orders', $orders_was );
+}
+
+echo $fails ? "{$fails} FAILED\n" : "All passed\n";

@@ -159,7 +159,7 @@ $set_order( 'in_progress' );
 $reply = $call( 1, 'refund', array( 'refund_amount' => 25 ) );
 $row   = $order_row();
 $check( 'admin partial refund answers success', true === $reply['success'] );
-$check( '  and records the amount actually refunded', 25.0 === (float) $row->refunded_amount && 'partially_refunded' === $row->status );
+$check( '  and records the amount actually refunded', 25.0 === (float) $row->refunded_amount && 'in_progress' === $row->status );
 
 $check( 'wpss_accept_order is no longer registered', false === has_action( 'wp_ajax_wpss_accept_order' ) );
 $check( 'wpss_decline_order is no longer registered', false === has_action( 'wp_ajax_wpss_decline_order' ) );

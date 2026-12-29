@@ -76,7 +76,7 @@ The buyer gets back a portion of the payment, and the vendor keeps the rest.
 - Both parties share some fault.
 - A compromise is the fairest outcome.
 
-**Order status becomes:** Partially Refunded
+**What happens to the order:** An order that is not finished goes back to the status it had before the dispute. The vendor delivers, the buyer accepts, and the vendor is then paid their share of the rest. The order page keeps showing the refunded amount. To end the order instead, set it to **Completed** after the ruling: the vendor is paid at once. An order that was already completed becomes Partially Refunded.
 
 ### Complete Order (Favor Vendor)
 

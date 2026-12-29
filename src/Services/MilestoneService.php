@@ -564,7 +564,7 @@ class MilestoneService {
 			),
 			array( 'id' => $milestone_id )
 		);
-		OrderService::write_meta_keys( $milestone_id, array_intersect_key( $meta, array_flip( array( 'submit_note', 'submitted_at' ) ) ) );
+		OrderService::write_meta_keys( $milestone_id, array_intersect_key( $meta, array_flip( array( 'submit_note', 'submitted_at' ) ) ) + array( 'review_from' => null ) );
 
 		$this->sync_contract( (int) $sub->platform_order_id );
 
@@ -1268,6 +1268,22 @@ class MilestoneService {
 			$wpdb->update( $wpdb->prefix . 'wpss_orders', array( 'status' => ServiceOrder::STATUS_IN_PROGRESS ), array( 'id' => (int) $parent->id ) );
 			$this->sync_contract( (int) $parent->id );
 		}
+	}
+
+	/**
+	 * Start the review time of every phase already waiting for its buyer, now that phases auto-complete.
+	 *
+	 * Without this the first sweep after the update would approve old deliveries at once, with no reminder.
+	 *
+	 * @since 2.1.1
+	 *
+	 * @return void
+	 */
+	public function restart_waiting_reviews(): void {
+		global $wpdb;
+
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
+		$wpdb->query( $wpdb->prepare( "UPDATE {$wpdb->prefix}wpss_orders SET meta = JSON_SET( meta, '$.review_from', %s ) WHERE platform = %s AND status = %s AND JSON_VALID( meta )", current_time( 'mysql', true ), self::ORDER_TYPE, ServiceOrder::STATUS_PENDING_APPROVAL ) );
 	}
 
 	/**

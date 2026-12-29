@@ -96,7 +96,7 @@ When an order is refunded, commission reverses automatically:
 
 **Full refund:** Both the platform fee and vendor earnings are reversed completely.
 
-**Partial refund:** Commission reverses proportionally. For example, a 50% refund on a $100 order reverses $5 of a $10 commission.
+**Partial refund:** Before the order is completed, the order goes on and the vendor earns their share of what the buyer still paid when it completes. After completion, commission reverses proportionally. For example, a 50% refund on a $100 order reverses $5 of a $10 commission.
 
 ## Clearance Period
 

@@ -94,7 +94,7 @@ When the admin resolves a dispute, the order status is updated automatically:
 | Resolution | Order Becomes |
 |------------|---------------|
 | Full Refund or Favor Buyer | Refunded |
-| Partial Refund | Partially Refunded |
+| Partial Refund | The status it had before the dispute, and the work goes on. A completed order becomes Partially Refunded |
 | Favor Vendor or Mutual Agreement | Completed |
 
 ## Important Things to Know

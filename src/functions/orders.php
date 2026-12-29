@@ -1035,7 +1035,7 @@ function wpss_get_order_subject( object $order, string $context = 'public' ): ar
 				/* translators: 1: phase title, 2: parent order number */
 				? sprintf( __( 'Phase "%1$s" of order #%2$s', 'wp-sell-services' ), $phase_title, $parent_number )
 				: sprintf( $sub_order_labels[ $platform ], $parent_number );
-			$subject['url']   = $is_admin
+			$subject['url'] = $is_admin
 				? admin_url( 'admin.php?page=wpss-orders&action=view&order_id=' . $parent_id )
 				: wpss_get_order_url( $parent_id );
 
@@ -1405,6 +1405,20 @@ function wpss_cancel_window_rule(): string {
 }
 
 /**
+ * SQL for when a phase was delivered, for the auto-complete reads; NULL for any other order.
+ *
+ * A phase keeps its delivery in the order meta, not in wpss_deliveries. review_from is set once on the
+ * phases that were already waiting when 2.1.1 arrived, so none completes before its buyer is reminded.
+ *
+ * @since 2.1.1
+ *
+ * @return string SQL expression on the orders table alias `o`.
+ */
+function wpss_phase_delivered_at_sql(): string {
+	return "CASE WHEN o.platform = 'milestone' AND JSON_VALID( o.meta ) THEN COALESCE( JSON_UNQUOTE( JSON_EXTRACT( o.meta, '$.review_from' ) ), JSON_UNQUOTE( JSON_EXTRACT( o.meta, '$.submitted_at' ) ) ) END";
+}
+
+/**
  * When a delivered order completes on its own if the buyer does nothing (Basecamp 10550841989).
  *
  * The auto-complete sweep (OrderWorkflowManager::auto_complete_orders()) completes an order
@@ -1426,8 +1440,9 @@ function wpss_get_auto_complete_at( object $order ): ?string {
 
 	global $wpdb;
 
-	// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- one indexed MAX per order view.
-	$delivered = $wpdb->get_var( $wpdb->prepare( "SELECT MAX( created_at ) FROM {$wpdb->prefix}wpss_deliveries WHERE order_id = %d", (int) $order->id ) );
+	$phase_at = wpss_phase_delivered_at_sql();
+	// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- one row by primary key; $phase_at is fixed SQL.
+	$delivered = $wpdb->get_var( $wpdb->prepare( "SELECT COALESCE( ( SELECT MAX( d.created_at ) FROM {$wpdb->prefix}wpss_deliveries d WHERE d.order_id = o.id ), {$phase_at} ) FROM {$wpdb->prefix}wpss_orders o WHERE o.id = %d", (int) $order->id ) );
 	$timestamp = wpss_utc_timestamp( $delivered );
 
 	return $timestamp ? gmdate( 'Y-m-d H:i:s', $timestamp + $days * DAY_IN_SECONDS ) : null;

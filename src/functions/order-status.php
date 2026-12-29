@@ -151,11 +151,12 @@ function wpss_get_order_status_groups(): array {
 		),
 		'completed' => array(
 			'label'    => __( 'Completed', 'wp-sell-services' ),
-			'statuses' => array( 'completed' ),
+			// Only a finished order stays partially refunded; the buyer still paid for it.
+			'statuses' => array( 'completed', 'partially_refunded' ),
 		),
 		'closed'    => array(
 			'label'    => __( 'Cancelled', 'wp-sell-services' ),
-			'statuses' => array( 'cancelled', 'rejected', 'refunded', 'partially_refunded' ),
+			'statuses' => array( 'cancelled', 'rejected', 'refunded' ),
 		),
 	);
 
@@ -326,8 +327,8 @@ function wpss_get_order_status_priority(): array {
  *
  * @since 1.8.0
  *
- * @param string $payment_status The order's payment_status.
- * @param bool   $paid_at_set    Whether the order has a paid_at time.
+ * @param string      $payment_status The order's payment_status.
+ * @param bool        $paid_at_set    Whether the order has a paid_at time.
  * @param string      $payment_method The order's payment_method slug.
  * @param object|null $order          The order, to name the offline method the buyer chose.
  * @return string

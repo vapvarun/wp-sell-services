@@ -16,7 +16,7 @@ Set it to **0** to turn buyer cancellation requests off. Buyers then use a dispu
 
 **Default: 3 days**
 
-After a vendor delivers their work, the buyer has this many days to review it. If the buyer does not respond (no accept, no revision request, no dispute), the order auto-completes and the vendor gets paid.
+After a vendor delivers their work, the buyer has this many days to review it. If the buyer does not respond (no accept, no revision request, no dispute), the order auto-completes and the vendor gets paid. A phase of a project follows the same rule: it is approved automatically, the vendor is paid for it, and the next phase opens. The buyer is reminded the day before.
 
 - Set to **1-2 days** for fast-paced marketplaces with quick turnaround services.
 - Set to **5-7 days** for high-value services where buyers need more review time.

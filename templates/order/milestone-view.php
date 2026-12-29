@@ -242,6 +242,21 @@ do_action( 'wpss_before_milestone_view', $current_order );
 			<?php endif; ?>
 		</dl>
 
+		<?php
+		// The deadline the auto-complete sweep acts on, for both parties.
+		$wpss_auto_complete_at = wpss_get_auto_complete_at( $current_order );
+		if ( $wpss_auto_complete_at ) :
+			$wpss_auto_note = $is_buyer
+				/* translators: %s: date and time the phase is approved automatically. */
+				? __( 'If you don\'t approve this phase or ask for changes by %s, it is approved automatically and the vendor is paid.', 'wp-sell-services' )
+				/* translators: %s: date and time the phase is approved automatically. */
+				: __( 'If the buyer doesn\'t respond by %s, this phase is approved automatically.', 'wp-sell-services' );
+			?>
+			<p class="wpss-notice wpss-notice--info wpss-order-auto-complete">
+				<?php printf( esc_html( $wpss_auto_note ), esc_html( wpss_datetime_label( $wpss_auto_complete_at, '', $is_buyer ? (int) $current_order->customer_id : 0 ) ) ); ?>
+			</p>
+		<?php endif; ?>
+
 		<div class="wpss-tip-view__actions">
 			<?php if ( $is_buyer && $is_unpaid && '' !== $pay_url ) : ?>
 				<?php if ( $wpss_phase_locked ) : ?>

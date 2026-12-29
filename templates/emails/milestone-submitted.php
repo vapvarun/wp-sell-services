@@ -52,6 +52,21 @@ do_action( 'wpss_email_content_before', 'milestone_submitted', $milestone, $reci
 	</blockquote>
 <?php endif; ?>
 
+<?php
+$wpss_auto_complete_at = wpss_get_auto_complete_at( $milestone );
+if ( $wpss_auto_complete_at ) :
+	?>
+	<p style="margin: 0 0 20px 0; font-size: 16px; color: #3c3c3c; line-height: 1.6;">
+		<?php
+		printf(
+			/* translators: %s: date and time the phase is approved automatically. */
+			esc_html__( 'If you don\'t respond by %s, this phase is approved automatically.', 'wp-sell-services' ),
+			esc_html( wpss_datetime_label( $wpss_auto_complete_at, '', (int) $milestone->customer_id ) )
+		);
+		?>
+	</p>
+<?php endif; ?>
+
 <p style="margin: 0 0 24px 0; text-align: center;">
 	<a href="<?php echo esc_url( $review_url ); ?>" style="display: inline-block; padding: 12px 24px; background: #4f46e5; color: #fff; text-decoration: none; border-radius: 6px; font-weight: 600;">
 		<?php esc_html_e( 'Review & approve', 'wp-sell-services' ); ?>

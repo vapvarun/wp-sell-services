@@ -25,6 +25,22 @@ use WPSellServices\Models\Message;
 class OrderService {
 
 	/**
+	 * Statuses of a paid order that is not finished: a partial refund does not end it.
+	 */
+	private const OPEN_ORDER_STATUSES = array(
+		ServiceOrder::STATUS_PENDING_REQUIREMENTS,
+		ServiceOrder::STATUS_REQUIREMENTS_SUBMITTED,
+		ServiceOrder::STATUS_ACCEPTED,
+		ServiceOrder::STATUS_IN_PROGRESS,
+		ServiceOrder::STATUS_PENDING_APPROVAL,
+		ServiceOrder::STATUS_DELIVERED,
+		ServiceOrder::STATUS_REVISION_REQUESTED,
+		ServiceOrder::STATUS_LATE,
+		ServiceOrder::STATUS_ON_HOLD,
+		ServiceOrder::STATUS_CANCELLATION_REQUESTED,
+	);
+
+	/**
 	 * Statuses the vendor may start work from, for every door (REST start action, the legacy AJAX wrapper).
 	 *
 	 * @since 2.1.0
@@ -748,6 +764,10 @@ class OrderService {
 			$outcome = empty( $gateway['manual'] ) ? 'moved' : 'manual';
 		}
 
+		if ( ServiceOrder::STATUS_PARTIALLY_REFUNDED === $status ) {
+			$status = $this->resume_after_partial_refund( $order_id, (string) $order->status );
+		}
+
 		$recorded             = $result( true, $outcome, $delta, $status, $gateway );
 		$recorded['children'] = $children;
 
@@ -758,6 +778,29 @@ class OrderService {
 		}
 
 		return $recorded;
+	}
+
+	/**
+	 * Put an order that was still open back to the status it had before a partial refund.
+	 *
+	 * The buyer got part of the money back; the work goes on. Left on "partially refunded" the order had no
+	 * Deliver or Accept button and the vendor was never paid for the rest (Basecamp 10641612456). The refund
+	 * itself stays on the order (refunded_amount), and completing it pays the vendor their share of the rest.
+	 *
+	 * @since 2.1.1
+	 *
+	 * @param int    $order_id Order ID.
+	 * @param string $before   Status the order had when the refund was made.
+	 * @return string Status the order has now.
+	 */
+	private function resume_after_partial_refund( int $order_id, string $before ): string {
+		if ( ServiceOrder::STATUS_DISPUTED === $before ) {
+			$before = DisputeWorkflowManager::status_before_dispute( $order_id );
+		}
+
+		return in_array( $before, self::OPEN_ORDER_STATUSES, true ) && DisputeWorkflowManager::hand_back_order( $order_id, $before, __( 'Part of the payment was refunded; the work goes on.', 'wp-sell-services' ) )
+			? $before
+			: ServiceOrder::STATUS_PARTIALLY_REFUNDED;
 	}
 
 	/**
@@ -1146,17 +1189,17 @@ class OrderService {
 			// share the buyer kept paying, and the only escape was an admin
 			// force-transition.
 			//
-			// The work therefore continues from here exactly as it would from
-			// in_progress, and the two money endings (settle in full, or escalate
+			// The work therefore continues: refund() puts an open order straight back to
+			// the status it had (resume_after_partial_refund()), and the two money endings (settle in full, or escalate
 			// to a full refund) both stay reachable. Full `refunded` remains
 			// terminal — that one really is the end.
-			ServiceOrder::STATUS_PARTIALLY_REFUNDED     => array(
-				ServiceOrder::STATUS_IN_PROGRESS,
-				ServiceOrder::STATUS_PENDING_APPROVAL,
-				ServiceOrder::STATUS_DELIVERED,
-				ServiceOrder::STATUS_COMPLETED,
-				ServiceOrder::STATUS_CANCELLED,
-				ServiceOrder::STATUS_REFUNDED,
+			ServiceOrder::STATUS_PARTIALLY_REFUNDED     => array_merge(
+				self::OPEN_ORDER_STATUSES,
+				array(
+					ServiceOrder::STATUS_COMPLETED,
+					ServiceOrder::STATUS_CANCELLED,
+					ServiceOrder::STATUS_REFUNDED,
+				)
 			),
 			// REST API workflow statuses.
 			ServiceOrder::STATUS_PENDING                => array(

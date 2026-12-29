@@ -3614,11 +3614,11 @@ class Admin {
 				if ( $order ) {
 					printf(
 						/* translators: %s: formatted amount the order can still refund. */
-						esc_html__( 'How much of the %s still refundable goes back to the buyer. The rest stays paid and the vendor keeps their earnings on it.', 'wp-sell-services' ),
+						esc_html__( 'How much of the %s still refundable goes back to the buyer. The rest stays paid. An unfinished order goes on, and the vendor earns their share of the rest when it completes.', 'wp-sell-services' ),
 						esc_html( wpss_format_price( $total, $order->currency ?? '' ) )
 					);
 				} else {
-					esc_html_e( 'How much goes back to the buyer. The rest stays paid and the vendor keeps their earnings on it.', 'wp-sell-services' );
+					esc_html_e( 'How much goes back to the buyer. The rest stays paid. An unfinished order goes on, and the vendor earns their share of the rest when it completes.', 'wp-sell-services' );
 				}
 				?>
 			</span>
@@ -3628,7 +3628,7 @@ class Admin {
 			data-total="<?php echo esc_attr( (string) $total ); ?>"
 			data-money="<?php echo esc_attr( (string) wp_json_encode( wpss_money_js_config( (string) ( $order->currency ?? '' ) ) ) ); ?>"
 			data-full="<?php /* translators: 1: amount refunded to the buyer */ esc_attr_e( 'The buyer gets %1$s back, everything left on the order; the vendor earns nothing more on it.', 'wp-sell-services' ); ?>"
-			data-partial="<?php /* translators: 1: amount refunded to the buyer, 2: amount that stays paid */ esc_attr_e( 'The buyer gets %1$s back; %2$s stays paid and the vendor keeps their earnings on it.', 'wp-sell-services' ); ?>"
+			data-partial="<?php /* translators: 1: amount refunded to the buyer, 2: amount that stays paid */ esc_attr_e( 'The buyer gets %1$s back and %2$s stays paid. An unfinished order goes on, and the vendor earns their share of %2$s when it completes.', 'wp-sell-services' ); ?>"
 			data-none="<?php /* translators: 2: amount that stays paid */ esc_attr_e( 'The buyer gets nothing back; the order completes with %2$s paid and the vendor keeps their earnings on it.', 'wp-sell-services' ); ?>"></p>
 		<?php
 	}

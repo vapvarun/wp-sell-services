@@ -78,7 +78,9 @@ When the buyer pays a phase:
    once, and you can still deliver it.
 3. When you're done, hit **Submit Delivery** on that phase row. Attach
    files or notes the buyer needs.
-4. The phase moves to **Awaiting approval**.
+4. The phase moves to **Awaiting approval**. If the buyer does not answer within the
+   auto-complete days (default 3), the phase is approved automatically. The buyer
+   is reminded the day before, and the phase page shows both of you the date.
 5. On approval, your earnings for the phase are credited to your wallet.
    Until then they show as **Clearing** on your earnings page: the buyer
    has paid, but a phase is earned when it is approved, the same as an
