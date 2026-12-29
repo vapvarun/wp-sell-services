@@ -650,8 +650,8 @@
 		var refund = kind === 'full' ? total : (kind === 'partial' ? Math.min(total, Math.max(0, parseFloat((form.querySelector('input[name="refund_amount"]') || {}).value) || 0)) : 0);
 
 		outcome.textContent = outcome.dataset[kind]
-			.replace('%1$s', money(refund))
-			.replace('%2$s', money(total - refund));
+			.split('%1$s').join(money(refund))
+			.split('%2$s').join(money(total - refund));
 	}
 
 	$(document).on('change input', '.wpss-dispute-resolution, input[name="refund_amount"]', function () {

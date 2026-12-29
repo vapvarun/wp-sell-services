@@ -927,14 +927,32 @@ class NotificationService {
 				$refunded = (float) ( $order->refunded_amount ?? 0 ) > 0
 					? (float) $order->refunded_amount
 					: (float) ( $order->total ?? 0 );
-				$amount   = wpss_format_price( $refunded, (string) ( $order->currency ?? '' ) );
+				$currency = (string) ( $order->currency ?? '' );
+				$sent_now = OrderService::get_refund_delta( (int) $order_id ) ?? $refunded;
+				$amount   = wpss_format_price( $sent_now, $currency );
 				$partial  = 'partially_refunded' === $new_status;
+				// With an earlier refund on the order, this one and the sum are two figures.
+				$so_far  = wpss_amount_to_minor_units( $refunded, $currency ) > wpss_amount_to_minor_units( $sent_now, $currency )
+					/* translators: 1: amount refunded so far, 2: order total */
+					? sprintf( __( '%1$s of %2$s', 'wp-sell-services' ), wpss_format_price( $refunded, $currency ), wpss_format_price( (float) ( $order->total ?? 0 ), $currency ) )
+					: '';
+				$goes_on = $partial && in_array( $old_status, OrderService::OPEN_ORDER_STATUSES, true );
+				$details = static function ( NotificationMessage $message ) use ( $service_name, $amount, $so_far, $goes_on ): NotificationMessage {
+					$message->block()
+						->field( __( 'Service:', 'wp-sell-services' ), $service_name )
+						->field( __( 'Refund amount:', 'wp-sell-services' ), $amount );
+					if ( '' !== $so_far ) {
+						$message->field( __( 'Refunded so far:', 'wp-sell-services' ), $so_far );
+					}
+					return $goes_on ? $message->paragraph( __( 'The order goes on.', 'wp-sell-services' ) ) : $message;
+				};
 
 				$this->create(
 					$order->customer_id,
 					self::TYPE_ORDER_STATUS,
 					$partial ? __( 'Order partly refunded', 'wp-sell-services' ) : __( 'Order refunded', 'wp-sell-services' ),
-					NotificationMessage::make()
+					$details(
+						NotificationMessage::make()
 						->line(
 							$partial
 								/* translators: 1: order number, 2: amount */
@@ -944,21 +962,20 @@ class NotificationService {
 							$order_number,
 							NotificationMessage::strong( $amount )
 						)
-						->block()
-						->field( __( 'Service:', 'wp-sell-services' ), $service_name )
-						->field( __( 'Refund amount:', 'wp-sell-services' ), $amount ),
+					),
 					array(
 						'order_id'      => $order_id,
 						'order_number'  => $order_number,
 						'new_status'    => $new_status,
-						'refund_amount' => $refunded,
+						'refund_amount' => $sent_now,
 					)
 				);
 				$this->create(
 					$order->vendor_id,
 					self::TYPE_ORDER_STATUS,
 					$partial ? __( 'Order partly refunded', 'wp-sell-services' ) : __( 'Order refunded', 'wp-sell-services' ),
-					NotificationMessage::make()
+					$details(
+						NotificationMessage::make()
 						->line(
 							$partial
 								/* translators: 1: order number, 2: buyer name, 3: amount */
@@ -969,14 +986,12 @@ class NotificationService {
 							$buyer_name,
 							NotificationMessage::strong( $amount )
 						)
-						->block()
-						->field( __( 'Service:', 'wp-sell-services' ), $service_name )
-						->field( __( 'Refund amount:', 'wp-sell-services' ), $amount ),
+					),
 					array(
 						'order_id'      => $order_id,
 						'order_number'  => $order_number,
 						'new_status'    => $new_status,
-						'refund_amount' => $refunded,
+						'refund_amount' => $sent_now,
 					)
 				);
 				break;
@@ -1537,7 +1552,7 @@ class NotificationService {
 				$title = __( 'Milestone delivered', 'wp-sell-services' );
 				$message->line(
 					/* translators: %s: parent order number */
-					__( 'Your vendor submitted a phase delivery on Order #%s. Review it and approve, or request a revision in chat.', 'wp-sell-services' ),
+					__( 'Your vendor submitted a phase delivery on Order #%s. Review it and approve it, or use Request changes on the phase page.', 'wp-sell-services' ),
 					$this->order_ref( $data['order_id'] ?? 0 )
 				);
 				break;

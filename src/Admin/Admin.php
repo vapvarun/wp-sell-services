@@ -3003,8 +3003,15 @@ class Admin {
 								<?php endif; ?>
 								<?php
 								// The one earnings reader, as the vendor's order page, list and Earnings stat read it.
-								$wpss_money = wpss_get_order_revenue( $order );
+								$wpss_money  = wpss_get_order_revenue( $order );
+								$wpss_refund = wpss_get_order_refund_notice( $order );
 								?>
+								<?php if ( '' !== $wpss_refund['label'] ) : ?>
+									<tr>
+										<td><?php echo esc_html( $wpss_refund['label'] ); ?></td>
+										<td><?php echo esc_html( $wpss_refund['amount'] ); ?></td>
+									</tr>
+								<?php endif; ?>
 								<?php if ( $wpss_money->vendor_earnings > 0 ) : ?>
 									<tr>
 										<td><?php esc_html_e( 'Vendor earning', 'wp-sell-services' ); ?></td>
@@ -3256,7 +3263,7 @@ class Admin {
 									<?php esc_html_e( 'Process refund', 'wp-sell-services' ); ?>
 								</button>
 								<p class="description">
-									<?php esc_html_e( 'Leave the amount blank for a full refund. A smaller amount issues a partial refund and claws back the vendor\'s proportional share. The gateway payment is refunded where supported.', 'wp-sell-services' ); ?>
+									<?php esc_html_e( 'Leave the amount blank for a full refund. With a smaller amount the rest stays paid. An unfinished order goes on, and the vendor earns their share of the rest when it completes. On a completed order the vendor\'s share of the refund is taken back. The gateway payment is refunded where supported.', 'wp-sell-services' ); ?>
 								</p>
 							</div>
 						</div>
@@ -3740,7 +3747,7 @@ class Admin {
 								</div>
 								<div class="wpss-order-detail-item">
 									<span class="wpss-order-detail-item__label"><?php esc_html_e( 'At stake', 'wp-sell-services' ); ?></span>
-									<span class="wpss-order-detail-item__value"><?php echo $order ? esc_html( wpss_format_price( $wpss_contract ? $wpss_contract['paid'] : (float) $order->total, (string) $order->currency ) ) : '&mdash;'; ?></span>
+									<span class="wpss-order-detail-item__value"><?php echo $order ? esc_html( wpss_format_price( $wpss_contract ? $wpss_contract['paid'] : (float) $order->total - wpss_get_order_refunded_amount( $order ), (string) $order->currency ) ) : '&mdash;'; ?></span>
 								</div>
 								<div class="wpss-order-detail-item">
 									<span class="wpss-order-detail-item__label"><?php esc_html_e( 'Opened', 'wp-sell-services' ); ?></span>

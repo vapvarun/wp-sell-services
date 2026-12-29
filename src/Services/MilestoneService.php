@@ -25,9 +25,9 @@
  *     same as tips and extensions, so the vendor's wallet sees the money
  *     the moment the gateway confirms. Approval is purely a delivery
  *     confirmation — no money moves at approval.
- *   - Revisions: happen in the existing conversation thread, not via a
- *     dedicated reject status. The vendor re-submits and the milestone
- *     flips back to pending_approval.
+ *   - Revisions: the buyer uses Request changes on the phase page, which
+ *     also stops the automatic approval; a chat message does not. The
+ *     vendor re-submits and the milestone flips back to pending_approval.
  *
  * @package WPSellServices\Services
  * @since   1.1.0

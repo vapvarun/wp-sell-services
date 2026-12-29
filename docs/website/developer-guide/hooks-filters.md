@@ -122,7 +122,7 @@ add_action( 'wpss_loaded', function( $plugin ) {
 | `wpss_requirements_submitted` | `int $order_id, array $field_data, array $attachments` | `src/Services/RequirementsService.php:561` |
 | `wpss_cancellation_requested` | `int $order_id, int $user_id, string $reason, string $note` | `src/Services/OrderService.php:1602` |
 | `wpss_order_auto_refunded` | `int $order_id, object $order, mixed $refund_result` | `src/Services/OrderWorkflowManager.php:1816` |
-| `wpss_new_order_message` | `int $order_id, int $sender_id, string $content` (chat only; not deliveries or revision requests) | `src/Services/ConversationService.php:450` |
+| `wpss_new_order_message` | `int $order_id, int $sender_id, string $content, int $conversation_id` (order ID 0 in a "Contact me" conversation; chat only; not deliveries or revision requests) | `src/Services/ConversationService.php:450` |
 
 ## Payment and Gateway Actions
 

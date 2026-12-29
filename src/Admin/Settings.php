@@ -5124,7 +5124,7 @@ class Settings {
 			'order_completed'        => array( 'both', __( 'When an order is completed.', 'wp-sell-services' ) ),
 			'order_cancelled'        => array( 'both', __( 'When an order is cancelled.', 'wp-sell-services' ) ),
 			'cancellation_requested' => array( 'both', __( 'To the other party, when one side asks to cancel.', 'wp-sell-services' ) ),
-			'new_message'            => array( 'both', __( 'To the other party, when a message arrives on an order.', 'wp-sell-services' ) ),
+			'new_message'            => array( 'both', __( 'To the other party, when a message arrives on an order or an answer in a "Contact me" conversation.', 'wp-sell-services' ) ),
 			'dispute_opened'         => array( 'both', __( 'When a dispute is opened on an order (you are told too).', 'wp-sell-services' ) ),
 			'dispute_cancelled'      => array( 'both', __( 'When a dispute is withdrawn or closed.', 'wp-sell-services' ) ),
 			'withdrawal_requested'   => array( 'admin', __( 'When a vendor asks to withdraw.', 'wp-sell-services' ) ),

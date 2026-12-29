@@ -27,7 +27,7 @@ class OrderService {
 	/**
 	 * Statuses of a paid order that is not finished: a partial refund does not end it.
 	 */
-	private const OPEN_ORDER_STATUSES = array(
+	public const OPEN_ORDER_STATUSES = array(
 		ServiceOrder::STATUS_PENDING_REQUIREMENTS,
 		ServiceOrder::STATUS_REQUIREMENTS_SUBMITTED,
 		ServiceOrder::STATUS_ACCEPTED,
@@ -670,6 +670,8 @@ class OrderService {
 				// nothing. The money still moved: run the same handlers a
 				// transition would, once, with the new amount on the row.
 				do_action( "wpss_order_status_{$status}", $order_id, $order->status );
+				// Both sides hear of this refund too; the notice hangs on a transition, and this is none.
+				( new NotificationService() )->notify_order_status( $order_id, $status, $order->status );
 				$moved = true;
 			} else {
 				$moved = $this->update_status( $order_id, $status, '', $order->status );

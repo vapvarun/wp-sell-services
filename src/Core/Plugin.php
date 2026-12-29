@@ -3007,16 +3007,17 @@ final class Plugin {
 		// handlers above.
 		add_action(
 			'wpss_send_delayed_message_email',
-			static function ( $order_id = 0, $sender_id = 0, $message = '', $payload_key = '' ): void {
+			static function ( $order_id = 0, $sender_id = 0, $message = '', $payload_key = '', $conversation_id = 0 ): void {
 				( new \WPSellServices\Services\EmailService() )->send_delayed_message_email(
 					(int) $order_id,
 					(int) $sender_id,
 					(string) $message,
-					(string) $payload_key
+					(string) $payload_key,
+					(int) $conversation_id
 				);
 			},
 			10,
-			4
+			5
 		);
 
 		// Bucket objects of a deleted order, one job each (wpss_delete_order_files(), Basecamp 10551464914).
@@ -3221,7 +3222,7 @@ final class Plugin {
 			'wpss_order_cancelled'                  => array( 'handle_order_cancelled', 20, 1 ),
 			'wpss_requirements_submitted'           => array( 'send_requirements_submitted', 20, 3 ),
 			'wpss_delivery_submitted'               => array( 'send_delivery_ready', 20, 2 ),
-			'wpss_new_order_message'                => array( 'send_new_message', 20, 3 ),
+			'wpss_new_order_message'                => array( 'send_new_message', 20, 4 ),
 			'wpss_send_requirements_reminder_email' => array( 'send_requirements_reminder', 10, 3 ),
 			'wpss_vendor_level_promoted'            => array( 'send_level_promotion', 10, 3 ),
 			'wpss_withdrawal_processed'             => array( 'send_withdrawal_status', 10, 3 ),

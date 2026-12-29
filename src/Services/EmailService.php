@@ -1195,7 +1195,7 @@ class EmailService {
 	 * Send a milestone-submitted email to the buyer.
 	 *
 	 * Vendor has marked the phase as delivered. Buyer should review and
-	 * approve, or reply in chat to request revisions.
+	 * approve, or use Request changes on the phase page.
 	 *
 	 * @param ServiceOrder $milestone Milestone sub-order row.
 	 * @return bool
@@ -1614,9 +1614,10 @@ class EmailService {
 	 * @param int    $sender_id   Sender user ID.
 	 * @param string $message     Message body, on a job queued before 1.9.2.
 	 * @param string $payload_key Key of the stashed message body.
+	 * @param int    $conversation_id Conversation ID, for a conversation without an order.
 	 * @return void
 	 */
-	public function send_delayed_message_email( int $order_id, int $sender_id, string $message, string $payload_key = '' ): void {
+	public function send_delayed_message_email( int $order_id, int $sender_id, string $message, string $payload_key = '', int $conversation_id = 0 ): void {
 		if ( '' !== $payload_key ) {
 			$payload = self::take_payload( $payload_key );
 
@@ -1628,48 +1629,53 @@ class EmailService {
 			$message = (string) ( $payload[0] ?? '' );
 		}
 
-		$order = wpss_get_order( $order_id );
-
-		if ( ! $order ) {
-			return;
-		}
-
-		$recipient_id = ( (int) $sender_id === (int) $order->vendor_id )
-			? (int) $order->customer_id
-			: (int) $order->vendor_id;
+		$order        = wpss_get_order( $order_id );
+		$conversation = $order ? \WPSellServices\Models\Conversation::get_by_order( $order_id ) : ( new ConversationService() )->get( $conversation_id );
+		$recipient_id = self::message_recipient_id( $order, $conversation, $sender_id );
 
 		// Read it already? Then the email would be telling them something they
 		// know. This is the whole point of the delay.
-		$conversation = \WPSellServices\Models\Conversation::get_by_order( $order_id );
-
 		if ( $conversation && 0 === $conversation->get_unread_count( $recipient_id ) ) {
 			return;
 		}
 
 		$this->is_deferred_message_send = true;
-		$this->send_new_message( $order_id, $sender_id, $message );
+		$this->send_new_message( $order_id, $sender_id, $message, $conversation_id );
 		$this->is_deferred_message_send = false;
 	}
 
 	/**
-	 * Send the new-message notification email for an order conversation.
+	 * Who gets the mail about a message: the other party of the order, or of the conversation when it has no order.
+	 *
+	 * @param \WPSellServices\Models\ServiceOrder|null $order        Order.
+	 * @param \WPSellServices\Models\Conversation|null $conversation Conversation.
+	 * @param int                                      $sender_id    Sender user ID.
+	 * @return int 0 when nobody.
+	 */
+	private static function message_recipient_id( ?\WPSellServices\Models\ServiceOrder $order, ?\WPSellServices\Models\Conversation $conversation, int $sender_id ): int {
+		if ( $order ) {
+			return (int) ( $sender_id === (int) $order->vendor_id ? $order->customer_id : $order->vendor_id );
+		}
+
+		return (int) current( array_diff( array_map( 'intval', $conversation->participants ?? array() ), array( $sender_id ) ) );
+	}
+
+	/**
+	 * Send the new-message notification email, for an order or a "Contact me" conversation.
 	 *
 	 * @since 1.0.0
 	 *
 	 * @param int    $order_id  Order ID.
 	 * @param int    $sender_id Sender user ID.
 	 * @param string $message   Message body.
+	 * @param int    $conversation_id Conversation ID, for a conversation without an order.
 	 * @return bool True when the mail was handed to wp_mail().
 	 */
-	public function send_new_message( int $order_id, int $sender_id, string $message ): bool {
+	public function send_new_message( int $order_id, int $sender_id, string $message, int $conversation_id = 0 ): bool {
 
-		$order = wpss_get_order( $order_id );
-		if ( ! $order ) {
-			return false;
-		}
-
-		// Determine recipient (opposite of sender).
-		$recipient_id = ( $sender_id === $order->vendor_id ) ? $order->customer_id : $order->vendor_id;
+		$order        = wpss_get_order( $order_id );
+		$conversation = $order || ! $conversation_id ? null : ( new ConversationService() )->get( $conversation_id );
+		$recipient_id = self::message_recipient_id( $order, $conversation, $sender_id );
 		$recipient    = get_user_by( 'id', $recipient_id );
 		$sender       = get_user_by( 'id', $sender_id );
 
@@ -1695,7 +1701,7 @@ class EmailService {
 			\WPSellServices\Services\Scheduler::schedule_single(
 				'wpss_send_delayed_message_email',
 				time() + ( $delay * MINUTE_IN_SECONDS ),
-				array( $order_id, $sender_id, '', self::stash_payload( array( $message ) ) )
+				array( $order_id, $sender_id, '', self::stash_payload( array( $message ) ), $conversation_id )
 			);
 
 			return true;
@@ -1715,15 +1721,24 @@ class EmailService {
 			return false;
 		}
 
-		$subject = sprintf(
-			/* translators: %1$s: site name, %2$s: order number */
-			__( '[%1$s] New message - Order #%2$s', 'wp-sell-services' ),
-			wpss_get_platform_name(),
-			$order->order_number
-		);
+		$no_order               = new \WPSellServices\Models\ServiceOrder();
+		$no_order->id           = 0;
+		$no_order->order_number = '';
+
+		$subject = $order
+			? sprintf(
+				/* translators: %1$s: site name, %2$s: order number */
+				__( '[%1$s] New message - Order #%2$s', 'wp-sell-services' ),
+				wpss_get_platform_name(),
+				$order->order_number
+			)
+			/* translators: 1: site name, 2: sender name */
+			: sprintf( __( '[%1$s] New message from %2$s', 'wp-sell-services' ), wpss_get_platform_name(), $sender->display_name );
 
 		$template_vars = array(
-			'order'           => $order,
+			// Empty (ID 0) outside an order, so a theme's own copy of the template still gets its object.
+			'order'           => $order ?? $no_order,
+			'message_url'     => $order ? wpss_get_order_url( $order_id ) : add_query_arg( 'conversation_id', $conversation_id, wpss_get_dashboard_url( 'messages' ) ),
 			'recipient'       => $recipient,
 			'sender'          => $sender,
 			'email_heading'   => __( 'New message received', 'wp-sell-services' ),

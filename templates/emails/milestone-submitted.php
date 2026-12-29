@@ -36,7 +36,7 @@ do_action( 'wpss_email_content_before', 'milestone_submitted', $milestone, $reci
 	<?php
 	printf(
 		/* translators: 1: vendor, 2: phase title */
-		esc_html__( '%1$s has submitted the delivery for %2$s. Review the work and approve, or reply in chat if you need revisions.', 'wp-sell-services' ),
+		esc_html__( '%1$s has submitted the delivery for %2$s. Review the work and approve it, or use the Request changes button on the phase page.', 'wp-sell-services' ),
 		'<strong>' . esc_html( $vendor_name ) . '</strong>',
 		'<strong>' . esc_html( $phase_title ) . '</strong>'
 	);
@@ -74,7 +74,7 @@ if ( $wpss_auto_complete_at ) :
 </p>
 
 <p style="margin: 0 0 8px 0; font-size: 13px; color: #6b7280;">
-	<?php esc_html_e( 'If something is not right, head to the order page and use the conversation thread to ask for changes. The vendor can resubmit when ready.', 'wp-sell-services' ); ?>
+	<?php esc_html_e( 'If something is not right, open the phase and use Request changes. A message in the chat does not stop the approval.', 'wp-sell-services' ); ?>
 </p>
 
 <?php

@@ -272,6 +272,10 @@ Three auto-calculated levels plus one admin-granted: New Vendor (default), Risin
 * Fix      - After a partial refund an unfinished order goes on: the seller can deliver, the buyer can accept, and the seller is then paid their share of the rest.
 * Fix      - A delivered project phase completes after the auto-complete days when the buyer does not answer, with a reminder the day before. Phases already waiting get the full time again from the update.
 * Fix      - Emails between a buyer and a seller no longer show the other person's email address. "Reply to message" in the contact email opens that conversation, and so does the bell.
+* Fix      - A buyer gets an email when a seller answers a question sent with Contact me. It follows the message email setting, delay and online rule.
+* Fix      - A second partial refund: buyer and seller read the amount of this refund and the sum so far. On a completed order no notice was sent at all.
+* Improve  - The emails and reminder about a delivered project phase name the phase and the Request changes button, which stops the automatic approval; a chat message does not.
+* Improve  - The order screen lists the refund in the financial summary, and a dispute shows what is still at stake.
 * Fix      - Stripe Connect: a new card checkout tells the split what each service earns its vendor, so tax and per-service commission stay with the site.
 * Fix      - A buyer who creates an account from the sign-in, service, cart or checkout page goes back to what they were buying, not to an empty dashboard.
 * Fix      - Offline payment: when you have not written payment instructions yet, the order email, the order screen and the dashboard tell you, and the buyer is no longer pointed at details that are not there. Instructions you add later also show on orders already waiting.

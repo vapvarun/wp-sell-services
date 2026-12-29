@@ -438,17 +438,22 @@ class ConversationService {
 			do_action( 'wpss_message_sent', $message, $conversation );
 
 			// A delivery or revision request already has its own email; only chat is a "new message".
-			if ( $message->is_chat() ) {
+			// Outside an order, the contact form mails its first message itself and says so through the filter.
+			/** This filter is documented in src/Core/Plugin.php */
+			if ( $message->is_chat() && ( $conversation->order_id || apply_filters( 'wpss_notify_message_participants', true, $message, $conversation ) ) ) {
 				/**
-				 * Fires for email notification on a new order chat message.
+				 * Fires for email notification on a new chat message, on an order or in a "Contact me" conversation.
 				 *
 				 * Not fired for deliveries or revision requests, which send their own email.
 				 *
-				 * @param int    $order_id  Order ID.
-				 * @param int    $sender_id Sender user ID.
-				 * @param string $content   Message content.
+				 * @since 2.1.1 Also fires without an order (order ID 0), and passes the conversation ID.
+				 *
+				 * @param int    $order_id        Order ID, 0 when the conversation has no order.
+				 * @param int    $sender_id       Sender user ID.
+				 * @param string $content         Message content.
+				 * @param int    $conversation_id Conversation ID.
 				 */
-				do_action( 'wpss_new_order_message', $conversation->order_id, $message->sender_id, $message->content );
+				do_action( 'wpss_new_order_message', $conversation->order_id, $message->sender_id, $message->content, $conversation->id );
 			}
 		}
 

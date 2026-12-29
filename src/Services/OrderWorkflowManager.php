@@ -449,7 +449,7 @@ class OrderWorkflowManager {
 		// phpcs:disable WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- $not_reminded is prepared above; the delivery expressions are fixed SQL.
 		$due = $wpdb->get_results(
 			$wpdb->prepare(
-				"SELECT o.id, o.order_number, o.customer_id, o.status, {$delivery_key} AS delivery_key
+				"SELECT o.id, o.order_number, o.customer_id, o.status, o.platform, {$delivery_key} AS delivery_key
 				FROM {$orders} o
 				LEFT JOIN {$deliveries} d ON d.id = ( SELECT d2.id FROM {$deliveries} d2 WHERE d2.order_id = o.id ORDER BY d2.created_at DESC, d2.id DESC LIMIT 1 )
 				WHERE o.status IN (%s, %s)
@@ -476,16 +476,34 @@ class OrderWorkflowManager {
 				continue;
 			}
 
+			$when  = wpss_datetime_label( $completes_at, '', (int) $order->customer_id );
+			$title = __( 'Your order completes within 24 hours', 'wp-sell-services' );
+			$text  = sprintf(
+				/* translators: 1: order number, 2: date and time */
+				__( 'Order #%1$s completes automatically on %2$s. Accept the delivery or ask for a revision before then.', 'wp-sell-services' ),
+				$order->order_number,
+				$when
+			);
+
+			// The buyer knows a phase by its name, not by its own order number.
+			if ( MilestoneService::ORDER_TYPE === $order->platform ) {
+				$phase   = wpss_get_order( (int) $order->id );
+				$project = $phase ? wpss_get_order( (int) $phase->platform_order_id ) : null;
+				$title   = __( 'A project phase is approved within 24 hours', 'wp-sell-services' );
+				$text    = sprintf(
+					/* translators: 1: phase name, 2: project name, 3: date and time */
+					__( 'The phase "%1$s" of "%2$s" is approved automatically on %3$s. Approve it or use Request changes before then.', 'wp-sell-services' ),
+					(string) ( $phase->meta['title'] ?? $order->order_number ),
+					$project ? wpss_get_order_title( $project ) : '',
+					$when
+				);
+			}
+
 			$sent = $this->notification_service->create(
 				(int) $order->customer_id,
 				'auto_complete_reminder',
-				__( 'Your order completes within 24 hours', 'wp-sell-services' ),
-				sprintf(
-					/* translators: 1: order number, 2: date and time */
-					__( 'Order #%1$s completes automatically on %2$s. Accept the delivery or ask for a revision before then.', 'wp-sell-services' ),
-					$order->order_number,
-					wpss_datetime_label( $completes_at, '', (int) $order->customer_id )
-				),
+				$title,
+				$text,
 				[ 'order_id' => (int) $order->id ]
 			);
 

@@ -29,7 +29,8 @@ $check = static function ( string $label, bool $ok, string $detail = '' ) use ( 
 };
 
 $subjects = array();
-add_filter( 'pre_wp_mail', static function ( $short, array $atts ) use ( &$subjects ) { $subjects[] = $atts['subject']; return true; }, 10, 2 );
+$bodies   = array();
+add_filter( 'pre_wp_mail', static function ( $short, array $atts ) use ( &$subjects, &$bodies ) { $subjects[] = $atts['subject']; $bodies[] = trim( preg_replace( '/\s+/', ' ', html_entity_decode( wp_strip_all_tags( $atts['message'] ) ) ) ); return true; }, 10, 2 );
 
 $f       = wpss_test_fixtures();
 $now     = gmdate( 'Y-m-d H:i:s' );
@@ -58,7 +59,16 @@ $id       = $make( 'in_progress' );
 $subjects = array();
 $refund( $id );
 $check( 'nobody gets an "in progress" mail again', ! preg_grep( '/in progress/i', $subjects ), implode( ' | ', $subjects ) );
+$bodies = array();
 $refund( $id );
+$ten    = wpss_format_price( 10.0, (string) wpss_get_order( $id )->currency );
+$twenty = wpss_format_price( 20.0, (string) wpss_get_order( $id )->currency );
+$mail   = (string) current( preg_grep( '/on its way back/', $bodies ) );
+$check( '  the second refund mail names this refund and the sum so far (Basecamp 10642389057)', false !== strpos( $mail, $ten . ' is on its way back' ) && false !== strpos( $mail, 'Refunded so far: ' . $twenty . ' of ' ) && false !== strpos( $mail, 'The order goes on.' ), $mail );
+$bodies = array();
+$refund( $done );
+$mail = (string) current( preg_grep( '/on its way back/', $bodies ) );
+$check( '  and so on a completed order, without "goes on"', false !== strpos( $mail, 'Refunded so far: ' . $twenty . ' of ' ) && false === strpos( $mail, 'goes on' ), $mail );
 $check( 'a second partial refund adds up and the order is still open', 'in_progress' === $status( $id ) && 20.0 === (float) wpss_get_order( $id )->refunded_amount );
 $check( 'the seller can deliver', $deliver( $id ) && 'pending_approval' === $status( $id ) );
 $check( 'the buyer can accept', ( new DeliveryService() )->accept( $id ) && 'completed' === $status( $id ) );
@@ -92,6 +102,8 @@ try {
 	$sweep();
 	$sweep();
 	$check( 'the buyer is reminded once, the day before', 1 === $reminded( $one ) && 'pending_approval' === $status( $one ), (string) $reminded( $one ) );
+	$note = (string) $wpdb->get_var( $wpdb->prepare( "SELECT message FROM {$wpdb->prefix}wpss_notifications WHERE type = 'auto_complete_reminder' AND user_id = %d ORDER BY id DESC LIMIT 1", $f->buyer ) ); // phpcs:ignore WordPress.DB
+	$check( '  by the phase name and the button that stops it', false !== strpos( $note, 'Phase 1' ) && false !== strpos( $note, 'Request changes' ), $note );
 	$check( 'the next phase is still locked', $ms->is_locked( $two ) );
 
 	OrderService::write_meta_keys( $one, array( 'submitted_at' => $ago( 3.1 ) ) );
@@ -115,7 +127,10 @@ try {
 	OrderService::write_meta_keys( $old, array( 'review_from' => $ago( 9 ) ) );
 	$sweep();
 	$check( 'a phase sent back for changes does not complete', 'revision_requested' === $status( $old ) );
+	$bodies = array();
 	$ms->submit( $old, (int) $f->vendor, 'Changed' );
+	$mail = (string) current( preg_grep( '/Phase 3/', $bodies ) );
+	$check( 'the delivery mail names Request changes and does not send the buyer to the chat', false !== strpos( $mail, 'Request changes' ) && ! preg_match( '/reply in chat|conversation thread/', implode( ' ', $bodies ) ), $mail );
 	$sweep();
 	$check( 'a new delivery starts the time again', 'pending_approval' === $status( $old ) && ! isset( wpss_get_order( $old )->meta['review_from'] ) );
 } finally {

@@ -72,6 +72,41 @@ $check( 'the email does not carry the buyer address', false === strpos( (string)
 $check( 'its button opens the conversation', $conv_id && false !== strpos( (string) $mail['message'], 'conversation_id=' . $conv_id ) );
 $check( 'the bell opens the conversation', $conv_id && false !== strpos( wpss_get_notification_url( (array) $bell ), 'conversation_id=' . $conv_id ) );
 
+// The vendor's answer reaches the buyer by mail, as on an order (Basecamp 10642389098).
+$mails    = array();
+$reply    = static fn() => ( new \WPSellServices\Services\ConversationService() )->send_message( $conv_id, $vendor_id, 'QA-RFT yes, I can do that' );
+$to_buyer = static function () use ( &$mails, $address ): array { return array_values( array_filter( $mails, static fn( $m ) => in_array( $address, (array) $m['to'], true ) ) ); };
+$unmute   = static fn() => delete_transient( 'wpss_email_cooldown_' . md5( $address . '|new_message' ) );
+$reply();
+$got = $to_buyer();
+$raw = (string) wp_json_encode( $got, JSON_UNESCAPED_SLASHES );
+$check( 'the buyer gets one mail with the answer', 1 === count( $got ) && false !== strpos( $raw, 'QA-RFT yes, I can do that' ), (string) count( $got ) );
+$check( '  its button opens the conversation, and it names no order', false !== strpos( $raw, 'conversation_id=' . $conv_id ) && false === strpos( $raw, 'Order #' ) );
+$check( '  without the vendor address', false === strpos( $raw, get_userdata( $vendor_id )->user_email ) );
+$check( '  and the vendor gets none', 1 === count( $mails ) );
+$notif_was = get_option( 'wpss_notifications' );
+update_option( 'wpss_notifications', array_merge( (array) $notif_was, array( 'notify_new_message' => 0 ) ) );
+$unmute();
+$reply();
+$check( 'message emails off: no more mail', 1 === count( $to_buyer() ) );
+update_option( 'wpss_notifications', $notif_was );
+
+// Held for a while: sent when unread, dropped when read.
+$delay = static fn() => 5;
+add_filter( 'wpss_message_email_delay_minutes', $delay );
+$mails = array();
+$reply();
+remove_filter( 'wpss_message_email_delay_minutes', $delay );
+$check( 'with a delay nothing is sent at once', array() === $mails );
+$unmute();
+$mailer = new \WPSellServices\Services\EmailService();
+$mailer->send_delayed_message_email( 0, $vendor_id, 'QA-RFT later', '', $conv_id );
+$check( '  the held mail goes out while unread', 1 === count( $to_buyer() ) );
+( new \WPSellServices\Services\ConversationService() )->mark_as_read( $conv_id, $buyer );
+$unmute();
+$mailer->send_delayed_message_email( 0, $vendor_id, 'QA-RFT later', '', $conv_id );
+$check( '  and not after the buyer read it', 1 === count( $to_buyer() ) );
+
 // No mail between members names a member's address as its reply address.
 $source = (string) file_get_contents( WPSS_PLUGIN_DIR . 'src/Services/EmailService.php' );
 $check( 'no other email sets a member as its reply address', ! preg_match( "/'reply_to_email'\\s*=>/", $source ) );

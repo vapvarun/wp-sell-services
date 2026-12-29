@@ -42,7 +42,7 @@ Child theme overrides take priority over parent theme, which takes priority over
 | `requirements-reminder.php` | Reminder to submit requirements |
 | `revision-requested.php` | Buyer requested changes |
 | `cancellation-requested.php` | Cancellation request filed |
-| `new-message.php` | New message in order conversation |
+| `new-message.php` | New message on an order, or in a "Contact me" conversation (then `$order->id` is 0; link with `$message_url`) |
 | `dispute-opened.php` | Dispute opened |
 | `dispute-escalated.php` | Dispute escalated to admin |
 | `seller-level-promotion.php` | Vendor reached new vendor level |

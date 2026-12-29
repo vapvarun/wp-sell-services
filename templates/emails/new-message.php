@@ -16,6 +16,7 @@
  * @var string  $base_color      Brand color.
  * @var string  $message_content Message content.
  * @var string  $sender_name     Name of the message sender.
+ * @var string  $message_url     Where the recipient answers: the order, or the conversation when there is no order (order ID 0).
  * @var WC_Email|null $email     WC Email object (when using WooCommerce).
  */
 
@@ -53,16 +54,21 @@ do_action( 'wpss_email_content_before', 'new_message', $order, $recipient );
 <p style="margin: 0 0 20px 0; font-size: 16px; color: #3c3c3c; line-height: 1.6;">
 	<?php
 	printf(
-		/* translators: %s: sender name */
-		esc_html__( 'You have a new message from %s on your order.', 'wp-sell-services' ),
+		$order->id
+			/* translators: %s: sender name */
+			? esc_html__( 'You have a new message from %s on your order.', 'wp-sell-services' )
+			/* translators: %s: sender name */
+			: esc_html__( 'You have a new message from %s.', 'wp-sell-services' ),
 		esc_html( $sender_name )
 	);
 	?>
 </p>
 
+<?php if ( $order->id ) : ?>
 <h2 style="margin: 0 0 20px 0; font-size: 20px; color: #3c3c3c;">
 	<?php /* translators: %s: order number. */ printf( esc_html__( 'Order #%s', 'wp-sell-services' ), esc_html( $order->order_number ) ); ?>
 </h2>
+<?php endif; ?>
 
 <?php if ( ! empty( $message_content ) ) : ?>
 <div style="background: #f9f9f9; padding: 16px; border-left: 4px solid <?php echo esc_attr( $base_color ); ?>; margin: 20px 0; border-radius: 0 4px 4px 0;">
@@ -80,7 +86,7 @@ do_action( 'wpss_email_content_before', 'new_message', $order, $recipient );
 	 * @param string                             $button_url Default button URL.
 	 * @param WPSellServices\Models\ServiceOrder $order Service order object.
 	 */
-	$button_url = apply_filters( 'wpss_email_button_url', wpss_get_order_url( $order->id ), 'new_message', $order );
+	$button_url = apply_filters( 'wpss_email_button_url', $message_url ?? wpss_get_order_url( $order->id ), 'new_message', $order );
 
 	/**
 	 * Filters the button text for the new message email.
