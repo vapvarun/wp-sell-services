@@ -84,10 +84,20 @@ $ok = $disputes->resolve( $dispute, DisputeService::RESOLUTION_PARTIAL_REFUND, '
 $check( 'a partial refund ruling puts the order back to late', $ok && 'late' === $status( $id ), $status( $id ) . ' ' . $disputes->last_error() );
 $check( '  and it can be delivered, accepted and paid (27)', $deliver( $id ) && ( new DeliveryService() )->accept( $id ) && 27.0 === round( $earned( $id ), 2 ), (string) $earned( $id ) );
 
+// The seller's completed mail names what the wallet gets (Basecamp 10642418527).
+$id = $make( 'in_progress' );
+$refund( $id );
+$deliver( $id );
+$bodies = array();
+( new DeliveryService() )->accept( $id );
+$cur  = (string) wpss_get_order( $id )->currency;
+$mail = (string) current( preg_grep( '/will be released to your earnings/', $bodies ) );
+$check( 'the completed mail says 27 and the refund of 10', 27.0 === round( $earned( $id ), 2 ) && false !== strpos( $mail, 'Payment of ' . wpss_format_price( 27.0, $cur ) ) && false !== strpos( $mail, 'Refunded -' . wpss_format_price( 10.0, $cur ) ), $mail );
+
 // 4. A delivered phase completes by itself.
 $orders_was = get_option( 'wpss_orders' );
 $days       = static fn( int $n ) => update_option( 'wpss_orders', array_merge( (array) $orders_was, array( 'auto_complete_days' => $n ) ) );
-$project    = ( $f->order )( array( 'platform' => 'request', 'total' => 0, 'subtotal' => 0, 'status' => 'in_progress', 'started_at' => $ago( 9 ) ) );
+$project    = ( $f->order )( array( 'platform' => 'request', 'total' => 0, 'subtotal' => 0, 'status' => 'in_progress', 'started_at' => $ago( 9 ), 'meta' => wp_json_encode( array( 'proposal_snapshot' => array( 'request_title' => 'New shop' ) ) ) ) );
 $phase      = static fn( int $n, string $st, array $meta = array() ) => $make( $st, array( 'platform' => MilestoneService::ORDER_TYPE, 'platform_order_id' => $project, 'meta' => wp_json_encode( $meta + array( 'title' => "Phase {$n}", 'sort_order' => $n, 'is_contract_milestone' => true ) ) ) );
 $sweep      = static fn() => ( new OrderWorkflowManager() )->auto_complete_orders();
 $reminded   = static fn( int $id ) => (int) $wpdb->get_var( $wpdb->prepare( "SELECT COUNT(*) FROM {$wpdb->prefix}wpss_notifications WHERE type = 'auto_complete_reminder' AND user_id = %d AND data LIKE %s", $f->buyer, '%"order_id":' . $id . '%' ) ); // phpcs:ignore WordPress.DB
@@ -116,6 +126,33 @@ try {
 	$check( 'after 3 days the phase completes', 'completed' === $status( $one ), $status( $one ) );
 	$check( '  the vendor is paid once', 36.0 === round( $earned( $one ), 2 ), (string) $earned( $one ) );
 	$check( '  the next phase opens and the project stays open', ! $ms->is_locked( $two ) && 'in_progress' === $status( $project ) );
+
+	// A refund that is no ruling leaves the dispute, and so the order, open (order page and gateway webhook).
+	foreach ( array( 'admin', 'stripe' ) as $origin ) {
+		$id      = $make( 'in_progress' );
+		$deliver( $id );
+		$wpdb->update( $wpdb->prefix . 'wpss_deliveries', array( 'created_at' => $ago( 9 ) ), array( 'order_id' => $id ) );
+		$dispute = $disputes->open( $id, (int) $f->buyer, 'other', 'Half of it is missing' );
+		$dispute = is_array( $dispute ) ? (int) ( $dispute['dispute_id'] ?? 0 ) : (int) $dispute;
+		$ctx     = array( 'origin' => $origin, 'settled_at_rail' => 'stripe' === $origin );
+		$res     = ( new OrderService() )->refund( $id, 10.0, 'partially_refunded', $ctx );
+		$check( "{$origin} refund during a dispute: the order stays disputed", $res['ok'] && 'disputed' === $status( $id ) && 'disputed' === $res['status_after'], $status( $id ) );
+		( new OrderService() )->refund( $id, 5.0, 'partially_refunded', $ctx );
+		$check( '  after a second one too', 'disputed' === $status( $id ) && 15.0 === (float) wpss_get_order( $id )->refunded_amount, $status( $id ) );
+		$sweep();
+		$check( '  and the job does not complete it or pay the seller', 'disputed' === $status( $id ) && 0.0 === $earned( $id ), $status( $id ) );
+		$ok = $disputes->resolve( $dispute, DisputeService::RESOLUTION_PARTIAL_REFUND, 'Five more', (int) $f->admin, 5.0 );
+		$check( '  the ruling then hands it back', $ok && 'pending_approval' === $status( $id ), $status( $id ) . ' ' . $disputes->last_error() );
+	}
+
+	// A refunded phase tells both sides, with its own and the project's name (Basecamp 10642418477).
+	foreach ( array( 'partially_refunded' => 10.0, 'refunded' => null ) as $to => $sum ) {
+		$paid   = $phase( 9, 'completed', array( 'title' => 'Phase nine' ) );
+		$bodies = array();
+		( new OrderService() )->refund( $paid, $sum, $to );
+		$told = preg_grep( '/Project: New shop.*Phase: Phase nine.*Refund amount/', $bodies );
+		$check( "a phase {$to}: buyer and seller are told once each", 2 === count( $told ), implode( ' | ', $bodies ) );
+	}
 
 	// 5. On an update nothing completes before the buyer had the full time.
 	$old = $phase( 3, 'pending_approval', array( 'submitted_at' => $ago( 60 ) ) );

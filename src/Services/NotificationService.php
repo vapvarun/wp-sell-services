@@ -557,13 +557,13 @@ class NotificationService {
 		// the buyer a "your order is complete" notice for what they just
 		// paid as a tip or an extension — noise. Bail here; the feature-
 		// specific notify_* methods own those surfaces.
-		// A late phase is the exception: only the phase becomes late, not its project, so this is the one notice of it.
+		// A late or refunded phase is the exception: only the phase changes, not its project, so this is the one notice of it.
 		$platform = $order->platform ?? '';
 		$is_phase = \WPSellServices\Services\MilestoneService::ORDER_TYPE === $platform;
 		if (
 			\WPSellServices\Services\TippingService::ORDER_TYPE === $platform
 			|| \WPSellServices\Services\ExtensionOrderService::ORDER_TYPE === $platform
-			|| ( $is_phase && \WPSellServices\Models\ServiceOrder::STATUS_LATE !== $new_status )
+			|| ( $is_phase && ! in_array( $new_status, array( 'late', 'refunded', 'partially_refunded' ), true ) )
 		) {
 			return;
 		}
@@ -937,9 +937,13 @@ class NotificationService {
 					? sprintf( __( '%1$s of %2$s', 'wp-sell-services' ), wpss_format_price( $refunded, $currency ), wpss_format_price( (float) ( $order->total ?? 0 ), $currency ) )
 					: '';
 				$goes_on = $partial && in_array( $old_status, OrderService::OPEN_ORDER_STATUSES, true );
-				$details = static function ( NotificationMessage $message ) use ( $service_name, $amount, $so_far, $goes_on ): NotificationMessage {
-					$message->block()
-						->field( __( 'Service:', 'wp-sell-services' ), $service_name )
+				$project = $is_phase ? wpss_get_order( (int) $order->platform_order_id ) : null;
+				$details = static function ( NotificationMessage $message ) use ( $service_name, $project, $amount, $so_far, $goes_on ): NotificationMessage {
+					$message->block();
+					if ( $project ) {
+						$message->field( __( 'Project:', 'wp-sell-services' ), wpss_get_order_title( $project ) );
+					}
+					$message->field( $project ? __( 'Phase:', 'wp-sell-services' ) : __( 'Service:', 'wp-sell-services' ), $service_name )
 						->field( __( 'Refund amount:', 'wp-sell-services' ), $amount );
 					if ( '' !== $so_far ) {
 						$message->field( __( 'Refunded so far:', 'wp-sell-services' ), $so_far );

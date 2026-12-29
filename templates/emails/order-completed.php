@@ -93,6 +93,12 @@ do_action( 'wpss_email_content_before', 'order_completed', $order, $recipient );
 			<th style="padding: 12px; text-align: left; border-bottom: 1px solid #e5e5e5; font-weight: 600;"><?php esc_html_e( 'Total', 'wp-sell-services' ); ?></th>
 			<td style="padding: 12px; border-bottom: 1px solid #e5e5e5;"><?php echo wp_kses_post( wpss_format_price( wpss_get_order_worth( $order ), (string) $order->currency ) ); ?></td>
 		</tr>
+		<?php if ( (float) $order->refunded_amount > 0 ) : ?>
+		<tr>
+			<th style="padding: 12px; text-align: left; border-bottom: 1px solid #e5e5e5; font-weight: 600;"><?php esc_html_e( 'Refunded', 'wp-sell-services' ); ?></th>
+			<td style="padding: 12px; border-bottom: 1px solid #e5e5e5;">-<?php echo wp_kses_post( wpss_format_price( (float) $order->refunded_amount, (string) $order->currency ) ); ?></td>
+		</tr>
+		<?php endif; ?>
 		<tr>
 			<th style="padding: 12px; text-align: left; font-weight: 600;"><?php esc_html_e( 'Status', 'wp-sell-services' ); ?></th>
 			<td style="padding: 12px; font-weight: 600; color: #28a745;"><?php esc_html_e( 'Completed', 'wp-sell-services' ); ?></td>
@@ -112,7 +118,8 @@ do_action( 'wpss_email_content_before', 'order_completed', $order, $recipient );
 </p>
 <?php else : ?>
 	<?php
-	$wpss_release = (float) ( $order->vendor_earnings ?? $order->total );
+	// The reader the order page uses: it takes a refund's share off, before and after the credit.
+	$wpss_release = null === $order->vendor_earnings ? (float) $order->total : wpss_get_order_revenue( $order )->vendor_earnings;
 	// A phased project carries no money on the main order: each phase was paid out as it was approved.
 	$wpss_phased = 'milestone' === ( $order->meta['contract_type'] ?? '' );
 	?>

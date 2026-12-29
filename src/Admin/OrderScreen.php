@@ -133,7 +133,7 @@ class OrderScreen {
 				'nonce'   => wp_create_nonce( 'wpss_order_admin' ),
 				'i18n'    => array(
 					'confirmRefund'        => __( 'Refund this order? The gateway payment will be refunded where supported.', 'wp-sell-services' ),
-					'confirmPartialRefund' => __( 'Issue this partial refund? The buyer is refunded the amount entered and the vendor\'s proportional share is clawed back.', 'wp-sell-services' ),
+					'confirmPartialRefund' => __( 'Issue this partial refund? The buyer gets the amount entered back, and the vendor\'s share of it comes off what they earn on this order.', 'wp-sell-services' ),
 					/* translators: %s: amount still refundable */
 					'refundAmountInvalid'  => __( 'Enter a refund amount above zero and no more than %s, or leave it blank for a full refund.', 'wp-sell-services' ),
 					'refund'               => __( 'Refund', 'wp-sell-services' ),

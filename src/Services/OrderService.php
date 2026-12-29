@@ -767,7 +767,7 @@ class OrderService {
 		}
 
 		if ( ServiceOrder::STATUS_PARTIALLY_REFUNDED === $status ) {
-			$status = $this->resume_after_partial_refund( $order_id, (string) $order->status );
+			$status = $this->resume_after_partial_refund( $order_id, (string) $order->status, 'dispute' === ( $ctx['origin'] ?? '' ) );
 		}
 
 		$recorded             = $result( true, $outcome, $delta, $status, $gateway );
@@ -788,19 +788,26 @@ class OrderService {
 	 * The buyer got part of the money back; the work goes on. Left on "partially refunded" the order had no
 	 * Deliver or Accept button and the vendor was never paid for the rest (Basecamp 10641612456). The refund
 	 * itself stays on the order (refunded_amount), and completing it pays the vendor their share of the rest.
+	 * An open dispute stays open: only its ruling, or closing it, lets the order go on.
 	 *
 	 * @since 2.1.1
 	 *
 	 * @param int    $order_id Order ID.
 	 * @param string $before   Status the order had when the refund was made.
+	 * @param bool   $ruling   Whether a dispute ruling made the refund.
 	 * @return string Status the order has now.
 	 */
-	private function resume_after_partial_refund( int $order_id, string $before ): string {
-		if ( ServiceOrder::STATUS_DISPUTED === $before ) {
+	private function resume_after_partial_refund( int $order_id, string $before, bool $ruling ): string {
+		if ( $ruling && ServiceOrder::STATUS_DISPUTED === $before ) {
 			$before = DisputeWorkflowManager::status_before_dispute( $order_id );
 		}
 
-		return in_array( $before, self::OPEN_ORDER_STATUSES, true ) && DisputeWorkflowManager::hand_back_order( $order_id, $before, __( 'Part of the payment was refunded; the work goes on.', 'wp-sell-services' ) )
+		$disputed = ServiceOrder::STATUS_DISPUTED === $before;
+		$note     = $disputed
+			? __( 'Part of the payment was refunded; the dispute is still open.', 'wp-sell-services' )
+			: __( 'Part of the payment was refunded; the work goes on.', 'wp-sell-services' );
+
+		return ( $disputed || in_array( $before, self::OPEN_ORDER_STATUSES, true ) ) && DisputeWorkflowManager::hand_back_order( $order_id, $before, $note )
 			? $before
 			: ServiceOrder::STATUS_PARTIALLY_REFUNDED;
 	}
@@ -962,7 +969,10 @@ class OrderService {
 		}
 
 		// Validate status transition.
-		if ( ! $this->can_transition( $old_status, $new_status ) ) {
+		// A partial refund during a dispute puts the order straight back to disputed (resume_after_partial_refund()).
+		$back_to_dispute = ServiceOrder::STATUS_DISPUTED === $new_status && DisputeWorkflowManager::is_restoring_order( $order_id );
+
+		if ( ! $back_to_dispute && ! $this->can_transition( $old_status, $new_status ) ) {
 			return false;
 		}
 
@@ -1028,7 +1038,7 @@ class OrderService {
 		// can_transition() above already approved it, so false from
 		// can_transition_naturally() here means the admin/manage_orders cap
 		// short-circuit at L237 accepted something the map would have rejected.
-		$is_forced = ! $this->can_transition_naturally( $old_status, $new_status );
+		$is_forced = ! $back_to_dispute && ! $this->can_transition_naturally( $old_status, $new_status );
 		$actor_id  = (int) get_current_user_id();
 
 		// Log status change to the conversation system message trail.

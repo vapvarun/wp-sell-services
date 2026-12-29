@@ -273,6 +273,9 @@ Three auto-calculated levels plus one admin-granted: New Vendor (default), Risin
 * Fix      - A delivered project phase completes after the auto-complete days when the buyer does not answer, with a reminder the day before. Phases already waiting get the full time again from the update.
 * Fix      - Emails between a buyer and a seller no longer show the other person's email address. "Reply to message" in the contact email opens that conversation, and so does the bell.
 * Fix      - A buyer gets an email when a seller answers a question sent with Contact me. It follows the message email setting, delay and online rule.
+* Fix      - A partial refund during a dispute leaves the order disputed until the dispute is decided or closed.
+* Fix      - The refund of a project phase tells the buyer and the seller.
+* Fix      - After a partial refund the seller's "order completed" email names the amount they really get, and both emails show the refund.
 * Fix      - A second partial refund: buyer and seller read the amount of this refund and the sum so far. On a completed order no notice was sent at all.
 * Improve  - The emails and reminder about a delivered project phase name the phase and the Request changes button, which stops the automatic approval; a chat message does not.
 * Improve  - The order screen lists the refund in the financial summary, and a dispute shows what is still at stake.
