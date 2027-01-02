@@ -882,6 +882,30 @@ function wpss_register_design_system( bool $enqueue = false ): void {
 }
 
 /**
+ * Register the frontend stylesheet, and the design tokens it needs, for a page or the block editor.
+ *
+ * @since 2.1.1
+ *
+ * @return void
+ */
+function wpss_register_frontend_style(): void {
+	wpss_register_design_system();
+	wp_register_style( 'wpss-frontend', \WPSS_PLUGIN_URL . 'assets/css/frontend.css', array( 'wpss-design-system' ), \WPSS_VERSION );
+	wp_style_add_data( 'wpss-frontend', 'rtl', 'replace' );
+}
+
+/**
+ * Register the Lucide icon library.
+ *
+ * @since 2.1.1
+ *
+ * @return void
+ */
+function wpss_register_lucide(): void {
+	wp_register_script( 'lucide', \WPSS_PLUGIN_URL . 'assets/js/vendor/lucide.min.js', array(), '0.460.0', true );
+}
+
+/**
  * CSS that fills the design system's brand colour slots, or '' to leave them.
  *
  * The design system takes its brand colour from the host theme (Reign, BuddyX)

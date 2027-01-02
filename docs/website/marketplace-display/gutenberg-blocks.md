@@ -6,7 +6,7 @@ WP Sell Services includes 6 drag-and-drop blocks for the WordPress block editor.
 
 ## Available Blocks
 
-All blocks appear under the **WP Sell Services** category in the block inserter. Click the **+** button in the editor, search for any block by name, and drop it onto your page.
+All blocks appear under the **WP Sell Services** category in the block inserter. Click the **+** button in the editor, search for any block by name, and drop it onto your page. The editor shows each block as it looks on the page.
 
 ---
 
@@ -147,9 +147,9 @@ programmatically, building patterns, or setting defaults in `theme.json`.
 
 | Attribute | Type | Default | Range / values |
 |-----------|------|---------|----------------|
-| `columns` | number | `3` | 2-5 |
-| `perPage` | number | `9` | 3-24 |
-| `category` | number | `0` | term id, `0` = all |
+| `columns` | integer | `3` | 2-5 |
+| `perPage` | integer | `9` | 3-24 |
+| `category` | integer | `0` | term id, `0` = all |
 | `orderBy` | string | `date` | `date`, `title`, `menu_order`, `rand`. Also `rating`, `sales`, `price` when set in the block markup; none of them hides a service that lacks the value |
 | `order` | string | `DESC` | `ASC`, `DESC` |
 | `featured` | boolean | `false` | |
@@ -172,8 +172,8 @@ programmatically, building patterns, or setting defaults in `theme.json`.
 | Attribute | Type | Default | Range / values |
 |-----------|------|---------|----------------|
 | `layout` | string | `grid` | `grid`, `list` |
-| `columns` | number | `4` | 2-6 |
-| `maxItems` | number | `8` | 2-20 |
+| `columns` | integer | `4` | 2-6 |
+| `maxItems` | integer | `8` | 2-20 |
 | `orderBy` | string | `name` | |
 | `order` | string | `ASC` | `ASC`, `DESC` |
 | `showCount` | boolean | `true` | |
@@ -187,11 +187,11 @@ programmatically, building patterns, or setting defaults in `theme.json`.
 | Attribute | Type | Default | Range / values |
 |-----------|------|---------|----------------|
 | `layout` | string | `carousel` | `carousel`, `grid` |
-| `columns` | number | `4` | 2-5 |
-| `limit` | number | `8` | 2-16 |
+| `columns` | integer | `4` | 2-5 |
+| `limit` | integer | `8` | 2-16 |
 | `title` | string | *(empty)* | |
 | `autoplay` | boolean | `true` | carousel only |
-| `interval` | number | `5000` | 2000-10000, step 500 |
+| `interval` | integer | `5000` | 2000-10000, step 500 |
 | `showDots` | boolean | `true` | carousel only |
 | `showArrows` | boolean | `true` | carousel only |
 | `showRating` | boolean | `true` | |
@@ -201,7 +201,7 @@ programmatically, building patterns, or setting defaults in `theme.json`.
 
 | Attribute | Type | Default | Values |
 |-----------|------|---------|--------|
-| `userId` | number | `0` | `0` = current user |
+| `userId` | integer | `0` | `0` = current user |
 | `layout` | string | `vertical` | `vertical`, `horizontal` |
 | `showBio` | boolean | `true` | |
 | `showStats` | boolean | `true` | |
@@ -209,12 +209,14 @@ programmatically, building patterns, or setting defaults in `theme.json`.
 | `showServices` | boolean | `true` | |
 | `showButton` | boolean | `true` | |
 
+`horizontal` puts the person on one side and the details beside them, at full width. Where there is less than 600px of room, as on a phone, it looks like the vertical card.
+
 ### `wpss/buyer-requests`
 
 | Attribute | Type | Default | Range / values |
 |-----------|------|---------|----------------|
-| `perPage` | number | `10` | 3-20 |
-| `category` | number | `0` | term id, `0` = all |
+| `perPage` | integer | `10` | 3-20 |
+| `category` | integer | `0` | term id, `0` = all |
 | `orderBy` | string | `date` | `date`, `title` |
 | `order` | string | `DESC` | `ASC`, `DESC` |
 | `layout` | string | `list` | |

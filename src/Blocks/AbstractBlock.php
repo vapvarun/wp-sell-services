@@ -109,14 +109,16 @@ abstract class AbstractBlock {
 		register_block_type(
 			$this->namespace . '/' . $this->get_name(),
 			[
-				'title'           => $this->get_title(),
-				'description'     => $this->get_description(),
-				'icon'            => $this->get_icon(),
-				'category'        => $this->get_category(),
-				'keywords'        => $this->get_keywords(),
-				'attributes'      => $this->get_attributes(),
-				'supports'        => $this->get_supports(),
-				'render_callback' => [ $this, 'render' ],
+				'title'                => $this->get_title(),
+				'description'          => $this->get_description(),
+				'icon'                 => $this->get_icon(),
+				'category'             => $this->get_category(),
+				'keywords'             => $this->get_keywords(),
+				'attributes'           => $this->get_attributes(),
+				'supports'             => $this->get_supports(),
+				'render_callback'      => [ $this, 'render' ],
+				// The page's own stylesheets, for the editor canvas; on the page start_render() loads them.
+				'editor_style_handles' => [ 'wpss-frontend', 'wpss-blocks' ],
 			]
 		);
 	}

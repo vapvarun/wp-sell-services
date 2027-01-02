@@ -46,17 +46,7 @@ class Frontend {
 	 * @return void
 	 */
 	public function enqueue_styles(): void {
-		// Design system tokens (must load first). Shared registrar so the src
-		// and version cannot drift between the frontend and admin.
-		wpss_register_design_system();
-
-		wp_register_style(
-			'wpss-frontend',
-			\WPSS_PLUGIN_URL . 'assets/css/frontend.css',
-			array( 'wpss-design-system' ),
-			\WPSS_VERSION
-		);
-		wp_style_add_data( 'wpss-frontend', 'rtl', 'replace' );
+		wpss_register_frontend_style();
 	}
 
 	/**
@@ -82,13 +72,7 @@ class Frontend {
 		add_filter( 'script_loader_tag', array( $this, 'add_defer_attribute' ), 10, 2 );
 
 		// Register Lucide icon vendor library + bootstrap (Packet H: house-style).
-		wp_register_script(
-			'lucide',
-			\WPSS_PLUGIN_URL . 'assets/js/vendor/lucide.min.js',
-			array(),
-			'0.460.0',
-			true
-		);
+		wpss_register_lucide();
 
 		wp_register_script(
 			'wpss-icons',

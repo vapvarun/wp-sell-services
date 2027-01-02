@@ -25,8 +25,27 @@
 	} = wp.components;
 	const { __ } = wp.i18n;
 	const { useSelect } = wp.data;
-	const { useState, useEffect } = wp.element;
-	const ServerSideRender = wp.serverSideRender;
+	const { useEffect, useRef, useState } = wp.element;
+
+	// The server preview, with its icons drawn: the page's icon script only knows its own document, not the editor canvas.
+	const ServerSideRender = (props) => {
+		const ref = useRef(null);
+		useEffect(() => {
+			const draw = () => ref.current.querySelectorAll('i[data-lucide]').forEach((icon) => {
+				const name = icon.dataset.lucide.replace(/(^|-)([a-z0-9])/g, (match, dash, letter) => letter.toUpperCase());
+				if (window.lucide && window.lucide.icons[name]) {
+					const svg = window.lucide.createElement(window.lucide.icons[name]);
+					svg.setAttribute('class', icon.className);
+					icon.replaceWith(svg);
+				}
+			});
+			const observer = new MutationObserver(draw);
+			observer.observe(ref.current, { childList: true, subtree: true });
+			draw();
+			return () => observer.disconnect();
+		}, []);
+		return el('div', { ref: ref }, el(wp.serverSideRender, props));
+	};
 
 	// Block icon component
 	const BlockIcon = (iconName) => el('span', {
@@ -47,9 +66,9 @@
 			anchor: true
 		},
 		attributes: {
-			columns: { type: 'number', default: 3 },
-			perPage: { type: 'number', default: 9 },
-			category: { type: 'number', default: 0 },
+			columns: { type: 'integer', default: 3 },
+			perPage: { type: 'integer', default: 9 },
+			category: { type: 'integer', default: 0 },
 			orderBy: { type: 'string', default: 'date' },
 			order: { type: 'string', default: 'DESC' },
 			showPagination: { type: 'boolean', default: true },
@@ -249,13 +268,13 @@
 		},
 		attributes: {
 			layout: { type: 'string', default: 'grid' },
-			columns: { type: 'number', default: 4 },
+			columns: { type: 'integer', default: 4 },
 			showCount: { type: 'boolean', default: true },
 			showIcon: { type: 'boolean', default: true },
 			showImage: { type: 'boolean', default: false },
 			hideEmpty: { type: 'boolean', default: true },
 			parentOnly: { type: 'boolean', default: false },
-			maxItems: { type: 'number', default: 8 },
+			maxItems: { type: 'integer', default: 8 },
 			orderBy: { type: 'string', default: 'name' },
 			order: { type: 'string', default: 'ASC' }
 		},
@@ -353,10 +372,10 @@
 		},
 		attributes: {
 			layout: { type: 'string', default: 'carousel' },
-			columns: { type: 'number', default: 4 },
-			limit: { type: 'number', default: 8 },
+			columns: { type: 'integer', default: 4 },
+			limit: { type: 'integer', default: 8 },
 			autoplay: { type: 'boolean', default: false },
-			interval: { type: 'number', default: 5000 },
+			interval: { type: 'integer', default: 5000 },
 			showDots: { type: 'boolean', default: true },
 			showArrows: { type: 'boolean', default: true },
 			showRating: { type: 'boolean', default: true },
@@ -471,7 +490,7 @@
 			anchor: true
 		},
 		attributes: {
-			userId: { type: 'number', default: 0 },
+			userId: { type: 'integer', default: 0 },
 			showBio: { type: 'boolean', default: true },
 			showStats: { type: 'boolean', default: true },
 			showRating: { type: 'boolean', default: true },
@@ -565,8 +584,8 @@
 			anchor: true
 		},
 		attributes: {
-			perPage: { type: 'number', default: 10 },
-			category: { type: 'number', default: 0 },
+			perPage: { type: 'integer', default: 10 },
+			category: { type: 'integer', default: 0 },
 			orderBy: { type: 'string', default: 'date' },
 			order: { type: 'string', default: 'DESC' },
 			showPagination: { type: 'boolean', default: true },

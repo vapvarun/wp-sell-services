@@ -86,24 +86,6 @@
 	border-color: var(--wpss-success);
 }
 
-/* Grid preview in editor */
-.wp-block-wpss-service-grid .wpss-services-grid {
-	display: grid;
-	gap: 16px;
-}
-
-.wp-block-wpss-service-grid.wpss-grid-cols-2 .wpss-services-grid {
-	grid-template-columns: repeat(2, 1fr);
-}
-
-.wp-block-wpss-service-grid.wpss-grid-cols-3 .wpss-services-grid {
-	grid-template-columns: repeat(3, 1fr);
-}
-
-.wp-block-wpss-service-grid.wpss-grid-cols-4 .wpss-services-grid {
-	grid-template-columns: repeat(4, 1fr);
-}
-
 /* ==========================================================================
    Service Search Block Editor
    ========================================================================== */
@@ -112,57 +94,12 @@
 	padding: 60px 40px;
 }
 
-.wp-block-wpss-service-search .wpss-search-form {
-	max-width: 700px;
-	margin: 0 auto;
-}
-
-/* ==========================================================================
-   Service Categories Block Editor
-   ========================================================================== */
-
-.wp-block-wpss-service-categories .wpss-categories-list {
-	display: grid;
-	gap: 12px;
-}
-
-.wp-block-wpss-service-categories.wpss-grid-cols-4 .wpss-categories-list {
-	grid-template-columns: repeat(4, 1fr);
-}
-
-/* ==========================================================================
-   Featured Services Block Editor
-   ========================================================================== */
-
-.wp-block-wpss-featured-services .wpss-featured-container {
-	position: relative;
-}
-
-.wp-block-wpss-featured-services .wpss-featured-slides {
-	display: grid;
-	gap: 16px;
-}
-
 /* ==========================================================================
    Seller Card Block Editor
    ========================================================================== */
 
-.wp-block-wpss-seller-card {
-	max-width: 380px;
-}
-
 .wp-block-wpss-seller-card .wpss-block-placeholder {
 	padding: 48px 24px;
-}
-
-/* ==========================================================================
-   Buyer Requests Block Editor
-   ========================================================================== */
-
-.wp-block-wpss-buyer-requests .wpss-requests-list {
-	display: flex;
-	flex-direction: column;
-	gap: 12px;
 }
 
 /* ==========================================================================

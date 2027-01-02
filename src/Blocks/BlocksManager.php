@@ -114,10 +114,12 @@ class BlocksManager {
 			$version      = $asset['version'] ?? $version;
 		}
 
+		wpss_register_lucide();
+
 		wp_enqueue_script(
 			'wpss-blocks-editor',
 			\WPSS_PLUGIN_URL . 'assets/js/blocks.js',
-			array_unique( $dependencies ),
+			array_unique( array_merge( $dependencies, array( 'lucide' ) ) ),
 			$version,
 			true
 		);
@@ -177,6 +179,11 @@ class BlocksManager {
 	 * @return void
 	 */
 	public function register_block_assets(): void {
+		// The editor asks for the page's stylesheet by handle, before any page would register it.
+		if ( is_admin() ) {
+			wpss_register_frontend_style();
+		}
+
 		wp_register_style(
 			'wpss-blocks',
 			\WPSS_PLUGIN_URL . 'assets/css/blocks.css',
