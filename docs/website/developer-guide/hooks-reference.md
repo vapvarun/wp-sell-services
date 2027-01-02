@@ -10,7 +10,7 @@ Every hook fired by WP Sell Services and WP Sell Services Pro, taken from
 source rather than maintained by hand. `hooks-filters.md` is the readable
 guide; this is the complete index.
 
-**619 hooks** across **841** firing sites.
+**625 hooks** across **851** firing sites.
 
 ## Actions (314)
 
@@ -152,7 +152,7 @@ guide; this is the complete index.
 | `wpss_milestone_submitted` | 4 | `src/Services/MilestoneService.php` |  |
 | `wpss_modules_changed` | 1 | `src/functions/modules.php` | Fires after feature modules are switched on or off. |
 | `wpss_mycred_balance_changed` | 3 | `src/Integrations/Wallets/MyCredProvider.php` **[PRO]** | Fires after MyCred balance changes for WPSS. |
-| `wpss_new_order_message` | 4 | `src/Services/ConversationService.php` | Fires for email notification on a new chat message, on an order or in a "Contact me" conversation (order ID 0). |
+| `wpss_new_order_message` | 4 | `src/Services/ConversationService.php` | Fires for email notification on a new chat message, on an order or in a "Contact me" conversation. |
 | `wpss_no_requests_content` | 0 | `templates/content-no-requests.php` | Hook: wpss_no_requests_content |
 | `wpss_no_services_content` | 0 | `templates/content-no-services.php` | Hook: wpss_no_services_content |
 | `wpss_notification_created` | 4 | `src/Services/NotificationService.php` | Fires when notification is created. |
@@ -331,10 +331,13 @@ guide; this is the complete index.
 | `wpss_wizard_pricing_after` | 1 | `src/Frontend/ServiceWizard.php` | Fires after the pricing tiers in the wizard's Pricing step. |
 | `wpss_wizard_save_service_meta` | 2 | `src/Frontend/ServiceWizard.php` | Fires after the wizard persists service meta. |
 
-## Filters (306)
+## Filters (311)
 
 | Hook | Args | Fired from | Description |
 |---|---|---|---|
+| `wpss_ability_describe` | 1 | `src/Core/SiteAbilities.php` | Filter what wpss/describe says. Pro adds its licence. |
+| `wpss_ability_public` | 2 | `src/Core/AbilitiesRegistrar.php` | Filter whether AI tools and the REST API can see an ability. Only administrators can run it either way. |
+| `wpss_ability_settings` | 1 | `src/Core/AbilitySettings.php` | Filter the settings AI tools can read and change. |
 | `wpss_account_page_section` | 2 | `src/Integrations/Standalone/StandaloneAccountProvider.php` | Filters the dashboard section a legacy [wpss_account] page maps to. |
 | `wpss_account_status` | 2 | `src/functions/moderation.php` | Filter a member's account standing. |
 | `wpss_add_service_to_cart` | 3 | `src/Checkout/ServiceCart.php` | Filter to let e-commerce adapters handle cart addition natively. |
@@ -381,7 +384,7 @@ guide; this is the complete index.
 | `wpss_category_card_link` | 2 | `templates/partials/category-card.php` | Filters the category card's link target. |
 | `wpss_category_schema` | 2 | `src/SEO/SchemaMarkup.php` |  |
 | `wpss_category_terms_limit` | 1 | `src/functions/catalog.php` | Filter the maximum number of category terms a chooser will render. |
-| `wpss_check_order_limits` | 3 | `src/functions/money.php` | Filter the order-limit decision. |
+| `wpss_check_order_limits` | 3 | `src/functions/money.php` *(+1 more)* | Filter the order-limit decision. |
 | `wpss_checkout_badges` | 2 | `src/functions/payments.php` | Filter the checkout reassurance badges. |
 | `wpss_checkout_creates_accounts` | 1 | `src/functions/billing.php` | Filter whether checkout creates an account for a logged-out buyer. |
 | `wpss_checkout_gateways` | 2 | `src/functions/payments.php` | Filter the payment methods a new checkout offers. |
@@ -394,6 +397,7 @@ guide; this is the complete index.
 | `wpss_commission_rate` | 4 | `src/Services/CommissionService.php` *(+1 more)* | Filter the commission rate for a specific order. |
 | `wpss_countries` | 1 | `src/functions/billing.php` | Filter the billing country list. |
 | `wpss_country_states` | 2 | `src/functions/billing.php` | Filter a country's states for the state pickers. |
+| `wpss_create_notification` | 3 | `src/Services/NotificationService.php` | Filter whether a notification is made at all. Demo content being added tells no real member. |
 | `wpss_currencies` | 1 | `src/functions/money.php` | Filter supported currencies. |
 | `wpss_currency` | 1 | `src/functions/money.php` | Filter the default currency. |
 | `wpss_currency_decimals` | 2 | `src/functions/money.php` | Filter the number of decimal places for a currency. |
@@ -470,7 +474,7 @@ guide; this is the complete index.
 | `wpss_notification_type_settings` | 1 | `src/functions/notifications.php` | Filter which email checkbox governs each notification type. |
 | `wpss_notification_types` | 1 | `src/Admin/Settings.php` | Filter the switchable notification types. |
 | `wpss_notifications_per_page` | 1 | `templates/partials/notifications-list.php` |  |
-| `wpss_notify_message_participants` | 3 | `src/Core/Plugin.php` | Filter whether a sent message notifies the other participants. |
+| `wpss_notify_message_participants` | 3 | `src/Core/Plugin.php` *(+1 more)* | Filter whether a sent message notifies the other participants. |
 | `wpss_offline_method_slots` | 1 | `src/Integrations/Gateways/OfflineGateway.php` | Named offline methods. |
 | `wpss_offline_methods` | 2 | `src/Integrations/Gateways/OfflineGateway.php` | Filter the offline payment methods. |
 | `wpss_open_graph_data` | 2 | `src/SEO/SEO.php` |  |
@@ -513,6 +517,7 @@ guide; this is the complete index.
 | `wpss_pre_vendor_register` | 2 | `src/Services/VendorService.php` | Filter vendor profile data before creating the vendor profile. |
 | `wpss_presence_window` | 2 | `src/functions/notifications.php` | Filters the presence window, in seconds. |
 | `wpss_price_separators` | 1 | `src/functions/money.php` | Filter the price separators. |
+| `wpss_price_tax_note` | 2 | `src/functions/tax.php` | Filter the tax note beside a package's price. Display only: it changes no amount. |
 | `wpss_private_offer_fields` | 1 | `src/functions/private-offers.php` | Filter the fields of a private offer: labels, defaults and limits. |
 | `wpss_pro_beta_rails` | 1 | `wp-sell-services-pro.php` **[PRO]** | Filter whether the beta EDD and FluentCart rails are registered. |
 | `wpss_pro_fcm_payload` | 3 | `src/Push/FcmProvider.php` **[PRO]** | Filter the FCM message body before it is sent. |
@@ -580,7 +585,7 @@ guide; this is the complete index.
 | `wpss_services_per_page` | 1 | `src/Frontend/ServiceArchiveView.php` *(+1 more)* |  |
 | `wpss_settings_currencies` | 1 | `src/Admin/Settings.php` | Filter the currencies available in the Settings currency dropdown. |
 | `wpss_settings_sections` | 1 | `src/functions/urls.php` | Filter the known admin settings sections. |
-| `wpss_settings_tabs` | 1 | `src/Admin/Settings.php` | Filter the settings tabs. |
+| `wpss_settings_tabs` | 1 | `src/Admin/Settings.php` *(+1 more)* | Every settings tab, Pro's included: tab id => label. |
 | `wpss_should_reverse_vendor_earnings` | 2 | `src/Services/OrderWorkflowManager.php` |  |
 | `wpss_show_mini_cart` | 1 | `src/Frontend/Frontend.php` | Filter whether the floating mini-cart renders on the current request. |
 | `wpss_show_powered_by` | 1 | `src/Frontend/UnifiedDashboard.php` | Filters whether the "Powered by WP Sell Services" footer credit is rendered on the frontend dashboard. |
@@ -628,7 +633,7 @@ guide; this is the complete index.
 | `wpss_vendor_profile_allowed_fields` | 1 | `src/Services/VendorService.php` | Filter the list of allowed vendor profile fields for update. |
 | `wpss_vendor_profile_fields` | 2 | `templates/vendor/profile-content.php` | Filter additional vendor profile fields. |
 | `wpss_vendor_registration_open` | 1 | `src/API/VendorsController.php` |  |
-| `wpss_vendor_reserved_payouts` | 2 | `src/Services/EarningsService.php` *(+1 more)* | Money a payout rail has sent or committed but not yet debited to the ledger. |
+| `wpss_vendor_reserved_payouts` | 2 | `src/Services/EarningsService.php` *(+2 more)* | Money a payout rail has sent or committed but not yet debited to the ledger. |
 | `wpss_vendor_slug` | 1 | `src/Core/Plugin.php` *(+1 more)* | Filter the vendor profile URL slug. |
 | `wpss_vendor_vacation_notice` | 2 | `src/functions/vendors.php` | Filter the vendor vacation notice before it renders. |
 | `wpss_vendor_welcome_email_content` | 3 | `src/Services/NotificationService.php` | Filter vendor welcome email content. |

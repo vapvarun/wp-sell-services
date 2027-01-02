@@ -916,18 +916,17 @@ class ManualOrderPage {
 		}
 
 		$line = $priced['line'];
+		// The checkout's own tax row, so an untaxed buyer reads the same there and here.
+		$not_charged = (float) $line['not_charged'];
 
 		wp_send_json_success(
 			array(
 				'subtotal'        => wpss_format_price( $priced['subtotal'] ),
 				'addons_total'    => wpss_format_price( $priced['addons_total'] ),
 				'has_addons'      => $priced['addons_total'] > 0,
-				'tax'             => wpss_format_price( (float) $line['tax'] ),
-				'has_tax'         => (float) $line['tax'] > 0,
-				'tax_label'       => ! empty( $line['tax_included'] )
-					/* translators: %s: tax label, e.g. VAT. */
-					? sprintf( __( '%s (included)', 'wp-sell-services' ), $line['tax_label'] ?? __( 'Tax', 'wp-sell-services' ) )
-					: ( $line['tax_label'] ?? __( 'Tax', 'wp-sell-services' ) ),
+				'tax'             => wpss_format_price( (float) $line['tax'] - $not_charged ),
+				'has_tax'         => (float) $line['tax'] > 0 || $not_charged > 0,
+				'tax_label'       => $not_charged > 0 ? __( 'Tax not charged', 'wp-sell-services' ) : wpss_tax_line_label( (string) ( $line['tax_label'] ?? '' ), null, ! empty( $line['tax_included'] ) ),
 				'total'           => wpss_format_price( $priced['total'] ),
 				'platform_fee'    => wpss_format_price( (float) $priced['platform_fee'] ),
 				'vendor_earnings' => wpss_format_price( (float) $priced['vendor_earnings'] ),

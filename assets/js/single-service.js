@@ -503,7 +503,12 @@
             });
             const request = ++this.state.quoteRequest;
 
-            fetch(wpssService.apiUrl + '/services/' + wpssService.serviceId + '/quote?' + params.toString(), { credentials: 'same-origin' })
+            fetch(wpssService.apiUrl + '/services/' + wpssService.serviceId + '/quote?' + params.toString(), {
+                credentials: 'same-origin',
+                // Without the nonce a signed-in buyer is priced as a guest, so their country and tax exemption are
+                // missed. Guests send none: a cached page's old nonce would be refused.
+                headers: wpssService.isLoggedIn ? { 'X-WP-Nonce': wpssService.restNonce } : {}
+            })
                 .then(function(response) {
                     return response.json().then(function(body) { return { ok: response.ok, body: body }; });
                 })
@@ -541,6 +546,10 @@
                                 .replace('%2$s', () => quote.tax_rate)
                                 .replace('%%', '%'));
                         $tax.find('.wpss-summary-value').text(quote.formatted.tax);
+                        $tax.prop('hidden', false);
+                    } else if (quote.tax_not_charged > 0) {
+                        $tax.find('.wpss-summary-label').text(wpssService.i18n.taxNotCharged);
+                        $tax.find('.wpss-summary-value').text(quote.formatted.tax_not_charged);
                         $tax.prop('hidden', false);
                     } else {
                         $tax.prop('hidden', true);

@@ -946,11 +946,64 @@ function wpss_tax_split_minor( int $minor, float $rate, bool $inclusive, int $st
 }
 
 /**
+ * The note beside a package's price when tax comes on top of it: "Plus tax, calculated at checkout."
+ *
+ * @since 2.1.1
+ *
+ * @param int $service_id Service.
+ * @return string '' while tax is off or in the price, or when the store (WooCommerce) taxes the sale itself.
+ */
+function wpss_price_tax_note( int $service_id ): string {
+	$settings = wpss_tax_settings();
+	$on_top   = $settings['enabled'] && ! $settings['inclusive'] && ( $settings['rate'] > 0 || $settings['rules'] ) && wpss_uses_standalone_payments();
+
+	/**
+	 * Filter the tax note beside a package's price. Display only: it changes no amount.
+	 *
+	 * @since 2.1.1
+	 *
+	 * @param string $note       The note, '' for none.
+	 * @param int    $service_id Service.
+	 */
+	return (string) apply_filters( 'wpss_price_tax_note', $on_top ? __( 'Plus tax, calculated at checkout.', 'wp-sell-services' ) : '', $service_id );
+}
+
+/**
+ * What a buyer who owes no tax pays for a price that includes it: the price without the tax a private buyer
+ * in the seller's own country pays (Wbcom Tax Standard section 15).
+ *
+ * Never the buyer's own rate, which is 0. With no seller country set it is the site rate. An item a filter
+ * makes untaxed for everyone has no tax inside, so its price stays.
+ *
+ * @since 2.1.1
+ *
+ * @param int                  $minor    The price, in minor units.
+ * @param string               $currency ISO code.
+ * @param array<string, mixed> $context  Who buys what (wpss_tax_context()).
+ * @return int Minor units.
+ */
+function wpss_price_without_tax_minor( int $minor, string $currency, array $context ): int {
+	// Every buyer field is given, so the address being typed at checkout cannot fill one in.
+	$private = array(
+		'user_id'          => 0,
+		'billing_country'  => wpss_seller_country(),
+		'billing_state'    => '',
+		'billing_postcode' => '',
+		'billing_company'  => '',
+		'billing_gst'      => '',
+		'tax_exempt'       => false,
+	);
+
+	return wpss_tax_split_minor( $minor, wpss_tax_rate( $private + $context ), true, wpss_money_step_minor( $currency ) )[0];
+}
+
+/**
  * The tax on a price and what the buyer pays: the one quote every surface shows
  * and every gateway charges.
  *
  * Exclusive: `$amount` is the net price and tax is added on top. Inclusive: it
- * is what the buyer pays and the tax is the part inside it.
+ * is what the buyer pays and the tax is the part inside it, which a buyer who owes
+ * no tax does not pay (`not_charged`).
  *
  * @since 2.1.0
  *
@@ -960,7 +1013,7 @@ function wpss_tax_split_minor( int $minor, float $rate, bool $inclusive, int $st
  * @param float|null                            $rate       A rate already resolved for this order (a sub-order keeps its parent's), or null to resolve.
  * @param bool|null                             $inclusive  Whether $amount includes tax, or null for the setting.
  * @param array<int, array<string, mixed>>|null $components The taxes $rate adds up to, or null for one tax at $rate.
- * @return array{country:string, state:string, net:float, tax:float, gross:float, rate:float, inclusive:bool, label:string, components:array<int, array{name:string, rate:float, compound:bool, tax:float}>, exemption:string, tax_number:string, vat_status:string, vat_checked_at:string}
+ * @return array{country:string, state:string, net:float, tax:float, gross:float, rate:float, inclusive:bool, label:string, components:array<int, array{name:string, rate:float, compound:bool, tax:float}>, not_charged:float, exemption:string, tax_number:string, vat_status:string, vat_checked_at:string}
  */
 function wpss_tax_quote( float $amount, string $currency = '', array $context = array(), ?float $rate = null, ?bool $inclusive = null, ?array $components = null ): array {
 	$currency = '' !== $currency ? strtoupper( $currency ) : wpss_get_currency();
@@ -972,6 +1025,8 @@ function wpss_tax_quote( float $amount, string $currency = '', array $context = 
 		'vat_status'     => '',
 		'vat_checked_at' => '',
 	);
+	// A rate already agreed, or an exact total an admin typed, is charged as given.
+	$by_settings = null === $rate && null === $inclusive;
 	if ( null === $rate ) {
 		$resolved   = wpss_tax_resolve(
 			array_merge(
@@ -1005,7 +1060,20 @@ function wpss_tax_quote( float $amount, string $currency = '', array $context = 
 	$minor                     = wpss_amount_to_minor_units( max( 0.0, $amount ), $currency );
 	list( $net, $tax, $gross ) = wpss_tax_split_minor( $minor, $rate, $inclusive, $step );
 	$lines                     = wpss_tax_component_split( $net, $tax, $components, $step );
-	$taxes                     = array();
+	$place                     = wpss_tax_context( $context );
+	// Owes none: exempt, a reverse charge, a country at 0%, or a rate a filter took off. Not yet known: full price.
+	if ( $by_settings && $inclusive && $rate <= 0 && ( '' !== $checked['exemption'] || '' !== $place['billing_country'] || $settings['rate'] > 0 ) ) {
+		$net   = wpss_price_without_tax_minor(
+			$minor,
+			$currency,
+			array(
+				'amount'   => $amount,
+				'currency' => $currency,
+			) + $context
+		);
+		$gross = $net;
+	}
+	$taxes = array();
 	foreach ( $components as $i => $component ) {
 		$taxes[] = array(
 			'name'     => (string) $component['name'],
@@ -1015,18 +1083,18 @@ function wpss_tax_quote( float $amount, string $currency = '', array $context = 
 		);
 	}
 
-	$place = wpss_tax_context( $context );
-
 	return array(
 		// Where the buyer was taxed, frozen on the order with its taxes (wpss_order_tax_meta()).
-		'country'    => $place['billing_country'],
-		'state'      => $place['billing_state'],
-		'net'        => wpss_amount_from_minor_units( $net, $currency ),
-		'tax'        => wpss_amount_from_minor_units( $tax, $currency ),
-		'gross'      => wpss_amount_from_minor_units( $gross, $currency ),
-		'rate'       => $rate,
-		'inclusive'  => $inclusive && $rate > 0,
-		'label'      => $label,
-		'components' => $taxes,
+		'country'     => $place['billing_country'],
+		'state'       => $place['billing_state'],
+		'net'         => wpss_amount_from_minor_units( $net, $currency ),
+		'tax'         => wpss_amount_from_minor_units( $tax, $currency ),
+		'gross'       => wpss_amount_from_minor_units( $gross, $currency ),
+		'rate'        => $rate,
+		'inclusive'   => $inclusive && $rate > 0,
+		'label'       => $label,
+		'components'  => $taxes,
+		// The tax inside the price that this buyer does not owe and does not pay.
+		'not_charged' => wpss_amount_from_minor_units( max( 0, $minor - $gross ) * ( $inclusive ? 1 : 0 ), $currency ),
 	) + $checked;
 }

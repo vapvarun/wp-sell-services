@@ -102,15 +102,15 @@ store, because the marketplace creates and prices them. Tips carry it only when
   A $100 service at 20% shows a $120 total.
 - **On** -- listed prices already contain tax, and the checkout shows how much
   of the price is tax. A $100 service at 20% stays $100, of which $16.67 is tax.
+  A buyer who owes no tax pays $83.33, with a "Tax not charged" line.
 
 Inclusive pricing is the norm in the UK and EU; exclusive is the norm in the US.
 
-### One rate, all services
+### Rates by place
 
-The plugin applies a single rate to everything. There is no per-category rate,
-no per-country rate, and no VAT MOSS / digital-services handling. If you owe
-different rates in different jurisdictions, run checkout on WooCommerce and use
-its tax tables, or a dedicated tax plugin.
+The buyer's billing address picks the rate: a state rate, then the country rate,
+then the site rate. See [Rates by country and state](../payments-checkout/currency-tax-config.md#rates-by-country-and-state).
+There is no rate per category; developers can use the `wpss_tax_rate` filter.
 
 ---
 

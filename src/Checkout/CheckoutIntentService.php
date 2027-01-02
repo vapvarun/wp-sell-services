@@ -368,7 +368,7 @@ class CheckoutIntentService {
 	 * @param int       $vendor_id    Vendor, when the service cannot say (proposals).
 	 * @param int       $buyer_id     The buyer, whose billing address picks the rate; 0 is the current user.
 	 * @param bool|null $inclusive True when the amounts already include the tax (an exact total), null for the setting.
-	 * @return array{subtotal:float,addons_total:float,tax:float,tax_rate:float,total:float,net:float,tax_included:bool,tax_label:string,tax_components:array<int, array<string, mixed>>,tax_country:string,tax_state:string}
+	 * @return array{subtotal:float,addons_total:float,tax:float,tax_rate:float,total:float,net:float,not_charged:float,tax_included:bool,tax_label:string,tax_components:array<int, array<string, mixed>>,tax_country:string,tax_state:string}
 	 */
 	public static function price_line( int $service_id, float $subtotal, float $addons_total, int $vendor_id = 0, int $buyer_id = 0, ?bool $inclusive = null ): array {
 		$vendor_id = $vendor_id > 0 ? $vendor_id : (int) get_post_field( 'post_author', $service_id );
@@ -381,6 +381,7 @@ class CheckoutIntentService {
 			'tax_rate'       => (float) $tax['rate'],
 			'total'          => (float) $tax['total'],
 			'net'            => (float) $tax['net'],
+			'not_charged'    => (float) $tax['not_charged'],
 			'tax_included'   => (bool) $tax['included'],
 			'tax_label'      => (string) $tax['label'],
 			'tax_components' => $tax['components'],
@@ -422,7 +423,8 @@ class CheckoutIntentService {
 	 *
 	 * A sub-order reuses its parent's frozen tax terms (rate, each tax, inclusive or not, and the place),
 	 * so a milestone paid a year later, or after the buyer moved, is taxed the way the contract was
-	 * (Wbcom Tax Standard section 13). A parent with no tax stays untaxed. A parent from before 2.1.0
+	 * (Wbcom Tax Standard section 13). A parent with no tax stays untaxed, and when its price included tax the
+	 * tax inside is not charged on the sub-order either (section 15), a tip excepted. A parent from before 2.1.0
 	 * recorded no terms, so its sub-orders are taxed by the current settings, as they always were. A tip
 	 * is taxed only when the owner turns on "Tax tips" (off by default: it is often treated as a gift).
 	 * The row keeps the quoted amount as `subtotal` and the taxed `total` (what the buyer pays on every
@@ -458,11 +460,22 @@ class CheckoutIntentService {
 		} elseif ( $taxable ) {
 			$line = self::price_line( $service_id, $amount, 0.0, $vendor_id, (int) ( $parent_order->customer_id ?? 0 ) );
 		} else {
-			$line = array(
+			// Priced like the order it hangs off: a buyer who owes no tax does not pay the tax inside the price.
+			// shortcut: the seller's rate is today's, the order does not store it; freeze it if that rate ever changes mid-project.
+			$currency = (string) ( $parent_order->currency ?? '' );
+			$tax_free = 'tip' !== $kind && $terms['included'] && ( '' !== $terms['exemption'] || '' !== $terms['country'] );
+			$context  = array(
+				'vendor_id' => $vendor_id,
+				'item_type' => $kind,
+				'item_id'   => $service_id,
+				'amount'    => $amount,
+				'currency'  => $currency,
+			);
+			$line     = array(
 				'tax'            => 0.0,
 				'tax_rate'       => 0.0,
-				'total'          => $amount,
-				'tax_included'   => false,
+				'total'          => $tax_free ? wpss_amount_from_minor_units( wpss_price_without_tax_minor( wpss_amount_to_minor_units( $amount, $currency ), $currency, $context ), $currency ) : $amount,
+				'tax_included'   => $tax_free,
 				'tax_label'      => '',
 				// An exempt or reverse-charged order's phases say why, as the order does.
 				'tax_exemption'  => 'untaxed' === $terms['treatment'] ? (string) ( $terms['exemption'] ?? '' ) : '',

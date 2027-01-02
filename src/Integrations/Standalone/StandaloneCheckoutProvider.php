@@ -687,12 +687,18 @@ class StandaloneCheckoutProvider implements CheckoutProviderInterface {
 		// Summary lines for templates/checkout/summary.php.
 		$summary_lines = array();
 		if ( $is_pay_order ) {
-			if ( $tax_amount > 0 ) {
+			if ( $tax_amount > 0 || $pay_tax['not_charged'] > 0 ) {
 				$summary_lines[] = array(
 					'label'  => __( 'Subtotal', 'wp-sell-services' ),
-					'amount' => $tax_included ? $total : $total - $tax_amount,
+					'amount' => $tax_included ? $total + $pay_tax['not_charged'] : $total - $tax_amount,
 				);
+			}
+			if ( $tax_amount > 0 ) {
 				$summary_lines[] = self::tax_summary_line( $tax_label, $tax_rate, $tax_amount, $tax_included );
+			} else {
+				foreach ( wpss_order_tax_rows( $pay_order ) as $tax_row ) {
+					$summary_lines[] = $tax_row + array( 'type' => 'tax' );
+				}
 			}
 			$summary_lines[] = array(
 				'label'  => __( 'Order total', 'wp-sell-services' ),
@@ -1436,6 +1442,7 @@ class StandaloneCheckoutProvider implements CheckoutProviderInterface {
 	public static function tax_summary( array $lines ): array {
 		$tax   = 0.0;
 		$total = 0.0;
+		$saved = 0.0;
 		$rates = array();
 		$label = '';
 		$incl  = false;
@@ -1443,6 +1450,7 @@ class StandaloneCheckoutProvider implements CheckoutProviderInterface {
 		foreach ( $lines as $line ) {
 			$tax   += (float) $line['tax'];
 			$total += (float) $line['total'];
+			$saved += (float) ( $line['not_charged'] ?? 0 );
 			if ( (float) $line['tax'] > 0 ) {
 				$rates[] = (float) $line['tax_rate'];
 				$incl    = ! empty( $line['tax_included'] );
@@ -1454,6 +1462,9 @@ class StandaloneCheckoutProvider implements CheckoutProviderInterface {
 
 		// One rate shows as "(20%)"; lines taxed at different rates show the label alone.
 		$row = $tax > 0 ? self::tax_summary_line( $label, 1 === count( array_unique( $rates ) ) ? $rates[0] : null, $tax, $incl ) : null;
+		if ( ! $row && $saved > 0 ) {
+			$row = self::tax_summary_line( __( 'Tax not charged', 'wp-sell-services' ), null, 0.0 - $saved );
+		}
 		if ( '' !== $why ) {
 			// Exempt or reverse-charged: a zero tax line that says why. A VAT number that is not valid: why it is taxed.
 			$row         = $row ?? array(

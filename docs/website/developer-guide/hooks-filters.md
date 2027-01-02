@@ -184,6 +184,7 @@ Fired by every gateway through one door on the base gateway. An opened chargebac
 | `wpss_rest_confirm_payment` | `null, object $gateway, string $payment_id, int $service_id, int $package_id, object $pay_order` | `src/Integrations/Gateways/AbstractPaymentGateway.php:136` |
 | `wpss_tax_rate` | `float $rate, array $context` | `src/functions/tax.php` |
 | `wpss_tax_components` | `array $components, array $context` | `src/functions/tax.php` |
+| `wpss_price_tax_note` | `string $note, int $service_id` | `src/functions/tax.php` |
 
 **`wpss_stripe_payment_intent_args`** lets you modify Stripe PaymentIntent parameters before creation:
 
@@ -209,6 +210,8 @@ add_filter( 'wpss_tax_rate', function( $rate, $context ) {
 ```
 
 **`wpss_tax_components`** replaces the list of taxes a sale is charged, for example a county and a city rate from an outside tax service. Each entry is `array( 'name' => 'County', 'rate' => 1.5, 'compound' => false )`; a compound tax is charged on the price plus the taxes before it. Return an empty list to charge no tax.
+
+**`wpss_price_tax_note`** changes the words under a package's price ("Plus tax, calculated at checkout."), or hides them with `''`. Display only: it changes no amount. New in 2.1.1.
 
 `wpss_checkout_tax_rate( $rate, $vendor_id, $service_id )` is deprecated since 2.1.0. It still applies, before `wpss_tax_rate`, but only while tax is on.
 

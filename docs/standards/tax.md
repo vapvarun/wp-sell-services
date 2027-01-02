@@ -239,3 +239,25 @@ QA works in its own lab, never on the developers' site. It sets every setting in
 5. Reverse charge: junk and wrong-prefix numbers are taxed with the "not valid" message; a valid DE number from a non-DE seller is reverse-charged and shows "Valid" plus the time; a well-formed unregistered number is taxed; VIES blocked gives "Not verified" reverse charge; an exempt buyer pays 0 with the reason; a non-EU number is saved only; Greece uses EL.
 6. Each item in section 13, plus one real Stripe sandbox checkout, receipt, invoice PDF and partial refund. Record the ids and amounts in `docs/qa/real-processor/<version>.md`.
 7. The release zip on a fresh install: no fatal and no PHP notice in debug.log through install, setup wizard, sample data (twice) and removal.
+
+## 15. Never charge tax to a buyer who owes none (owner, 2027-01-02)
+
+Prices show without tax by default, tax is added at checkout, and a buyer who owes none never pays it, in either
+price mode. Found in Eventonomy: with "prices include tax" on, a reverse-charge buyer paid 69.00 instead of 57.98,
+because a 0% rate left the inclusive price whole. Reference: Eventonomy Pro 2.2.3, `TaxFeeService::breakdown()` and
+`included_rate()`.
+
+- **Who owes none:** an exempt buyer, a valid (or "not verified") reverse charge, a known country whose rate is 0%.
+  A buyer whose country is not known yet still sees the full price.
+- **Inclusive price:** take out the tax a private buyer in the SELLER's country pays (that is what the owner's price
+  contains), never the buyer's own rate. No seller country set: the site rate. 69.00 at 19% becomes 57.98.
+- **What it applies to:** the amount after discounts, with taxed fees, without untaxed parts such as a donation.
+- **Show it:** one line, "Tax not charged" -11.02, on the checkout summary, receipt, PDF and emails, so the lines add
+  up to the total. Work it out from the figures frozen with the sale; no new stored data.
+- **Leave alone:** a store that taxes the sale itself (WooCommerce), an item the rate filter makes untaxed for
+  everyone, and past sales. Existing subscriptions keep the amount they agreed to.
+- **Price note:** when tax is added on top, say so once where the buyer chooses ("Plus tax, calculated at
+  checkout."), not on every listing card. Developers get a display-only filter for the price text and the note.
+- **No new setting, and existing sites keep their choice.**
+- **Tests (each fails on the old code):** reverse charge, exempt and a 0% country pay 57.98; private buyers at home
+  and abroad pay 69.00; exclusive prices unchanged; quote, charge and invoice show the same number.

@@ -454,7 +454,7 @@ function wpss_get_currency_decimals( string $currency = '' ): int {
  * @param int       $service_id Service post ID, for the rate filter.
  * @param int       $buyer_id   Who is buying, whose billing address picks the rate; 0 is the current user.
  * @param bool|null $inclusive True when $base already includes the tax (an exact total), null for the setting.
- * @return array{rate: float, amount: float, base: float, total: float, net: float, included: bool, label: string, enabled: bool, components: array<int, array<string, mixed>>, country: string, state: string, exemption: string, tax_number: string, vat_status: string, vat_checked_at: string}
+ * @return array{rate: float, amount: float, base: float, total: float, net: float, not_charged: float, included: bool, label: string, enabled: bool, components: array<int, array<string, mixed>>, country: string, state: string, exemption: string, tax_number: string, vat_status: string, vat_checked_at: string}
  */
 function wpss_calculate_tax( float $base, int $vendor_id = 0, int $service_id = 0, int $buyer_id = 0, ?bool $inclusive = null ): array {
 	// A thin caller of the one quote (src/functions/tax.php), kept for its callers' shape.
@@ -485,6 +485,7 @@ function wpss_calculate_tax( float $base, int $vendor_id = 0, int $service_id = 
 		// The price without tax, in both modes - what commission is taken on.
 		// Tax is held for someone else; the platform never takes a cut of it.
 		'net'            => $quote['net'],
+		'not_charged'    => $quote['not_charged'],
 		'components'     => $quote['components'],
 		'country'        => $quote['country'],
 		'state'          => $quote['state'],
@@ -563,7 +564,7 @@ function wpss_order_tax_meta( float $rate, float $amount, bool $included, string
  * on one is taxed by the current settings, as it always was.
  *
  * @param object $order Order row (JSON meta string) or ServiceOrder (decoded meta array).
- * @return array{amount: float, rate: float, label: string, included: bool, entered_gross: bool, components: array<int, array<string, mixed>>, country: string, state: string, treatment: string, exemption: string, tax_number: string, vat_status: string, vat_checked_at: string, refunded: float}
+ * @return array{amount: float, not_charged: float, rate: float, label: string, included: bool, entered_gross: bool, components: array<int, array<string, mixed>>, country: string, state: string, treatment: string, exemption: string, tax_number: string, vat_status: string, vat_checked_at: string, refunded: float}
  */
 function wpss_get_order_tax( object $order ): array {
 	$meta       = $order->meta ?? array();
@@ -586,8 +587,17 @@ function wpss_get_order_tax( object $order ): array {
 		);
 	}
 
+	// What an untaxed buyer was not charged of a price that includes tax: the lines less the total, both frozen.
+	$not_charged = 0;
+	$currency    = (string) ( $order->currency ?? '' );
+	if ( ! empty( $meta['tax_included'] ) && $amount <= 0 && 'untaxed' === ( $meta['tax_treatment'] ?? '' ) && isset( $order->total ) ) {
+		$lines       = (float) ( $order->subtotal ?? 0 ) + (float) ( $order->addons_total ?? 0 );
+		$not_charged = max( 0, wpss_amount_to_minor_units( $lines, $currency ) - wpss_amount_to_minor_units( (float) $order->total, $currency ) );
+	}
+
 	return array(
 		'amount'         => $amount,
+		'not_charged'    => $not_charged > 0 ? wpss_amount_from_minor_units( $not_charged, $currency ) : 0.0,
 		'rate'           => $rate,
 		'label'          => $label,
 		'included'       => ! empty( $meta['tax_included'] ),
@@ -637,7 +647,8 @@ function wpss_tax_line_label( string $label, ?float $rate = null, bool $included
 
 /**
  * The tax rows an order shows on its page, emails, receipt and API: one per tax ("GST (5%)", "PST (7%)"),
- * or, for a sale charged none, one zero row with why ("Reverse charge: ...", "Tax exempt.").
+ * or, for a sale charged none, one row with why ("Reverse charge: ...", "Tax exempt."): "Tax not charged" with
+ * the tax taken out of a price that includes it, below zero so the lines add up to the total, else a zero row.
  *
  * @since 2.1.0
  *
@@ -649,11 +660,11 @@ function wpss_order_tax_rows( object $order ): array {
 	if ( $tax['amount'] <= 0 ) {
 		$note = '' !== $tax['exemption'] ? wpss_tax_exemption_note( $tax['exemption'], $tax['tax_number'], $tax['vat_status'] ) : '';
 
-		return '' === $note ? array() : array(
+		return '' === $note && $tax['not_charged'] <= 0 ? array() : array(
 			array(
-				'label'    => wpss_tax_line_label( '' ),
+				'label'    => $tax['not_charged'] > 0 ? __( 'Tax not charged', 'wp-sell-services' ) : wpss_tax_line_label( '' ),
 				'rate'     => 0.0,
-				'amount'   => 0.0,
+				'amount'   => 0.0 - $tax['not_charged'],
 				'refunded' => 0.0,
 				'note'     => $note,
 			),

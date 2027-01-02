@@ -787,11 +787,11 @@ function wpss_insert_ledger_row( array $row ): bool {
  */
 function wpss_order_commission_base( object $order ): float {
 	$base = (float) ( $order->subtotal ?? 0 ) + (float) ( $order->addons_total ?? 0 );
-	$meta = $order->meta ?? null;
-	$meta = is_string( $meta ) ? json_decode( $meta, true ) : (array) $meta;
+	$tax  = wpss_get_order_tax( $order );
 
-	if ( is_array( $meta ) && ! empty( $meta['tax_included'] ) ) {
-		$base -= (float) ( $meta['tax_amount'] ?? 0 );
+	if ( $tax['included'] ) {
+		// The tax inside the price, or what an untaxed buyer was not charged of it.
+		$base -= $tax['amount'] + $tax['not_charged'];
 	}
 
 	return max( 0.0, $base );

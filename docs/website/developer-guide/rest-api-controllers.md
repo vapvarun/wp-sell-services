@@ -198,7 +198,7 @@ and the vendor, when a member of the site's team did it.
 
 Every order carries `tax`:
 - `amount`, `amount_minor`, `rate`, `label` and `included`: the tax inside `total`.
-- `lines`: what the order page shows. That is one row per tax (`GST (5%)`, `PST (7%)`), or for a sale charged no tax one zero row whose `note` says why ("Reverse charge: ...", "Tax exempt."). Each row has `label`, `rate`, `amount`, `amount_minor`, `refunded` and `note`.
+- `lines`: what the order page shows. That is one row per tax (`GST (5%)`, `PST (7%)`), or for a sale charged no tax one zero row whose `note` says why ("Reverse charge: ...", "Tax exempt."). When the price included tax that the buyer does not owe, that row is `Tax not charged` with an amount **below zero** (new in 2.1.1): subtotal and add-ons plus this row make `total`. Each row has `label`, `rate`, `amount`, `amount_minor`, `refunded` and `note`.
 - `country` and `state`: where the sale was taxed.
 - `exemption`: `''`, `exempt` or `reverse_charge`.
 - `tax_number`: the buyer's tax number.
@@ -499,7 +499,7 @@ and never reads a price from the request.
 Cart items are addressed by **`item_key`**, not by service id -- one service can
 appear more than once with different packages and add-ons.
 
-**`GET /cart`** prices every line the way checkout will charge it. Since 1.8.0
+**`GET /cart`** prices every line the way checkout will charge it. `tax_not_charged` (new in 2.1.1, on each item and the cart, and in `GET /services/{id}/quote`) is the tax inside the price that this buyer does not pay: subtotal minus it is the total. Send the login with the quote, or the price is a guest's. Since 1.8.0
 each line also carries `unavailable` (boolean) and `unavailable_reason`
 (string). A line is unavailable when its service was deleted, unpublished or
 paused after it was added. Such a line is returned at `0` and is left out of

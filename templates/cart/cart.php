@@ -62,6 +62,7 @@ wpss_enqueue_style( 'wpss-cart', 'assets/css/cart.css' );
 				<?php
 				$subtotal    = 0.0;
 				$tax_total   = 0.0;
+				$not_charged = 0.0;
 				$grand_total = 0.0;
 				$tax_label   = '';
 				$tax_incl    = false;
@@ -107,6 +108,7 @@ wpss_enqueue_style( 'wpss-cart', 'assets/css/cart.css' );
 					if ( ! $unavailable ) {
 						$subtotal    += $item_total;
 						$tax_total   += (float) $line['tax'];
+						$not_charged += (float) ( $line['not_charged'] ?? 0 );
 						$grand_total += (float) $line['total'];
 						$tax_label    = (string) ( $line['tax_label'] ?? $tax_label );
 						if ( (float) $line['tax'] > 0 ) {
@@ -279,6 +281,11 @@ wpss_enqueue_style( 'wpss-cart', 'assets/css/cart.css' );
 							?>
 						</span>
 						<span><?php echo wp_kses_post( wpss_catalog_price_html( (float) $tax_total, 'cart-tax' ) ); ?></span>
+					</div>
+				<?php elseif ( $not_charged > 0 ) : ?>
+					<div class="wpss-cart-summary__line">
+						<span><?php esc_html_e( 'Tax not charged', 'wp-sell-services' ); ?></span>
+						<span><?php echo esc_html( wpss_format_price( -$not_charged ) ); ?></span>
 					</div>
 				<?php endif; ?>
 

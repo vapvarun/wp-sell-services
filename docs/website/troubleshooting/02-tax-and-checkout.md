@@ -9,6 +9,10 @@ Fixes for tax that is missing, wrong, or different from what a buyer expected. S
 - Check whether the buyer is tax exempt. An exempt buyer's checkout and orders say "Tax exempt". You set this on their user profile.
 - On WooCommerce, Easy Digital Downloads or FluentCart **[PRO]**, the store taxes catalog orders with its own tax settings. The **Tax** tab covers milestone phases and extensions there.
 
+## A buyer paid less than the price on the service page
+
+With **Prices include tax** on, a buyer who owes no tax pays the price without the tax inside it: a tax-exempt buyer, an EU reverse charge, or a buyer in a country whose rate is 0%. The order shows the difference as "Tax not charged".
+
 ## A rate I added was not saved
 
 After saving, a message names each rate that could not be saved: "These rates were not saved: ...". A rate needs:

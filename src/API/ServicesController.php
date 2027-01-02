@@ -1172,9 +1172,10 @@ class ServicesController extends RestController {
 		// On a store rail the store taxes a catalog order with its own rules, so quote what it charges.
 		if ( ! wpss_uses_standalone_payments() ) {
 			$line = array(
-				'tax'      => 0.0,
-				'tax_rate' => 0.0,
-				'total'    => (float) $line['subtotal'] + (float) $line['addons_total'],
+				'tax'         => 0.0,
+				'not_charged' => 0.0,
+				'tax_rate'    => 0.0,
+				'total'       => (float) $line['subtotal'] + (float) $line['addons_total'],
 			) + $line;
 		}
 
@@ -1205,14 +1206,17 @@ class ServicesController extends RestController {
 				'tax_rate'      => (float) $line['tax_rate'],
 				'tax_included'  => (bool) $line['tax_included'],
 				'formatted'     => array(
-					'subtotal'     => wpss_format_price( (float) $line['subtotal'] ),
-					'addons_total' => wpss_format_price( (float) $line['addons_total'] ),
-					'tax'          => wpss_format_price( (float) $line['tax'] ),
-					'total'        => wpss_format_price( (float) $line['total'] ),
+					'subtotal'        => wpss_format_price( (float) $line['subtotal'] ),
+					'addons_total'    => wpss_format_price( (float) $line['addons_total'] ),
+					'tax'             => wpss_format_price( (float) $line['tax'] ),
+					// Below zero, as it is listed: subtotal and add-ons plus this make the total.
+					'tax_not_charged' => wpss_format_price( 0.0 - (float) $line['not_charged'] ),
+					'total'           => wpss_format_price( (float) $line['total'] ),
 				),
 			) + wpss_rest_money( 'subtotal', (float) $line['subtotal'], $currency )
 				+ wpss_rest_money( 'addons_total', (float) $line['addons_total'], $currency )
 				+ wpss_rest_money( 'tax', (float) $line['tax'], $currency )
+				+ wpss_rest_money( 'tax_not_charged', (float) $line['not_charged'], $currency )
 				+ wpss_rest_money( 'total', (float) $line['total'], $currency ),
 			200
 		);

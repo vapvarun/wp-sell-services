@@ -246,11 +246,12 @@ class CartController extends RestController {
 		// meta: it flags a line whose service was trashed, unpublished or
 		// paused. Read raw, such a line was listed, totalled and counted here
 		// while checkout refused it (Basecamp 10330917388).
-		$cart       = wpss_get_user_cart( get_current_user_id(), true );
-		$items      = array();
-		$cart_total = 0.0;
-		$subtotal   = 0.0;
-		$tax_total  = 0.0;
+		$cart        = wpss_get_user_cart( get_current_user_id(), true );
+		$items       = array();
+		$cart_total  = 0.0;
+		$subtotal    = 0.0;
+		$tax_total   = 0.0;
+		$not_charged = 0.0;
 
 		foreach ( $cart as $key => $item ) {
 			$service = get_post( $item['service_id'] );
@@ -333,6 +334,8 @@ class CartController extends RestController {
 				'addons'             => $addons,
 				'subtotal'           => (float) $line['subtotal'] + (float) $line['addons_total'],
 				'tax'                => (float) $line['tax'],
+				// The tax inside the price that a buyer who owes none does not pay: subtotal - this = total.
+				'tax_not_charged'    => (float) ( $line['not_charged'] ?? 0 ),
 				'total'              => (float) $line['total'],
 				// True when the service was trashed, unpublished or paused
 				// after it was added; the reason is ready to show. Such a
@@ -341,19 +344,21 @@ class CartController extends RestController {
 				'unavailable_reason' => (string) ( $item['unavailable_reason'] ?? '' ),
 			);
 
-			$subtotal   += (float) $line['subtotal'] + (float) $line['addons_total'];
-			$tax_total  += (float) $line['tax'];
-			$cart_total += (float) $line['total'];
+			$subtotal    += (float) $line['subtotal'] + (float) $line['addons_total'];
+			$tax_total   += (float) $line['tax'];
+			$not_charged += (float) ( $line['not_charged'] ?? 0 );
+			$cart_total  += (float) $line['total'];
 		}
 
 		return new WP_REST_Response(
 			array(
-				'items'    => $items,
-				'subtotal' => round( $subtotal, wpss_get_currency_decimals() ),
-				'tax'      => round( $tax_total, wpss_get_currency_decimals() ),
+				'items'           => $items,
+				'subtotal'        => round( $subtotal, wpss_get_currency_decimals() ),
+				'tax'             => round( $tax_total, wpss_get_currency_decimals() ),
+				'tax_not_charged' => round( $not_charged, wpss_get_currency_decimals() ),
 				// What checkout will charge, tax included (Basecamp 10336467589).
-				'total'    => round( $cart_total, wpss_get_currency_decimals() ),
-				'currency' => wpss_get_currency(),
+				'total'           => round( $cart_total, wpss_get_currency_decimals() ),
+				'currency'        => wpss_get_currency(),
 			)
 		);
 	}

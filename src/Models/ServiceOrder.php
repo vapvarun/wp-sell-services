@@ -1092,7 +1092,7 @@ class ServiceOrder {
 	 */
 	public function get_price_adjustment(): float {
 		$tax   = wpss_get_order_tax( $this );
-		$lines = array_sum( array_column( $this->get_items(), 'total' ) ) + ( $tax['included'] ? 0 : $tax['amount'] );
+		$lines = array_sum( array_column( $this->get_items(), 'total' ) ) + ( $tax['included'] ? 0 : $tax['amount'] ) - $tax['not_charged'];
 		$gap   = wpss_amount_to_minor_units( (float) $this->total, (string) $this->currency ) - wpss_amount_to_minor_units( $lines, (string) $this->currency );
 
 		return (float) $this->total > 0 ? wpss_amount_from_minor_units( $gap, (string) $this->currency ) : 0.0;

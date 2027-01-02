@@ -59,10 +59,12 @@ The site is the seller on every order, so the **Business details** below the tax
 ### Prices Include Tax vs. Exclude Tax
 
 **Prices exclude tax (common in the US):**
-A $100 service with 7% tax charges $107 at checkout. The buyer sees the tax added separately.
+A $100 service with 7% tax charges $107 at checkout. The buyer sees the tax added separately. The service page says "Plus tax, calculated at checkout." under each package price. When WooCommerce or another store takes the payment, the store shows its own tax wording instead.
 
 **Prices include tax (common in the EU):**
 A E120 service with 20% VAT shows E120 at checkout. The tax (E20) is already baked into the displayed price, so the buyer pays what they see.
+
+**A buyer who owes no tax does not pay it.** With prices that include tax, the tax is taken out for a tax-exempt buyer, an EU reverse charge, and a buyer in a country whose rate is 0%. A 69.00 service at 19% costs them 57.98. Checkout, the order, the emails and the invoice show "Tax not charged -11.02" between the price and the total. The tax taken out is the one a private buyer in your own country pays (your country comes from **Business details**); without a country there, it is the site rate. Private buyers pay 69.00 wherever they live, a buyer whose country is not known yet sees the full price, and orders placed before version 2.1.1 keep their amounts.
 
 ### What tax applies to
 
@@ -79,9 +81,9 @@ Once you have tax rules, checkout always asks for the buyer's country, even if y
 
 ### Tax-exempt buyers and the EU reverse charge
 
-- **Tax-exempt buyer:** on Users > Edit user, tick **Tax exempt** in Billing details for a charity, a school or another buyer you do not charge tax. Only an administrator sees and sets it. Their checkout shows Tax $0.00 with "Tax exempt.", and their orders record it.
+- **Tax-exempt buyer:** on Users > Edit user, tick **Tax exempt** in Billing details for a charity, a school or another buyer you do not charge tax. Only an administrator sees and sets it. Their checkout shows "Tax exempt.", and their orders record it. If your prices include tax, they pay the price without it.
 - **EU reverse charge:** when your business country (Business details) is in the EU, checkout asks for the buyer's VAT number (optional). A business buyer in a different EU country with a valid number pays no VAT; checkout and the order say "Reverse charge: the customer accounts for the VAT." with their number. The number is checked offline for the country's format, then against VIES, the EU's register (cached a day). A number that is not valid is taxed, and checkout says why. If VIES does not answer, the sale goes through as a reverse charge and the order records "not verified". Numbers from outside the EU are printed, never checked.
-- Milestones and extensions on an exempt or reverse-charged order stay untaxed.
+- Milestones and extensions on an exempt or reverse-charged order stay untaxed, and cost the price without tax if your prices include it. Phases already waiting for payment keep their price. A tip is always exactly what the buyer typed.
 
 **Tips are not taxed** unless you turn on **Tax tips** in the same settings section. Many tax authorities treat a tip as a gift rather than a sale, so check with your accountant before enabling it.
 

@@ -65,6 +65,7 @@ if ( empty( $packages ) ) {
 }
 
 $first_package_key = array_key_first( $packages );
+$wpss_tax_note     = $wpss_by_quote ? '' : wpss_price_tax_note( (int) $service_id );
 
 /**
  * Fires before the service packages widget.
@@ -136,6 +137,9 @@ do_action( 'wpss_before_service_packages', $service_id );
 						?>
 					</div>
 				</div>
+				<?php if ( '' !== $wpss_tax_note ) : ?>
+					<p class="wpss-caption wpss-package-tax-note"><?php echo esc_html( $wpss_tax_note ); ?></p>
+				<?php endif; ?>
 
 				<?php if ( ! empty( $package['description'] ) ) : ?>
 					<p class="wpss-package-description">

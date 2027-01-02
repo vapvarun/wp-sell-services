@@ -41,12 +41,12 @@ if ( 0.0 !== $wpss_gap ) :
 endif;
 
 $wpss_tax_info = wpss_get_order_tax( $wpss_order );
-// Tax on top: the subtotal the taxes were added to, so the rows add up to the Total below them.
-if ( $wpss_tax_info['amount'] > 0 && ! $wpss_tax_info['included'] ) :
+// Tax on top, or tax not charged: the subtotal it was added to or taken from, so the rows add up to the Total below them.
+if ( ( $wpss_tax_info['amount'] > 0 && ! $wpss_tax_info['included'] ) || $wpss_tax_info['not_charged'] > 0 ) :
 	?>
 	<tr>
 		<th style="padding: 12px; text-align: left; border-bottom: 1px solid #e5e5e5; font-weight: 600;"><?php esc_html_e( 'Subtotal', 'wp-sell-services' ); ?></th>
-		<td style="padding: 12px; border-bottom: 1px solid #e5e5e5;"><?php echo wp_kses_post( wpss_format_price( (float) $wpss_order->total - $wpss_tax_info['amount'], (string) $wpss_order->currency ) ); ?></td>
+		<td style="padding: 12px; border-bottom: 1px solid #e5e5e5;"><?php echo wp_kses_post( wpss_format_price( (float) $wpss_order->total - $wpss_tax_info['amount'] + $wpss_tax_info['not_charged'], (string) $wpss_order->currency ) ); ?></td>
 	</tr>
 	<?php
 endif;
