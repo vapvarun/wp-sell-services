@@ -309,7 +309,7 @@
 	border: none;
 	font-size: 1rem;
 	color: var(--wpss-block-text);
-	background: transparent;
+	background: transparent !important; /* BuddyX colors every field with a six-part selector. */
 	box-shadow: none;
 }
 
@@ -344,7 +344,7 @@
 	appearance: none;
 	-webkit-appearance: none;
 	-moz-appearance: none;
-	padding: 0.875rem 2.5rem 0.875rem 1rem;
+	padding: 0 2.5rem 0 1rem; /* The height centers the text; padding above and below cut it off. */
 	border: none;
 	font-size: 0.875rem;
 	color: var(--wpss-block-text);
@@ -352,7 +352,8 @@
 	background-size: 16px;
 	cursor: pointer;
 	min-width: 160px;
-	height: 48px;
+	height: 100%;
+	min-height: 48px;
 	line-height: 1.5;
 }
 
@@ -824,16 +825,38 @@
 	flex: 1;
 }
 
-/* Horizontal layout */
-.wpss-seller-layout-horizontal .wpss-seller-card-inner {
-	display: flex;
-	flex-wrap: wrap;
+/* Horizontal layout: the person on one side, the details beside them. In a narrow space it is the vertical card. */
+.wpss-seller-layout-horizontal {
+	max-width: none;
+	container-type: inline-size;
 }
 
-.wpss-seller-layout-horizontal .wpss-seller-header {
-	flex: 0 0 200px;
-	flex-direction: column;
-	text-align: center;
+@container (min-width: 600px) {
+	.wpss-seller-layout-horizontal .wpss-seller-card-inner {
+		display: grid;
+		grid-template-columns: 220px minmax(0, 1fr);
+		grid-template-rows: auto auto auto 1fr;
+	}
+
+	.wpss-seller-layout-horizontal .wpss-seller-header {
+		grid-row: 1 / span 4;
+		flex-direction: column;
+		justify-content: center;
+		text-align: center;
+	}
+
+	.wpss-seller-layout-horizontal .wpss-seller-info {
+		flex: none;
+		max-width: 100%;
+	}
+
+	.wpss-seller-layout-horizontal .wpss-seller-rating {
+		justify-content: center;
+	}
+
+	.wpss-seller-layout-horizontal .wpss-seller-card-inner > :not(.wpss-seller-header) {
+		grid-column: 2;
+	}
 }
 
 /* ==========================================================================
