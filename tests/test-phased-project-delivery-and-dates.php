@@ -179,6 +179,31 @@ $closing = ( new \WPSellServices\Services\DisputeWorkflowManager() )->cancel( $d
 $check( 'the dispute is withdrawn: the project closes with its phases', $closing['success'] && 'completed' === wpss_get_order( $disputed )->status );
 $wpdb->delete( $wpdb->prefix . 'wpss_disputes', array( 'id' => $dispute ) );
 
+// The dispute opens while the sweep is already running, and is closed again without a ruling.
+$mid     = $project( array( 'meta' => wp_json_encode( array( 'status_before_dispute' => 'in_progress' ) ) ) );
+$mid_one = $phase( $mid, 1, array( 'status' => 'pending_approval', 'payment_status' => 'paid', 'started_at' => $ago( 70 ), 'meta' => $old ) );
+$open_it = static function ( $query ) use ( &$open_it, $wpdb, $f, $mid ) {
+	// The first read after the sweep picked its batch.
+	if ( str_contains( $query, 'SELECT' ) && ! str_contains( $query, 'JSON_VALID' ) && did_action( 'wpss_test_sweep' ) ) {
+		remove_filter( 'query', $open_it );
+		$wpdb->query( $wpdb->prepare( "UPDATE {$f->orders_t} SET status = 'disputed' WHERE id = %d", $mid ) );
+	}
+	if ( str_contains( $query, 'LIMIT' ) && str_contains( $query, 'JSON_VALID' ) ) {
+		do_action( 'wpss_test_sweep' );
+	}
+	return $query;
+};
+add_filter( 'query', $open_it );
+( new OrderWorkflowManager() )->auto_complete_orders();
+remove_filter( 'query', $open_it );
+$check( 'a dispute opened while the sweep runs holds the phase too', 'disputed' === wpss_get_order( $mid )->status && 'pending_approval' === wpss_get_order( $mid_one )->status && 0 === $credits( $mid_one ) );
+$wpdb->insert( $wpdb->prefix . 'wpss_disputes', array( 'order_id' => $mid, 'initiated_by' => $f->buyer, 'dispute_number' => 'QA-' . $mid, 'reason' => 'other', 'description' => 'QA', 'status' => 'open', 'created_at' => $ago( 1 ) ) );
+$dispute = (int) $wpdb->insert_id;
+( new \WPSellServices\Services\DisputeWorkflowManager() )->cancel( $dispute, $f->buyer, 'Settled' );
+( new OrderWorkflowManager() )->auto_complete_orders();
+$check( 'after the dispute closes the buyer has the full review time again', 'in_progress' === wpss_get_order( $mid )->status && 'pending_approval' === wpss_get_order( $mid_one )->status );
+$wpdb->delete( $wpdb->prefix . 'wpss_disputes', array( 'id' => $dispute ) );
+
 // 11. The buyer and the sweep answer at the same moment: only the first one counts.
 $race_project = $project();
 $race         = $phase( $race_project, 1, array( 'status' => 'pending_approval', 'payment_status' => 'paid', 'started_at' => $ago( 2 ) ) );

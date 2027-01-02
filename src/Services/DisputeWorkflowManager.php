@@ -461,6 +461,8 @@ class DisputeWorkflowManager {
 
 		try {
 			$restored = $this->restore_order_status( (int) $dispute->order_id );
+			// The buyer gets the full review time again, as after a delivery.
+			( new MilestoneService() )->restart_waiting_reviews( (int) $dispute->order_id );
 		} catch ( \Throwable $e ) {
 			$restored = false;
 		}

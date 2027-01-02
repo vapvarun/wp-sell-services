@@ -370,7 +370,8 @@ class OrderWorkflowManager {
 		foreach ( $orders_to_complete as $order ) {
 			// A phase is approved the way its buyer would: that credits it, opens the next phase and closes the project.
 			if ( MilestoneService::ORDER_TYPE === $order->platform ) {
-				if ( ( new MilestoneService() )->approve( (int) $order->id, (int) $order->customer_id )['success'] ) {
+				// Read again: a dispute opened while this batch ran holds the phase too.
+				if ( null !== wpss_get_auto_complete_at( $order ) && ( new MilestoneService() )->approve( (int) $order->id, (int) $order->customer_id )['success'] ) {
 					$this->notification_service->create(
 						(int) $order->customer_id,
 						'order_auto_completed',

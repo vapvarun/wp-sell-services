@@ -1344,16 +1344,18 @@ class MilestoneService {
 	 * Start the review time of every phase already waiting for its buyer, now that phases auto-complete.
 	 *
 	 * Without this the first sweep after the update would approve old deliveries at once, with no reminder.
+	 * The same goes for the sweep after a dispute is closed without a ruling.
 	 *
 	 * @since 2.1.1
 	 *
+	 * @param int $order_id Only the phases of this project, or this phase; 0 for all.
 	 * @return void
 	 */
-	public function restart_waiting_reviews(): void {
+	public function restart_waiting_reviews( int $order_id = 0 ): void {
 		global $wpdb;
 
 		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
-		$wpdb->query( $wpdb->prepare( "UPDATE {$wpdb->prefix}wpss_orders SET meta = JSON_SET( meta, '$.review_from', %s ) WHERE platform = %s AND status = %s AND JSON_VALID( meta )", current_time( 'mysql', true ), self::ORDER_TYPE, ServiceOrder::STATUS_PENDING_APPROVAL ) );
+		$wpdb->query( $wpdb->prepare( "UPDATE {$wpdb->prefix}wpss_orders SET meta = JSON_SET( meta, '$.review_from', %s ) WHERE platform = %s AND status = %s AND JSON_VALID( meta ) AND ( 0 = %d OR platform_order_id = %d OR id = %d )", current_time( 'mysql', true ), self::ORDER_TYPE, ServiceOrder::STATUS_PENDING_APPROVAL, $order_id, $order_id, $order_id ) );
 	}
 
 	/**
