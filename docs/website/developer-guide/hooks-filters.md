@@ -137,7 +137,7 @@ These hooks fire during payment processing, gateway interactions, and checkout f
 | `wpss_standalone_order_complete` | `object $order` | `src/Integrations/Standalone/StandaloneOrderProvider.php:813` |
 | `wpss_order_paid` | `int $order_id, string $transaction_id` | `src/Integrations/Standalone/StandaloneOrderProvider.php:509` |
 | `wpss_order_status_pending_requirements` | `int $order_id, string $old_status` | `src/Integrations/Standalone/StandaloneOrderProvider.php:499` |
-| `wpss_payment_callback` | `string $gateway_id` | `src/Core/Plugin.php:1336` |
+| `wpss_payment_callback` | `string $gateway_id` | `src/Core/Plugin.php:1338` |
 
 ### Offline Gateway
 

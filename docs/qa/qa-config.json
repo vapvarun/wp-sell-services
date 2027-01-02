@@ -1119,6 +1119,10 @@
    {
     "id": "pro-woo-closed-pay-link-off-route",
     "run": "${WP_CLI:-wp} eval-file ../wp-sell-services-pro/tests/test-woo-closed-pay-link-off-route.php"
+   },
+   {
+    "id": "update-keeps-no-minimum",
+    "run": "${WP_CLI:-wp} eval-file tests/test-update-keeps-no-minimum.php"
    }
   ]
  }

@@ -557,6 +557,8 @@ final class Plugin {
 					if ( $installed_version && version_compare( (string) $installed_version, '2.1.1', '<' ) ) {
 						( new \WPSellServices\Services\MilestoneService() )->restart_waiting_reviews();
 						\WPSellServices\Services\Scheduler::schedule_single( 'wpss_repair_contracts', time(), array( 0 ) );
+						// Until 2.1.1 a store that never saved a minimum had none at checkout: keep selling what it sold. Only adds.
+						add_option( 'wpss_min_order_amount', 0 );
 					}
 
 					// 2.0.0 latched demo payments off on sites whose only orders were pre-2.0.0 sample data, leaving
