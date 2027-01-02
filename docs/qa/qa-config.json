@@ -1099,6 +1099,26 @@
    {
     "id": "gateway-base-keeps-older-addons-loading",
     "run": "${WP_CLI:-wp} eval-file tests/test-gateway-base-keeps-older-addons-loading.php"
+   },
+   {
+    "id": "phased-project-delivery-and-dates",
+    "run": "${WP_CLI:-wp} eval-file tests/test-phased-project-delivery-and-dates.php"
+   },
+   {
+    "id": "tax-not-charged",
+    "run": "${WP_CLI:-wp} eval-file tests/test-tax-not-charged.php"
+   },
+   {
+    "id": "block-editor-previews",
+    "run": "${WP_CLI:-wp} eval-file tests/test-block-editor-previews.php"
+   },
+   {
+    "id": "pro-fluentcart-closed-pay-link",
+    "run": "${WP_CLI:-wp} eval-file ../wp-sell-services-pro/tests/test-fluentcart-closed-pay-link.php"
+   },
+   {
+    "id": "pro-woo-closed-pay-link-off-route",
+    "run": "${WP_CLI:-wp} eval-file ../wp-sell-services-pro/tests/test-woo-closed-pay-link-off-route.php"
    }
   ]
  }

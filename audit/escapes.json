@@ -1712,6 +1712,60 @@
    "fails_on": "60de9ed5 (templates/content-request-card.php: 'Send Proposal', 'View Request'); e0c0f2f1 (src/Admin/Settings.php: 'Save General Settings', 'Send Test Email')",
    "check": "tests/test-button-copy-sentence-case.php",
    "note": "Reads every <button>/<a> with .wpss-btn or .button, and every submit_button() label, across templates and src of Free and Pro (CLI output excluded). Product names, package tiers and acronyms keep their capitals; block titles in the editor follow core's Title Case"
+  },
+  {
+   "card": "10651639179",
+   "title": "A project in phases was treated as one order: it could be delivered, accepted, approved by time or closed with phases unpaid",
+   "guard": "static:phased-project-delivery-and-dates",
+   "added": "2027-01-03",
+   "fails_on": "b5094b96",
+   "check": "tests/test-phased-project-delivery-and-dates.php",
+   "note": "Also covers a dispute on the project, a phase refunded in full, and the review time after a dispute for every order"
+  },
+  {
+   "card": "10651633507",
+   "title": "A price that includes tax was not split for a buyer who owes none",
+   "guard": "static:tax-not-charged",
+   "added": "2027-01-03",
+   "fails_on": "b5094b96",
+   "check": "tests/test-tax-not-charged.php",
+   "note": "Exempt, reverse charge and 0% country; private and unknown buyers unchanged"
+  },
+  {
+   "card": "10650804423",
+   "title": "Whole-number block settings declared as number reach typed functions as decimals",
+   "guard": "static:block-editor-previews",
+   "added": "2027-01-03",
+   "fails_on": "b5094b96",
+   "check": "tests/test-block-editor-previews.php",
+   "note": "Renders every block through the block-renderer route"
+  },
+  {
+   "card": "10650804422",
+   "title": "Block stylesheets were loaded only while rendering the page, never in the editor",
+   "guard": "static:block-editor-previews",
+   "added": "2027-01-03",
+   "fails_on": "b5094b96",
+   "check": "tests/test-block-editor-previews.php",
+   "note": ""
+  },
+  {
+   "card": "10650799392",
+   "title": "A block layout option that was never laid out at full width",
+   "guard": "static:block-editor-previews",
+   "added": "2027-01-03",
+   "fails_on": "b5094b96",
+   "check": "tests/test-block-editor-previews.php",
+   "note": "The look itself is a browser check at 1440 and 390"
+  },
+  {
+   "card": "10650252490",
+   "title": "Search fields and category list kept a fixed size that cut the text or left the row empty",
+   "guard": "static:block-editor-previews",
+   "added": "2027-01-03",
+   "fails_on": "b5094b96",
+   "check": "tests/test-block-editor-previews.php",
+   "note": "The look itself is a browser check at 390, light and dark"
   }
  ]
 }
