@@ -269,6 +269,7 @@ Three auto-calculated levels plus one admin-granted: New Vendor (default), Risin
 
 * New      - AI assistants can set up the marketplace, find and change its settings, and add or remove demo content, each with a dry run first and a confirmation before anything that cannot be undone.
 * Improve  - Demo import runs in short steps, uses titles you can rewrite with the `wbcom_demo_content` filter, and never changes an existing member's account.
+* Fix      - Demo messages never send an email, also when message emails are set to wait.
 * Fix      - After a partial refund an unfinished order goes on: the seller can deliver, the buyer can accept, and the seller is then paid their share of the rest.
 * Fix      - A delivered project phase completes after the auto-complete days when the buyer does not answer, with a reminder the day before. Phases already waiting get the full time again from the update.
 * Fix      - Prices that include tax: a buyer who owes none (tax exempt, EU reverse charge, or a country at 0%) pays the price without the tax, shown as "Tax not charged" from the order box to the invoice. Orders already placed keep their amounts.
@@ -290,6 +291,8 @@ Three auto-calculated levels plus one admin-granted: New Vendor (default), Risin
 * Improve  - The order screen lists the refund in the financial summary, and a dispute shows what is still at stake.
 * Fix      - Stripe Connect: a new card checkout tells the split what each service earns its vendor, so tax and per-service commission stay with the site.
 * Fix      - A buyer who creates an account from the sign-in, service, cart or checkout page goes back to what they were buying, not to an empty dashboard.
+* Fix      - The vendor sign-up form asks for the tagline and bio after the email is confirmed, not before, when they were lost.
+* Fix      - Create order: an exact total equal to its add-ons is accepted.
 * Fix      - Offline payment: when you have not written payment instructions yet, the order email, the order screen and the dashboard tell you, and the buyer is no longer pointed at details that are not there. Instructions you add later also show on orders already waiting.
 * Fix      - Demo reviews are signed by five demo buyers, not by the site owner. Deleting the demo removes them too.
 * Fix      - The publish check calls a package by its own name when its price is too low.
@@ -319,6 +322,9 @@ Three auto-calculated levels plus one admin-granted: New Vendor (default), Risin
 * Fix      - Projects in phases: a late phase can be delivered, and the project completes after its last phase. Projects that were stuck are repaired once by this update.
 * Fix      - Projects in phases: the days of a phase start with its payment, so a seller is not late before the buyer has paid.
 * Fix      - Projects in phases: the order page names the next step, and the pay page, order screen and emails name the phase.
+* Fix      - Projects in phases: while a dispute is open, no phase is approved automatically and the project does not close.
+* Fix      - Projects in phases: a phase refunded in full counts as finished, so the next phase can be paid and the project can close.
+* Fix      - Projects in phases: when the buyer asks for changes at the moment a phase is approved, only the first answer counts.
 * Fix      - A fixed-price project with an extra phase no longer completes when only the extra phase is approved.
 * Fix      - On-time delivery rate: counts the day the seller delivered, not the day the buyer accepted, and is the same number on the vendor page, in REST and for the seller level.
 * Fix      - Private offers: the offer form opens as a popup, so the price and the Send offer button are always in reach.
