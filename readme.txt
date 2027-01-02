@@ -283,6 +283,11 @@ Three auto-calculated levels plus one admin-granted: New Vendor (default), Risin
 * Fix      - Emails between a buyer and a seller no longer show the other person's email address. "Reply to message" in the contact email opens that conversation, and so does the bell.
 * Fix      - A buyer gets an email when a seller answers a question sent with Contact me. It follows the message email setting, delay and online rule.
 * Fix      - A partial refund during a dispute leaves the order disputed until the dispute is decided or closed.
+* Fix      - A dispute on a project paid in phases can be decided for the buyer: a full refund returns every paid phase and cancels the unpaid ones. It always answered "already refunded in full".
+* Fix      - After withdrawing a dispute a member can open a new one on the same order, as the confirmation says. A decided dispute stays final.
+* Fix      - The admin page of a project phase shows what the seller delivered and when, not "Nothing delivered yet".
+* Fix      - Success messages are green on every theme. A red theme color made them look like errors.
+* Fix      - Dashboard pages keep their name in the site menu when no menu is assigned. The item was empty.
 * Fix      - An order that goes on after a dispute gives the buyer the full auto-complete days again, not an automatic completion within hours.
 * Fix      - Refund of an offline payment: the buyer reads that the money is sent back by hand, not that it is on its way.
 * Fix      - The refund of a project phase tells the buyer and the seller.

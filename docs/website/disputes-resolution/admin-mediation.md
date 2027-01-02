@@ -66,7 +66,11 @@ The buyer receives their full payment back. The vendor gets nothing.
 
 **Order status becomes:** Refunded
 
+**On a project paid in phases:** every paid phase is refunded, each on its own payment, the unpaid phases are cancelled and the project becomes Refunded. If one phase cannot be refunded, the dispute stays open and the message names that phase; refunding again returns only what is left. A phase paid through WooCommerce is refunded in WooCommerce first.
+
 ### Partial Refund
+
+**On a project paid in phases** this choice is not offered: refund the phase on its own order page (the dispute links to each paid phase), then close the dispute.
 
 The buyer gets back a portion of the payment, and the vendor keeps the rest.
 

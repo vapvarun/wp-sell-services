@@ -524,6 +524,10 @@ class OrderService {
 			return $result( false, 'refused', 0.0, '', null, __( 'Order not found.', 'wp-sell-services' ) );
 		}
 
+		if ( ! $settled_at_rail && ( new MilestoneService() )->is_contract( $order ) ) {
+			return $this->refund_phases( $order, $status, $ctx, $result );
+		}
+
 		// The platform that took the money refunds it. We only record what it reports.
 		$rail = $settled_at_rail ? '' : wpss_order_money_rail( $order );
 
@@ -780,6 +784,105 @@ class OrderService {
 		}
 
 		return $recorded;
+	}
+
+	/**
+	 * Refund a project paid in phases: every paid phase in full, each on its own charge, then the project itself.
+	 *
+	 * The project carries no money, so its own total says "nothing left to refund". When a gateway refuses a phase,
+	 * the phases before it stay refunded and the project stays as it is; asking again refunds only what is left.
+	 *
+	 * @since 2.1.1
+	 *
+	 * @param ServiceOrder         $project Project order.
+	 * @param string               $status  Requested status; a part of a project is refunded on its phase instead.
+	 * @param array<string, mixed> $ctx     Caller context.
+	 * @param callable             $result  Builds the outcome array.
+	 * @return array<string, mixed> Same shape as apply_refund().
+	 */
+	private function refund_phases( ServiceOrder $project, string $status, array $ctx, callable $result ): array {
+		$project_id = (int) $project->id;
+		$current    = (string) $project->status;
+		$refuse     = static fn( string $message ): array => $result( false, 'refused', 0.0, $current, null, $message );
+
+		if ( ServiceOrder::STATUS_REFUNDED !== $status ) {
+			return $refuse( __( 'This project is paid in phases. To return a part, refund the phase it belongs to on its own order page, then close the dispute.', 'wp-sell-services' ) );
+		}
+
+		if ( ServiceOrder::STATUS_REFUNDED === $current ) {
+			return $refuse( __( 'This order has already been refunded in full.', 'wp-sell-services' ) );
+		}
+
+		if ( ! $this->can_transition( $current, $status ) ) {
+			return $refuse( __( 'This order cannot be refunded from its current status.', 'wp-sell-services' ) );
+		}
+
+		$phases = ( new MilestoneService() )->get_for_parent( $project_id );
+		$paid   = array_filter( $phases, static fn( array $phase ): bool => 'paid' === $phase['payment_status'] && ! in_array( $phase['status'], array( ServiceOrder::STATUS_REFUNDED, ServiceOrder::STATUS_CANCELLED ), true ) );
+
+		if ( ! $paid && ! in_array( ServiceOrder::STATUS_REFUNDED, array_column( $phases, 'status' ), true ) ) {
+			return $refuse( __( 'Nothing has been paid on this project, so there is nothing to refund. Close the dispute or cancel the project instead.', 'wp-sell-services' ) );
+		}
+
+		// Before any money moves: a phase paid through a shop can only be refunded there.
+		foreach ( $paid as $phase ) {
+			$rail = wpss_order_money_rail( $this->get( $phase['id'] ) );
+
+			if ( '' !== $rail ) {
+				return $refuse(
+					sprintf(
+						/* translators: 1: phase title, 2: platform name, for example WooCommerce. */
+						__( 'The phase "%1$s" was paid through %2$s. Refund it there first; the refund is recorded here when it is made.', 'wp-sell-services' ),
+						$phase['title'],
+						$rail
+					)
+				);
+			}
+		}
+
+		$currency = (string) $project->currency;
+		$sent_m   = 0;
+		$outcome  = 'recorded';
+		$children = array();
+
+		foreach ( $paid as $phase ) {
+			$refund = $this->refund( $phase['id'], null, $status, $ctx );
+
+			if ( ! $refund['ok'] ) {
+				$message = sprintf(
+					/* translators: 1: phase title, 2: why its refund failed, 3: amount already refunded on the other phases. */
+					__( 'Phase "%1$s": %2$s Already sent back on the other phases: %3$s.', 'wp-sell-services' ),
+					$phase['title'],
+					$refund['message'],
+					wpss_format_price( wpss_amount_from_minor_units( $sent_m, $currency ), $currency )
+				);
+				return $result( false, $refund['outcome'], wpss_amount_from_minor_units( $sent_m, $currency ), $current, $refund['gateway'], $message );
+			}
+
+			$sent_m                  += wpss_amount_to_minor_units( $refund['amount'], $currency );
+			$outcome                  = 'manual' === $outcome ? $outcome : $refund['outcome'];
+			$children[ $phase['id'] ] = $refund['outcome'];
+			( new DisputeService() )->close_for_refund( $phase['id'], (string) ( $ctx['origin'] ?? 'admin' ) );
+		}
+
+		// The money went back on the phases: the project's own step moves none.
+		self::$refund_deltas[ $project_id ]   = 0.0;
+		self::$gateway_results[ $project_id ] = null;
+
+		try {
+			$moved = $this->update_status( $project_id, $status, '', $current );
+		} finally {
+			unset( self::$refund_deltas[ $project_id ], self::$gateway_results[ $project_id ] );
+		}
+
+		if ( ! $moved ) {
+			return $refuse( __( 'The order changed while the refund was being recorded. Reload it and check its status.', 'wp-sell-services' ) );
+		}
+
+		$done             = $result( true, $outcome, wpss_amount_from_minor_units( $sent_m, $currency ), $status );
+		$done['children'] = $children + $this->refund_paid_children( $project_id );
+
+		return $done;
 	}
 
 	/**

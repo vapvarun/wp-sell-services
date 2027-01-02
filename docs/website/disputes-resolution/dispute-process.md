@@ -99,7 +99,7 @@ When the admin resolves a dispute, the order status is updated automatically:
 
 ## Important Things to Know
 
-- **One dispute per order.** You cannot open a second dispute on the same order, but you can add evidence to the existing one.
+- **One dispute at a time.** While a dispute is open, add evidence to it. After you withdraw your own dispute you can open a new one. A dispute that was decided, or closed by the site team, is final.
 - **Both sides can open disputes.** Either the buyer or the vendor can initiate the process.
 - **No auto-resolution.** An admin must make the final decision -- disputes never resolve on their own.
 - **Evidence is permanent.** Once evidence is added, it becomes part of the dispute record and cannot be removed.

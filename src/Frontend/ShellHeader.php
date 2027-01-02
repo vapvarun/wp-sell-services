@@ -38,6 +38,13 @@ class ShellHeader {
 	private static bool $booted = false;
 
 	/**
+	 * Whether WordPress is printing a list of pages right now.
+	 *
+	 * @var bool
+	 */
+	private static bool $in_page_list = false;
+
+	/**
 	 * Register the theme-agnostic entry-title suppression layer.
 	 *
 	 * Called once from Frontend::__construct() (front-end requests only) so the
@@ -88,6 +95,10 @@ class ShellHeader {
 		 * assumptions about theme hook order.
 		 */
 		add_filter( 'wp_setup_nav_menu_item', array( __CLASS__, 'restore_nav_menu_item_title' ) );
+
+		// With no menu assigned a theme lists the pages: these two filters run first and last in wp_list_pages().
+		add_filter( 'wp_list_pages_excludes', array( __CLASS__, 'mark_page_list' ) );
+		add_filter( 'wp_list_pages', array( __CLASS__, 'mark_page_list' ) );
 	}
 
 	/**
@@ -255,7 +266,7 @@ class ShellHeader {
 		 * does not run through `the_title`, so neither goes blank. Breadcrumb
 		 * ANCESTORS use get_the_title( $other_id ) and are guarded by the id match.
 		 */
-		if ( \is_admin() || ! \is_main_query() ) {
+		if ( \is_admin() || self::$in_page_list || ! \is_main_query() ) {
 			return $title;
 		}
 
@@ -274,6 +285,20 @@ class ShellHeader {
 		}
 
 		return $title;
+	}
+
+	/**
+	 * Note whether WordPress is printing a list of pages: its items are links, not the page's heading.
+	 *
+	 * @since 2.1.1
+	 *
+	 * @param mixed $value Filter value, returned as it came.
+	 * @return mixed
+	 */
+	public static function mark_page_list( $value ) {
+		self::$in_page_list = \doing_filter( 'wp_list_pages_excludes' );
+
+		return $value;
 	}
 
 	/**

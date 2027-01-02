@@ -3023,9 +3023,9 @@ a.wpss-back-link:focus {
 
 .wpss-notice-success,
 .wpss-notice--success {
-	background: var(--wpss-primary-light);
-	color: var(--wpss-primary-dark);
-	border: 1px solid var(--wpss-primary);
+	background: var(--wpss-success-light, #d1fae5);
+	color: var(--wpss-success-dark, #065f46);
+	border: 1px solid var(--wpss-success-border, #a7f3d0);
 }
 
 .wpss-notice-info,

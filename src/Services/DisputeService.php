@@ -186,7 +186,8 @@ class DisputeService {
 	 *
 	 * Shared by can_open_dispute() (button) and open() (submit) so the two
 	 * cannot drift. Product rule (docs/website/disputes-resolution): one
-	 * dispute per order, ever - a resolved or closed one is final.
+	 * dispute at a time, and a decided or site-closed one is final. One its
+	 * opener withdrew decided nothing, so it does not block a new one.
 	 *
 	 * @since 1.7.1
 	 * @param object $order Order object (ServiceOrder or raw DB row).
@@ -197,7 +198,9 @@ class DisputeService {
 			return __( 'Disputes are turned off on this site.', 'wp-sell-services' );
 		}
 
-		if ( $this->get_by_order( (int) $order->id ) ) {
+		$previous = $this->get_by_order( (int) $order->id );
+
+		if ( $previous && ! $this->was_withdrawn( $previous ) ) {
 			return __( 'A dispute already exists for this order.', 'wp-sell-services' );
 		}
 
@@ -228,6 +231,19 @@ class DisputeService {
 		}
 
 		return __( 'Disputes can only be opened on paid orders that are in progress, delivered, or recently completed.', 'wp-sell-services' );
+	}
+
+	/**
+	 * Whether the member who opened a dispute took it back, with nothing decided.
+	 *
+	 * @since 2.1.1
+	 *
+	 * @param Dispute $dispute Dispute.
+	 * @return bool
+	 */
+	private function was_withdrawn( Dispute $dispute ): bool {
+		return self::STATUS_CLOSED === (string) $dispute->status
+			&& (int) ( $dispute->meta['cancellation']['cancelled_by'] ?? 0 ) === (int) $dispute->initiator_id;
 	}
 
 	/**

@@ -64,7 +64,7 @@ if ( empty( $wpss_order ) ) {
 						global $wpdb;
 						// The first delivery: when the work first reached the buyer, revisions or not.
 						// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- one indexed MIN per order view.
-						$wpss_delivered_ts = wpss_utc_timestamp( $wpdb->get_var( $wpdb->prepare( "SELECT MIN( created_at ) FROM {$wpdb->prefix}wpss_deliveries WHERE order_id = %d", (int) $wpss_order->id ) ) );
+						$wpss_delivered_ts = wpss_utc_timestamp( $wpdb->get_var( $wpdb->prepare( "SELECT MIN( created_at ) FROM {$wpdb->prefix}wpss_deliveries WHERE order_id = %d", (int) $wpss_order->id ) ) ?? ( $wpss_order->meta['submitted_at'] ?? null ) ); // A phase keeps its delivery date on itself.
 						?>
 						<?php if ( $wpss_delivered_ts ) : ?>
 							<span class="wpss-timeline__date"><?php echo esc_html( wpss_datetime_label( $wpss_delivered_ts, '—' ) ); ?></span>

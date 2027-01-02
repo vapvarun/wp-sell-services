@@ -347,6 +347,7 @@ function wpss_order_is_refundable( $order ): bool {
 	// ends it).
 	$refundable = 'paid' === ( $order->payment_status ?? '' )
 		&& 'refunded' !== ( $order->status ?? '' )
+		&& (float) ( $order->total ?? 1 ) > 0 // A phased project carries no money: each phase is refunded on its own page, or all by a dispute decision.
 		&& ! wpss_cancel_refund_is_waiting( $order );
 
 	/**

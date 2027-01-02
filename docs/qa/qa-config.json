@@ -1123,6 +1123,14 @@
    {
     "id": "update-keeps-no-minimum",
     "run": "${WP_CLI:-wp} eval-file tests/test-update-keeps-no-minimum.php"
+   },
+   {
+    "id": "dispute-refund-on-phased-project",
+    "run": "${WP_CLI:-wp} eval-file tests/test-dispute-refund-on-phased-project.php"
+   },
+   {
+    "id": "page-list-keeps-titles",
+    "run": "${WP_CLI:-wp} eval-file tests/test-page-list-keeps-titles.php"
    }
   ]
  }

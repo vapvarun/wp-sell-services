@@ -3572,7 +3572,13 @@ class Admin {
 		$selected = (string) ( $dispute->resolution ?? '' );
 		// What a ruling can still return: the total less earlier refunds, in minor units (the money rule).
 		$currency = (string) ( $order->currency ?? '' );
-		$total    = $order ? wpss_amount_from_minor_units( max( 0, wpss_amount_to_minor_units( (float) $order->total, $currency ) - wpss_amount_to_minor_units( wpss_get_order_refunded_amount( $order ), $currency ) ), $currency ) : 0.0;
+		// A phased project is paid on its phases.
+		$contract = $order ? ( ( new \WPSellServices\Services\MilestoneService() )->get_contract_totals_for( array( $order ) )[ (int) $order->id ] ?? null ) : null;
+		$total    = $contract ? (float) $contract['paid'] : 0.0;
+		if ( $contract ) {
+			unset( $resolutions[ DisputeService::RESOLUTION_PARTIAL_REFUND ] ); // Refunded on the phase it belongs to.
+		}
+		$total    = $order && ! $contract ? wpss_amount_from_minor_units( max( 0, wpss_amount_to_minor_units( (float) $order->total, $currency ) - wpss_amount_to_minor_units( wpss_get_order_refunded_amount( $order ), $currency ) ), $currency ) : $total;
 		$decimals = wpss_get_currency_decimals( $currency );
 		$step     = $decimals > 0 ? '0.' . str_repeat( '0', $decimals - 1 ) . '1' : '1';
 		$existing = isset( $dispute->refund_amount ) ? (float) $dispute->refund_amount : 0.0;
@@ -3637,6 +3643,16 @@ class Admin {
 			data-full="<?php /* translators: 1: amount refunded to the buyer */ esc_attr_e( 'The buyer gets %1$s back, everything left on the order; the vendor earns nothing more on it.', 'wp-sell-services' ); ?>"
 			data-partial="<?php /* translators: 1: amount refunded to the buyer, 2: amount that stays paid */ esc_attr_e( 'The buyer gets %1$s back and %2$s stays paid. An unfinished order goes on, and the vendor earns their share of %2$s when it completes.', 'wp-sell-services' ); ?>"
 			data-none="<?php /* translators: 2: amount that stays paid */ esc_attr_e( 'The buyer gets nothing back; the order completes with %2$s paid and the vendor keeps their earnings on it.', 'wp-sell-services' ); ?>"></p>
+		<?php if ( $contract ) : ?>
+			<p class="description"><?php esc_html_e( 'A full refund returns every paid phase and cancels the unpaid ones. To return only a part, refund that phase on its own order page, then close the dispute:', 'wp-sell-services' ); ?></p>
+			<ul>
+				<?php foreach ( ( new \WPSellServices\Services\MilestoneService() )->get_for_parent( (int) $order->id ) as $wpss_phase ) : ?>
+					<?php if ( 'paid' === $wpss_phase['payment_status'] && ! in_array( $wpss_phase['status'], array( 'refunded', 'cancelled' ), true ) ) : ?>
+						<li><a href="<?php echo esc_url( admin_url( 'admin.php?page=wpss-orders&action=view&order_id=' . $wpss_phase['id'] ) ); ?>"><?php echo esc_html( $wpss_phase['title'] ? $wpss_phase['title'] : '#' . $wpss_phase['order_number'] ); ?></a></li>
+					<?php endif; ?>
+				<?php endforeach; ?>
+			</ul>
+		<?php endif; ?>
 		<?php
 	}
 

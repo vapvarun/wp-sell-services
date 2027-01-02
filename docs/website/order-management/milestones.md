@@ -290,6 +290,9 @@ While a dispute on the project is open, a delivered phase is not approved
 automatically and the project does not close. When the dispute is withdrawn, the project goes on from where it was, and the buyer gets
 the full auto-complete days again for a delivered phase.
 
+When the dispute ends in a **full refund**, every paid phase goes back to the
+buyer, the unpaid phases are cancelled and the project becomes Refunded.
+
 A phase that is **refunded in full** counts as finished: the next phase can
 be paid, and the project closes when nothing else is open.
 

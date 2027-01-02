@@ -27,6 +27,19 @@ if ( empty( $wpss_order ) ) {
 
 $wpss_deliveries = $wpss_deliveries ?? array();
 $wpss_viewer     = $wpss_viewer ?? 'buyer';
+// A phase keeps its delivery (note and date) on itself.
+$wpss_submitted_at = \WPSellServices\Services\MilestoneService::ORDER_TYPE === ( $wpss_order->platform ?? '' ) ? (string) ( $wpss_order->meta['submitted_at'] ?? '' ) : '';
+if ( empty( $wpss_deliveries ) && '' !== $wpss_submitted_at ) {
+	$wpss_note       = (string) ( $wpss_order->meta['submit_note'] ?? '' );
+	$wpss_deliveries = array(
+		(object) array(
+			'created_at'  => $wpss_submitted_at,
+			'status'      => $wpss_order->status,
+			'message'     => '' !== $wpss_note ? esc_html( $wpss_note ) : esc_html__( 'Delivered without a note.', 'wp-sell-services' ),
+			'attachments' => '',
+		),
+	);
+}
 // A phased project is delivered on its phases, so its own deliveries are empty.
 $wpss_phases = 'admin' === $wpss_viewer && empty( $wpss_deliveries ) && 'request' === ( $wpss_order->platform ?? '' ) ? ( new \WPSellServices\Services\MilestoneService() )->get_for_parent( (int) $wpss_order->id ) : array();
 ?>

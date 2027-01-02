@@ -117,7 +117,9 @@ The admin will choose one of these resolutions:
 
 ## One Dispute Per Order
 
-You can only open one dispute per order. If new issues come up, add them as evidence to the existing dispute rather than trying to open a second one.
+An order has one dispute at a time. If new issues come up, add them as evidence to the open dispute.
+
+If you withdraw your dispute, you can open a new one later, as long as the order can still be disputed. A dispute that was decided, or closed by the site team, is final.
 
 ## Related Documentation
 

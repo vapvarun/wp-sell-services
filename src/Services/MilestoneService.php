@@ -107,6 +107,7 @@ class MilestoneService {
 	public function init(): void {
 		add_action( 'wpss_order_paid', array( $this, 'handle_order_paid' ), 20, 1 );
 		add_action( 'wpss_order_status_completed', array( $this, 'close_unpaid_phases' ), 20, 1 );
+		add_action( 'wpss_order_status_refunded', array( $this, 'close_unpaid_phases' ), 20, 1 );
 		// Cleanup returns the count of cancelled rows for logging/tests; the
 		// action discards it.
 		add_action(
@@ -1180,6 +1181,7 @@ class MilestoneService {
 				'deliverables'          => (string) ( $meta['deliverables'] ?? '' ),
 				'sort_order'            => (int) ( $meta['sort_order'] ?? 0 ),
 				'submit_note'           => (string) ( $meta['submit_note'] ?? '' ),
+				'submitted_at'          => $meta['submitted_at'] ?? null,
 				'is_contract_milestone' => ! empty( $meta['is_contract_milestone'] ),
 				'delivery_deadline'     => $row->delivery_deadline ?? null,
 				'created_at'            => (string) $row->created_at,

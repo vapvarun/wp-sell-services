@@ -101,7 +101,10 @@ $rules( false );
 $check( 'tax on top: an untaxed buyer pays the price', $is( $price(), 69.0, 0.0, 0.0 ), $price() );
 $buyer( 'DE' );
 $check( 'tax on top: a private buyer pays 82.11', $is( $price(), 82.11, 13.11, 0.0 ), $price() );
-$check( 'tax on top: the package says so', 'Plus tax, calculated at checkout.' === wpss_price_tax_note( $sid ) );
+// A shop that runs the checkout works out the tax itself, so these two are about our own checkout only.
+$own = wpss_uses_standalone_payments();
+$own || print( "SKIP  the package note and the order box: a shop runs the checkout here\n" );
+$own && $check( 'tax on top: the package says so', 'Plus tax, calculated at checkout.' === wpss_price_tax_note( $sid ) );
 $rules( true );
 $check( 'tax included: no such note', '' === wpss_price_tax_note( $sid ) );
 
@@ -145,7 +148,7 @@ $check( 'a tip stays what the buyer typed', 10.0 === CheckoutIntentService::pric
 update_post_meta( $sid, '_wpss_packages', array( array( 'name' => 'Basic', 'description' => 'Basic', 'price' => 69, 'delivery_days' => 3, 'revisions' => 1 ) ) );
 wp_set_current_user( $f->buyer );
 $quote = rest_do_request( new WP_REST_Request( 'GET', "/wpss/v1/services/{$sid}/quote" ) )->get_data();
-$check( 'the order box quotes 57.98 and -11.02', 57.98 === (float) ( $quote['total'] ?? 0 ) && '-$11.02' === ( $quote['formatted']['tax_not_charged'] ?? '' ), $quote );
+$own && $check( 'the order box quotes 57.98 and -11.02', 57.98 === (float) ( $quote['total'] ?? 0 ) && '-$11.02' === ( $quote['formatted']['tax_not_charged'] ?? '' ), $quote );
 $check( '  and sends the login with it', 1 === preg_match( "#/quote\\?'.{0,700}X-WP-Nonce#s", (string) file_get_contents( dirname( __DIR__ ) . '/assets/js/single-service.js' ) ) );
 
 // 7. Past sales keep their amounts and words.

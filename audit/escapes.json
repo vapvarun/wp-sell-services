@@ -1766,6 +1766,51 @@
    "fails_on": "b5094b96",
    "check": "tests/test-block-editor-previews.php",
    "note": "The look itself is a browser check at 390, light and dark"
+  },
+  {
+   "card": "10651753628",
+   "title": "A refund decision on a project in phases refunded the project, whose own total is 0",
+   "guard": "static:dispute-refund-on-phased-project",
+   "added": "2027-01-03",
+   "fails_on": "f6b9624a",
+   "check": "tests/test-dispute-refund-on-phased-project.php",
+   "note": "Covers a phase paid out, partly refunded, paid through a shop, and a retry after one phase fails"
+  },
+  {
+   "card": "10651753678",
+   "title": "A withdrawn dispute blocked a new one while the text promised it",
+   "guard": "static:dispute-refund-on-phased-project",
+   "added": "2027-01-03",
+   "fails_on": "f6b9624a",
+   "check": "tests/test-dispute-refund-on-phased-project.php",
+   "note": ""
+  },
+  {
+   "card": "10651753721",
+   "title": "The admin page of a delivered phase read deliveries only, not the phase's own note",
+   "guard": "static:dispute-refund-on-phased-project",
+   "added": "2027-01-03",
+   "fails_on": "f6b9624a",
+   "check": "tests/test-dispute-refund-on-phased-project.php",
+   "note": ""
+  },
+  {
+   "card": "10651753841",
+   "title": "Success messages took the theme's main color",
+   "guard": "static:page-list-keeps-titles",
+   "added": "2027-01-03",
+   "fails_on": "f6b9624a",
+   "check": "tests/test-page-list-keeps-titles.php",
+   "note": "The look itself is a browser check on a theme with a red main color"
+  },
+  {
+   "card": "10651753899",
+   "title": "The blanked page heading also emptied the page's name in a page list",
+   "guard": "static:page-list-keeps-titles",
+   "added": "2027-01-03",
+   "fails_on": "f6b9624a",
+   "check": "tests/test-page-list-keeps-titles.php",
+   "note": ""
   }
  ]
 }
