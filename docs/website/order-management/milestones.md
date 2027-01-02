@@ -286,6 +286,13 @@ Cancellation rules follow what's actually fair for split-phase work:
   what's fair (full or partial refund, extra revision, or mutual
   agreement that the work delivered was complete).
 
+While a dispute on the project is open, a delivered phase is not approved
+automatically and the project does not close. When the dispute is closed
+without a decision, the project goes on from where it was.
+
+A phase that is **refunded in full** counts as finished: the next phase can
+be paid, and the project closes when nothing else is open.
+
 This matches how phased contracts work in the real world - completed
 phases are settled, in-flight phases need to be talked through.
 

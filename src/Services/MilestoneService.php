@@ -84,6 +84,22 @@ class MilestoneService {
 	public const ABANDON_AFTER_HOURS = 48;
 
 	/**
+	 * Statuses in which a phase asks nothing more of anyone, so the next one opens.
+	 *
+	 * @since 2.1.1
+	 * @var string[]
+	 */
+	private const FINISHED_STATUSES = array( ServiceOrder::STATUS_COMPLETED, ServiceOrder::STATUS_CANCELLED, ServiceOrder::STATUS_REFUNDED );
+
+	/**
+	 * Projects repair_contracts() handles in one background run.
+	 *
+	 * @since 2.1.1
+	 * @var int
+	 */
+	public const REPAIR_BATCH = 50;
+
+	/**
 	 * Register hooks. Called from the plugin bootstrap.
 	 *
 	 * @return void
@@ -611,16 +627,27 @@ class MilestoneService {
 			);
 		}
 
+		// The status is checked again in the write: the buyer and the daily sweep can answer at the same moment.
 		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
-		$wpdb->update(
+		$approved = $wpdb->update(
 			$wpdb->prefix . 'wpss_orders',
 			array(
 				'status'       => ServiceOrder::STATUS_COMPLETED,
 				'completed_at' => current_time( 'mysql', true ),
 				'updated_at'   => current_time( 'mysql', true ),
 			),
-			array( 'id' => $milestone_id )
+			array(
+				'id'     => $milestone_id,
+				'status' => ServiceOrder::STATUS_PENDING_APPROVAL,
+			)
 		);
+
+		if ( ! $approved ) {
+			return array(
+				'success' => false,
+				'message' => __( 'Only submitted phases can be approved.', 'wp-sell-services' ),
+			);
+		}
 
 		// Earned now: the phase is approved.
 		$this->credit_phase( $milestone_id );
@@ -697,8 +724,19 @@ class MilestoneService {
 				'delivery_deadline' => $this->deadline_from_now( $sub ),
 				'updated_at'        => current_time( 'mysql', true ),
 			),
-			array( 'id' => $milestone_id )
+			array(
+				'id'     => $milestone_id,
+				'status' => ServiceOrder::STATUS_PENDING_APPROVAL,
+			)
 		);
+
+		if ( 0 === $updated ) { // Approved in the meantime.
+			return array(
+				'success' => false,
+				'message' => __( 'Only a submitted phase can be sent back for changes.', 'wp-sell-services' ),
+			);
+		}
+
 		$this->sync_contract( (int) $sub->platform_order_id );
 		if ( false !== $updated && ! OrderService::write_meta_keys( $milestone_id, array_intersect_key( $meta, array_flip( array( 'revision_reason', 'revision_requested_at' ) ) ) ) ) {
 			$updated = false;
@@ -1170,7 +1208,7 @@ class MilestoneService {
 			if ( 'pending_payment' === $ms['status'] && $earlier_blocking ) {
 				$ms['is_locked'] = true;
 			}
-			if ( ! in_array( $ms['status'], array( 'completed', 'cancelled' ), true ) ) {
+			if ( ! in_array( $ms['status'], self::FINISHED_STATUSES, true ) ) {
 				$earlier_blocking = true;
 			}
 		}
@@ -1203,7 +1241,7 @@ class MilestoneService {
 	 */
 	public function get_current_phase( int $parent_order_id ): ?array {
 		foreach ( $this->get_for_parent( $parent_order_id ) as $index => $phase ) {
-			if ( ! in_array( $phase['status'], array( 'completed', 'cancelled' ), true ) ) {
+			if ( ! in_array( $phase['status'], self::FINISHED_STATUSES, true ) ) {
 				return $phase + array( 'number' => $index + 1 );
 			}
 		}
@@ -1216,6 +1254,7 @@ class MilestoneService {
 	 *
 	 * While no phase is being worked on, the project waits for the buyer (payment or approval), so it has no due date
 	 * and cannot be late. At least one phase must have been approved: a project whose phases were all cancelled stays open for a new proposal.
+	 * A disputed project waits for its ruling.
 	 *
 	 * @since 2.1.1
 	 *
@@ -1226,7 +1265,7 @@ class MilestoneService {
 		global $wpdb;
 
 		$parent = wpss_get_order( $parent_order_id );
-		if ( ! $parent || in_array( $parent->status, array( ServiceOrder::STATUS_COMPLETED, ServiceOrder::STATUS_CANCELLED ), true ) || ! $this->is_contract( $parent ) ) {
+		if ( ! $parent || in_array( $parent->status, array( ServiceOrder::STATUS_DISPUTED, ...self::FINISHED_STATUSES ), true ) || ! $this->is_contract( $parent ) ) {
 			return;
 		}
 
@@ -1273,15 +1312,18 @@ class MilestoneService {
 	/**
 	 * Set phased projects from before 2.1.1 free: marked late or delivered as a whole, they could not go on.
 	 *
+	 * Runs in the background, one batch at a time: a large site has thousands.
+	 *
 	 * @since 2.1.1
 	 *
+	 * @param int $after Last order ID of the batch before.
 	 * @return void
 	 */
-	public function repair_contracts(): void {
+	public function repair_contracts( int $after = 0 ): void {
 		global $wpdb;
 
 		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
-		$parents = $wpdb->get_results( "SELECT id, status, platform, total FROM {$wpdb->prefix}wpss_orders WHERE platform = 'request' AND total <= 0 AND status IN ( 'in_progress', 'late', 'pending_approval', 'delivered', 'revision_requested' )" );
+		$parents = $wpdb->get_results( $wpdb->prepare( "SELECT id, status, platform, total FROM {$wpdb->prefix}wpss_orders WHERE id > %d AND platform = 'request' AND total <= 0 AND status IN ( 'in_progress', 'late', 'pending_approval', 'delivered', 'revision_requested' ) ORDER BY id ASC LIMIT %d", $after, self::REPAIR_BATCH ) );
 
 		foreach ( $parents as $parent ) {
 			if ( ! $this->is_contract( $parent ) ) {
@@ -1291,6 +1333,10 @@ class MilestoneService {
 			// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
 			$wpdb->update( $wpdb->prefix . 'wpss_orders', array( 'status' => ServiceOrder::STATUS_IN_PROGRESS ), array( 'id' => (int) $parent->id ) );
 			$this->sync_contract( (int) $parent->id );
+		}
+
+		if ( self::REPAIR_BATCH === count( $parents ) ) {
+			Scheduler::schedule_single( 'wpss_repair_contracts', time(), array( (int) end( $parents )->id ) );
 		}
 	}
 
@@ -1328,7 +1374,7 @@ class MilestoneService {
 			return null;
 		}
 
-		$days = max( 1, (int) round( ( $due->getTimestamp() - $from->getTimestamp() ) / DAY_IN_SECONDS ) );
+		$days = max( 1, (int) round( ( $due->getTimestamp() - $from->getTimestamp() ) / DAY_IN_SECONDS ) ); // not-money: days
 
 		return gmdate( 'Y-m-d H:i:s', time() + $days * DAY_IN_SECONDS );
 	}

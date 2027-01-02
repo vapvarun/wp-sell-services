@@ -555,9 +555,8 @@ final class Plugin {
 					Activator::create_pages( '' === (string) $installed_version );
 
 					if ( $installed_version && version_compare( (string) $installed_version, '2.1.1', '<' ) ) {
-						$phases = new \WPSellServices\Services\MilestoneService();
-						$phases->repair_contracts();
-						$phases->restart_waiting_reviews();
+						( new \WPSellServices\Services\MilestoneService() )->restart_waiting_reviews();
+						\WPSellServices\Services\Scheduler::schedule_single( 'wpss_repair_contracts', time(), array( 0 ) );
 					}
 
 					// 2.0.0 latched demo payments off on sites whose only orders were pre-2.0.0 sample data, leaving
@@ -2148,6 +2147,29 @@ final class Plugin {
 		// open phase was cancelled - by the vendor, or by the abandoned-phase
 		// cron - stayed In Progress forever with every phase settled.
 		$this->loader->add_action( 'wpss_milestone_cancelled', $auto_complete_parent, null, 20, 2 );
+		// A phase refunded in full is settled too.
+		$this->loader->add_action(
+			'wpss_order_status_refunded',
+			static function ( int $order_id ) use ( $auto_complete_parent ): void {
+				$order = wpss_get_order( $order_id );
+				if ( $order && \WPSellServices\Services\MilestoneService::ORDER_TYPE === $order->platform ) {
+					$auto_complete_parent( $order_id, (int) $order->platform_order_id );
+				}
+			},
+			null,
+			20,
+			1
+		);
+		// What happened to the phases during a dispute was held back; its closing catches up.
+		$this->loader->add_action(
+			'wpss_dispute_cancelled',
+			static function ( int $dispute_id ) use ( $auto_complete_parent ): void {
+				$auto_complete_parent( 0, (int) ( ( new \WPSellServices\Services\DisputeService() )->get( $dispute_id )->order_id ?? 0 ) );
+			},
+			null,
+			20,
+			1
+		);
 
 		// Cascade-cancel: when a parent order is cancelled, every still-
 		// pending_payment milestone under it is cancelled immediately.

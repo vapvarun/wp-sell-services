@@ -197,6 +197,7 @@ class OrderWorkflowManager {
 		add_action( 'wpss_process_offline_auto_cancel', [ $this, 'process_offline_auto_cancel' ] );
 		add_action( 'wpss_cleanup_expired_requests', [ $this, 'cleanup_expired_requests' ] );
 		add_action( 'wpss_update_vendor_stats', [ $this, 'update_vendor_stats' ] );
+		add_action( 'wpss_repair_contracts', [ new MilestoneService(), 'repair_contracts' ] );
 
 		// Status change hooks.
 		add_action( 'wpss_order_status_changed', [ $this, 'handle_status_change' ], 10, 3 );
@@ -344,6 +345,7 @@ class OrderWorkflowManager {
 		// Orders awaiting approval whose LATEST delivery is older than X days.
 		// Any old pending row used to qualify, so an order re-delivered after a
 		// revision completed on the next run (Basecamp 10336731604).
+		// A phase of a disputed project waits for the ruling.
 		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
 		$orders_to_complete = $wpdb->get_results(
 			$wpdb->prepare(
@@ -351,11 +353,14 @@ class OrderWorkflowManager {
 				FROM {$table} o
 				WHERE o.status IN (%s, %s)
 				AND NOT ( COALESCE( o.platform, '' ) = 'request' AND o.total <= 0 )
+				AND NOT ( COALESCE( o.platform, '' ) = %s AND EXISTS ( SELECT 1 FROM {$table} p WHERE p.id = o.platform_order_id AND p.status = %s ) )
 				AND COALESCE( ( SELECT MAX( d.created_at ) FROM {$deliveries_table} d WHERE d.order_id = o.id ), {$phase_at} ) < DATE_SUB(%s, INTERVAL %d DAY)
 				ORDER BY o.id ASC
 				LIMIT %d",
 				ServiceOrder::STATUS_PENDING_APPROVAL,
 				ServiceOrder::STATUS_DELIVERED,
+				MilestoneService::ORDER_TYPE,
+				ServiceOrder::STATUS_DISPUTED,
 				current_time( 'mysql', true ),
 				$auto_complete_days,
 				self::SWEEP_BATCH

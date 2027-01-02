@@ -117,7 +117,7 @@ $late = $project( array( 'status' => 'late' ) );
 $phase( $late, 1 );
 $done = $project( array( 'status' => 'late' ) );
 $phase( $done, 1, array( 'status' => 'completed', 'payment_status' => 'paid', 'completed_at' => $ago( 2 ) ) );
-$ms->repair_contracts();
+$ms->repair_contracts( $late - 1 );
 $check( 'a late project with an unpaid phase is open again, without a due date', 'in_progress' === wpss_get_order( $late )->status && null === wpss_get_order( $late )->delivery_deadline );
 $check( 'a late project with every phase approved is completed', 'completed' === wpss_get_order( $done )->status );
 
@@ -160,5 +160,66 @@ $check( '  leaves the paid one and the bank transfer on its way', 'in_progress' 
 $extra_unpaid = $phase( $fixed, 2, array( 'payment_method' => null ) );
 ( new MilestoneService() )->close_unpaid_phases( $fixed );
 $check( '  and does not touch a fixed-price project', 'pending_payment' === wpss_get_order( $extra_unpaid )->status );
+
+// 10. A disputed project waits for its ruling: no phase is approved by the clock, and the project does not close.
+$disputed = $project( array( 'status' => 'disputed', 'meta' => wp_json_encode( array( 'status_before_dispute' => 'in_progress' ) ) ) );
+$old      = wp_json_encode( array( 'title' => 'Phase 1', 'sort_order' => 1, 'submitted_at' => $ago( 60 ), 'review_from' => $ago( 60 ) ) );
+$waits    = $phase( $disputed, 1, array( 'status' => 'pending_approval', 'payment_status' => 'paid', 'started_at' => $ago( 70 ), 'updated_at' => $ago( 60 ), 'meta' => $old ) );
+$free     = $project();
+$goes     = $phase( $free, 1, array( 'status' => 'pending_approval', 'payment_status' => 'paid', 'started_at' => $ago( 70 ), 'updated_at' => $ago( 60 ), 'meta' => $old ) );
+( new OrderWorkflowManager() )->auto_complete_orders();
+$check( 'the sweep approves an old phase of an open project', 'completed' === wpss_get_order( $goes )->status );
+$check( '  but not one of a disputed project, and pays nobody', 'pending_approval' === wpss_get_order( $waits )->status && 0 === $credits( $waits ) );
+$check( '  and its page names no automatic date', null === wpss_get_auto_complete_at( wpss_get_order( $waits ) ) );
+$ms->approve( $waits, $f->buyer );
+$check( 'the buyer approves the last phase: the disputed project stays disputed', 'completed' === wpss_get_order( $waits )->status && 'disputed' === wpss_get_order( $disputed )->status );
+$wpdb->insert( $wpdb->prefix . 'wpss_disputes', array( 'order_id' => $disputed, 'initiated_by' => $f->buyer, 'dispute_number' => 'QA-' . $disputed, 'reason' => 'other', 'description' => 'QA', 'status' => 'open', 'created_at' => $ago( 1 ) ) );
+$dispute = (int) $wpdb->insert_id;
+$closing = ( new \WPSellServices\Services\DisputeWorkflowManager() )->cancel( $dispute, $f->buyer, 'Settled' );
+$check( 'the dispute is withdrawn: the project closes with its phases', $closing['success'] && 'completed' === wpss_get_order( $disputed )->status );
+$wpdb->delete( $wpdb->prefix . 'wpss_disputes', array( 'id' => $dispute ) );
+
+// 11. The buyer and the sweep answer at the same moment: only the first one counts.
+$race_project = $project();
+$race         = $phase( $race_project, 1, array( 'status' => 'pending_approval', 'payment_status' => 'paid', 'started_at' => $ago( 2 ) ) );
+$answer_first = static function ( string $status ) use ( $wpdb, $f, $race ) {
+	// The other answer lands between this one's read and its write.
+	$cut = static function ( $query ) use ( &$cut, $wpdb, $f, $race, $status ) {
+		if ( str_starts_with( ltrim( $query ), 'UPDATE' ) && str_contains( $query, $f->orders_t ) ) {
+			remove_filter( 'query', $cut );
+			$wpdb->query( $wpdb->prepare( "UPDATE {$f->orders_t} SET status = %s WHERE id = %d", $status, $race ) );
+		}
+		return $query;
+	};
+	add_filter( 'query', $cut );
+};
+$answer_first( 'revision_requested' );
+$late_answer = $ms->approve( $race, $f->buyer );
+$check( 'changes asked for first: the approval is refused and nobody is paid', ! $late_answer['success'] && 'revision_requested' === wpss_get_order( $race )->status && 0 === $credits( $race ) );
+$set( $race, array( 'status' => 'pending_approval' ) );
+$answer_first( 'completed' );
+$late_answer = $ms->request_revision( $race, $f->buyer, 'More' );
+$check( 'approved first: the request for changes is refused', ! $late_answer['success'] && 'completed' === wpss_get_order( $race )->status );
+
+// 12. A phase refunded in full is finished: the next one opens, and the last one closes the project.
+$refunded = $project();
+$first    = $phase( $refunded, 1, array( 'status' => 'completed', 'payment_status' => 'paid' ) );
+$back     = $phase( $refunded, 2, array( 'status' => 'in_progress', 'payment_status' => 'paid', 'payment_method' => 'offline' ) );
+$next     = $phase( $refunded, 3 );
+$check( 'a phase is locked while the one before it is open', $ms->is_locked( $next ) );
+( new \WPSellServices\Services\OrderService() )->refund( $back, null, 'refunded', array( 'settled_at_rail' => true ) );
+$check( '  and opens when that one is refunded in full', 'refunded' === wpss_get_order( $back )->status && ! $ms->is_locked( $next ) && 'in_progress' === wpss_get_order( $refunded )->status );
+$ms->delete_unpaid( $next, $f->vendor );
+$check( '  the project closes when nothing is left', 'completed' === wpss_get_order( $refunded )->status );
+
+// 13. The update repairs a large site in batches.
+$first_id = 0;
+for ( $i = 0; $i < MilestoneService::REPAIR_BATCH; $i++ ) {
+	$last_id  = $project();
+	$first_id = $first_id ?: $last_id;
+}
+$ms->repair_contracts( $first_id - 1 );
+$check( 'a full batch queues the next one', as_has_scheduled_action( 'wpss_repair_contracts', array( $last_id ), 'wpss' ) );
+as_unschedule_all_actions( 'wpss_repair_contracts', array( $last_id ), 'wpss' );
 
 exit( $fails ? 1 : 0 );

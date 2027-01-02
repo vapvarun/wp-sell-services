@@ -1440,6 +1440,15 @@ function wpss_get_auto_complete_at( object $order ): ?string {
 
 	global $wpdb;
 
+	// A phase of a disputed project waits for the ruling, as in the sweep.
+	if ( \WPSellServices\Services\MilestoneService::ORDER_TYPE === ( $order->platform ?? '' ) ) {
+		$phase   = wpss_get_order( (int) $order->id );
+		$project = $phase ? wpss_get_order( (int) $phase->platform_order_id ) : null;
+		if ( $project && 'disputed' === $project->status ) {
+			return null;
+		}
+	}
+
 	$phase_at = wpss_phase_delivered_at_sql();
 	// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- one row by primary key; $phase_at is fixed SQL.
 	$delivered = $wpdb->get_var( $wpdb->prepare( "SELECT COALESCE( ( SELECT MAX( d.created_at ) FROM {$wpdb->prefix}wpss_deliveries d WHERE d.order_id = o.id ), {$phase_at} ) FROM {$wpdb->prefix}wpss_orders o WHERE o.id = %d", (int) $order->id ) );
