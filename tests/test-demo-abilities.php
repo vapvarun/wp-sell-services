@@ -43,6 +43,13 @@ $rows   = static function () use ( $wpdb, $tables ): array {
 wp_set_current_user( $f->admin );
 wp_get_current_user()->add_cap( 'manage_options' );
 
+// With a message delay the notice is queued and would go out after the seeding.
+add_filter( 'pre_as_schedule_single_action', static function ( $pre, $timestamp, $hook ) use ( &$mail ) {
+	$mail += 'wpss_send_delayed_message_email' === $hook ? 1 : 0;
+	return $pre;
+}, 10, 3 );
+add_filter( 'wpss_message_email_delay_minutes', static fn() => 15 );
+
 $build = static function ( array $input ) use ( $run, $check ): array {
 	$created = array();
 	$steps   = 0;
@@ -95,6 +102,10 @@ $got = $run( 'seed-demo' );
 $check( 'a second run adds nothing', array() === (array) $got['created'] && null === $got['next_step'] && str_contains( $got['notes'][0], 'Already seeded' ), $got );
 $check( 'removal asks first', 'wpss_confirm_required' === $code( $run( 'remove-demo' ) ) && 7 === $run( 'get-demo-state' )['counts']['services'] );
 $check( 'a removal dry run removes nothing', 7 === $run( 'remove-demo', array( 'dry_run' => true ) )['removed']['services'] && 7 === $run( 'get-demo-state' )['counts']['services'] );
+$other = new mysqli( explode( ':', DB_HOST )[0], DB_USER, DB_PASSWORD, DB_NAME, (int) ( explode( ':', DB_HOST )[1] ?? 3306 ) );
+$other->query( "SELECT GET_LOCK( '" . wpss_lock_name( 'wpss_demo_build' ) . "', 0 )" );
+$check( 'removal waits while a step is running', 'wpss_demo_busy' === $code( $run( 'remove-demo', array( 'confirm' => true ) ) ) && 7 === $run( 'get-demo-state' )['counts']['services'] );
+$other->close();
 $got = $run( 'remove-demo', array( 'confirm' => true ) );
 $check( 'removal says what went', 7 === ( $got['removed']['services'] ?? 0 ) && 30 === ( $got['removed']['orders'] ?? 0 ), $got );
 $check( 'every count is what it was', $before === $rows() && ! $run( 'get-demo-state' )['present'], array_diff_assoc( $rows(), $before ) );

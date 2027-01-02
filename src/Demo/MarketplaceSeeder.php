@@ -349,7 +349,7 @@ class MarketplaceSeeder {
 				);
 				$this->log( 'Vendors ready: ' . $sum['vendors'] . ', buyers ready: ' . $sum['buyers'] );
 
-				$each           = $sum['vendors'] ? (int) ceil( $args['services'] / $sum['vendors'] ) : 0;
+				$each           = $sum['vendors'] ? (int) ceil( $args['services'] / $sum['vendors'] ) : 0; // not-money: services per vendor
 				$state['queue'] = array( 'orders', 'briefs', 'money', 'conversations', 'requests', 'finish' );
 				for ( $i = $sum['vendors'] - 1; $i >= 0; $i-- ) {
 					if ( $i * $each < $args['services'] ) {
@@ -359,7 +359,7 @@ class MarketplaceSeeder {
 				break;
 
 			case 'services':
-				$each  = (int) ceil( $args['services'] / count( $state['vendors'] ) );
+				$each  = (int) ceil( $args['services'] / count( $state['vendors'] ) ); // not-money: services per vendor
 				$added = $this->seed_services( $state['vendors'][ $at ], $at, $at * $each, min( $each, $args['services'] - $at * $each ), $state['categories'], (array) $args['profile'] );
 
 				$state['services']         = array_merge( $state['services'], $added );
@@ -463,7 +463,7 @@ class MarketplaceSeeder {
 	 * @return string
 	 */
 	private function ago( int $days ): string {
-		return gmdate( 'Y-m-d H:i:s', time() - (int) round( $days * $this->pace * DAY_IN_SECONDS ) );
+		return gmdate( 'Y-m-d H:i:s', time() - (int) round( $days * $this->pace * DAY_IN_SECONDS ) ); // not-money: seconds
 	}
 
 	/**
@@ -1157,6 +1157,10 @@ class MarketplaceSeeder {
 		$conversation_count = 0;
 		$message_count      = 0;
 
+		// Muting mail is not enough: with a message delay the notice is queued and sent after the seeding.
+		$mute = static fn(): bool => false;
+		add_filter( 'wpss_notify_message_participants', $mute );
+
 		foreach ( $orders as $order ) {
 			if ( ! in_array( $order['status'], $active_statuses, true ) ) {
 				continue;
@@ -1188,6 +1192,8 @@ class MarketplaceSeeder {
 				}
 			}
 		}
+
+		remove_filter( 'wpss_notify_message_participants', $mute );
 
 		return array(
 			'conversations' => $conversation_count,

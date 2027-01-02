@@ -67,43 +67,26 @@ class DemoService {
 	 * @return array<string, mixed>|\WP_Error `created`, `counts`, `next_step`, `notes`.
 	 */
 	public static function seed( array $input ) {
+		return self::locked( static fn() => self::next_step( $input ) );
+	}
+
+	/**
+	 * Run one demo job at a time: a removal during a step would be undone when the step saves.
+	 *
+	 * @param callable $job What to run.
+	 * @return array<string, mixed>|\WP_Error What the job returns, or that one is running.
+	 */
+	private static function locked( callable $job ) {
 		global $wpdb;
 
-		$dry_run = ! empty( $input['dry_run'] );
-		$lock    = wpss_lock_name( 'wpss_demo_build' );
+		$lock = wpss_lock_name( 'wpss_demo_build' );
 		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
 		if ( '0' === (string) $wpdb->get_var( $wpdb->prepare( 'SELECT GET_LOCK( %s, 0 )', $lock ) ) ) { // Null on a database without locks (SQLite): go on.
 			return new \WP_Error( 'wpss_demo_busy', __( 'A step is already running. Ask wpss/get-demo-state in a moment.', 'wp-sell-services' ), array( 'status' => 409 ) );
 		}
 
 		try {
-			$build = get_transient( self::BUILD );
-			$step  = (string) ( $input['step'] ?? '' );
-
-			if ( '' !== $step ) {
-				if ( ! $build || self::token( $build ) !== $step ) {
-					return new \WP_Error( 'wpss_demo_step', __( 'That step is not the next one. wpss/get-demo-state says which is.', 'wp-sell-services' ), array( 'status' => 409 ) );
-				}
-			} elseif ( $build ) {
-				return self::answer( array(), self::token( $build ), array( __( 'A build is not finished. Continue it with next_step, or remove it with wpss/remove-demo.', 'wp-sell-services' ) ), $dry_run );
-			} elseif ( wpss_has_demo_content() ) {
-				return self::answer( array(), null, array( __( 'Already seeded: demo content is on this site. Nothing was added.', 'wp-sell-services' ) ), $dry_run );
-			} else {
-				$build = self::plan( $input );
-				if ( is_wp_error( $build ) ) {
-					return $build;
-				}
-			}
-
-			if ( $dry_run ) {
-				return self::answer( array(), '' === $step ? null : self::token( $build ), array( sprintf( /* translators: 1: services, 2: orders, 3: buyer requests. */ __( 'Would add %1$d services, %2$d orders and %3$d buyer requests, with their members, reviews and conversations.', 'wp-sell-services' ), $build['state']['args']['services'], $build['state']['args']['orders'], $build['state']['args']['requests'] ) ), true );
-			}
-
-			$build['state'] = self::quietly( static fn(): array => ( new MarketplaceSeeder() )->advance( $build['state'] ) );
-			$done           = ! $build['state']['queue'];
-			$done ? delete_transient( self::BUILD ) : set_transient( self::BUILD, $build, WEEK_IN_SECONDS );
-
-			return self::answer( $build['state']['made'], $done ? null : self::token( $build ), array(), false );
+			return $job();
 		} finally {
 			// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
 			$wpdb->query( $wpdb->prepare( 'SELECT RELEASE_LOCK( %s )', $lock ) );
@@ -111,11 +94,57 @@ class DemoService {
 	}
 
 	/**
+	 * Start a build, or run its next step. Runs inside locked().
+	 *
+	 * @param array<string, mixed> $input As wpss/seed-demo.
+	 * @return array<string, mixed>|\WP_Error
+	 */
+	private static function next_step( array $input ) {
+		$dry_run = ! empty( $input['dry_run'] );
+		$build   = get_transient( self::BUILD );
+		$step    = (string) ( $input['step'] ?? '' );
+
+		if ( '' !== $step ) {
+			if ( ! $build || self::token( $build ) !== $step ) {
+				return new \WP_Error( 'wpss_demo_step', __( 'That step is not the next one. wpss/get-demo-state says which is.', 'wp-sell-services' ), array( 'status' => 409 ) );
+			}
+		} elseif ( $build ) {
+			return self::answer( array(), self::token( $build ), array( __( 'A build is not finished. Continue it with next_step, or remove it with wpss/remove-demo.', 'wp-sell-services' ) ), $dry_run );
+		} elseif ( wpss_has_demo_content() ) {
+			return self::answer( array(), null, array( __( 'Already seeded: demo content is on this site. Nothing was added.', 'wp-sell-services' ) ), $dry_run );
+		} else {
+			$build = self::plan( $input );
+			if ( is_wp_error( $build ) ) {
+				return $build;
+			}
+		}
+
+		if ( $dry_run ) {
+			return self::answer( array(), '' === $step ? null : self::token( $build ), array( sprintf( /* translators: 1: services, 2: orders, 3: buyer requests. */ __( 'Would add %1$d services, %2$d orders and %3$d buyer requests, with their members, reviews and conversations.', 'wp-sell-services' ), $build['state']['args']['services'], $build['state']['args']['orders'], $build['state']['args']['requests'] ) ), true );
+		}
+
+		$build['state'] = self::quietly( static fn(): array => ( new MarketplaceSeeder() )->advance( $build['state'] ) );
+		$done           = ! $build['state']['queue'];
+		$done ? delete_transient( self::BUILD ) : set_transient( self::BUILD, $build, WEEK_IN_SECONDS );
+
+		return self::answer( $build['state']['made'], $done ? null : self::token( $build ), array(), false );
+	}
+
+	/**
 	 * Remove the demo content. A demo service with a real order stays.
+	 *
+	 * @return array{removed: array<string, int>, notes: string[]}|\WP_Error
+	 */
+	public static function remove() {
+		return self::locked( static fn(): array => self::remove_all() );
+	}
+
+	/**
+	 * Remove the demo content. Runs inside locked().
 	 *
 	 * @return array{removed: array<string, int>, notes: string[]}
 	 */
-	public static function remove(): array {
+	private static function remove_all(): array {
 		$before = self::state()['counts'];
 		$kept   = self::quietly( 'wpss_delete_demo_content' )['kept'];
 		$after  = self::state()['counts'];

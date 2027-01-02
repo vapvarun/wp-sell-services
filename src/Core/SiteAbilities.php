@@ -297,11 +297,18 @@ class SiteAbilities {
 				),
 				'kind'        => 'destructive',
 				'confirm'     => true,
-				'run'         => static fn( array $input ): array => empty( $input['dry_run'] ) ? array( 'dry_run' => false ) + DemoService::remove() : array(
-					'dry_run' => true,
-					'removed' => DemoService::state()['counts'],
-					'notes'   => array(),
-				),
+				'run'         => static function ( array $input ) {
+					if ( ! empty( $input['dry_run'] ) ) {
+						return array(
+							'dry_run' => true,
+							'removed' => DemoService::state()['counts'],
+							'notes'   => array(),
+						);
+					}
+
+					$removed = DemoService::remove();
+					return is_wp_error( $removed ) ? $removed : array( 'dry_run' => false ) + $removed;
+				},
 			)
 		);
 	}
