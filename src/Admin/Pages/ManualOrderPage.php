@@ -820,14 +820,14 @@ class ManualOrderPage {
 
 		// An exact total already includes the add-ons, so the subtotal is the rest.
 		if ( $total_override > 0 ) {
-			if ( $total_override < $addons_total ) {
+			$subtotal = wpss_amount_from_minor_units( wpss_amount_to_minor_units( $total_override ) - wpss_amount_to_minor_units( $addons_total ) );
+			if ( $subtotal < 0 ) {
 				return new \WP_Error(
 					'wpss_manual_order_total_below_addons',
 					/* translators: %s: total price of the chosen add-ons */
 					sprintf( __( 'The total cannot be less than the add-ons, which come to %s. Raise the total or remove an add-on.', 'wp-sell-services' ), wp_strip_all_tags( wpss_format_price( $addons_total ) ) )
 				);
 			}
-			$subtotal = $total_override - $addons_total;
 		}
 
 		// The buyer's billing address picks the rate, not the admin's. An exact total is what the buyer pays,

@@ -653,7 +653,7 @@ class TippingService {
 	public function get_quick_amounts( object $order ): array {
 		$contract = ( new MilestoneService() )->get_contract_totals_for( array( $order ) );
 		$total    = $contract ? reset( $contract )['total'] : (float) $order->total;
-		$scale    = 10 ** (int) max( 0, floor( log10( max( 1, $total ) / 100 ) ) );
+		$scale    = 10 ** (int) max( 0, floor( log10( max( 1, $total ) / 100 ) ) ); // not-money: a power of ten
 
 		/**
 		 * Filter the tip buttons on the order page.

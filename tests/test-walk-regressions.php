@@ -314,7 +314,7 @@ list( $wd_page, $w ) = $render( static fn() => ( new WithdrawalsPage() )->render
 $check( 'withdrawals page renders without a PHP warning', empty( $w ) );
 $row_html = static function ( string $html, int $id ): string {
 	$start = strpos( $html, 'data-withdrawal-id="' . $id . '"' );
-	return false === $start ? '' : substr( $html, $start, 2000 );
+	return false === $start ? '' : substr( $html, $start, 4000 );
 };
 $check( 'pending withdrawal row offers Approve, not Mark paid', str_contains( $row_html( $wd_page, $withdrawal_id ), 'data-action="approve"' ) && ! str_contains( $row_html( $wd_page, $withdrawal_id ), 'data-action="complete"' ) );
 $refused = $earnings->mark_paid( $withdrawal_id, 'walk' );

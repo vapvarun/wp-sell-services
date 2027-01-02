@@ -48,7 +48,7 @@ $phased = $render( array( 'platform' => 'request', 'total' => 0, 'vendor_earning
 $check( 'phased project: no "Payment of" a zero amount', false === strpos( $phased, 'Payment of' ) );
 $check( 'phased project: says each phase was paid as approved', false !== strpos( $phased, 'Each phase of this project' ) );
 
-$fixed = $render( array( 'platform' => 'standalone', 'total' => 100, 'vendor_earnings' => 80, 'meta' => '{}' ) );
+$fixed = $render( array( 'platform' => 'standalone', 'status' => 'completed', 'payment_status' => 'paid', 'refunded_amount' => null, 'platform_fee' => 20, 'total' => 100, 'vendor_earnings' => 80, 'meta' => '{}' ) );
 $check( 'service order: still states the amount', false !== strpos( $fixed, 'Payment of' ) && false !== strpos( $fixed, '80' ) );
 
 echo $fails ? "FAILED {$fails}\n" : "OK\n";

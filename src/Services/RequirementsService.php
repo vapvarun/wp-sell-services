@@ -503,10 +503,10 @@ class RequirementsService {
 	/**
 	 * Save requirements to database.
 	 *
-	 * @param int   $order_id    Order ID.
-	 * @param array $field_data  Field data.
-	 * @param array $attachments Attachments.
-	 * @param array<int, array<string, mixed>> $questions The questions answered, kept with the order: the seller may reword or remove them later.
+	 * @param int                              $order_id    Order ID.
+	 * @param array                            $field_data  Field data.
+	 * @param array                            $attachments Attachments.
+	 * @param array<int, array<string, mixed>> $questions   The questions answered, kept with the order: the seller may reword or remove them later.
 	 * @return bool
 	 */
 	private function save( int $order_id, array $field_data, array $attachments, array $questions = array() ): bool {

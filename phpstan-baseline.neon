@@ -1855,12 +1855,6 @@ parameters:
 			path: src/Integrations/Standalone/StandaloneCheckoutProvider.php
 
 		-
-			message: '#^Parameter \#1 \$text of function esc_html expects string, int\<0, max\> given\.$#'
-			identifier: argument.type
-			count: 1
-			path: src/Integrations/Standalone/StandaloneCheckoutProvider.php
-
-		-
 			message: '#^Parameter \#1 \$text of function esc_html expects string, int\<1, max\> given\.$#'
 			identifier: argument.type
 			count: 1
@@ -2591,12 +2585,6 @@ parameters:
 			identifier: missingType.iterableValue
 			count: 1
 			path: src/Services/GalleryService.php
-
-		-
-			message: '#^Strict comparison using \!\=\= between '''' and float will always evaluate to true\.$#'
-			identifier: notIdentical.alwaysTrue
-			count: 1
-			path: src/Services/MilestoneService.php
 
 		-
 			message: '#^Method WPSellServices\\Services\\ModerationService\:\:get_moderation_data\(\) return type has no value type specified in iterable type array\.$#'

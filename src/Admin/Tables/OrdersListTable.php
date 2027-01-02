@@ -276,7 +276,7 @@ class OrdersListTable extends \WP_List_Table {
 		$contract = $this->contracts[ (int) $item->id ] ?? null;
 
 		// A phased project's own row is marked paid from the start; its money is on the phases.
-		if ( $contract && $contract['paid'] < $contract['total'] ) {
+		if ( $contract && ! wpss_amounts_match( $contract['paid'], $contract['total'], (string) $item->currency ) ) {
 			/* translators: %s: amount paid so far on a project with phases */
 			$payment = sprintf( __( '%s paid so far', 'wp-sell-services' ), wpss_format_price( $contract['paid'], $item->currency ) );
 		}

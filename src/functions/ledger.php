@@ -190,7 +190,7 @@ function wpss_parse_refund_amount( $raw, object $order ) {
 	$left     = wpss_amount_to_minor_units( (float) $order->total, $currency ) - wpss_amount_to_minor_units( wpss_get_order_refunded_amount( $order ), $currency );
 	$amount   = is_numeric( $raw ) && is_finite( (float) $raw ) ? wpss_amount_to_minor_units( (float) $raw, $currency ) : 0;
 
-	if ( $amount <= 0 || $amount > $left ) {
+	if ( $amount <= 0 || $amount > $left ) { // not-money: minor units
 		return new \WP_Error(
 			'wpss_invalid_refund_amount',
 			sprintf(
@@ -201,6 +201,7 @@ function wpss_parse_refund_amount( $raw, object $order ) {
 		);
 	}
 
+	// not-money: minor units.
 	return $amount === $left ? null : wpss_amount_from_minor_units( $amount, $currency );
 }
 
@@ -503,7 +504,9 @@ function wpss_get_refund_vendor_share( object $order, float $refunded, float $pr
 	// the vendor still holds.
 	$refunded = min( $refunded, $left );
 
-	return round( $earnings * ( $refunded / $left ), wpss_get_currency_decimals( (string) ( $order->currency ?? '' ) ) );
+	$currency = (string) ( $order->currency ?? '' );
+
+	return wpss_amount_from_minor_units( wpss_amount_to_minor_units( $earnings * ( $refunded / $left ), $currency ), $currency );
 }
 
 /**
