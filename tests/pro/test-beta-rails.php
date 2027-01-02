@@ -268,10 +268,10 @@ try {
 	echo '  note  ' . $e->getMessage() . "\n";
 }
 
-// Since 8f8eb5d both ends must agree: the FluentCart order carries the back-link in its own meta, so
-// the match needs FluentCart itself. A rail-gated check skips, it does not fail.
+// Both ends must agree, and no FluentCart order carries this back-link, so the tip must not be paid by it.
+// The match itself, on a real FluentCart order: tests/test-fluentcart-pay-order-lookup-by-key.php.
 if ( class_exists( '\\FluentCart\\App\\Models\\Order' ) ) {
-	wpss_t( 1 === count( $found ) && (int) $found[0]->id === $row_ids[0], 'FluentCart paid: a tip minted for this FluentCart order is matched through fc_pay_order_id' );
+	wpss_t( array() === $found, 'FluentCart paid: a tip that only names the FluentCart order itself is not matched' );
 } else {
 	echo "  SKIP  FluentCart paid: matching a tip needs FluentCart's own order (not active here)\n";
 }

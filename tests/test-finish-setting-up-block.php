@@ -55,7 +55,7 @@ $dism_was  = get_user_meta( 1, '_wpss_terms_notice_dismissed', true );
 $jobs_fresh = static fn() => time();
 add_filter( 'pre_option_wpss_jobs_stall_seen', $jobs_fresh );
 // Payments and pages are ready too, whatever this site has: a live method, no demo checkout, every page mapped.
-$offline   = static fn() => array( 'enabled' => true );
+$offline   = static fn() => array( 'enabled' => true, 'instructions' => 'Pay to account 1' );
 $no_demo   = static fn() => 'no';
 $all_pages = static function ( $pages ) use ( &$terms_page ) {
 	return $terms_page ? array_filter( (array) $pages ) + array_fill_keys( array_keys( wpss_get_page_definitions() ), $terms_page ) : $pages;

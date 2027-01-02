@@ -285,10 +285,10 @@ $prop_id   = $proposals->submit(
 $accepted  = $requests->convert_to_order( (int) $req_id, (int) $prop_id );
 $prop_row  = $wpdb->get_row( $wpdb->prepare( "SELECT id, order_id, created_at, updated_at FROM {$wpdb->prefix}wpss_proposals WHERE id = %d", $prop_id ) ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery
 $prop_ord  = $wpdb->get_row( $wpdb->prepare( "SELECT id, created_at, updated_at FROM {$orders} WHERE platform = 'request' AND platform_order_id = %d", $req_id ) ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery
-$now       = strtotime( current_time( 'mysql' ) );
-$fresh     = static fn( ?string $stamp ): bool => $stamp && '0000-00-00 00:00:00' !== $stamp && abs( strtotime( $stamp ) - $now ) < 5 * MINUTE_IN_SECONDS;
+$now       = time(); // Stored in UTC, whatever the site's time zone.
+$fresh     = static fn( ?string $stamp ): bool => $stamp && '0000-00-00 00:00:00' !== $stamp && abs( strtotime( $stamp . ' UTC' ) - $now ) < 5 * MINUTE_IN_SECONDS;
 $check( 'proposal accept creates the order', ! empty( $accepted['success'] ) && $prop_ord );
-$check( '  order created_at is a real site-local timestamp', $prop_ord && $fresh( $prop_ord->created_at ) );
+$check( '  order created_at is a real UTC timestamp', $prop_ord && $fresh( $prop_ord->created_at ) );
 $check( '  order updated_at is on the same clock', $prop_ord && $fresh( $prop_ord->updated_at ) );
 $check( '  proposal created_at and updated_at are on the same clock', $prop_row && $fresh( $prop_row->created_at ) && $fresh( $prop_row->updated_at ) );
 if ( $prop_ord ) {

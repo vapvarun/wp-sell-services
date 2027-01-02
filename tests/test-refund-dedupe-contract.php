@@ -49,7 +49,8 @@ $seed = static function ( float $total, string $method, string $platform = 'stan
 			'status'            => 'in_progress',
 			'payment_status'    => 'paid',
 			'payment_method'    => $method,
-			'transaction_id'    => 'txn_dedupe_' . wp_generate_password( 8, false ),
+			// An order WooCommerce collected carries WooCommerce's reference; any other one means paid by hand.
+			'transaction_id'    => 'woocommerce' === $platform ? 'wc_' . $platform_order_id : 'txn_dedupe_' . wp_generate_password( 8, false ),
 			'created_at'        => current_time( 'mysql' ),
 		)
 	);

@@ -27,6 +27,9 @@ $check = static function ( string $label, bool $ok, $got = '' ) use ( &$fails ) 
 	$fails += $ok ? 0 : 1;
 };
 
+// A WooCommerce that was here before leaves its store country behind; the seller country is set per case below.
+add_filter( 'pre_option_woocommerce_default_country', '__return_empty_string' );
+
 $f    = wpss_test_fixtures();
 $sid  = ( $f->service )( 'publish' );
 $keep = array();
