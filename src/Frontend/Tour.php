@@ -380,8 +380,8 @@ final class Tour {
 		);
 
 		// The owner can rename or move this page, so take its name and address from the page itself.
-		$vendor_page_id = (int) ( get_option( 'wpss_pages', array() )['become_vendor'] ?? 0 );
-		$vendor_page    = 'publish' !== get_post_status( $vendor_page_id ) ? '' : ' ' . sprintf(
+		$vendor_page_id = wpss_get_page_id( 'become_vendor' );
+		$vendor_page    = ! $vendor_page_id ? '' : ' ' . sprintf(
 			/* translators: %s: link to the page, named as the page */
 			esc_html__( 'New vendors sign up on this page: %s.', 'wp-sell-services' ),
 			'<a href="' . esc_url( (string) get_permalink( $vendor_page_id ) ) . '" target="_blank">' . esc_html( get_the_title( $vendor_page_id ) ) . '</a>'
