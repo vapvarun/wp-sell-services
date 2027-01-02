@@ -48,12 +48,13 @@ foreach ( array( 'option_', 'default_option_' ) as $prefix ) {
 }
 $stripe = static fn( $v ) => array( 'test_mode' => 1, 'test_secret_key' => 'sk_test_qa' ) + (array) $v;
 add_filter( 'option_wpss_stripe_settings', $stripe );
-$sent = array();
+$sent          = array();
+$stripe_status = 'active';
 add_filter(
 	'pre_http_request',
-	static function ( $pre, $args, $url ) use ( &$sent ) {
+	static function ( $pre, $args, $url ) use ( &$sent, &$stripe_status ) {
 		$sent[] = $url . ' ' . ( $args['body'] ?? '' );
-		return array( 'headers' => array(), 'body' => '{"id":"sub_qa","status":"active","cancel_at_period_end":true}', 'response' => array( 'code' => 200, 'message' => 'OK' ), 'cookies' => array() );
+		return array( 'headers' => array(), 'body' => '{"id":"sub_qa","status":"' . $stripe_status . '","cancel_at_period_end":true}', 'response' => array( 'code' => 200, 'message' => 'OK' ), 'cookies' => array() );
 	},
 	10,
 	3
@@ -89,6 +90,7 @@ $check( 'a cancelled plan past its period end no longer lets the vendor create',
 
 // 4. Stripe ends it at the period end.
 $seed( 'sub_qa', $future, gmdate( 'Y-m-d H:i:s' ) );
+$stripe_status = 'canceled'; // The plan follows what Stripe answers now, not the event.
 $billing->handle_webhook( 'customer.subscription.deleted', array( 'id' => 'sub_qa' ), array() );
 $check( "Stripe's subscription.deleted ends it", ! $can_create() && 'cancelled' === (string) $service->get_vendor_subscription( $vendor )->status );
 

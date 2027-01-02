@@ -41,7 +41,7 @@ $render = static function ( int $order_id ): string {
 
 $wpdb->query( 'START TRANSACTION' ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery
 try {
-	$row = array( 'customer_id' => 1, 'vendor_id' => 1, 'service_id' => 0, 'status' => 'completed', 'total' => 100, 'vendor_earnings' => 90, 'currency' => wpss_get_currency(), 'created_at' => current_time( 'mysql', true ), 'updated_at' => current_time( 'mysql', true ) );
+	$row = array( 'customer_id' => 1, 'vendor_id' => 1, 'service_id' => 0, 'status' => 'completed', 'payment_status' => 'paid', 'total' => 100, 'vendor_earnings' => 90, 'currency' => wpss_get_currency(), 'created_at' => current_time( 'mysql', true ), 'updated_at' => current_time( 'mysql', true ) );
 	$wpdb->insert( $orders, $row + array( 'order_number' => 'QA-CW-S' . wp_generate_password( 5, false ), 'connect_transfer_id' => 'acct_QA' ) ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery
 	$split = (int) $wpdb->insert_id;
 	$wpdb->insert( $orders, $row + array( 'order_number' => 'QA-CW-P' . wp_generate_password( 5, false ) ) ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery
