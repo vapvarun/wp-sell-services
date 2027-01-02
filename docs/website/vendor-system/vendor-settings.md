@@ -80,7 +80,7 @@ When it is off, a member becomes a vendor with one click on the Start selling pa
 
 **Default: Disabled**
 
-Applies to members who sign up through the plugin's own sign-up form. When it is off, sign-up works as before. When it is on, new members get a confirmation link by email, and the Start selling button asks them to use it before they can become a vendor. Members who joined earlier, or another way, are not affected.
+Applies to members who sign up through the plugin's own sign-up form. When it is off, sign-up works as before. When it is on, new members get a confirmation link by email. After sign-up they land on Become a vendor, which tells them to open the link, and the Start selling button works once they have. Members who joined earlier, or another way, are not affected.
 
 ## Sign-up Notice
 

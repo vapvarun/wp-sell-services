@@ -293,6 +293,7 @@ Three auto-calculated levels plus one admin-granted: New Vendor (default), Risin
 * Fix      - Stripe Connect: a new card checkout tells the split what each service earns its vendor, so tax and per-service commission stay with the site.
 * Fix      - A buyer who creates an account from the sign-in, service, cart or checkout page goes back to what they were buying, not to an empty dashboard.
 * Fix      - The vendor sign-up form asks for the tagline and bio after the email is confirmed, not before, when they were lost.
+* Fix      - A new vendor who still has to confirm their email is told to open the link, not that the sign-up failed.
 * Fix      - Create order: an exact total equal to its add-ons is accepted.
 * Fix      - Offline payment: when you have not written payment instructions yet, the order email, the order screen and the dashboard tell you, and the buyer is no longer pointed at details that are not there. Instructions you add later also show on orders already waiting.
 * Fix      - Demo reviews are signed by five demo buyers, not by the site owner. Deleting the demo removes them too.

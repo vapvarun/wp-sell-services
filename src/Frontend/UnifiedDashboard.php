@@ -1146,6 +1146,10 @@ class UnifiedDashboard {
 				?>
 				<div class="wpss-notice wpss-notice--success" role="status"><?php esc_html_e( 'Your email is confirmed. You can start selling now.', 'wp-sell-services' ); ?></div>
 				<?php
+			elseif ( wpss_email_verification_pending( $user_id ) ) :
+				?>
+				<div class="wpss-notice wpss-notice--info" role="status"><?php esc_html_e( 'Check your inbox: open the link we sent to confirm your email address, then start selling here.', 'wp-sell-services' ); ?></div>
+				<?php
 			endif;
 			?>
 			<div class="wpss-dashboard__empty">

@@ -164,6 +164,15 @@ class PublicSignup {
 		// honouring the open/approval/closed mode. If neither an active vendor
 		// nor a pending application resulted, say so instead of failing silently.
 		if ( 'vendor' === $intent ) {
+			if ( wpss_email_verification_pending( (int) $user_id ) ) {
+				wp_send_json_success(
+					array(
+						'redirect' => wpss_get_dashboard_url( 'become-vendor' ),
+						'message'  => __( 'Account created. Open the link in the email we sent you to confirm your address.', 'wp-sell-services' ),
+					)
+				);
+			}
+
 			$vendor_service = new VendorService();
 
 			if ( ! $vendor_service->is_vendor( (int) $user_id ) && ! $vendor_service->has_pending_application( (int) $user_id ) ) {

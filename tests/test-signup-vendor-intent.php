@@ -46,6 +46,22 @@ $check( 'closed mode: a vendor signup is refused, no account made', 0 === $shut 
 $buyer = $signup( 'open', 'buyer' );
 $check( 'buyer intent stays a buyer', $buyer && ! $vs->is_vendor( $buyer ) );
 
+// Email confirmation on: the new vendor is told to open the link, on the page where they start selling.
+if ( $buyer ) {
+	update_user_meta( $buyer, '_wpss_email_verify', 'pending' );
+	wp_set_current_user( $buyer );
+	$render = new ReflectionMethod( \WPSellServices\Frontend\UnifiedDashboard::class, 'render_section' );
+	$page   = static function () use ( $render ): string {
+		$object = ( new ReflectionClass( \WPSellServices\Frontend\UnifiedDashboard::class ) )->newInstance();
+		ob_start();
+		$render->invoke( $object, 'become-vendor' );
+		return (string) ob_get_clean();
+	};
+	$check( 'an unconfirmed email: the page says to open the link', str_contains( $page(), 'Check your inbox' ) );
+	delete_user_meta( $buyer, '_wpss_email_verify' );
+	$check( '  and says nothing once it is confirmed', ! str_contains( $page(), 'Check your inbox' ) );
+}
+
 update_option( 'wpss_vendor', $opts );
 require_once ABSPATH . 'wp-admin/includes/user.php';
 foreach ( array( $open, $appr, $shut, $buyer ) as $id ) {
