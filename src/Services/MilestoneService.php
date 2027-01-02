@@ -90,6 +90,7 @@ class MilestoneService {
 	 */
 	public function init(): void {
 		add_action( 'wpss_order_paid', array( $this, 'handle_order_paid' ), 20, 1 );
+		add_action( 'wpss_order_status_completed', array( $this, 'close_unpaid_phases' ), 20, 1 );
 		// Cleanup returns the count of cancelled rows for logging/tests; the
 		// action discards it.
 		add_action(
@@ -1244,6 +1245,29 @@ class MilestoneService {
 			array( 'delivery_deadline' => in_array( $phase['status'], array( ServiceOrder::STATUS_IN_PROGRESS, ServiceOrder::STATUS_LATE, ServiceOrder::STATUS_REVISION_REQUESTED ), true ) ? $phase['delivery_deadline'] : null ),
 			array( 'id' => $parent_order_id )
 		);
+	}
+
+	/**
+	 * Cancel what is still unpaid when a phased project is closed early (a dispute ruling, an admin), so the
+	 * buyer is not asked to pay for work on a finished project. A paid phase goes on as before.
+	 *
+	 * @since 2.1.1
+	 *
+	 * @param int $parent_order_id Parent service order ID.
+	 * @return void
+	 */
+	public function close_unpaid_phases( int $parent_order_id ): void {
+		$parent = wpss_get_order( $parent_order_id );
+		if ( ! $parent || ! $this->is_contract( $parent ) ) {
+			return;
+		}
+
+		foreach ( $this->get_for_parent( $parent_order_id ) as $phase ) {
+			// A bank transfer may be on its way: the owner confirms or cancels that one.
+			if ( 'pending_payment' === $phase['status'] && ! wpss_order_awaits_payment_confirmation( (int) $phase['id'] ) ) {
+				$this->delete_unpaid( (int) $phase['id'], (int) $parent->vendor_id );
+			}
+		}
 	}
 
 	/**

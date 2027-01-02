@@ -126,4 +126,39 @@ $check( 'a phase has its own title', 'Phase 1' === wpss_get_order_title( wpss_ge
 $label = wpss_get_order_subject( wpss_get_order( $one ), 'admin' )['label'];
 $check( 'the order screen names the phase and the order number people know', false !== strpos( $label, 'Phase 1' ) && false !== strpos( $label, wpss_get_order( $parent )->order_number ) );
 
+// 7. Whatever status a project was left in, the app cannot deliver, approve or revise it as a whole.
+$rest = static function ( string $method, string $path, int $user ) {
+	wp_set_current_user( $user );
+	return rest_do_request( new WP_REST_Request( $method, $path ) );
+};
+foreach ( array( 'revision_requested' => $f->vendor, 'pending_approval' => $f->buyer, 'delivered' => $f->buyer ) as $status => $user ) {
+	$stuck = $project( array( 'status' => $status ) );
+	$phase( $stuck, 1 );
+	$offered = $rest( 'GET', "/wpss/v1/orders/{$stuck}", $user )->get_data()['available_actions'];
+	$check( "a project left in {$status} offers no whole-project action", array() === array_intersect( array( 'deliver', 'complete', 'revision' ), $offered ) );
+	if ( $user === $f->buyer ) {
+		$check( '  and refuses complete and revision', $rest( 'POST', "/wpss/v1/orders/{$stuck}/complete", $user )->is_error() && ! $service->request_revision( $stuck, 'No' ) && $status === wpss_get_order( $stuck )->status );
+	}
+}
+
+// 8. An old project waiting for approval is not completed by the daily sweep.
+$waiting = $project( array( 'status' => 'pending_approval', 'updated_at' => $ago( 60 ) ) );
+$phase( $waiting, 1 );
+$wpdb->insert( $wpdb->prefix . 'wpss_deliveries', array( 'order_id' => $waiting, 'vendor_id' => $f->vendor, 'message' => 'Old', 'status' => 'pending', 'created_at' => $ago( 60 ) ) );
+( new OrderWorkflowManager() )->auto_complete_orders();
+$check( 'the sweep leaves a project with unpaid phases open', 'pending_approval' === wpss_get_order( $waiting )->status );
+$wpdb->delete( $wpdb->prefix . 'wpss_deliveries', array( 'order_id' => $waiting ) );
+
+// 9. Closed early (a dispute ruled for the seller, an admin): nobody is asked to pay the rest.
+$closed = $project();
+$paid   = $phase( $closed, 1, array( 'status' => 'in_progress', 'payment_status' => 'paid' ) );
+$unpaid = $phase( $closed, 2, array( 'payment_method' => null ) );
+$bank   = $phase( $closed, 3, array( 'payment_method' => 'offline' ) );
+( new \WPSellServices\Services\OrderService() )->update_status( $closed, 'completed' );
+$check( 'closing a project cancels its unpaid phase', 'completed' === wpss_get_order( $closed )->status && 'cancelled' === wpss_get_order( $unpaid )->status );
+$check( '  leaves the paid one and the bank transfer on its way', 'in_progress' === wpss_get_order( $paid )->status && 'pending_payment' === wpss_get_order( $bank )->status );
+$extra_unpaid = $phase( $fixed, 2, array( 'payment_method' => null ) );
+( new MilestoneService() )->close_unpaid_phases( $fixed );
+$check( '  and does not touch a fixed-price project', 'pending_payment' === wpss_get_order( $extra_unpaid )->status );
+
 exit( $fails ? 1 : 0 );

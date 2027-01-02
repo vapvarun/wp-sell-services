@@ -271,6 +271,7 @@ Three auto-calculated levels plus one admin-granted: New Vendor (default), Risin
 * Improve  - Demo import runs in short steps, uses titles you can rewrite with the `wbcom_demo_content` filter, and never changes an existing member's account.
 * Fix      - After a partial refund an unfinished order goes on: the seller can deliver, the buyer can accept, and the seller is then paid their share of the rest.
 * Fix      - A delivered project phase completes after the auto-complete days when the buyer does not answer, with a reminder the day before. Phases already waiting get the full time again from the update.
+* Fix      - A project paid in phases no longer offers Deliver, Request changes or Accept for the whole project, and when it is closed early its unpaid phases are cancelled.
 * Fix      - Emails between a buyer and a seller no longer show the other person's email address. "Reply to message" in the contact email opens that conversation, and so does the bell.
 * Fix      - A buyer gets an email when a seller answers a question sent with Contact me. It follows the message email setting, delay and online rule.
 * Fix      - A partial refund during a dispute leaves the order disputed until the dispute is decided or closed.

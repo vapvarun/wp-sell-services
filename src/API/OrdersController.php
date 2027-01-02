@@ -1281,6 +1281,8 @@ class OrdersController extends RestController {
 					$error = __( 'Only the buyer can mark orders as complete.', 'wp-sell-services' );
 				} elseif ( ! in_array( $order->status, array( 'delivered', 'pending_approval' ), true ) ) {
 					$error = __( 'Order cannot be completed in current status.', 'wp-sell-services' );
+				} elseif ( ( new \WPSellServices\Services\MilestoneService() )->is_contract( $order ) ) {
+					$error = __( 'This project is approved phase by phase. Approve the delivered phase instead.', 'wp-sell-services' );
 				} elseif ( ServiceOrder::STATUS_PENDING_APPROVAL === $order->status ) {
 					/*
 					 * Approving from pending_approval IS accepting the delivery.
@@ -2625,7 +2627,7 @@ class OrdersController extends RestController {
 
 			case 'in_progress':
 			case 'late':
-				if ( ( $is_vendor || $is_admin ) && ! ( new \WPSellServices\Services\MilestoneService() )->is_contract( $order ) ) {
+				if ( $is_vendor || $is_admin ) {
 					$actions[] = 'deliver';
 				}
 				if ( $is_admin && 'in_progress' === $order->status ) {
@@ -2689,6 +2691,11 @@ class OrdersController extends RestController {
 					$actions[] = 'cancel';
 				}
 				break;
+		}
+
+		// A phased project is delivered, approved and revised on its phases.
+		if ( array_intersect( $actions, array( 'deliver', 'complete', 'revision' ) ) && ( new \WPSellServices\Services\MilestoneService() )->is_contract( $order ) ) {
+			$actions = array_values( array_diff( $actions, array( 'deliver', 'complete', 'revision' ) ) );
 		}
 
 		return $actions;

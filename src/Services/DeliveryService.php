@@ -301,7 +301,7 @@ class DeliveryService {
 	public function request_revision( int $order_id, string $reason ): bool {
 		$order = wpss_get_order( $order_id );
 
-		if ( ! $order || ! $order->can_request_revision() ) {
+		if ( ! $order || ! $order->can_request_revision() || ( new MilestoneService() )->is_contract( $order ) ) {
 			return false;
 		}
 

@@ -226,6 +226,9 @@ Rate Your Experience CTA goes out to the buyer. The same completion hooks
 run as for any other order type - vendor stats update, seller-level
 progress ticks up, and the order moves to completed archives.
 
+**Each phase is delivered and approved on its own.** The project itself has no
+Deliver, Request changes or Accept button, on the site or in the app.
+
 **"Terminal" includes declined, not only approved.** If the buyer
 *declines* the final phase, the project still completes. That is
 deliberate: with every other phase settled, a buyer refusing to fund one
@@ -272,8 +275,10 @@ Cancellation rules follow what's actually fair for split-phase work:
 
 - **Paid and approved phases stand.** Those payments are earned and
   stay with the vendor.
-- **Unpaid phases are auto-cancelled** when the parent is cancelled -
-  no money has moved so there's nothing to unwind.
+- **Unpaid phases are auto-cancelled** when the project is cancelled, or closed
+  early (a dispute decided for the seller, or an admin completing it) -
+  no money has moved so there's nothing to unwind. A phase whose offline
+  payment you still have to confirm is left open.
 - **Paid but still open phases** (the vendor is mid-work or the
   delivery is awaiting your approval) have not been credited to the vendor
   yet, and don't cancel automatically.
