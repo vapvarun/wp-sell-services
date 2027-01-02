@@ -277,6 +277,7 @@ Three auto-calculated levels plus one admin-granted: New Vendor (default), Risin
 * Fix      - Seller Card block: choosing a vendor in the editor no longer ends in a critical error.
 * Fix      - All blocks look in the editor as they do on the page, icons included, so Columns and Layout show what they do.
 * Fix      - Seller Card block: the horizontal layout uses the full width, with the person on one side and the details beside them. On a phone it looks like the vertical card.
+* Fix      - Service Search block: the category list is no longer cut off, and the search field keeps one color in dark mode.
 * Fix      - A project paid in phases no longer offers Deliver, Request changes or Accept for the whole project, and when it is closed early its unpaid phases are cancelled.
 * Fix      - Emails between a buyer and a seller no longer show the other person's email address. "Reply to message" in the contact email opens that conversation, and so does the bell.
 * Fix      - A buyer gets an email when a seller answers a question sent with Contact me. It follows the message email setting, delay and online rule.
