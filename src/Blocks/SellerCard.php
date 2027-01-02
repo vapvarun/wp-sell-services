@@ -75,7 +75,7 @@ class SellerCard extends AbstractBlock {
 	public function get_attributes(): array {
 		return array(
 			'userId'       => array(
-				'type'    => 'number',
+				'type'    => 'integer',
 				'default' => 0,
 			),
 			'showBio'      => array(

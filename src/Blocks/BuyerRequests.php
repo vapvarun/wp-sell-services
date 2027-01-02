@@ -75,11 +75,11 @@ class BuyerRequests extends AbstractBlock {
 	public function get_attributes(): array {
 		return [
 			'perPage'        => [
-				'type'    => 'number',
+				'type'    => 'integer',
 				'default' => 10,
 			],
 			'category'       => [
-				'type'    => 'number',
+				'type'    => 'integer',
 				'default' => 0,
 			],
 			'orderBy'        => [

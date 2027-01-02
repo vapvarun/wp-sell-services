@@ -79,7 +79,7 @@ class ServiceCategories extends AbstractBlock {
 				'default' => 'grid',
 			],
 			'columns'    => [
-				'type'    => 'number',
+				'type'    => 'integer',
 				'default' => 4,
 			],
 			'showCount'  => [
@@ -114,7 +114,7 @@ class ServiceCategories extends AbstractBlock {
 				'default' => false,
 			],
 			'maxItems'   => [
-				'type'    => 'number',
+				'type'    => 'integer',
 				'default' => 8,
 			],
 			'orderBy'    => [

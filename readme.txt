@@ -274,6 +274,7 @@ Three auto-calculated levels plus one admin-granted: New Vendor (default), Risin
 * Fix      - Prices that include tax: a buyer who owes none (tax exempt, EU reverse charge, or a country at 0%) pays the price without the tax, shown as "Tax not charged" from the order box to the invoice. Orders already placed keep their amounts.
 * Fix      - The order box on a service prices a signed-in buyer with their own country and tax status, the same as checkout.
 * Improve  - When tax is added on top, each package says "Plus tax, calculated at checkout."
+* Fix      - Seller Card block: choosing a vendor in the editor no longer ends in a critical error.
 * Fix      - A project paid in phases no longer offers Deliver, Request changes or Accept for the whole project, and when it is closed early its unpaid phases are cancelled.
 * Fix      - Emails between a buyer and a seller no longer show the other person's email address. "Reply to message" in the contact email opens that conversation, and so does the bell.
 * Fix      - A buyer gets an email when a seller answers a question sent with Contact me. It follows the message email setting, delay and online rule.

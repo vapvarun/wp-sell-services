@@ -75,15 +75,15 @@ class ServiceGrid extends AbstractBlock {
 	public function get_attributes(): array {
 		return array(
 			'columns'        => array(
-				'type'    => 'number',
+				'type'    => 'integer',
 				'default' => 3,
 			),
 			'perPage'        => array(
-				'type'    => 'number',
+				'type'    => 'integer',
 				'default' => 9,
 			),
 			'category'       => array(
-				'type'    => 'number',
+				'type'    => 'integer',
 				'default' => 0,
 			),
 			'orderBy'        => array(

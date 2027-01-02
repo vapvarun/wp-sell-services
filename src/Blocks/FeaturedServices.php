@@ -79,11 +79,11 @@ class FeaturedServices extends AbstractBlock {
 				'default' => 'carousel',
 			),
 			'columns'    => array(
-				'type'    => 'number',
+				'type'    => 'integer',
 				'default' => 4,
 			),
 			'limit'      => array(
-				'type'    => 'number',
+				'type'    => 'integer',
 				'default' => 8,
 			),
 			// Off by default: motion that starts by itself needs the owner's opt-in (WCAG 2.2.2).
@@ -92,7 +92,7 @@ class FeaturedServices extends AbstractBlock {
 				'default' => false,
 			),
 			'interval'   => array(
-				'type'    => 'number',
+				'type'    => 'integer',
 				'default' => 5000,
 			),
 			'showDots'   => array(
