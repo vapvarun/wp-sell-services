@@ -3044,6 +3044,14 @@ final class Plugin {
 			5
 		);
 
+		// Queued once by the update to 2.1.1, then batch by batch.
+		add_action(
+			'wpss_repair_contracts',
+			static function ( $after = 0 ): void {
+				( new \WPSellServices\Services\MilestoneService() )->repair_contracts( (int) $after );
+			}
+		);
+
 		// Bucket objects of a deleted order, one job each (wpss_delete_order_files(), Basecamp 10551464914).
 		add_action(
 			'wpss_delete_remote_order_file',

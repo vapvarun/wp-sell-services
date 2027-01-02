@@ -1811,6 +1811,33 @@
    "fails_on": "f6b9624a",
    "check": "tests/test-page-list-keeps-titles.php",
    "note": ""
+  },
+  {
+   "card": "10651772647",
+   "title": "An update stamped its own day on every old order",
+   "guard": "static:update-keeps-order-dates",
+   "added": "2027-01-03",
+   "fails_on": "fa2aab25",
+   "check": "tests/test-update-keeps-order-dates.php",
+   "note": "Covers every repair that rewrites order rows"
+  },
+  {
+   "card": "10651772689",
+   "title": "The dashboard total left out the unpaid phases the list shows",
+   "guard": "static:dashboard-counts-match-orders-list",
+   "added": "2027-01-03",
+   "fails_on": "fa2aab25",
+   "check": "tests/test-dashboard-counts-match-orders-list.php",
+   "note": "The test now adds an unpaid phase itself"
+  },
+  {
+   "card": "10651772647",
+   "title": "The repair the update queues had no handler, so it failed on every store",
+   "guard": "static:queued-jobs-have-a-handler",
+   "added": "2027-01-03",
+   "fails_on": "fa2aab25",
+   "check": "tests/test-queued-jobs-have-a-handler.php",
+   "note": "Found while testing the update; the older test called the repair itself, not the queue"
   }
  ]
 }

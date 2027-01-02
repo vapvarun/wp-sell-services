@@ -134,6 +134,13 @@
         "WPSellServices\\Services\\OrderWorkflowManager::recalculate_seller_levels"
       ]
     },
+    "wpss_repair_contracts": {
+      "touches": "Once after the update to 2.1.1: recounts status and due date of projects paid in phases, 50 a run.",
+      "moves_money": false,
+      "runs": [
+        "WPSellServices\\Services\\MilestoneService::repair_contracts"
+      ]
+    },
     "wpss_send_deadline_reminders": {
       "touches": "Emails vendors about orders nearing their deadline.",
       "moves_money": false,

@@ -1357,7 +1357,7 @@ class MilestoneService {
 		global $wpdb;
 
 		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
-		$wpdb->query( $wpdb->prepare( "UPDATE {$wpdb->prefix}wpss_orders SET meta = JSON_SET( meta, '$.review_from', %s ) WHERE platform = %s AND status = %s AND JSON_VALID( meta ) AND ( 0 = %d OR platform_order_id = %d )", current_time( 'mysql', true ), self::ORDER_TYPE, ServiceOrder::STATUS_PENDING_APPROVAL, $project_id, $project_id ) );
+		$wpdb->query( $wpdb->prepare( "UPDATE {$wpdb->prefix}wpss_orders SET meta = JSON_SET( meta, '$.review_from', %s ), updated_at = updated_at WHERE platform = %s AND status = %s AND JSON_VALID( meta ) AND ( 0 = %d OR platform_order_id = %d )", current_time( 'mysql', true ), self::ORDER_TYPE, ServiceOrder::STATUS_PENDING_APPROVAL, $project_id, $project_id ) );
 	}
 
 	/**

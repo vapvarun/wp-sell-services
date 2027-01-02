@@ -317,7 +317,7 @@ class SchemaManager {
 			if ( 'NO' === $this->wpdb->get_var( "SELECT IS_NULLABLE FROM information_schema.COLUMNS WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = '{$reviews}' AND COLUMN_NAME = 'order_id'" ) ) {
 				$this->wpdb->query( "ALTER TABLE {$reviews} MODIFY order_id bigint(20) unsigned DEFAULT NULL" );
 			}
-			$this->wpdb->query( "UPDATE {$reviews} SET order_id = NULL WHERE order_id = 0" );
+			$this->wpdb->query( "UPDATE {$reviews} SET order_id = NULL, updated_at = updated_at WHERE order_id = 0" );
 
 			$dupes = $this->wpdb->get_results(
 				"SELECT d.id, d.order_id, d.review_type, d.reviewer_id, d.reviewee_id, d.service_id, d.customer_id, d.vendor_id, d.rating, d.status, d.created_at, k.id AS kept_id
@@ -801,7 +801,7 @@ class SchemaManager {
 
 		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.InterpolatedNotPrepared
 		$rows = $this->wpdb->get_results(
-			"SELECT o.id, o.subtotal, o.addons_total, o.total, o.refunded_amount, o.currency, o.meta, t.amount AS credited
+			"SELECT o.id, o.subtotal, o.addons_total, o.total, o.refunded_amount, o.currency, o.meta, o.updated_at, t.amount AS credited
 			FROM `{$orders}` o
 			INNER JOIN `{$ledger}` t ON t.reference_type = 'order' AND t.reference_id = o.id AND t.type = 'milestone' AND t.amount > 0
 			WHERE o.platform = 'milestone' AND o.vendor_earnings IS NULL AND o.status NOT IN ( 'refunded', 'cancelled' )
@@ -822,6 +822,7 @@ class SchemaManager {
 					// After an earlier part refund the vendor still holds the whole credit, so the site's part is what is left.
 					'platform_fee'    => round( max( 0.0, $base * $kept - (float) $row->credited ), wpss_get_currency_decimals( (string) $row->currency ) ),
 					'vendor_earnings' => (float) $row->credited,
+					'updated_at'      => $row->updated_at,
 				),
 				array( 'id' => (int) $row->id )
 			);
@@ -850,7 +851,7 @@ class SchemaManager {
 
 		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.InterpolatedNotPrepared
 		$rows = $this->wpdb->get_results(
-			"SELECT id, meta FROM `{$table}`
+			"SELECT id, meta, updated_at FROM `{$table}`
 			WHERE platform = 'standalone'
 			  AND revisions_included = 0
 			  AND meta LIKE '%package_snapshot%'
@@ -867,7 +868,16 @@ class SchemaManager {
 			}
 
 			// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
-			$this->wpdb->update( $table, array( 'revisions_included' => $revisions ), array( 'id' => (int) $row->id ), array( '%d' ), array( '%d' ) );
+			$this->wpdb->update(
+				$table,
+				array(
+					'revisions_included' => $revisions,
+					'updated_at'         => $row->updated_at,
+				),
+				array( 'id' => (int) $row->id ),
+				array( '%d', '%s' ),
+				array( '%d' )
+			);
 			++$fixed;
 		}
 
@@ -878,6 +888,9 @@ class SchemaManager {
 
 	/**
 	 * Give existing orders a product_id matching their service_id.
+	 *
+	 * Every repair in this file writes updated_at back: the column stamps itself on any change, and the order
+	 * timeline shows it as the day an order was refunded or cancelled.
 	 *
 	 * Batched and capped like backfill_platform_order_ref(): a marketplace can hold hundreds
 	 * of thousands of orders and an unbounded UPDATE would lock the money table. Rows past the
@@ -909,7 +922,7 @@ class SchemaManager {
 			// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL
 			$updated = $this->wpdb->query(
 				"UPDATE `{$table}`
-				SET product_id = service_id
+				SET product_id = service_id, updated_at = updated_at
 				WHERE product_id IS NULL
 				LIMIT 2000"
 			);
@@ -965,7 +978,7 @@ class SchemaManager {
 			// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.InterpolatedNotPrepared
 			$updated = $this->wpdb->query(
 				"UPDATE `{$table}`
-				SET platform_order_ref = CAST(platform_order_id AS CHAR)
+				SET platform_order_ref = CAST(platform_order_id AS CHAR), updated_at = updated_at
 				WHERE platform_order_ref IS NULL
 				  AND platform_order_id IS NOT NULL
 				LIMIT 2000"
@@ -2081,7 +2094,7 @@ class SchemaManager {
 		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.InterpolatedNotPrepared
 		$rows = $this->wpdb->get_results(
 			$this->wpdb->prepare(
-				"SELECT id, vendor_notes, meta FROM {$table} WHERE status = %s AND vendor_notes IS NOT NULL AND vendor_notes <> ''",
+				"SELECT id, vendor_notes, meta, updated_at FROM {$table} WHERE status = %s AND vendor_notes IS NOT NULL AND vendor_notes <> ''",
 				'cancellation_requested'
 			)
 		);
@@ -2106,6 +2119,7 @@ class SchemaManager {
 				array(
 					'meta'         => wp_json_encode( $meta ),
 					'vendor_notes' => null,
+					'updated_at'   => $row->updated_at,
 				),
 				array( 'id' => (int) $row->id )
 			);

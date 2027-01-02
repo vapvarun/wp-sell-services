@@ -286,6 +286,8 @@ Three auto-calculated levels plus one admin-granted: New Vendor (default), Risin
 * Fix      - A dispute on a project paid in phases can be decided for the buyer: a full refund returns every paid phase and cancels the unpaid ones. It always answered "already refunded in full".
 * Fix      - After withdrawing a dispute a member can open a new one on the same order, as the confirmation says. A decided dispute stays final.
 * Fix      - The admin page of a project phase shows what the seller delivered and when, not "Nothing delivered yet".
+* Fix      - Updating the plugin no longer changes the date at which an old order was refunded, cancelled or disputed.
+* Fix      - The dashboard's total orders is the number of orders in the list it opens, unpaid project phases included.
 * Fix      - Success messages are green on every theme. A red theme color made them look like errors.
 * Fix      - Dashboard pages keep their name in the site menu when no menu is assigned. The item was empty.
 * Fix      - An order that goes on after a dispute gives the buyer the full auto-complete days again, not an automatic completion within hours.

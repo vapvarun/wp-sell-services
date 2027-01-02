@@ -720,6 +720,21 @@ function wpss_order_rows_sql( string $column = 'platform' ): string {
 }
 
 /**
+ * SQL predicate for the admin's default order list and the dashboard total that opens it.
+ *
+ * Service orders, plus any tip, extension or milestone still awaiting payment: an offline one waits on
+ * the admin to mark it paid, and the default list is the only place it can be found.
+ *
+ * @since 2.1.1
+ * @return string Predicate to AND into a WHERE clause.
+ */
+function wpss_order_list_rows_sql(): string {
+	$awaiting = array_map( static fn( string $status ): string => "'" . esc_sql( $status ) . "'", wpss_resolve_order_status_group( 'awaiting' ) );
+
+	return '( ' . wpss_order_rows_sql() . ' OR status IN ( ' . implode( ', ', $awaiting ) . ' ) )';
+}
+
+/**
  * Freeze the package an order was bought on.
  *
  * Package data lives in the service's `_wpss_packages` post meta, which the

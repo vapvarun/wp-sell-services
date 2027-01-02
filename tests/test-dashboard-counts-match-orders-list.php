@@ -38,6 +38,11 @@ $list_total = static function ( array $query ): int {
 	return (int) $table->get_pagination_arg( 'total_items' );
 };
 
+// An unpaid phase is in the default list, so it has to be in the total (58 vs 60 on QA's site).
+require_once __DIR__ . '/fixtures.php';
+$f = wpss_test_fixtures();
+( $f->order )( array( 'platform' => 'milestone', 'platform_order_id' => ( $f->order )( array() ), 'status' => 'pending_payment', 'payment_status' => 'pending', 'paid_at' => null ) );
+
 $agg = ( new OrderRepository() )->get_aggregates();
 
 $check( 'Total Orders tile = Service orders only list', (int) $agg->total === $list_total( array( 'suborder_type' => 'main' ) ), $agg->total . ' vs ' . $list_total( array( 'suborder_type' => 'main' ) ) );

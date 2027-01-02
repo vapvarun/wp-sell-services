@@ -1131,6 +1131,18 @@
    {
     "id": "page-list-keeps-titles",
     "run": "${WP_CLI:-wp} eval-file tests/test-page-list-keeps-titles.php"
+   },
+   {
+    "id": "update-keeps-order-dates",
+    "run": "${WP_CLI:-wp} eval-file tests/test-update-keeps-order-dates.php"
+   },
+   {
+    "id": "dashboard-counts-match-orders-list",
+    "run": "${WP_CLI:-wp} eval-file tests/test-dashboard-counts-match-orders-list.php"
+   },
+   {
+    "id": "queued-jobs-have-a-handler",
+    "run": "${WP_CLI:-wp} eval-file tests/test-queued-jobs-have-a-handler.php"
    }
   ]
  }

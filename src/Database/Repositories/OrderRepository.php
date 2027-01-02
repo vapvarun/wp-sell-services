@@ -1014,7 +1014,7 @@ class OrderRepository extends AbstractRepository {
 				SUM(CASE WHEN status = 'completed' THEN 1 ELSE 0 END) AS completed,
 				SUM(CASE WHEN status IN ('pending_payment', 'pending_requirements') THEN 1 ELSE 0 END) AS pending
 			FROM {$this->table}
-			WHERE " . wpss_order_rows_sql()
+			WHERE " . wpss_order_list_rows_sql()
 		);
 
 		$revenue = $this->get_revenue()[0] ?? null;
