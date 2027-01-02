@@ -340,7 +340,7 @@ class OrderWorkflowManager {
 		global $wpdb;
 		$table            = $wpdb->prefix . 'wpss_orders';
 		$deliveries_table = $wpdb->prefix . 'wpss_deliveries';
-		$phase_at         = wpss_phase_delivered_at_sql();
+		$started_at       = wpss_review_started_at_sql( "( SELECT MAX( d.created_at ) FROM {$deliveries_table} d WHERE d.order_id = o.id )" );
 
 		// Orders awaiting approval whose LATEST delivery is older than X days.
 		// Any old pending row used to qualify, so an order re-delivered after a
@@ -354,7 +354,7 @@ class OrderWorkflowManager {
 				WHERE o.status IN (%s, %s)
 				AND NOT ( COALESCE( o.platform, '' ) = 'request' AND o.total <= 0 )
 				AND NOT ( COALESCE( o.platform, '' ) = %s AND EXISTS ( SELECT 1 FROM {$table} p WHERE p.id = o.platform_order_id AND p.status = %s ) )
-				AND COALESCE( ( SELECT MAX( d.created_at ) FROM {$deliveries_table} d WHERE d.order_id = o.id ), {$phase_at} ) < DATE_SUB(%s, INTERVAL %d DAY)
+				AND {$started_at} < DATE_SUB(%s, INTERVAL %d DAY)
 				ORDER BY o.id ASC
 				LIMIT %d",
 				ServiceOrder::STATUS_PENDING_APPROVAL,
@@ -368,10 +368,15 @@ class OrderWorkflowManager {
 		);
 
 		foreach ( $orders_to_complete as $order ) {
+			// Read again: a dispute opened, or opened and closed, while this batch ran gives the buyer more time.
+			$completes_at = wpss_get_auto_complete_at( $order );
+			if ( null === $completes_at || $completes_at > current_time( 'mysql', true ) ) {
+				continue;
+			}
+
 			// A phase is approved the way its buyer would: that credits it, opens the next phase and closes the project.
 			if ( MilestoneService::ORDER_TYPE === $order->platform ) {
-				// Read again: a dispute opened while this batch ran holds the phase too.
-				if ( null !== wpss_get_auto_complete_at( $order ) && ( new MilestoneService() )->approve( (int) $order->id, (int) $order->customer_id )['success'] ) {
+				if ( ( new MilestoneService() )->approve( (int) $order->id, (int) $order->customer_id )['success'] ) {
 					$this->notification_service->create(
 						(int) $order->customer_id,
 						'order_auto_completed',
@@ -442,9 +447,9 @@ class OrderWorkflowManager {
 		$deliveries = $wpdb->prefix . 'wpss_deliveries';
 		$now        = current_time( 'mysql', true );
 		// What was delivered (a delivery row, or a phase's own delivery time) and when.
-		$phase_at     = wpss_phase_delivered_at_sql();
-		$delivered_at = "COALESCE( d.created_at, {$phase_at} )";
-		$delivery_key = "COALESCE( CAST( d.id AS CHAR ), {$phase_at} )";
+		// A review time that started later than the delivery is reminded again.
+		$delivered_at = wpss_review_started_at_sql( 'd.created_at' );
+		$delivery_key = "CASE WHEN {$delivered_at} = d.created_at THEN CAST( d.id AS CHAR ) ELSE CAST( {$delivered_at} AS CHAR ) END";
 
 		// Orders already reminded for their latest delivery are left out here, not after the LIMIT, so
 		// a busy day cannot fill the batch with them. The meta table exists once anything was written.

@@ -1014,6 +1014,13 @@ class OrderService {
 			$data['completed_at'] = wpss_order_timestamp( 'completed_at', $order_id );
 		}
 
+		// An order that leaves its dispute gives the buyer the full review time again. Before the
+		// UPDATE, so the auto-complete sweep never sees the order handed back with its old time.
+		if ( ServiceOrder::STATUS_DISPUTED === $old_status ) {
+			self::write_meta_keys( $order_id, array( 'review_from' => current_time( 'mysql', true ) ) );
+			( new MilestoneService() )->restart_waiting_reviews( $order_id );
+		}
+
 		// Conditioned on the status just read: a concurrent writer that moved
 		// the order first leaves this UPDATE with 0 rows, and the hooks below
 		// must not fire for a transition that did not happen.

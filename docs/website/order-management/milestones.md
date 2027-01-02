@@ -287,8 +287,7 @@ Cancellation rules follow what's actually fair for split-phase work:
   agreement that the work delivered was complete).
 
 While a dispute on the project is open, a delivered phase is not approved
-automatically and the project does not close. When the dispute is closed
-without a decision, the project goes on from where it was, and the buyer gets
+automatically and the project does not close. When the dispute is withdrawn, the project goes on from where it was, and the buyer gets
 the full auto-complete days again for a delivered phase.
 
 A phase that is **refunded in full** counts as finished: the next phase can

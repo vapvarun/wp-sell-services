@@ -204,6 +204,24 @@ $dispute = (int) $wpdb->insert_id;
 $check( 'after the dispute closes the buyer has the full review time again', 'in_progress' === wpss_get_order( $mid )->status && 'pending_approval' === wpss_get_order( $mid_one )->status );
 $wpdb->delete( $wpdb->prefix . 'wpss_disputes', array( 'id' => $dispute ) );
 
+// An ordinary order: withdrawn dispute, and a partial-refund ruling.
+foreach ( array( 'withdrawn', 'partial refund ruling' ) as $how ) {
+	$plain = $project( array( 'platform' => 'standalone', 'total' => 100, 'payment_status' => 'paid', 'status' => 'disputed', 'meta' => wp_json_encode( array( 'status_before_dispute' => 'pending_approval' ) ) ) );
+	$wpdb->insert( $wpdb->prefix . 'wpss_deliveries', array( 'order_id' => $plain, 'vendor_id' => $f->vendor, 'message' => 'QA', 'status' => 'pending', 'created_at' => $ago( 60 ) ) );
+	if ( 'withdrawn' === $how ) {
+		( new \WPSellServices\Services\OrderService() )->update_status( $plain, 'pending_approval', 'QA' );
+	} else {
+		( new \WPSellServices\Services\OrderService() )->refund( $plain, 5.0, 'partially_refunded', array( 'origin' => 'dispute' ) );
+	}
+	$back = wpss_get_order( $plain )->status;
+	( new OrderWorkflowManager() )->auto_complete_orders();
+	$check( "an ordinary order after a dispute ({$how}) gets its full review time", 'pending_approval' === $back && 'pending_approval' === wpss_get_order( $plain )->status && wpss_get_auto_complete_at( wpss_get_order( $plain ) ) > gmdate( 'Y-m-d H:i:s', time() + 2 * DAY_IN_SECONDS ), $back );
+	\WPSellServices\Services\OrderService::write_meta_keys( $plain, array( 'review_from' => $ago( 30 ) ) );
+	( new OrderWorkflowManager() )->auto_complete_orders();
+	$check( '  and still completes when that time is over', 'completed' === wpss_get_order( $plain )->status );
+	$wpdb->delete( $wpdb->prefix . 'wpss_deliveries', array( 'order_id' => $plain ) );
+}
+
 // 11. The buyer and the sweep answer at the same moment: only the first one counts.
 $race_project = $project();
 $race         = $phase( $race_project, 1, array( 'status' => 'pending_approval', 'payment_status' => 'paid', 'started_at' => $ago( 2 ) ) );

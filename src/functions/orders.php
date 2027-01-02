@@ -1405,17 +1405,22 @@ function wpss_cancel_window_rule(): string {
 }
 
 /**
- * SQL for when a phase was delivered, for the auto-complete reads; NULL for any other order.
+ * SQL for when the buyer's review time started, for the auto-complete reads; NULL when nothing was delivered.
  *
- * A phase keeps its delivery in the order meta, not in wpss_deliveries. review_from is set once on the
- * phases that were already waiting when 2.1.1 arrived, so none completes before its buyer is reminded.
+ * That is the latest delivery, or review_from in the order meta when it is later: set when a dispute hands the
+ * order back, and once on the phases that were already waiting when 2.1.1 arrived. A phase keeps its delivery in
+ * the order meta too, not in wpss_deliveries.
  *
  * @since 2.1.1
  *
+ * @param string $delivered_at SQL for the order's latest row in wpss_deliveries.
  * @return string SQL expression on the orders table alias `o`.
  */
-function wpss_phase_delivered_at_sql(): string {
-	return "CASE WHEN o.platform = 'milestone' AND JSON_VALID( o.meta ) THEN COALESCE( JSON_UNQUOTE( JSON_EXTRACT( o.meta, '$.review_from' ) ), JSON_UNQUOTE( JSON_EXTRACT( o.meta, '$.submitted_at' ) ) ) END";
+function wpss_review_started_at_sql( string $delivered_at ): string {
+	$from  = "CASE WHEN JSON_VALID( o.meta ) THEN CAST( JSON_UNQUOTE( JSON_EXTRACT( o.meta, '$.review_from' ) ) AS DATETIME ) END";
+	$phase = "CASE WHEN o.platform = 'milestone' AND JSON_VALID( o.meta ) THEN CAST( JSON_UNQUOTE( JSON_EXTRACT( o.meta, '$.submitted_at' ) ) AS DATETIME ) END";
+
+	return "COALESCE( GREATEST( {$delivered_at}, {$from} ), {$from}, {$delivered_at}, {$phase} )";
 }
 
 /**
@@ -1449,9 +1454,9 @@ function wpss_get_auto_complete_at( object $order ): ?string {
 		}
 	}
 
-	$phase_at = wpss_phase_delivered_at_sql();
-	// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- one row by primary key; $phase_at is fixed SQL.
-	$delivered = $wpdb->get_var( $wpdb->prepare( "SELECT COALESCE( ( SELECT MAX( d.created_at ) FROM {$wpdb->prefix}wpss_deliveries d WHERE d.order_id = o.id ), {$phase_at} ) FROM {$wpdb->prefix}wpss_orders o WHERE o.id = %d", (int) $order->id ) );
+	$started_at = wpss_review_started_at_sql( "( SELECT MAX( d.created_at ) FROM {$wpdb->prefix}wpss_deliveries d WHERE d.order_id = o.id )" );
+	// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- one row by primary key; $started_at is fixed SQL.
+	$delivered = $wpdb->get_var( $wpdb->prepare( "SELECT {$started_at} FROM {$wpdb->prefix}wpss_orders o WHERE o.id = %d", (int) $order->id ) );
 	$timestamp = wpss_utc_timestamp( $delivered );
 
 	return $timestamp ? gmdate( 'Y-m-d H:i:s', $timestamp + $days * DAY_IN_SECONDS ) : null;
