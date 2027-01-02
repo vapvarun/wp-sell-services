@@ -672,6 +672,7 @@
       ],
       "routes": [
         "/wpss/v1/withdrawals",
+        "/wpss/v1/withdrawals/balances",
         "/wpss/v1/withdrawals/(?P<id>[\\d]+)",
         "/wpss/v1/paypal-payouts/batches",
         "/wpss/v1/paypal-payouts/batches/(?P<id>[\\d]+)/sync",

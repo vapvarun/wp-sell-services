@@ -672,7 +672,7 @@
     },
     "GET /wpss/v1/withdrawals": {
       "audience": "guarded",
-      "permission_callback": "WPSellServices\\API\\EarningsController::check_vendor_permissions",
+      "permission_callback": "Closure",
       "object_id": false,
       "writes": false
     },
@@ -1098,7 +1098,7 @@
     },
     "POST /wpss/v1/withdrawals": {
       "audience": "guarded",
-      "permission_callback": "WPSellServices\\API\\EarningsController::check_vendor_permissions",
+      "permission_callback": "WPSellServices\\API\\EarningsController::check_withdrawal_create_permissions",
       "object_id": false,
       "writes": true
     },
@@ -1230,6 +1230,12 @@
       "permission_callback": "WPSellServices\\API\\VendorsController::check_admin_permissions",
       "object_id": true,
       "writes": true
+    },
+    "GET /wpss/v1/withdrawals/balances": {
+      "audience": "admin",
+      "permission_callback": "WPSellServices\\API\\EarningsController::check_admin_permissions",
+      "object_id": false,
+      "writes": false
     }
   }
 }
