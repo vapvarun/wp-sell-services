@@ -610,7 +610,8 @@ class PublicSignup {
 			</div>
 
 			<?php
-			if ( 'vendor' === $intent ) {
+			// With email confirmation on, the application, and these questions, come after the confirmation.
+			if ( 'vendor' === $intent && ! wpss_get_option( 'vendor', 'verify_email_for_vendors' ) ) {
 				require wpss_locate_template( 'partials/vendor-application-fields.php' );
 			}
 			?>
